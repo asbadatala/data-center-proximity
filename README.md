@@ -4,6 +4,20 @@ How far is a Northern Virginia home from the nearest data center? This app answe
 
 Coverage: Loudoun County, Fairfax County (including Tysons), Prince William County, the City of Manassas and the City of Manassas Park.
 
+Search an address to see the nearest data centers, browse sites by status, and see a sample of homes colored by distance band, split into homes to buy and apartments to rent. `/methodology` explains the method, sources, CC BY 4.0 attribution and known approximations.
+
+## Running
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
+```
+
+No API keys or paid services: addresses go through `/api/geocode` to the free U.S. Census geocoder, and the base map uses OpenFreeMap tiles. The `predev`/`prebuild` scripts copy MapLibre's worker into `public/maplibre/` (gitignored).
+
+Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
+
 ## Data
 
 `npm run data` rebuilds the static dataset from public sources:

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DATA_CENTER_STATUSES,
@@ -205,6 +206,12 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
                 onDisputedOnlyChange={setDisputedOnly}
               />
               <SiteList sites={visible} onSelect={(id) => select(id, true)} />
+              <p className="text-xs text-neutral-600">
+                Straight-line distances to each site&apos;s center point. Many sites have only approximate locations.{" "}
+                <Link href="/methodology" className="inline-flex min-h-11 items-center text-sm text-blue-700 underline">
+                  Methodology and sources
+                </Link>
+              </p>
             </>
           )}
         </div>
