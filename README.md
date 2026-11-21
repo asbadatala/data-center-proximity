@@ -1,3 +1,19 @@
 # data-center-proximity
 
-A Northern Virginia (NoVA) data-center-proximity demo app. V1 uses public county parcel and assessor addresses (Loudoun, Fairfax, Prince William), geocodes them, computes distance to the nearest known data center, and shows a map colored by distance. It does not use live listings. Phase 2 adds real estate listings.
+How far is a Northern Virginia home from the nearest data center? This app answers that with a straight-line (haversine) distance from a home to each data center's center point.
+
+Coverage: Loudoun County, Fairfax County (including Tysons), Prince William County, the City of Manassas and the City of Manassas Park.
+
+## Data
+
+`npm run data` rebuilds the static dataset from public sources:
+
+- `data/data-centers.json`: data centers from the SueDataCenters.org US Data Center Registry (CC BY 4.0), limited to sites in or within about 10 miles of the covered area.
+- `public/data/parcels.json`: a sample of a few thousand residential parcel centroids from each jurisdiction's public GIS service, split into owner-occupied types and multifamily rentals by county land-use codes.
+- `data/manifest.json`: sources, row counts, rejected rows and sampling stats.
+
+Raw downloads are cached in `.cache/raw/` (gitignored), so reruns don't refetch. Pass `--refresh` to refetch: `npm run data -- --refresh`. With the same raw downloads the output is identical.
+
+## Tests
+
+`npm test` runs the Vitest suite. The original `tests/test_distance.py` tested a haversine function defined inside the test file itself, not app code. Its three cases now live in `tests/geo.test.ts` and run against the real `lib/geo.ts`, so the Python test was removed.

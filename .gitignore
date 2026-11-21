@@ -1,2 +1,21 @@
 __pycache__/
 .pytest_cache/
+
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# raw downloads cached by scripts/build-data.ts
+/.cache/
+
+# misc
+.DS_Store
+*.pem
+.env*
+.vercel
+npm-debug.log*
