@@ -3,20 +3,37 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DATA_CENTER_STATUSES, isDisputed, type DataCenter, type DataCenterStatus } from "@/lib/domain";
+import type { GeocodeResult } from "@/lib/geocode";
+import { haversineMiles, nearest } from "@/lib/geo";
+import DataCenterDetail from "./DataCenterDetail";
+import type { MapFocus } from "./MapView";
+import SearchForm from "./SearchForm";
+import SearchResults from "./SearchResults";
+import SiteList from "./SiteList";
 import StatusFilter from "./StatusFilter";
 
 const MapView = dynamic(() => import("./MapView"), {
   ssr: false,
-  loading: () => <div className="absolute inset-0 bg-neutral-100" />,
+  loading: () => <div className="h-full w-full bg-neutral-100" />,
 });
+
+const NEAREST_COUNT = 5;
+
+// Zoom at which roughly `miles` fits in half the width of a phone screen.
+function zoomForMiles(miles: number): number {
+  return Math.min(14, Math.max(9, Math.log2(8000 / Math.max(miles, 0.1))));
+}
 
 export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[] }) {
   const [statuses, setStatuses] = useState<Set<DataCenterStatus>>(() => new Set(DATA_CENTER_STATUSES));
   const [disputedOnly, setDisputedOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [geocode, setGeocode] = useState<GeocodeResult | null>(null);
+  const [focus, setFocus] = useState<MapFocus | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [bottomInset, setBottomInset] = useState(0);
   const panelRef = useRef<HTMLElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const visible = useMemo(
     () => dataCenters.filter((d) => statuses.has(d.status) && (!disputedOnly || isDisputed(d.reception))),
@@ -29,6 +46,13 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
     return c;
   }, [dataCenters]);
   const disputedCount = useMemo(() => dataCenters.filter((d) => isDisputed(d.reception)).length, [dataCenters]);
+
+  const home = useMemo(
+    () => (geocode?.status === "ok" && geocode.inCoverage ? { lat: geocode.lat, lon: geocode.lon } : null),
+    [geocode],
+  );
+  const nearestSites = useMemo(() => (home ? nearest(home.lat, home.lon, visible, NEAREST_COUNT) : []), [home, visible]);
+  const selected = selectedId ? (dataCenters.find((d) => d.id === selectedId) ?? null) : null;
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -44,6 +68,10 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
     };
   }, []);
 
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [selectedId, geocode]);
+
   function toggleStatus(s: DataCenterStatus) {
     setStatuses((prev) => {
       const next = new Set(prev);
@@ -53,9 +81,21 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
     });
   }
 
-  function select(id: string) {
+  function select(id: string, fly: boolean) {
     setSelectedId(id);
     setExpanded(true);
+    const dc = dataCenters.find((d) => d.id === id);
+    if (fly && dc) setFocus({ lat: dc.lat, lon: dc.lon, zoom: 13, key: Date.now() });
+  }
+
+  function onSearchResult(result: GeocodeResult) {
+    setGeocode(result);
+    setSelectedId(null);
+    setExpanded(true);
+    if (result.status === "ok" && result.inCoverage) {
+      const closest = nearest(result.lat, result.lon, visible, 1)[0];
+      setFocus({ lat: result.lat, lon: result.lon, zoom: closest ? zoomForMiles(closest.miles) : 12, key: Date.now() });
+    }
   }
 
   return (
@@ -75,23 +115,41 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
         >
           <span aria-hidden className="h-1.5 w-12 rounded-full bg-neutral-300" />
         </button>
-        <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pb-6 md:pt-5">
-          <header>
-            <h1 className="text-lg font-semibold leading-tight">How far is this home from a data center?</h1>
-            <p className="mt-1 text-sm text-neutral-600">
-              Straight-line distance to data center sites in Northern Virginia. {visible.length} of {dataCenters.length} sites
-              shown.
-            </p>
+        <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-6 md:pt-5">
+          <header className="space-y-3">
+            <h1 className="text-base font-semibold leading-tight md:text-lg">
+              How far is this home from a data center?
+            </h1>
+            <SearchForm onResult={onSearchResult} />
           </header>
 
-          <StatusFilter
-            selected={statuses}
-            counts={counts}
-            disputedOnly={disputedOnly}
-            disputedCount={disputedCount}
-            onToggle={toggleStatus}
-            onDisputedOnlyChange={setDisputedOnly}
-          />
+          {selected ? (
+            <DataCenterDetail
+              dc={selected}
+              milesFromHome={home ? haversineMiles(home.lat, home.lon, selected.lat, selected.lon) : null}
+              onBack={() => setSelectedId(null)}
+            />
+          ) : (
+            <>
+              {geocode && (
+                <SearchResults
+                  result={geocode}
+                  nearest={nearestSites}
+                  visibleCount={visible.length}
+                  onSelect={(id) => select(id, true)}
+                />
+              )}
+              <StatusFilter
+                selected={statuses}
+                counts={counts}
+                disputedOnly={disputedOnly}
+                disputedCount={disputedCount}
+                onToggle={toggleStatus}
+                onDisputedOnlyChange={setDisputedOnly}
+              />
+              <SiteList sites={visible} onSelect={(id) => select(id, true)} />
+            </>
+          )}
         </div>
       </aside>
 
@@ -99,9 +157,11 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
         <MapView
           dataCenters={visible}
           selectedId={selectedId}
-          onSelect={select}
-          focus={null}
+          onSelect={(id) => select(id, false)}
+          focus={focus}
           bottomInset={bottomInset}
+          home={home}
+          nearestSite={nearestSites[0]?.site ?? null}
         />
       </main>
     </div>

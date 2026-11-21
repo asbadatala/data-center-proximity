@@ -12,8 +12,10 @@ const COVERAGE_BOUNDS: [[number, number], [number, number]] = [
 ];
 // Half the width of the tap box around a touch, so markers get a 44px target.
 const TAP_SLOP_PX = 22;
+const FOCUS_SETTLE_MS = 1500;
 
 export type MapFocus = { lat: number; lon: number; zoom: number; key: number };
+type LatLon = { lat: number; lon: number };
 
 type Props = {
   dataCenters: DataCenter[];
@@ -21,6 +23,8 @@ type Props = {
   onSelect: (id: string) => void;
   focus: MapFocus | null;
   bottomInset: number;
+  home: LatLon | null;
+  nearestSite: LatLon | null;
 };
 
 function dataCenterFeatures(dcs: DataCenter[], selectedId: string | null): GeoJSON.FeatureCollection {
@@ -39,11 +43,23 @@ function dataCenterFeatures(dcs: DataCenter[], selectedId: string | null): GeoJS
   };
 }
 
-export default function MapView({ dataCenters, selectedId, onSelect, focus, bottomInset }: Props) {
+function homeFeatures(home: LatLon | null, site: LatLon | null): GeoJSON.FeatureCollection {
+  const features: GeoJSON.Feature[] = [];
+  if (home && site) {
+    features.push({
+      type: "Feature",
+      geometry: { type: "LineString", coordinates: [[home.lon, home.lat], [site.lon, site.lat]] },
+      properties: {},
+    });
+  }
+  if (home) features.push({ type: "Feature", geometry: { type: "Point", coordinates: [home.lon, home.lat] }, properties: {} });
+  return { type: "FeatureCollection", features };
+}
+
+export default function MapView({ dataCenters, selectedId, onSelect, focus, bottomInset, home, nearestSite }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const onSelectRef = useRef(onSelect);
-  const bottomInsetRef = useRef(bottomInset);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -80,6 +96,24 @@ export default function MapView({ dataCenters, selectedId, onSelect, focus, bott
             "circle-stroke-color": ["case", ["get", "selected"], "#2563eb", ["get", "disputed"], "#111827", "#ffffff"],
             "circle-stroke-width": ["case", ["get", "selected"], 4, ["get", "disputed"], 3, 1.5],
           },
+        });
+        map.addSource("home", { type: "geojson", data: homeFeatures(null, null) });
+        map.addLayer(
+          {
+            id: "home-line",
+            type: "line",
+            source: "home",
+            filter: ["==", ["geometry-type"], "LineString"],
+            paint: { "line-color": "#1d4ed8", "line-width": 2, "line-dasharray": [2, 2] },
+          },
+          "data-centers",
+        );
+        map.addLayer({
+          id: "home",
+          type: "circle",
+          source: "home",
+          filter: ["==", ["geometry-type"], "Point"],
+          paint: { "circle-color": "#1d4ed8", "circle-radius": 8, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 },
         });
         map.on("click", (e) => {
           const { x, y } = e.point;
@@ -119,18 +153,22 @@ export default function MapView({ dataCenters, selectedId, onSelect, focus, bott
   }, [ready, dataCenters, selectedId]);
 
   useEffect(() => {
-    bottomInsetRef.current = bottomInset;
-  }, [bottomInset]);
+    if (!ready) return;
+    (mapRef.current?.getSource("home") as GeoJSONSource | undefined)?.setData(homeFeatures(home, nearestSite));
+  }, [ready, home, nearestSite]);
 
   useEffect(() => {
     if (!ready || !focus) return;
+    // The sheet often expands right after a new focus; re-aim once its height settles,
+    // but leave the map alone when the user resizes the sheet later.
+    if (Date.now() - focus.key > FOCUS_SETTLE_MS) return;
     mapRef.current?.flyTo({
       center: [focus.lon, focus.lat],
       zoom: focus.zoom,
-      padding: { top: 40, left: 40, right: 40, bottom: bottomInsetRef.current + 40 },
+      padding: { top: 40, left: 40, right: 40, bottom: bottomInset + 40 },
       duration: 800,
     });
-  }, [ready, focus]);
+  }, [ready, focus, bottomInset]);
 
   return <div ref={container} className="h-full w-full" aria-label="Map of data centers" role="region" />;
 }
