@@ -2,10 +2,20 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DATA_CENTER_STATUSES, isDisputed, type DataCenter, type DataCenterStatus } from "@/lib/domain";
+import {
+  DATA_CENTER_STATUSES,
+  DISTANCE_BAND_COUNT,
+  isDisputed,
+  type DataCenter,
+  type DataCenterStatus,
+  type HousingType,
+  type ParcelPoint,
+} from "@/lib/domain";
 import type { GeocodeResult } from "@/lib/geocode";
 import { haversineMiles, nearest } from "@/lib/geo";
+import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands";
 import DataCenterDetail from "./DataCenterDetail";
+import HomesFilter from "./HomesFilter";
 import type { MapFocus } from "./MapView";
 import SearchForm from "./SearchForm";
 import SearchResults from "./SearchResults";
@@ -18,6 +28,8 @@ const MapView = dynamic(() => import("./MapView"), {
 });
 
 const NEAREST_COUNT = 5;
+const PARCELS_URL = "/data/parcels.json";
+const ALL_BANDS = Array.from({ length: DISTANCE_BAND_COUNT }, (_, i) => i);
 
 // Zoom at which roughly `miles` fits in half the width of a phone screen.
 function zoomForMiles(miles: number): number {
@@ -32,6 +44,10 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [bottomInset, setBottomInset] = useState(0);
+  const [parcelPoints, setParcelPoints] = useState<ParcelPoint[] | null>(null);
+  const [parcelError, setParcelError] = useState<string | null>(null);
+  const [housing, setHousing] = useState<HousingType>("owner");
+  const [bands, setBands] = useState<Set<number>>(() => new Set(ALL_BANDS));
   const panelRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -52,6 +68,12 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
     [geocode],
   );
   const nearestSites = useMemo(() => (home ? nearest(home.lat, home.lon, visible, NEAREST_COUNT) : []), [home, visible]);
+  const bandedParcels = useMemo(
+    () => (parcelPoints ? bandParcels(parcelPoints, housing, visible) : []),
+    [parcelPoints, housing, visible],
+  );
+  const bandCounts = useMemo(() => (parcelPoints ? countByBand(bandedParcels) : null), [parcelPoints, bandedParcels]);
+  const visibleBands = useMemo(() => ALL_BANDS.filter((b) => bands.has(b)), [bands]);
   const selected = selectedId ? (dataCenters.find((d) => d.id === selectedId) ?? null) : null;
 
   useEffect(() => {
@@ -69,6 +91,24 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    fetch(PARCELS_URL)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((json) => {
+        if (!cancelled) setParcelPoints(parseParcelDataset(json).points);
+      })
+      .catch(() => {
+        if (!cancelled) setParcelError("Couldn't load the homes layer. Data center markers and search still work.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [selectedId, geocode]);
 
@@ -77,6 +117,15 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
       const next = new Set(prev);
       if (next.has(s)) next.delete(s);
       else next.add(s);
+      return next;
+    });
+  }
+
+  function toggleBand(b: number) {
+    setBands((prev) => {
+      const next = new Set(prev);
+      if (next.has(b)) next.delete(b);
+      else next.add(b);
       return next;
     });
   }
@@ -139,6 +188,14 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
                   onSelect={(id) => select(id, true)}
                 />
               )}
+              <HomesFilter
+                housing={housing}
+                onHousingChange={setHousing}
+                bands={bands}
+                bandCounts={bandCounts}
+                onToggleBand={toggleBand}
+                loadError={parcelError}
+              />
               <StatusFilter
                 selected={statuses}
                 counts={counts}
@@ -162,6 +219,8 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
           bottomInset={bottomInset}
           home={home}
           nearestSite={nearestSites[0]?.site ?? null}
+          parcels={bandedParcels}
+          visibleBands={visibleBands}
         />
       </main>
     </div>

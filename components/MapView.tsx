@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
-import { STATUS_COLORS, isDisputed, type DataCenter } from "@/lib/domain";
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
+import { DISTANCE_BAND_COLORS, STATUS_COLORS, isDisputed, type DataCenter } from "@/lib/domain";
+import type { BandedParcel } from "@/lib/parcel-bands";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
@@ -25,6 +26,8 @@ type Props = {
   bottomInset: number;
   home: LatLon | null;
   nearestSite: LatLon | null;
+  parcels: BandedParcel[];
+  visibleBands: readonly number[];
 };
 
 function dataCenterFeatures(dcs: DataCenter[], selectedId: string | null): GeoJSON.FeatureCollection {
@@ -43,6 +46,24 @@ function dataCenterFeatures(dcs: DataCenter[], selectedId: string | null): GeoJS
   };
 }
 
+function parcelFeatures(parcels: BandedParcel[]): GeoJSON.FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: parcels.map((p) => ({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [p.lon, p.lat] },
+      properties: { band: p.band },
+    })),
+  };
+}
+
+const bandColorExpression = [
+  "match",
+  ["get", "band"],
+  ...DISTANCE_BAND_COLORS.flatMap((color, i) => [i, color]),
+  "#9ca3af",
+] as unknown as ExpressionSpecification;
+
 function homeFeatures(home: LatLon | null, site: LatLon | null): GeoJSON.FeatureCollection {
   const features: GeoJSON.Feature[] = [];
   if (home && site) {
@@ -56,7 +77,17 @@ function homeFeatures(home: LatLon | null, site: LatLon | null): GeoJSON.Feature
   return { type: "FeatureCollection", features };
 }
 
-export default function MapView({ dataCenters, selectedId, onSelect, focus, bottomInset, home, nearestSite }: Props) {
+export default function MapView({
+  dataCenters,
+  selectedId,
+  onSelect,
+  focus,
+  bottomInset,
+  home,
+  nearestSite,
+  parcels,
+  visibleBands,
+}: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -85,6 +116,17 @@ export default function MapView({ dataCenters, selectedId, onSelect, focus, bott
 
       map.on("load", () => {
         if (!map) return;
+        map.addSource("parcels", { type: "geojson", data: parcelFeatures([]) });
+        map.addLayer({
+          id: "parcels",
+          type: "circle",
+          source: "parcels",
+          paint: {
+            "circle-color": bandColorExpression,
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2.5, 14, 5],
+            "circle-opacity": 0.85,
+          },
+        });
         map.addSource("data-centers", { type: "geojson", data: dataCenterFeatures([], null) });
         map.addLayer({
           id: "data-centers",
@@ -151,6 +193,16 @@ export default function MapView({ dataCenters, selectedId, onSelect, focus, bott
       dataCenterFeatures(dataCenters, selectedId),
     );
   }, [ready, dataCenters, selectedId]);
+
+  useEffect(() => {
+    if (!ready) return;
+    (mapRef.current?.getSource("parcels") as GeoJSONSource | undefined)?.setData(parcelFeatures(parcels));
+  }, [ready, parcels]);
+
+  useEffect(() => {
+    if (!ready) return;
+    mapRef.current?.setFilter("parcels", ["in", ["get", "band"], ["literal", [...visibleBands]]]);
+  }, [ready, visibleBands]);
 
   useEffect(() => {
     if (!ready) return;
