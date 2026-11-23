@@ -83,7 +83,8 @@ test.describe("precise fix unavailable", () => {
     });
     const busy = page.getByRole("button", { name: "Finding your location" });
     await expect(busy).toBeDisabled();
-    await expect.poll(() => geoCalls(page).then((c) => c.length)).toBe(2);
+    // The fallback answers 500ms after it is asked, so poll faster than the default backoff to still catch it busy.
+    await expect.poll(() => geoCalls(page).then((c) => c.length), { intervals: [50] }).toBe(2);
     await expect(busy).toBeDisabled();
     await expect(page.getByRole("complementary").getByText("Your location", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Use my location" })).toBeEnabled();

@@ -67,4 +67,32 @@ body {
   .maplibregl-ctrl-attrib a {
     color: #d4d4d4;
   }
+
+  .maplibregl-popup-content {
+    background: #171717;
+  }
+
+  .maplibregl-popup-close-button {
+    color: #ededed;
+  }
+
+  .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+    border-top-color: #171717;
+  }
+
+  .maplibregl-popup-anchor-top .maplibregl-popup-tip {
+    border-bottom-color: #171717;
+  }
+}
+
+.maplibregl-popup-content {
+  border-radius: 12px;
+  padding: 10px 40px 6px 12px;
+}
+
+.maplibregl-popup-close-button {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  border-radius: 0 12px 0 12px;
 }

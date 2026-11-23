@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distanceBand, haversineMiles, nearest, nearestMiles } from "../lib/geo";
+import { distanceBand, haversineMiles, milesToLines, nearest, nearestMiles } from "../lib/geo";
 
 const WASHINGTON_DC = [38.9072, -77.0369] as const;
 const NEW_YORK_CITY = [40.7128, -74.006] as const;
@@ -67,5 +67,24 @@ describe("nearest", () => {
 
   it("agrees with nearest() on the minimum distance", () => {
     expect(nearestMiles(39.0, -77.5, sites)).toBeCloseTo(nearest(39.0, -77.5, sites, 1)[0].miles, 10);
+  });
+});
+
+describe("milesToLines", () => {
+  // A north-south line at -77.5 from 39.0 to 39.1.
+  const line = [[[-77.5, 39.0], [-77.5, 39.1]]];
+
+  it("measures to the middle of a segment, not just its ends", () => {
+    // 0.01° of longitude east of the line's midpoint is about 0.54 mi at this latitude.
+    expect(milesToLines(39.05, -77.49, line)).toBeCloseTo(haversineMiles(39.05, -77.49, 39.05, -77.5), 3);
+  });
+
+  it("measures to the nearest end beyond the segment", () => {
+    expect(milesToLines(39.2, -77.5, line)).toBeCloseTo(haversineMiles(39.2, -77.5, 39.1, -77.5), 6);
+  });
+
+  it("is zero on the line and takes the closest of several lines", () => {
+    expect(milesToLines(39.05, -77.5, line)).toBeCloseTo(0, 6);
+    expect(milesToLines(39.05, -77.3, [...line, [[-77.31, 39.0], [-77.31, 39.1]]])).toBeCloseTo(0.54, 1);
   });
 });

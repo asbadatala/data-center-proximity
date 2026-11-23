@@ -7,12 +7,33 @@ const refresh = process.argv.includes("--refresh");
 
 type Cached = { url: string; fetchedAt: string; body: string };
 
+const cachePath = (url: string, ext: string) =>
+  path.join(CACHE_DIR, createHash("sha1").update(url).digest("hex") + ext);
+
+async function fetchWithRetry<T>(url: string, read: (res: Response) => Promise<T>): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": "data-center-proximity data build" },
+        signal: AbortSignal.timeout(120_000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await read(res);
+    } catch (err) {
+      lastError = err;
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+    }
+  }
+  throw new Error(`Failed to fetch ${url}: ${String(lastError)}`);
+}
+
 /**
  * GET a URL, caching the body under .cache/raw so reruns don't refetch.
  * `validate` should throw for bodies that must not be cached (e.g. API errors).
  */
 export async function cachedGet(url: string, validate: (body: string) => void = () => {}): Promise<Cached> {
-  const file = path.join(CACHE_DIR, createHash("sha1").update(url).digest("hex") + ".json");
+  const file = cachePath(url, ".json");
   if (!refresh) {
     try {
       return JSON.parse(await readFile(file, "utf8")) as Cached;
@@ -20,27 +41,35 @@ export async function cachedGet(url: string, validate: (body: string) => void = 
       // not cached yet
     }
   }
+  return fetchWithRetry(url, async (res) => {
+    const body = await res.text();
+    validate(body);
+    const entry: Cached = { url, fetchedAt: new Date().toISOString(), body };
+    await mkdir(CACHE_DIR, { recursive: true });
+    await writeFile(file, JSON.stringify(entry));
+    return entry;
+  });
+}
 
-  let lastError: unknown;
-  for (let attempt = 1; attempt <= 3; attempt++) {
+/** Like cachedGet, for binary bodies such as PDFs and zip files. */
+export async function cachedBytes(url: string): Promise<{ bytes: Uint8Array; fetchedAt: string }> {
+  const file = cachePath(url, ".bin");
+  if (!refresh) {
     try {
-      const res = await fetch(url, {
-        headers: { "User-Agent": "data-center-proximity data build" },
-        signal: AbortSignal.timeout(90_000),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const body = await res.text();
-      validate(body);
-      const entry: Cached = { url, fetchedAt: new Date().toISOString(), body };
-      await mkdir(CACHE_DIR, { recursive: true });
-      await writeFile(file, JSON.stringify(entry));
-      return entry;
-    } catch (err) {
-      lastError = err;
-      await new Promise((r) => setTimeout(r, 2000 * attempt));
+      const { fetchedAt } = JSON.parse(await readFile(file + ".json", "utf8")) as { fetchedAt: string };
+      return { bytes: new Uint8Array(await readFile(file)), fetchedAt };
+    } catch {
+      // not cached yet
     }
   }
-  throw new Error(`Failed to fetch ${url}: ${String(lastError)}`);
+  return fetchWithRetry(url, async (res) => {
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const fetchedAt = new Date().toISOString();
+    await mkdir(CACHE_DIR, { recursive: true });
+    await writeFile(file, bytes);
+    await writeFile(file + ".json", JSON.stringify({ url, fetchedAt }));
+    return { bytes, fetchedAt };
+  });
 }
 
 function assertNoArcgisError(body: string) {

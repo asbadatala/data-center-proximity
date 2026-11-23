@@ -1,10 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { ExpressionSpecification, GeoJSONSource, JumpToOptions, Map as MapLibreMap } from "maplibre-gl";
+import type {
+  ExpressionSpecification,
+  GeoJSONSource,
+  JumpToOptions,
+  Map as MapLibreMap,
+  Popup as MapLibrePopup,
+  PointLike,
+} from "maplibre-gl";
 import { COVERAGE_BOUNDS, DISTANCE_BAND_COLORS, STATUS_COLORS, isDisputed, type DataCenter } from "@/lib/domain";
 import { boundsOf, fitPadding } from "@/lib/camera";
+import type { StreamProperties } from "@/lib/environment";
+import { milesToLines } from "@/lib/geo";
 import type { BandedParcel } from "@/lib/parcel-bands";
+import { streamPopupContent } from "./stream-popup";
 
 const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const DARK_STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
@@ -13,6 +23,21 @@ const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 // Half the width of the tap box around a touch, so markers get a 44px target.
 const TAP_SLOP_PX = 22;
 const FOCUS_SETTLE_MS = 1500;
+const STREAMS_URL = "/data/impaired-streams.geojson";
+export const STREAM_COLORS = { light: "#0d9488", dark: "#2dd4bf" };
+
+type Streams = GeoJSON.FeatureCollection<GeoJSON.MultiLineString, StreamProperties>;
+let streamsRequest: Promise<Streams> | null = null;
+
+/** Our own static file, fetched once when the overlay is first turned on. */
+function loadStreams(): Promise<Streams> {
+  streamsRequest ??= fetch(STREAMS_URL).then((res) => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json() as Promise<Streams>;
+  });
+  streamsRequest.catch(() => (streamsRequest = null));
+  return streamsRequest;
+}
 
 type LatLon = { lat: number; lon: number };
 /** Points to frame together, zooming in no further than `maxZoom`. */
@@ -28,6 +53,8 @@ type Props = {
   nearestSite: LatLon | null;
   parcels: BandedParcel[];
   visibleBands: readonly number[];
+  showStreams: boolean;
+  onStreamsError: () => void;
 };
 
 function dataCenterFeatures(dcs: DataCenter[], selectedId: string | null): GeoJSON.FeatureCollection {
@@ -93,22 +120,30 @@ export default function MapView({
   nearestSite,
   parcels,
   visibleBands,
+  showStreams,
+  onStreamsError,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const cameraRef = useRef<JumpToOptions | null>(null);
   const onSelectRef = useRef(onSelect);
+  const homeRef = useRef(home);
+  const bottomInsetRef = useRef(bottomInset);
+  const streamsRef = useRef<Streams | null>(null);
+  const popupRef = useRef<MapLibrePopup | null>(null);
   const [ready, setReady] = useState(false);
   const dark = useSyncExternalStore(subscribeToColorScheme, () => window.matchMedia(DARK_QUERY).matches, () => false);
 
   useEffect(() => {
     onSelectRef.current = onSelect;
-  }, [onSelect]);
+    homeRef.current = home;
+    bottomInsetRef.current = bottomInset;
+  }, [onSelect, home, bottomInset]);
 
   useEffect(() => {
     let cancelled = false;
     let map: MapLibreMap | undefined;
-    import("maplibre-gl").then(({ AttributionControl, Map, NavigationControl, setWorkerUrl }) => {
+    import("maplibre-gl").then(({ AttributionControl, Map, NavigationControl, Popup, setWorkerUrl }) => {
       if (cancelled || !container.current) return;
       setWorkerUrl(WORKER_URL);
       map = new Map({
@@ -185,14 +220,44 @@ export default function MapView({
         });
         map.on("click", (e) => {
           const { x, y } = e.point;
-          const hits = map!.queryRenderedFeatures(
-            [
-              [x - TAP_SLOP_PX, y - TAP_SLOP_PX],
-              [x + TAP_SLOP_PX, y + TAP_SLOP_PX],
-            ],
-            { layers: ["data-centers"] },
-          );
-          if (hits.length === 0) return;
+          const tapBox: [PointLike, PointLike] = [
+            [x - TAP_SLOP_PX, y - TAP_SLOP_PX],
+            [x + TAP_SLOP_PX, y + TAP_SLOP_PX],
+          ];
+          const hits = map!.queryRenderedFeatures(tapBox, { layers: ["data-centers"] });
+          if (hits.length === 0) {
+            popupRef.current?.remove();
+            const visible = map!.getLayer("streams") && map!.getLayoutProperty("streams", "visibility") !== "none";
+            const [stream] = visible ? map!.queryRenderedFeatures(tapBox, { layers: ["streams"] }) : [];
+            if (!stream) return;
+            const props = stream.properties as StreamProperties;
+            const line = streamsRef.current?.features.find((f) => f.properties.id === props.id);
+            const h = homeRef.current;
+            const miles = h && line ? milesToLines(h.lat, h.lon, line.geometry.coordinates) : null;
+            const { width, height } = map!.getContainer().getBoundingClientRect();
+            const frame = fitPadding({
+              desktop: window.matchMedia("(min-width: 768px)").matches,
+              width,
+              height,
+              bottomInset: bottomInsetRef.current,
+            });
+            const roomAbove = y - frame.top;
+            const roomBelow = height - frame.bottom - y;
+            const popup = new Popup({ maxWidth: "280px", anchor: roomAbove > roomBelow ? "bottom" : "top" })
+              .setLngLat(e.lngLat)
+              .setDOMContent(streamPopupContent(props, miles))
+              .addTo(map!);
+            popupRef.current = popup;
+            // The popup doesn't move itself clear of the legend, controls or sheet, so pan it into the open part of the map.
+            const box = popup.getElement().getBoundingClientRect();
+            const origin = map!.getContainer().getBoundingClientRect();
+            const overflow = (start: number, end: number, min: number, max: number) =>
+              start < min ? start - min : end > max ? Math.min(end - max, start - min) : 0;
+            const dx = overflow(box.left - origin.left, box.right - origin.left, frame.left, width - frame.right);
+            const dy = overflow(box.top - origin.top, box.bottom - origin.top, frame.top, height - frame.bottom);
+            if (dx || dy) map!.panBy([dx, dy], { duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300 });
+            return;
+          }
           const nearestHit = hits
             .map((f) => {
               const p = map!.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
@@ -248,6 +313,47 @@ export default function MapView({
     if (!ready) return;
     (mapRef.current?.getSource("home") as GeoJSONSource | undefined)?.setData(homeFeatures(home, nearestSite));
   }, [ready, home, nearestSite]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    if (!showStreams) {
+      popupRef.current?.remove();
+      if (map.getLayer("streams")) map.setLayoutProperty("streams", "visibility", "none");
+      return;
+    }
+    let cancelled = false;
+    loadStreams()
+      .then((streams) => {
+        if (cancelled || map !== mapRef.current) return;
+        streamsRef.current = streams;
+        if (!map.getSource("streams")) {
+          map.addSource("streams", { type: "geojson", data: streams, attribution: "Impaired streams: EPA ATTAINS" });
+          map.addLayer(
+            {
+              id: "streams",
+              type: "line",
+              source: "streams",
+              layout: { "line-cap": "round", "line-join": "round" },
+              paint: {
+                "line-color": dark ? STREAM_COLORS.dark : STREAM_COLORS.light,
+                "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 14, 4],
+              },
+            },
+            "parcels",
+          );
+          map.on("mouseenter", "streams", () => (map.getCanvas().style.cursor = "pointer"));
+          map.on("mouseleave", "streams", () => (map.getCanvas().style.cursor = ""));
+        }
+        map.setLayoutProperty("streams", "visibility", "visible");
+      })
+      .catch(() => {
+        if (!cancelled) onStreamsError();
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, showStreams, dark, onStreamsError]);
 
   useEffect(() => {
     if (!ready || !focus) return;

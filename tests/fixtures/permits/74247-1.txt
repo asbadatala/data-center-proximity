@@ -1,0 +1,128 @@
+tions or any existing facilities which alter
+the impact of the facility on air quality may require a permit. Failure to obtain such a permit
+prior to construction may result in enforcement action. In addition, this facility may be subject to
+additional applicable requirements not listed in this permit.
+Words or terms used in this permit shall have meanings as provided in 9VAC5-10-10 of the State
+Air Pollution Control Board Regulations for the Control and Abatement of Air Pollution. The
+regulatory reference or authority for each condition is listed in parentheses () after each
+condition.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the DEQ or the Board for
+information to include, as appropriate: process and production data; changes in control
+equipment; and operating schedules. Such requests for information from the DEQ will either be
+in writing or by personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the
+Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of
+Virginia, and 9VAC5-170-60 of the State Air Pollution Control Board Regulations. Information
+provided to federal officials is subject to appropriate federal law and regulations governing
+confidentiality of such information.
+Equipment List - Equipment at this facility covered by this permit consists of:
+Equipment to be Constructed:
+Ref. Nos. Equipment
+Description
+Maximum Rated
+Capacity
+Delegated Federal
+Requirements
+Original
+Permit Date
+1 through 48
+(48) Caterpillar C175-16
+and/or Caterpillar 3516E
+emergency diesel-fired
+engine gen-sets
+3,000 ekW / 4,423 bhp
+(CAT C175-16)
+3,000 ekW / 4,393 bhp
+(CAT 3516E)
+(each)
+N/A January 6, 2023
+49 and 50
+Two (2) Caterpillar C32
+emergency diesel-fired
+engine gen-sets
+1,000 ekW / 1,483 bhp
+(each) N/A January 6, 2023
+Specifications included in the above table are for informational purposes only and do not form
+enforceable terms or conditions of the permit.
+Aligned Data Centers (Relo) Propco, LLC
+Registration Number: 74247
+January 6, 2023
+Page 3
+PROCESS REQUIREMENTS
+1. Emission Controls – Emissions from the emergency diesel engine-gen-sets shall be
+controlled by the following:
+a. Nitrogen oxides (NOx) emissions from each emergency diesel engine gen-set (Ref.
+Nos. 1 through 50) shall be controlled by engine design.
+b. Carbon monoxide (CO) emissions, particulate matter (PM10/PM2.5) emissions, volatile
+organic compounds (VOC) emissions, nitrogen oxide (NOX) emissions (as NO2), and
+visible emissions from the emergency diesel engine gen-sets (Ref. Nos. 1 through 50)
+shall be controlled by the use of good operating practices and performing maintenance
+in accordance with the manufacturer recommendations. In addition, the permittee may
+only change those settings that are permitted by the manufacturer and do not degrade
+the air emissions from the emergency diesel engine gen-sets.
+(9VAC5-80-1180 and 9VAC5-50-260)
+2. Monitoring –
+a. Fuel Flow: Each emergency diesel engine gen-set (Ref. Nos. 1 through 50) shall be
+equipped with a device to continuously measure and record individual fuel
+consumption (in gallons) for each engine gen-set.
+b. Engine Operating Hours: Each emergency diesel engine gen-set (Ref. Nos. 1 through
+50) shall be equipped with a non-resettable hour meter which measures the duration of
+time that each engine gen-set is operated.
+Each monitoring device (as required in a. and b. above) shall be observed by the permittee
+with a frequency of not less than once each day the emergency diesel engine gen-set is
+operated. The permittee shall keep a log of these observations.
+Each monitoring device shall be installed, maintained, calibrated (as appropriate), and
+operated in accordance with approved procedures which shall include, as a minimum, the
+manufacturer's written requirements or recommendations. The details of the monitoring
+device calibrations are to be arranged with the Regional Air Compliance Manager of the
+DEQ’s Northern Regional Office (NRO).
+Each monitoring device shall be provided with adequate access for inspection and shall be
+in operation when the engine gen-sets are operating.
+(9VAC5-80-1180 D)
+Aligned Data Centers (Relo) Propco, LLC
+Registration Number: 74247
+January 6, 2023
+Page 4
+OPERATING/EMISSION LIMITATIONS
+3. Emergency Power Generation – The emergency diesel engine gen-sets (Ref. Nos. 1
+through 50) shall only be operated in the following modes:
+a. In situations that arise from sudden and reasonably unforeseeable events where the
+primary energy or power source is disrupted or disconnected due to conditions beyond
+the control of an owner or operator of a facility including:
+i. A failure of the electrical grid;
+ii. On-site disaster or equipment failure; or
+iii. Public service emergencies such as flood, fire, natural disaster, or severe weather
+conditions.
+b. For participation in an ISO-declared emergency, where an ISO emergency is:
+i. An abnormal system condition requiring manual or automatic action to maintain
+system frequency, to prevent loss of firm load, equipment damage, or tripping of
+system elements that could adversely affect the reliability of an electric system or
+the safety of persons or property;
+ii. Capacity deficiency or capacity excess conditions;
+iii. A fuel shortage requiring departure from normal operating procedures in order to
+minimize the use of such scarce fuel;
+iv. Abnormal natural events or man-made threats that would require conservative
+operations to posture the system in a more reliable state; or
+v. An abnormal event external to the ISO service territory that may require ISO
+action.
+c. For scheduled maintenance checks and readiness testing (Scheduled MCRT).
+d. For unscheduled maintenance, testing, and operational training.
+e. For the integration operational period, which is the period of time beginning with the
+first time the affected units is started on-site and ending when the affected unit is fully
+integrated with the source’s electrical system.
+(9VAC5-80-1180)
+Aligned Data Centers (Relo) Propco, LLC
+Registration Number: 74247
+January 6, 2023
+Page 5
+4. Operation of the Engine Gen-Sets – The permittee shall operate and maintain each
+emergency diesel engine gen-set (Ref. Nos. 1 through 50) and control device according to
+the manufacturer’s written instructions or procedures developed by the permittee that are
+approved by the engine manufacturer. In addition, the permittee may only change those
+settings that are permitted by the manufacturer and do not increase air emissions.
+(9VAC5-80-1180)
+5. Operating Limitations (Ozone Season) – No emergency diesel engine gen-set (Ref. Nos.
+1 through 50) shall be operated for scheduled maintenance checks and readiness testing
+(Scheduled MCRT), stack testing, or operational training (that involves fuel co

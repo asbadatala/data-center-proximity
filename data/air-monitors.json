@@ -1,0 +1,259 @@
+{
+ "asOf": "2026-11-23",
+ "year": 2025,
+ "url": "https://aqs.epa.gov/aqsweb/airdata/annual_conc_by_monitor_2025.zip",
+ "monitors": [
+  {
+   "id": "11-001-0041",
+   "name": "River Terrace",
+   "lat": 38.895572,
+   "lon": -76.958072,
+   "readings": {
+    "no2": {
+     "mean": 8.82488,
+     "complete": true
+    },
+    "pm25": {
+     "mean": 7.085833,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "11-001-0043",
+   "name": "MCMILLAN NCore-PAMS",
+   "lat": 38.921847,
+   "lon": -77.013178,
+   "readings": {
+    "no2": {
+     "mean": 7.678995,
+     "complete": true
+    },
+    "pm25": {
+     "mean": 6.632877,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "11-001-0050",
+   "name": "Takoma Rec Center",
+   "lat": 38.970092,
+   "lon": -77.016715,
+   "readings": {
+    "no2": {
+     "mean": 6.799378,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "11-001-0051",
+   "name": "Near Road",
+   "lat": 38.89477,
+   "lon": -76.953426,
+   "readings": {
+    "no2": {
+     "mean": 12.017029,
+     "complete": true
+    },
+    "pm25": {
+     "mean": 7.83674,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "11-001-0053",
+   "name": "King Greenleaf Rec Center",
+   "lat": 38.875161,
+   "lon": -77.012816,
+   "readings": {
+    "pm25": {
+     "mean": 6.664939,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "11-001-0055",
+   "name": "Bald Eagle Recreational Center",
+   "lat": 38.818724,
+   "lon": -77.010254,
+   "readings": {
+    "no2": {
+     "mean": 6.308218,
+     "complete": false
+    },
+    "pm25": {
+     "mean": 6.02274,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "24-005-0009",
+   "name": "Baltimore County Near Road",
+   "lat": 39.371679,
+   "lon": -76.746814,
+   "readings": {
+    "no2": {
+     "mean": 12.357045,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "24-027-0006",
+   "name": "Howard County Near Road",
+   "lat": 39.14313,
+   "lon": -76.84611,
+   "readings": {
+    "no2": {
+     "mean": 14.37357,
+     "complete": false
+    },
+    "pm25": {
+     "mean": 6.613277,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "24-031-3001",
+   "name": "Rockville",
+   "lat": 39.114313,
+   "lon": -77.106876,
+   "readings": {
+    "pm25": {
+     "mean": 5.773219,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "24-033-0030",
+   "name": "HU-Beltsville",
+   "lat": 39.055277,
+   "lon": -76.878333,
+   "readings": {
+    "no2": {
+     "mean": 5.678322,
+     "complete": true
+    },
+    "pm25": {
+     "mean": 5.132665,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "24-043-0009",
+   "name": "Hagerstown",
+   "lat": 39.564178,
+   "lon": -77.720244,
+   "readings": {
+    "pm25": {
+     "mean": 6.162994,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "51-013-0020",
+   "name": "Aurora Hills Visitors Center",
+   "lat": 38.8577,
+   "lon": -77.05922,
+   "readings": {
+    "no2": {
+     "mean": 7.957344,
+     "complete": true
+    },
+    "pm25": {
+     "mean": 6.684685,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "51-059-0030",
+   "name": "Lee District Park",
+   "lat": 38.77335,
+   "lon": -77.10468,
+   "readings": {
+    "pm25": {
+     "mean": 6.215616,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "51-059-0031",
+   "name": "Springfield Near Road Site",
+   "lat": 38.76835,
+   "lon": -77.18347,
+   "readings": {
+    "no2": {
+     "mean": 15.521598,
+     "complete": true
+    },
+    "pm25": {
+     "mean": 7.081763,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "51-069-0010",
+   "name": "Rest",
+   "lat": 39.28102,
+   "lon": -78.08157,
+   "readings": {
+    "pm25": {
+     "mean": 7.347619,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "51-107-1005",
+   "name": "Broad Run High School, Ashburn",
+   "lat": 39.02473,
+   "lon": -77.48925,
+   "readings": {
+    "no2": {
+     "mean": 5.064059,
+     "complete": true
+    },
+    "pm25": {
+     "mean": 6.76858,
+     "complete": false
+    }
+   }
+  },
+  {
+   "id": "51-153-0009",
+   "name": "James S. Long Park",
+   "lat": 38.85287,
+   "lon": -77.63462,
+   "readings": {
+    "no2": {
+     "mean": 3.246111,
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "54-003-0003",
+   "name": "Martinsburg Ball Field",
+   "lat": 39.448105,
+   "lon": -77.963845,
+   "readings": {
+    "pm25": {
+     "mean": 7.292241,
+     "complete": true
+    }
+   }
+  }
+ ]
+}

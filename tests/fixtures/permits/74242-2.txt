@@ -1,0 +1,167 @@
+ air quality may require a permit. Failure to obtain such a permit prior to
+construction may result in enforcement action. In addition, this facility may be subject to
+additional applicable requirements not listed in this permit.
+Words or terms used in this permit shall have meanings as provided in 9VAC5-10-10 of the State
+Air Pollution Control Board Regulations for the Control and Abatement of Air Pollution. The
+regulatory reference or authority for each condition is listed in parentheses () after each
+condition.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the DEQ or the Board for
+information to include, as appropriate: process and production data; changes in control
+equipment; and operating schedules. Such requests for information from the DEQ will either be
+in writing or by personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the
+Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of
+Virginia, and 9VAC5-170-60 of the State Air Pollution Control Board Regulations. Information
+provided to federal officials is subject to appropriate federal law and regulations governing
+confidentiality of such information.
+Vantage Data Centers
+Registration Number: 74242
+September 15, 2023
+Page 3
+Equipment List – Equipment at this facility covered by this permit consists of:
+Equipment to be Constructed:
+Reference No. Equipment
+Description
+Rated
+Capacity
+Add-on
+Control
+Technology
+Delegated
+Federal
+Requirements
+Original
+Permit
+Date
+EG-10 through
+EG-49
+Forty (40) –
+Emergency Diesel
+Engine Generator
+Sets Caterpillar
+Model 3516E
+2,750
+ekW
+4,043
+BHP
+None None September
+15, 2023
+EP-BS1 and EP-
+BS2
+Two (2) – Black
+Start Diesel
+Engine Generator
+Sets Caterpillar
+Model 3516E
+2,750
+ekW
+4,043
+BHP
+None None September
+15, 2023
+TG-01 through
+TG-08
+Eight (8) -Solar
+SMT-130 simple
+cycle combustion
+natural gas fired
+turbines equipped
+with SoLoNOX
+burners
+16.5
+MWe
+161
+MMBTU
+/hr
+Selective
+Catalytic
+Reduction
+(SCR) and
+Oxidation
+Catalyst*
+NSPS KKKK September
+15, 2023
+* Braden 25298 SCR with DNX® GTC multi-pollutant catalyst for SCR and CO/VOC
+oxidation.
+Previously Permitted Equipment:
+Reference No. Equipment Description Rated
+Capacity
+Delegated
+Federal
+Requirements
+Original
+Permit Date
+EG-01 through
+EG-09
+Nine (9) – Emergency
+Diesel Engine Generator
+Sets Caterpillar model
+3516E
+2,750 ekW
+4,043 BHP None April 7, 2023
+Specifications included in the above table are for informational purposes only and do not form
+enforceable terms or conditions of the permit.
+PROCESS REQUIREMENTS
+1. Emission Controls – Engine Gen-Sets – Emissions from the emergency diesel engine gen-
+sets (Ref. Nos. EG-01 through EG-49) and the black start diesel engine gen-sets (Ref. Nos.
+EP-BS1 and EP-BS2) shall be controlled by the following:
+Vantage Data Centers
+Registration Number: 74242
+September 15, 2023
+Page 4
+a. Nitrogen oxides (NOX) emissions from the emergency diesel engine gen-sets (Ref.
+Nos. EG-01 through EG-49) and the black start diesel engine gen-sets (Ref. Nos. EP-
+BS1 and EP-BS2) shall be controlled by engine design.
+b. Particulate matter (PM) emissions, particulate matter (PM10) emissions, particulate
+matter (PM2.5) emissions, carbon monoxide (CO) emissions, volatile organic
+compound (VOC) emissions, nitrogen oxide (NOX) emissions, sulfur dioxide (SO2)
+emissions, and visible emissions from the emergency diesel engine gen-sets (Ref. Nos.
+EG-01 through EG-49) and black start diesel engine gen-sets (Ref. Nos. EP-BS1 and
+EP-BS2) shall be controlled by the use of good operating practices and performing
+appropriate maintenance in accordance with the manufacturer recommendations. In
+addition, the permittee may only change those settings that are permitted by the
+manufacturer and do not increase air emissions.
+(9VAC5-80-1180 and 9VAC5-50-260)
+2. Emission Controls – Turbines – Emissions from the simple cycle combustion natural gas
+fired turbines (Ref. Nos. TG-01 through TG-08) shall be controlled by the following:
+a. Nitrogen oxide (NOx) emissions from the eight (8) simple cycle combustion natural
+gas fired turbines (Ref. Nos. TG-01 through TG-08) shall be controlled by SoLoNOX
+burners and closed loop Selective Catalytic Reduction (SCR) within the multi-
+pollutant catalyst bed. Each SCR system shall be equipped with four (4) temperature
+probes to continuously monitor the multi-pollutant catalyst bed inlet temperature while
+the turbines are operational. Turbine exhaust gas mixed with ambient tempering air
+shall be treated with an ammonia solution when the turbines are operating at or above
+fifty percent (50%) load and the multi-pollutant catalyst bed inlet temperature of
+450°F is achieved, except for periods of start-up, shutdown, or malfunction.
+In the event that the average catalyst inlet temperature measurement from the four (4)
+probes exceeds 875°F, ammonia solution injection shall be discontinued and any
+operations above that level will be considered a malfunction. The SCR system shall be
+provided with adequate access for inspection and shall be in operation when the
+turbines are operating as stated above.
+b. Carbon monoxide (CO) and Volatile Organic Compounds (VOC) emissions from the
+eight (8) simple cycle combustion natural gas fired turbines (Ref. Nos. TG-01 through
+TG-08) shall be controlled by catalytic oxidation within the multi-pollutant catalyst
+bed. Each catalytic oxidation system shall be equipped with four (4) temperature
+probes, common to the SCR system, to continuously monitor and record the catalyst
+bed inlet temperature while the turbines are operational. Turbine exhaust gas mixed
+with ambient tempering air shall be treated when the turbines are operating at or above
+fifty percent (50%) load and the catalyst bed inlet temperature of 450°F is achieved,
+except for periods of start-up, shutdown, or malfunction.
+Vantage Data Centers
+Registration Number: 74242
+September 15, 2023
+Page 5
+The multi-pollutant catalyst shall be provided with adequate access for inspection and
+shall be in operation when the turbines are operating as stated above.
+c. Particulate matter (PM) emissions, particulate matter (PM10) emissions, particulate
+matter (PM2.5) emissions, carbon monoxide (CO) emissions, volatile organic
+compound (VOC) emissions, nitrogen oxide (NOX) emissions, sulfur dioxide (SO2)
+emissions and visible emissions from the simple cycle combustion natural gas fired
+turbines (Ref. Nos. TG-01 through TG-08) shall be controlled by the use of good
+operating practices and performing appropriate maintenance in accordance with the
+manufacturer recommendations. In addition, the permittee may only change those
+settings that are permitted by the manufacturer and do not increase air emissions.
+(9VAC5-80-1180 and 9VAC5-50-260)
+3. Monitoring De

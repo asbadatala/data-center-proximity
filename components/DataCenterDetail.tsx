@@ -1,5 +1,6 @@
 import type { DataCenter } from "@/lib/domain";
 import { formatMiles, placeName } from "@/lib/format";
+import EnvironmentalContext from "./EnvironmentalContext";
 import StatusBadge from "./StatusBadge";
 
 type Props = { dc: DataCenter; milesFromHome: number | null; onBack: () => void };
@@ -72,6 +73,7 @@ export default function DataCenterDetail({ dc, milesFromHome, onBack }: Props) {
           </span>
         </dd>
       </dl>
+      <EnvironmentalContext dc={dc} />
     </article>
   );
 }

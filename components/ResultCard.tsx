@@ -2,6 +2,7 @@ import { JURISDICTIONS, type DataCenter } from "@/lib/domain";
 import { formatAddress, formatMiles, withinSummary } from "@/lib/format";
 import type { GeocodeResult } from "@/lib/geocode";
 import { LOCATION_LABEL } from "@/lib/locate";
+import NearestMonitor from "./NearestMonitor";
 import StatusBadge from "./StatusBadge";
 
 type Props = {
@@ -83,6 +84,7 @@ export default function ResultCard({ result, ranked, onSelect }: Props) {
           This site&apos;s location is approximate, so the distance may be off by miles.
         </p>
       )}
+      <NearestMonitor lat={result.lat} lon={result.lon} />
     </section>
   );
 }

@@ -1,0 +1,140 @@
+VAC5-80-1180 for
+Article 6, 9VAC5-80-1985 for Article 8, and 9VAC5-80-2050 for Article 9. The most recent
+effective date for a term or condition is listed in brackets [ ]. When identical conditions for one
+or more emission units are combined, the effective date listed in this permit does not alter the
+prior effective date(s) for any such conditions as issued in a previous permit action. In
+accordance with 9VAC5-80-1120F, any condition not marked as state-only enforceable (SOE) is
+state and federally enforceable.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the DEQ or the Board for
+information to include, as appropriate: process and production data; changes in control
+equipment; and operating schedules. Such requests for information from the DEQ will either be
+in writing or by personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the
+Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of
+Virginia, and 9VAC5-170-60 of the State Air Pollution Control Board Regulations. Information
+provided to federal officials is subject to appropriate federal law and regulations governing
+confidentiality of such information.
+Amazon Data Services, Inc.
+Registration Number: 74301
+March 12, 2025
+Page 3
+Equipment List – Equipment at this facility consists of the following:
+Equipment to be Constructed:
+Ref. No(s). Equipment
+Description
+Rated
+Capacity Add-on Controls
+Delegated
+Federal
+Requirements
+Original
+Permit
+Date
+1 through
+166
+(166) Caterpillar
+3516E non-
+emergency diesel-
+fired engine gen-sets
+2,750 ekW
+4,036 bhp
+(each)
+Selective Catalytic
+Reduction and
+Catalyzed Diesel
+Particulate Filter*
+None March 12,
+2025
+167 through
+171
+Five (5) Caterpillar
+C32 emergency
+diesel-fired engine
+gen-sets
+1,000 ekW
+1,483 bhp None None March 12,
+2025
+T1 and T2
+Two (2) Caterpillar
+3516C emergency
+diesel-fired engine
+gen-sets
+2,000 ekW
+2,937 bhp None None March 12,
+2025
+* Caterpillar (5X4X3 SCR + DPF System, #547-2580); Safety Power (9550-H3C29), or
+Miratech (#SP-KIT-M3-SW550-TLI-23120476)
+Specifications included in the above table are for informational purposes only and do not form
+enforceable terms or conditions of the permit.
+PROCESS REQUIREMENTS
+1. Emission Controls – Emissions from the emergency diesel engine gen-sets (Ref. Nos. 167
+through 171, T1, and T2) shall be controlled by the following:
+a. Nitrogen oxides (NOX) emissions from each emergency diesel engine gen-sets shall be
+controlled by engine design.
+b. Carbon monoxide (CO), particulate matter (PM10/PM2.5), volatile organic compounds
+(VOCs), and visible emissions from the emergency diesel engine gen-sets shall be
+controlled by the use of good operating practices and performing maintenance in
+accordance with the manufacturer recommendations. In addition, the permittee may
+only change those settings that are permitted by the manufacturer and do not degrade
+the air emissions from the engines.
+(9VAC5-80-1180 and 9VAC5-50-260) [3/12/2025]
+Amazon Data Services, Inc.
+Registration Number: 74301
+March 12, 2025
+Page 4
+2. Emission Controls (SCR) – Nitrogen oxide (NOX) emissions from the non-emergency
+diesel engine gen-sets (Ref. Nos. 1 through 166) shall be controlled by closed loop
+Selective Catalytic Reduction (SCR). Each SCR system shall be equipped with a
+temperature probe to continuously monitor the exhaust temperature at the outlet of the
+entire SCR+cDPF emissions control system while the engine gen-set is operational. Engine
+exhaust gas shall be treated with urea when the catalyst bed exhaust temperature of 572°F is
+achieved, except for periods of start-up, shutdown, or malfunction.
+The permittee shall operate the engine gen-set and SCR such that the exhaust temperature at
+the outlet of the entire SCR+cDPF emissions control system does not exceed 1,022°F. The
+SCR shall be provided with adequate access for inspection and shall be in operation when
+the engine gen-sets are operating as stated above.
+(9VAC5-80-1180 and 9VAC5-50-260) [3/12/2025]
+3. Emission Controls (cDPF) – Particulate matter (PM10 and PM2.5), carbon monoxide (CO),
+and volatile organic compounds (VOC) emissions from the non-emergency diesel engine
+gen-sets (Ref. Nos. 1 through 166) shall be controlled by catalyzed Diesel Particulate Filter
+(cDPF). The cDPF shall be provided with adequate access for inspection and shall be in
+operation when the non-emergency diesel engine gen-sets are operating.
+(9VAC5-80-1180 and 9VAC5-50-260) [3/12/2025]
+4. Monitoring Devices (SCR and cDPF) – Each non-emergency diesel engine gen-set (Ref.
+Nos. 1 through 166) shall be equipped with devices to continuously measure and record the
+following, as applicable:
+a. The SCR exhaust temperature at the outlet of the entire SCR+cDPF emissions control
+system. The information shall be recorded at a minimum frequency of once every
+fifteen minutes and correlated to run date and engine operating hours.
+b. The NOX concentration measured after the SCR catalyst, expressed in ppm. The
+information shall be recorded at a minimum frequency of once every fifteen minutes
+and correlated to run date and engine operating hours.
+c. The differential pressure drop across the entire SCR+cDPF emissions control system
+to demonstrate proper function. The backpressure monitor shall notify the permittee
+when the high backpressure limit of the engine is approached. The differential
+pressure drop shall be recorded by the permittee with a frequency as recommended by
+the process/control equipment manufacturer.
+d. The exhaust temperature at the inlet of the entire SCR+cDPF emissions control
+system. The information shall be recorded at a minimum frequency of once ever
+fifteen minutes and correlated to run date and engine operating hours.
+Amazon Data Services, Inc.
+Registration Number: 74301
+March 12, 2025
+Page 5
+Each monitoring device shall be installed, maintained, calibrated and operated in
+accordance with approved procedures which shall include, at a minimum, the
+manufacturer’s written requirements or recommendations. Each monitoring device shall be
+provided with adequate access for inspection and shall be in operation when the SCR and
+cDPF are operating.
+(9VAC5-80-1180 D) [3/12/2025]
+5. Monitoring –
+a. Fuel Flow: Each diesel engine gen-set (Ref. Nos. 1 through 171, T1, and T2) shall be
+equipped with a device to continuously measure and record individual fuel
+consumption (in gallons) for each diesel engine gen-set.
+b. Engine Operating Hours: Each diesel engine gen-set (Ref. Nos. 1 through 171, T1, and
+T2) shall be equipped with a non-resettable hour meter which measures the duration of
+time that each engine is operated.
+Each monitoring device (as required in a. and b. above) shall be observed by the permittee
+with a frequency of not less than once e

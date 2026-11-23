@@ -40,3 +40,24 @@ export function nearestMiles(lat: number, lon: number, sites: readonly Located[]
   }
   return best;
 }
+
+/**
+ * Shortest distance in miles from a point to lines of [lon, lat] coordinates, projecting onto
+ * each segment in a local flat plane (accurate over the few miles that matter here).
+ */
+export function milesToLines(lat: number, lon: number, lines: readonly (readonly number[])[][]): number {
+  const k = Math.cos(toRad(lat));
+  let best = Infinity;
+  for (const line of lines) {
+    for (let i = 0; i < line.length; i++) {
+      const [ax, ay] = line[i];
+      const [bx, by] = line[Math.min(i + 1, line.length - 1)];
+      const dx = (bx - ax) * k;
+      const dy = by - ay;
+      const len = dx * dx + dy * dy;
+      const t = len === 0 ? 0 : Math.max(0, Math.min(1, (((lon - ax) * k) * dx + (lat - ay) * dy) / len));
+      best = Math.min(best, haversineMiles(lat, lon, ay + t * dy, ax + (t * dx) / k));
+    }
+  }
+  return best;
+}

@@ -37,3 +37,13 @@ export function placeName(d: { city: string; county: string; state: string }): s
   const county = d.county && !/county|city|columbia/i.test(d.county) ? `${d.county} County` : d.county;
   return [d.city, county, d.state].filter(Boolean).join(", ");
 }
+
+/** "2023-01-06" → "Jan 6, 2023". */
+export function formatDate(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}

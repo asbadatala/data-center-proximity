@@ -1,0 +1,170 @@
+r Article 8, and 9VAC5-80-2050 for Article 9. The most recent effective date for a
+term or condition is listed in brackets [ ]. When identical conditions for one or more emission
+units are combined, the effective date listed in this permit does not alter the prior effective
+date(s) for any such conditions as issued in a previous permit action. In accordance with
+9VAC5-80-1120F, any condition not marked as state-only enforceable (SOE) is state and
+federally enforceable.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the Department of
+Environmental Quality (DEQ) or the Board for information to include, as appropriate: process
+and production data; changes in control equipment; and operating schedules. Such requests for
+information from the DEQ will either be in writing or by personal contact.
+QTS Investment Properties, LLC
+Registration Number: 74161
+March 26, 2026
+Page 3
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the
+Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of
+Virginia, and 9VAC5-170-60 of the State Air Pollution Control Board’s Regulations.
+Information provided to federal officials is subject to appropriate federal law and regulations
+governing confidentiality of such information.
+Equipment List – Equipment at this facility subject to the permit requirements of 9VAC5-80-
+1100 et seq. consists of:
+Equipment to be Constructed:
+Ref.
+No(s). Equipment Description
+Standby
+Rated Capacity
+(each unit)
+Delegated
+Federal
+Requirements
+Original
+Permit Date
+Gen138 &
+Gen159
+Two (2) Caterpillar C32
+emergency diesel engine gen-
+sets
+1,829 bhp
+1,250 ekW None March 26,
+2026
+Equipment Previously Permitted:
+Ref.
+No(s). Equipment Description
+Standby
+Rated Capacity
+(each unit)
+Delegated
+Federal
+Requirements
+Original
+Permit Date
+Gen01 –
+Gen20
+Twenty (20) MTU
+16V4000G83L emergency
+diesel engine gen-sets
+3,350 bhp
+2,250 ekW None December 7,
+2018
+Gen21 –
+Gen52
+Thirty-two (32) MTU
+20V4000G64S emergency
+diesel engine gen-sets
+3,672 bhp
+2,500 ekW None April 26,
+2021
+Gen53
+One (1) MTU 12V4000G24S
+emergency diesel engine gen-
+set (Gen-set Model 12V4000
+DS1750, Data Center
+Continuous Power)
+2,328 bhp
+1,600 ekW
+(de-rated from
+2,561 bhp
+1,750 ekW)
+None April 26,
+2021*
+Gen54
+One (1) Caterpillar C32
+emergency diesel engine gen-
+set
+1,829 bhp
+1,250 ekW None October 1,
+2024
+Gen55 –
+Gen137 &
+Gen139 –
+Gen158
+(103) MTU Model
+16V4000G84S and/or
+Caterpillar 3516C emergency
+diesel engine gen-sets
+3,353 bhp
+2,250 ekW
+3,633 bhp
+2,500 ekW
+None November 14,
+2022
+* See 2026 EA for history of this unit’s ekW rating.
+Specifications included in the above tables are for informational purposes only and do not form
+enforceable terms or conditions of the permit.
+QTS Investment Properties, LLC
+Registration Number: 74161
+March 26, 2026
+Page 4
+PROCESS REQUIREMENTS
+1. Emission Controls – Emissions from the emergency diesel engine gen-sets (Ref. Nos.
+Gen01 – Gen159) shall be controlled by the following:
+a. Nitrogen oxides (NOX) emissions from the emergency diesel engine gen-sets (Ref.
+Nos. Gen01 – Gen52) shall be controlled by electronic fuel injection and after cooled
+engines. The permittee shall maintain documentation that demonstrates the control
+devices have been installed on each emergency diesel engine gen-set.
+b. Nitrogen oxides (NOX) emissions from each emergency diesel engine gen-set (Ref.
+Nos. Gen53 – Gen159) shall be controlled by engine design.
+c. Carbon monoxide (CO) emissions, particulate matter (PM10 and PM2.5) emissions,
+volatile organic compounds (VOC) emissions, and visible emissions from the
+emergency diesel engine gen-sets (Ref. Nos. Gen01 – Gen159) shall be controlled by
+the use of good operating practices and performing appropriate maintenance in
+accordance with the manufacturer recommendations. In addition, the permittee may
+only change those settings that are permitted by the manufacturer and does not
+degrade the air emissions from the emergency diesel engine gen-sets.
+(9VAC5-80-1180 and 9VAC5-50-260) [3/26/2026]
+2. Engine Electrical Power Output – The engine gen-set (Ref. No. Gen53) shall be equipped
+with a controller to limit its electrical power output to no more than 1,600 ekW. The
+controller shall be programmed to initiate a shutdown timer of no more than 60 seconds, if
+the engine gen-set exceeds its capacity limit. The engine gen-set shall also be equipped
+with a device to monitor and record its kilowatt output while the unit is operational.
+(9VAC5-80-1180 and 9VAC5-50-260) [3/26/2026]
+3. Monitoring Devices –
+a. Fuel Flow: Each engine gen-set (Ref. Nos. Gen 01 – Gen159) shall be equipped with
+a device to continuously measure and record individual fuel consumption (in gallons)
+for each engine gen-set during operation.
+b. Engine Operating Hours: Each engine gen-set (Ref. Nos. Gen01 – Gen159) shall be
+equipped with a non-resettable hour meter which measures the duration of time that
+each engine is operated.
+Each monitoring device (as required in a. and b. above) shall be observed by the permittee
+with a frequency of not less than once each day the engine gen-set is operated. The
+permittee shall keep a log of these observations.
+QTS Investment Properties, LLC
+Registration Number: 74161
+March 26, 2026
+Page 5
+Each monitoring device shall be installed, maintained, calibrated (as appropriate), and
+operated in accordance with approved procedures which shall include, as a minimum, the
+manufacturer’s written requirements or recommendations. The details of the monitoring
+device calibrations are to be arranged with the Air Compliance Manager of DEQ Northern
+Regional Office (NRO).
+Each monitoring device shall be provided with adequate access for inspection and shall be
+in operation when the engines are operating.
+(9VAC5-80-1180 D and 9VAC5-50-20 C) [3/26/2026]
+OPERATING LIMITATIONS
+4. Operation of the Engine-Generation Sets – The permittee shall operate and maintain each
+emergency diesel engine gen-set (Ref. Nos. Gen01 – Gen159) and control devices
+according to the manufacturer’s written instructions or procedures developed by the
+permittee that are approved by the engine manufacturer. In addition, the permittee may
+only change those settings that are permitted by the manufacturer and do not increase air
+emissions.
+(9VAC5-80-1180) [3/26/2026]
+5. Operating Limitations (Ozone Season) – No emergency diesel engine gen-set (Ref. Nos.
+Gen01 – Gen159) shall be operated for scheduled maintenance and readiness testing
+(Scheduled MCRT), stack testing, or operational training (that involves fuel combustion)
+between the hours of 7 AM to 5 PM any day during May 1 through September 30. The
+permittee may petition the DEQ NRO Air Compliance Manager for exceptions to this
+requirement, with approvals made on a case-by-case basis.
+(9VAC5

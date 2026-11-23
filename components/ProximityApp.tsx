@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DATA_CENTER_STATUSES,
   DISTANCE_BAND_COUNT,
@@ -27,6 +27,7 @@ import ResultCard from "./ResultCard";
 import SearchForm from "./SearchForm";
 import Sheet from "./Sheet";
 import SiteList from "./SiteList";
+import StreamsToggle from "./StreamsToggle";
 
 const MapView = dynamic(() => import("./MapView"), {
   ssr: false,
@@ -50,6 +51,8 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
   const [parcelError, setParcelError] = useState<string | null>(null);
   const [housing, setHousing] = useState<HousingType>("owner");
   const [bands, setBands] = useState<Set<number>>(() => new Set(ALL_BANDS));
+  const [showStreams, setShowStreams] = useState(false);
+  const [streamsError, setStreamsError] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const visible = useMemo(
@@ -145,6 +148,11 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
     }
   }
 
+  const onStreamsError = useCallback(() => {
+    setShowStreams(false);
+    setStreamsError(true);
+  }, []);
+
   return (
     <div className="relative h-dvh w-full overflow-hidden md:flex">
       <Sheet
@@ -208,6 +216,16 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
                   </p>
                 )}
               </div>
+              <StreamsToggle
+                on={showStreams}
+                error={streamsError}
+                onChange={(on) => {
+                  setShowStreams(on);
+                  setStreamsError(false);
+                  // Show the map behind a full-height sheet.
+                  if (on) setSnap((s) => (s === "full" ? "half" : s));
+                }}
+              />
               <SiteList rows={listRows} selectedId={selectedId} onSelect={(id) => select(id, true)} />
             </>
           )}
@@ -232,6 +250,8 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
           nearestSite={ranked[0]?.site ?? null}
           parcels={bandedParcels}
           visibleBands={visibleBands}
+          showStreams={showStreams}
+          onStreamsError={onStreamsError}
         />
         {!parcelError && (
           <DistanceLegend bands={bands} counts={bandCounts} noun={housingOption.noun} onToggle={toggleBand} />
