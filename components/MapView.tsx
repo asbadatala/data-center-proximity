@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, LngLat, Map as MapLibreMap } from "maplibre-gl";
 import { DISTANCE_BAND_COLORS, STATUS_COLORS, isDisputed, type DataCenter } from "@/lib/domain";
 import type { BandedParcel } from "@/lib/parcel-bands";
 
@@ -17,6 +17,7 @@ const FOCUS_SETTLE_MS = 1500;
 
 export type MapFocus = { lat: number; lon: number; zoom: number; key: number };
 type LatLon = { lat: number; lon: number };
+type Camera = { center: LngLat; zoom: number; bearing: number; pitch: number };
 
 type Props = {
   dataCenters: DataCenter[];
@@ -90,6 +91,7 @@ export default function MapView({
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const cameraRef = useRef<Camera | null>(null);
   const onSelectRef = useRef(onSelect);
   const [ready, setReady] = useState(false);
 
@@ -106,7 +108,7 @@ export default function MapView({
       map = new Map({
         container: container.current,
         style: STYLE_URL,
-        bounds: COVERAGE_BOUNDS,
+        ...(cameraRef.current ?? { bounds: COVERAGE_BOUNDS }),
         attributionControl: false,
       });
       mapRef.current = map;
@@ -181,9 +183,13 @@ export default function MapView({
       });
     });
     // Cache Components hides this route with <Activity> on navigation: the map is destroyed here but
-    // state survives, so `ready` must reset or the next map's load won't re-sync its sources.
+    // state survives, so `ready` must reset or the next map's load won't re-sync its sources, and the
+    // next map starts from this camera so it still matches the preserved search and selection.
     return () => {
       cancelled = true;
+      if (map) {
+        cameraRef.current = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
+      }
       map?.remove();
       mapRef.current = null;
       setReady(false);
