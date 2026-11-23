@@ -180,10 +180,13 @@ export default function MapView({
         setReady(true);
       });
     });
+    // Cache Components hides this route with <Activity> on navigation: the map is destroyed here but
+    // state survives, so `ready` must reset or the next map's load won't re-sync its sources.
     return () => {
       cancelled = true;
       map?.remove();
       mapRef.current = null;
+      setReady(false);
     };
   }, []);
 
