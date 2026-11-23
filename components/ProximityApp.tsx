@@ -18,7 +18,8 @@ import { locationResult } from "@/lib/locate";
 import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands";
 import DataCenterDetail from "./DataCenterDetail";
 import FiltersMenu from "./FiltersMenu";
-import HomesFilter from "./HomesFilter";
+import DistanceLegend from "./DistanceLegend";
+import HousingToggle, { HOUSING_OPTIONS } from "./HousingToggle";
 import type { MapFocus } from "./MapView";
 import ResultCard from "./ResultCard";
 import SearchForm from "./SearchForm";
@@ -86,6 +87,7 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
   );
   const bandCounts = useMemo(() => (parcelPoints ? countByBand(bandedParcels) : null), [parcelPoints, bandedParcels]);
   const visibleBands = useMemo(() => ALL_BANDS.filter((b) => bands.has(b)), [bands]);
+  const housingOption = HOUSING_OPTIONS.find((o) => o.value === housing)!;
   const selected = selectedId ? (dataCenters.find((d) => d.id === selectedId) ?? null) : null;
 
   useEffect(() => {
@@ -203,28 +205,33 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
                   {dataCenters.length} operating and planned data centers.
                 </p>
               )}
-              <HomesFilter
-                housing={housing}
-                onHousingChange={setHousing}
-                bands={bands}
-                bandCounts={bandCounts}
-                onToggleBand={toggleBand}
-                loadError={parcelError}
-              />
-              <div className="relative flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold">Data centers on the map</h2>
-                <FiltersMenu
-                  selected={statuses}
-                  counts={counts}
-                  disputedOnly={disputedOnly}
-                  disputedCount={disputedCount}
-                  onToggle={toggleStatus}
-                  onDisputedOnlyChange={setDisputedOnly}
-                  onReset={() => {
-                    setStatuses(new Set(DATA_CENTER_STATUSES));
-                    setDisputedOnly(false);
-                  }}
-                />
+              <div className="space-y-2">
+                <div className="relative flex flex-wrap items-stretch gap-2">
+                  <HousingToggle housing={housing} onChange={setHousing} />
+                  <FiltersMenu
+                    selected={statuses}
+                    counts={counts}
+                    disputedOnly={disputedOnly}
+                    disputedCount={disputedCount}
+                    onToggle={toggleStatus}
+                    onDisputedOnlyChange={setDisputedOnly}
+                    onReset={() => {
+                      setStatuses(new Set(DATA_CENTER_STATUSES));
+                      setDisputedOnly(false);
+                    }}
+                  />
+                </div>
+                {parcelError ? (
+                  <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+                    {parcelError}
+                  </p>
+                ) : (
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    {bandCounts === null
+                      ? "Loading homes…"
+                      : `The map shows a sample of ${bandCounts.reduce((a, b) => a + b, 0).toLocaleString()} ${housingOption.hint}, colored by distance to the nearest data center shown.`}
+                  </p>
+                )}
               </div>
               <SiteList rows={listRows} selectedId={selectedId} onSelect={(id) => select(id, true)} />
               <p className="text-xs text-neutral-600">
@@ -250,6 +257,9 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
           parcels={bandedParcels}
           visibleBands={visibleBands}
         />
+        {!parcelError && (
+          <DistanceLegend bands={bands} counts={bandCounts} noun={housingOption.noun} onToggle={toggleBand} />
+        )}
       </main>
     </div>
   );

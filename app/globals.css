@@ -9,8 +9,8 @@
   height: 44px;
 }
 
-.maplibregl-ctrl-top-left .maplibregl-ctrl-attrib {
-  max-width: calc(100vw - 80px);
+.maplibregl-ctrl-top-right .maplibregl-ctrl-attrib {
+  max-width: calc(100vw - 24px);
 }
 
 html,

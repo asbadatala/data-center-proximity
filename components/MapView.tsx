@@ -109,11 +109,14 @@ export default function MapView({
       if (cameraRef.current) map.jumpTo(cameraRef.current);
       mapRef.current = map;
       map.addControl(new NavigationControl({ showCompass: false }), "top-right");
-      // Top-left keeps the credit clear of the mobile bottom sheet.
-      map.addControl(new AttributionControl({ compact: true }), "top-left");
+      // On phones the bottom is under the sheet and the distance legend spans the top,
+      // so the credit sits under the zoom buttons and starts collapsed.
+      const narrow = !window.matchMedia("(min-width: 768px)").matches;
+      map.addControl(new AttributionControl({ compact: true }), narrow ? "top-right" : "bottom-right");
 
       map.on("load", () => {
         if (!map) return;
+        if (narrow) map.getContainer().querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
         map.addSource("parcels", { type: "geojson", data: parcelFeatures([]) });
         map.addLayer({
           id: "parcels",
