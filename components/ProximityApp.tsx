@@ -29,7 +29,7 @@ import SiteList from "./SiteList";
 
 const MapView = dynamic(() => import("./MapView"), {
   ssr: false,
-  loading: () => <div className="h-full w-full bg-neutral-100" />,
+  loading: () => <div className="h-full w-full bg-neutral-100 dark:bg-neutral-900" />,
 });
 
 const PARCELS_URL = "/data/parcels.json";

@@ -9,7 +9,11 @@ export default function StatusBadge({ dc }: { dc: Pick<DataCenter, "status" | "r
       </span>
       {dc.reception && (
         <span
-          className={`rounded px-1.5 py-0.5 text-xs ${isDisputed(dc.reception) ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-700"}`}
+          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+            isDisputed(dc.reception)
+              ? "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
+              : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+          }`}
         >
           {RECEPTION_LABELS[dc.reception]}
         </span>

@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ExpressionSpecification, GeoJSONSource, JumpToOptions, Map as MapLibreMap } from "maplibre-gl";
 import { COVERAGE_BOUNDS, DISTANCE_BAND_COLORS, STATUS_COLORS, isDisputed, type DataCenter } from "@/lib/domain";
 import type { BandedParcel } from "@/lib/parcel-bands";
 
-const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+const DARK_STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
+const DARK_QUERY = "(prefers-color-scheme: dark)";
 const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 // Half the width of the tap box around a touch, so markers get a 44px target.
 const TAP_SLOP_PX = 22;
@@ -73,6 +75,12 @@ function homeFeatures(home: LatLon | null, site: LatLon | null): GeoJSON.Feature
   return { type: "FeatureCollection", features };
 }
 
+function subscribeToColorScheme(onChange: () => void) {
+  const query = window.matchMedia(DARK_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 export default function MapView({
   dataCenters,
   selectedId,
@@ -89,6 +97,7 @@ export default function MapView({
   const cameraRef = useRef<JumpToOptions | null>(null);
   const onSelectRef = useRef(onSelect);
   const [ready, setReady] = useState(false);
+  const dark = useSyncExternalStore(subscribeToColorScheme, () => window.matchMedia(DARK_QUERY).matches, () => false);
 
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -102,7 +111,7 @@ export default function MapView({
       setWorkerUrl(WORKER_URL);
       map = new Map({
         container: container.current,
-        style: STYLE_URL,
+        style: dark ? DARK_STYLE_URL : LIGHT_STYLE_URL,
         bounds: COVERAGE_BOUNDS,
         attributionControl: false,
       });
@@ -136,7 +145,14 @@ export default function MapView({
           paint: {
             "circle-color": ["get", "color"],
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 6, 14, 11],
-            "circle-stroke-color": ["case", ["get", "selected"], "#2563eb", ["get", "disputed"], "#111827", "#ffffff"],
+            "circle-stroke-color": [
+              "case",
+              ["get", "selected"],
+              dark ? "#60a5fa" : "#2563eb",
+              ["get", "disputed"],
+              dark ? "#f5f5f5" : "#111827",
+              dark ? "#0a0a0a" : "#ffffff",
+            ],
             "circle-stroke-width": ["case", ["get", "selected"], 4, ["get", "disputed"], 3, 1.5],
           },
         });
@@ -147,7 +163,7 @@ export default function MapView({
             type: "line",
             source: "home",
             filter: ["==", ["geometry-type"], "LineString"],
-            paint: { "line-color": "#1d4ed8", "line-width": 2, "line-dasharray": [2, 2] },
+            paint: { "line-color": dark ? "#60a5fa" : "#1d4ed8", "line-width": 2, "line-dasharray": [2, 2] },
           },
           "data-centers",
         );
@@ -156,7 +172,12 @@ export default function MapView({
           type: "circle",
           source: "home",
           filter: ["==", ["geometry-type"], "Point"],
-          paint: { "circle-color": "#1d4ed8", "circle-radius": 8, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 },
+          paint: {
+            "circle-color": dark ? "#3b82f6" : "#1d4ed8",
+            "circle-radius": 8,
+            "circle-stroke-color": "#ffffff",
+            "circle-stroke-width": 3,
+          },
         });
         map.on("click", (e) => {
           const { x, y } = e.point;
@@ -184,6 +205,7 @@ export default function MapView({
     // Cache Components hides this route with <Activity> on navigation: the map is destroyed here but
     // state survives, so `ready` must reset or the next map's load won't re-sync its sources, and the
     // next map starts from this camera so it still matches the preserved search and selection.
+    // A color scheme change rebuilds the map the same way.
     return () => {
       cancelled = true;
       if (map) {
@@ -199,7 +221,7 @@ export default function MapView({
       mapRef.current = null;
       setReady(false);
     };
-  }, []);
+  }, [dark]);
 
   useEffect(() => {
     if (!ready) return;

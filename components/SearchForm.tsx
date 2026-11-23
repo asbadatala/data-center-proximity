@@ -43,7 +43,7 @@ export default function SearchForm({ onResult, onLocate }: Props) {
   }
 
   return (
-    <form role="search" onSubmit={submit} className="flex gap-2">
+    <form role="search" onSubmit={submit} className="flex flex-wrap gap-2">
       <label htmlFor="address" className="sr-only">
         Northern Virginia address
       </label>
@@ -56,12 +56,12 @@ export default function SearchForm({ onResult, onLocate }: Props) {
         placeholder="Street address, city or ZIP"
         value={address}
         onChange={(e) => setAddress(e.target.value)}
-        className="min-h-11 min-w-0 flex-1 rounded-xl border border-neutral-300 bg-white px-3 text-base outline-none placeholder:text-neutral-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/30 dark:border-neutral-700 dark:bg-neutral-900"
+        className="min-h-11 min-w-0 flex-1 rounded-xl md:basis-full border border-neutral-300 bg-white px-3 text-base outline-none placeholder:text-neutral-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/30 dark:border-neutral-700 dark:bg-neutral-900"
       />
       <button
         type="submit"
         disabled={loading}
-        className="min-h-11 shrink-0 rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+        className="min-h-11 shrink-0 rounded-xl bg-blue-700 md:flex-1 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
       >
         {loading ? "Searching…" : "Search"}
       </button>
@@ -70,7 +70,7 @@ export default function SearchForm({ onResult, onLocate }: Props) {
         onClick={locate}
         disabled={locating}
         aria-label={locating ? "Finding your location" : "Use my location"}
-        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-2.5 text-sm font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-60 sm:px-3 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
+        className="inline-flex min-h-11 min-w-11 shrink-0 items-center md:flex-1 justify-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-2.5 text-sm font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-60 sm:px-3 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
       >
         <svg
           aria-hidden

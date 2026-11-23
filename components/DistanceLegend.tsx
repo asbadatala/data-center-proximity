@@ -16,17 +16,16 @@ type Props = {
 /** Floating distance legend; each band is a toggle button, and its count shows on hover, focus or tap. */
 export default function DistanceLegend({ bands, counts, noun, onToggle }: Props) {
   const [hint, setHint] = useState<number | null>(null);
-  const title = `${noun[0].toUpperCase()}${noun.slice(1)} by distance to the nearest data center (miles)`;
   const caption =
     hint === null
-      ? title
+      ? "Miles to nearest data center · tap to filter"
       : `${DISTANCE_BAND_LABELS[hint]}: ${counts ? counts[hint].toLocaleString() : "…"} ${noun}${bands.has(hint) ? "" : " (hidden)"}`;
   const last = DISTANCE_BAND_LABELS.length - 1;
   return (
     <div
       data-map-overlay
       role="group"
-      aria-label={`${title}. Each band can be shown or hidden.`}
+      aria-label={`${noun[0].toUpperCase()}${noun.slice(1)} by distance to the nearest data center. Each band can be shown or hidden.`}
       className="absolute top-3 right-[68px] left-3 z-10 rounded-2xl bg-white/95 px-2 pt-1.5 shadow-lg ring-1 ring-black/5 backdrop-blur md:top-auto md:right-auto md:bottom-6 md:left-4 md:w-96 dark:bg-neutral-900/90 dark:ring-white/10"
     >
       <p aria-hidden className="truncate px-1 text-xs font-medium text-neutral-700 dark:text-neutral-200">
