@@ -25,13 +25,13 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-const linkClass = "break-words text-blue-700 underline underline-offset-2";
+const linkClass = "break-words text-blue-700 underline underline-offset-2 dark:text-blue-300";
 
 export default function MethodologyPage() {
   const dc = manifest.dataCenters;
   return (
-    <main className="mx-auto max-w-2xl space-y-8 px-4 py-6 text-[15px] leading-relaxed text-neutral-800 md:py-10">
-      <Link href="/" className="inline-flex min-h-11 items-center text-sm text-blue-700">
+    <main className="mx-auto max-w-2xl space-y-8 px-4 py-6 text-[15px] leading-relaxed text-neutral-800 md:py-10 dark:text-neutral-200">
+      <Link href="/" className="inline-flex min-h-11 items-center text-sm text-blue-700 dark:text-blue-300">
         ← Back to the map
       </Link>
       <header className="space-y-2">
@@ -39,7 +39,7 @@ export default function MethodologyPage() {
         <p>How the distances on this site are measured, where each dataset comes from, and what the numbers can&apos;t tell you.</p>
       </header>
 
-      <div role="note" className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+      <div role="note" className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
         <p className="font-semibold">Read this before relying on a number</p>
         <p>
           This is a screening tool, not a survey. Distances are straight lines to a single point for each data center,
@@ -55,7 +55,14 @@ export default function MethodologyPage() {
           When you search an address, the U.S. Census Bureau geocoder turns it into a latitude and longitude and tells
           us which county or city it&apos;s in. We then compute the great-circle (haversine) distance, using an Earth
           radius of 3,958.8 miles, from that point to every data center that matches your status filters, and list
-          the closest five.
+          them from closest to farthest.
+        </p>
+        <p>
+          &ldquo;Use my location&rdquo; asks your browser for your device&apos;s position and measures from there the
+          same way. The position stays in your browser: it isn&apos;t sent to our server or the Census geocoder, and
+          it isn&apos;t stored. Because of that we can&apos;t look up your county, so we treat a location as covered
+          when it is within 2 miles of a sampled home. Near a county line that can count a spot just outside the
+          area as covered, or the reverse.
         </p>
         <p>
           On the map, each sampled home is colored by its straight-line distance to the nearest data center that
@@ -92,7 +99,7 @@ export default function MethodologyPage() {
           published. We don&apos;t add, remove or move any sites. If a record looks wrong, the detail view links to its
           registry page, which explains how to send a correction.
         </p>
-        <div className="space-y-2 rounded-xl bg-neutral-100 p-4 text-sm">
+        <div className="space-y-2 rounded-xl bg-neutral-100 p-4 text-sm dark:bg-neutral-900">
           <p className="font-semibold">Citation and license</p>
           <p>
             SueDataCenters.org, &ldquo;US Data Center Registry,&rdquo; version 1.35.1, November 5, 2026,{" "}
@@ -134,7 +141,7 @@ export default function MethodologyPage() {
           <table className="w-full min-w-[22rem] text-left text-sm">
             <caption className="sr-only">Parcel sample by jurisdiction</caption>
             <thead>
-              <tr className="border-b border-neutral-300">
+              <tr className="border-b border-neutral-300 dark:border-neutral-700">
                 <th className="py-2 pr-3 font-semibold">Jurisdiction</th>
                 <th className="py-2 pr-3 font-semibold">Buying</th>
                 <th className="py-2 font-semibold">Renting</th>
@@ -142,7 +149,7 @@ export default function MethodologyPage() {
             </thead>
             <tbody>
               {parcelSources.map((s) => (
-                <tr key={s.jurisdiction} className="border-b border-neutral-200 align-middle">
+                <tr key={s.jurisdiction} className="border-b border-neutral-200 align-middle dark:border-neutral-800">
                   <td className="pr-3">
                     <a href={s.url} className={`${linkClass} inline-flex min-h-11 items-center`}>
                       {jurisdictionName(s.jurisdiction)}
@@ -159,7 +166,7 @@ export default function MethodologyPage() {
             </tbody>
           </table>
         </div>
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">
           Each cell is the number of sampled parcels shown on the map, out of all parcels matching that housing
           type. Rental counts are parcels, and one apartment parcel can hold hundreds of units.
         </p>
@@ -242,7 +249,7 @@ export default function MethodologyPage() {
         </ul>
       </Section>
 
-      <Link href="/" className="inline-flex min-h-11 items-center text-sm text-blue-700">
+      <Link href="/" className="inline-flex min-h-11 items-center text-sm text-blue-700 dark:text-blue-300">
         ← Back to the map
       </Link>
     </main>

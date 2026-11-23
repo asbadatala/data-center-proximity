@@ -1,22 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ExpressionSpecification, GeoJSONSource, JumpToOptions, Map as MapLibreMap } from "maplibre-gl";
-import { DISTANCE_BAND_COLORS, STATUS_COLORS, isDisputed, type DataCenter } from "@/lib/domain";
+import { COVERAGE_BOUNDS, DISTANCE_BAND_COLORS, STATUS_COLORS, isDisputed, type DataCenter } from "@/lib/domain";
+import { boundsOf, fitPadding } from "@/lib/camera";
 import type { BandedParcel } from "@/lib/parcel-bands";
 
-const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+const DARK_STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
+const DARK_QUERY = "(prefers-color-scheme: dark)";
 const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
-const COVERAGE_BOUNDS: [[number, number], [number, number]] = [
-  [-77.96, 38.47],
-  [-77.04, 39.33],
-];
 // Half the width of the tap box around a touch, so markers get a 44px target.
 const TAP_SLOP_PX = 22;
 const FOCUS_SETTLE_MS = 1500;
 
-export type MapFocus = { lat: number; lon: number; zoom: number; key: number };
 type LatLon = { lat: number; lon: number };
+/** Points to frame together, zooming in no further than `maxZoom`. */
+export type MapFocus = { points: LatLon[]; maxZoom: number; key: number };
 
 type Props = {
   dataCenters: DataCenter[];
@@ -77,6 +77,12 @@ function homeFeatures(home: LatLon | null, site: LatLon | null): GeoJSON.Feature
   return { type: "FeatureCollection", features };
 }
 
+function subscribeToColorScheme(onChange: () => void) {
+  const query = window.matchMedia(DARK_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 export default function MapView({
   dataCenters,
   selectedId,
@@ -93,6 +99,7 @@ export default function MapView({
   const cameraRef = useRef<JumpToOptions | null>(null);
   const onSelectRef = useRef(onSelect);
   const [ready, setReady] = useState(false);
+  const dark = useSyncExternalStore(subscribeToColorScheme, () => window.matchMedia(DARK_QUERY).matches, () => false);
 
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -106,18 +113,23 @@ export default function MapView({
       setWorkerUrl(WORKER_URL);
       map = new Map({
         container: container.current,
-        style: STYLE_URL,
+        style: dark ? DARK_STYLE_URL : LIGHT_STYLE_URL,
         bounds: COVERAGE_BOUNDS,
         attributionControl: false,
       });
       if (cameraRef.current) map.jumpTo(cameraRef.current);
       mapRef.current = map;
+      // The e2e tests read the camera through this to check what a search frames.
+      Object.assign(container.current, { maplibreMap: map });
       map.addControl(new NavigationControl({ showCompass: false }), "top-right");
-      // Top-left keeps the credit clear of the mobile bottom sheet.
-      map.addControl(new AttributionControl({ compact: true }), "top-left");
+      // On phones the bottom is under the sheet and the distance legend spans the top,
+      // so the credit sits under the zoom buttons and starts collapsed.
+      const narrow = !window.matchMedia("(min-width: 768px)").matches;
+      map.addControl(new AttributionControl({ compact: true }), narrow ? "top-right" : "bottom-right");
 
       map.on("load", () => {
         if (!map) return;
+        if (narrow) map.getContainer().querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
         map.addSource("parcels", { type: "geojson", data: parcelFeatures([]) });
         map.addLayer({
           id: "parcels",
@@ -137,7 +149,14 @@ export default function MapView({
           paint: {
             "circle-color": ["get", "color"],
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 6, 14, 11],
-            "circle-stroke-color": ["case", ["get", "selected"], "#2563eb", ["get", "disputed"], "#111827", "#ffffff"],
+            "circle-stroke-color": [
+              "case",
+              ["get", "selected"],
+              dark ? "#60a5fa" : "#2563eb",
+              ["get", "disputed"],
+              dark ? "#f5f5f5" : "#111827",
+              dark ? "#0a0a0a" : "#ffffff",
+            ],
             "circle-stroke-width": ["case", ["get", "selected"], 4, ["get", "disputed"], 3, 1.5],
           },
         });
@@ -148,7 +167,7 @@ export default function MapView({
             type: "line",
             source: "home",
             filter: ["==", ["geometry-type"], "LineString"],
-            paint: { "line-color": "#1d4ed8", "line-width": 2, "line-dasharray": [2, 2] },
+            paint: { "line-color": dark ? "#60a5fa" : "#1d4ed8", "line-width": 2, "line-dasharray": [2, 2] },
           },
           "data-centers",
         );
@@ -157,7 +176,12 @@ export default function MapView({
           type: "circle",
           source: "home",
           filter: ["==", ["geometry-type"], "Point"],
-          paint: { "circle-color": "#1d4ed8", "circle-radius": 8, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 },
+          paint: {
+            "circle-color": dark ? "#3b82f6" : "#1d4ed8",
+            "circle-radius": 8,
+            "circle-stroke-color": "#ffffff",
+            "circle-stroke-width": 3,
+          },
         });
         map.on("click", (e) => {
           const { x, y } = e.point;
@@ -185,6 +209,7 @@ export default function MapView({
     // Cache Components hides this route with <Activity> on navigation: the map is destroyed here but
     // state survives, so `ready` must reset or the next map's load won't re-sync its sources, and the
     // next map starts from this camera so it still matches the preserved search and selection.
+    // A color scheme change rebuilds the map the same way.
     return () => {
       cancelled = true;
       if (map) {
@@ -200,7 +225,7 @@ export default function MapView({
       mapRef.current = null;
       setReady(false);
     };
-  }, []);
+  }, [dark]);
 
   useEffect(() => {
     if (!ready) return;
@@ -229,11 +254,13 @@ export default function MapView({
     // The sheet often expands right after a new focus; re-aim once its height settles,
     // but leave the map alone when the user resizes the sheet later.
     if (Date.now() - focus.key > FOCUS_SETTLE_MS) return;
-    mapRef.current?.flyTo({
-      center: [focus.lon, focus.lat],
-      zoom: focus.zoom,
-      padding: { top: 40, left: 40, right: 40, bottom: bottomInset + 40 },
-      duration: 800,
+    const map = mapRef.current;
+    if (!map) return;
+    const { clientWidth: width, clientHeight: height } = map.getContainer();
+    map.fitBounds(boundsOf(focus.points), {
+      padding: fitPadding({ desktop: window.matchMedia("(min-width: 768px)").matches, width, height, bottomInset }),
+      maxZoom: focus.maxZoom,
+      duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800,
     });
   }, [ready, focus, bottomInset]);
 

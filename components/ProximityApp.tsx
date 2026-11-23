@@ -13,29 +13,30 @@ import {
   type ParcelPoint,
 } from "@/lib/domain";
 import type { GeocodeResult } from "@/lib/geocode";
+import { FIT_MAX_ZOOM } from "@/lib/camera";
 import { haversineMiles, nearest } from "@/lib/geo";
+import { locationResult } from "@/lib/locate";
+import type { Snap } from "@/lib/sheet";
 import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands";
 import DataCenterDetail from "./DataCenterDetail";
-import HomesFilter from "./HomesFilter";
+import FiltersMenu from "./FiltersMenu";
+import DistanceLegend from "./DistanceLegend";
+import HousingToggle, { HOUSING_OPTIONS } from "./HousingToggle";
 import type { MapFocus } from "./MapView";
+import ResultCard from "./ResultCard";
 import SearchForm from "./SearchForm";
-import SearchResults from "./SearchResults";
+import Sheet from "./Sheet";
 import SiteList from "./SiteList";
-import StatusFilter from "./StatusFilter";
 
 const MapView = dynamic(() => import("./MapView"), {
   ssr: false,
-  loading: () => <div className="h-full w-full bg-neutral-100" />,
+  loading: () => <div className="h-full w-full bg-neutral-100 dark:bg-neutral-900" />,
 });
 
-const NEAREST_COUNT = 5;
 const PARCELS_URL = "/data/parcels.json";
 const ALL_BANDS = Array.from({ length: DISTANCE_BAND_COUNT }, (_, i) => i);
 
-// Zoom at which roughly `miles` fits in half the width of a phone screen.
-function zoomForMiles(miles: number): number {
-  return Math.min(14, Math.max(9, Math.log2(8000 / Math.max(miles, 0.1))));
-}
+const STATUS_ORDER = Object.fromEntries(DATA_CENTER_STATUSES.map((s, i) => [s, i])) as Record<DataCenterStatus, number>;
 
 export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[] }) {
   const [statuses, setStatuses] = useState<Set<DataCenterStatus>>(() => new Set(DATA_CENTER_STATUSES));
@@ -43,13 +44,12 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [geocode, setGeocode] = useState<GeocodeResult | null>(null);
   const [focus, setFocus] = useState<MapFocus | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [snap, setSnap] = useState<Snap>("half");
   const [bottomInset, setBottomInset] = useState(0);
   const [parcelPoints, setParcelPoints] = useState<ParcelPoint[] | null>(null);
   const [parcelError, setParcelError] = useState<string | null>(null);
   const [housing, setHousing] = useState<HousingType>("owner");
   const [bands, setBands] = useState<Set<number>>(() => new Set(ALL_BANDS));
-  const panelRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const visible = useMemo(
@@ -68,28 +68,24 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
     () => (geocode?.status === "ok" && geocode.inCoverage ? { lat: geocode.lat, lon: geocode.lon } : null),
     [geocode],
   );
-  const nearestSites = useMemo(() => (home ? nearest(home.lat, home.lon, visible, NEAREST_COUNT) : []), [home, visible]);
+  const ranked = useMemo(() => (home ? nearest(home.lat, home.lon, visible, visible.length) : []), [home, visible]);
+  const listRows = useMemo(
+    () =>
+      home
+        ? ranked
+        : [...visible]
+            .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.name.localeCompare(b.name))
+            .map((site) => ({ site, miles: null })),
+    [home, ranked, visible],
+  );
   const bandedParcels = useMemo(
     () => (parcelPoints ? bandParcels(parcelPoints, housing, visible) : []),
     [parcelPoints, housing, visible],
   );
   const bandCounts = useMemo(() => (parcelPoints ? countByBand(bandedParcels) : null), [parcelPoints, bandedParcels]);
   const visibleBands = useMemo(() => ALL_BANDS.filter((b) => bands.has(b)), [bands]);
+  const housingOption = HOUSING_OPTIONS.find((o) => o.value === housing)!;
   const selected = selectedId ? (dataCenters.find((d) => d.id === selectedId) ?? null) : null;
-
-  useEffect(() => {
-    const panel = panelRef.current;
-    if (!panel) return;
-    const desktop = window.matchMedia("(min-width: 768px)");
-    const update = () => setBottomInset(desktop.matches ? 0 : panel.offsetHeight);
-    const observer = new ResizeObserver(update);
-    observer.observe(panel);
-    desktop.addEventListener("change", update);
-    return () => {
-      observer.disconnect();
-      desktop.removeEventListener("change", update);
-    };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -133,46 +129,40 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
 
   function select(id: string, fly: boolean) {
     setSelectedId(id);
-    setExpanded(true);
+    setSnap((s) => (s === "peek" ? "half" : s));
     const dc = dataCenters.find((d) => d.id === id);
-    if (fly && dc) setFocus({ lat: dc.lat, lon: dc.lon, zoom: 13, key: Date.now() });
+    if (fly && dc) setFocus({ points: [dc], maxZoom: 13, key: Date.now() });
   }
 
   function onSearchResult(result: GeocodeResult) {
     setGeocode(result);
     setSelectedId(null);
-    setExpanded(true);
+    setSnap("half");
     if (result.status === "ok" && result.inCoverage) {
       const closest = nearest(result.lat, result.lon, visible, 1)[0];
-      setFocus({ lat: result.lat, lon: result.lon, zoom: closest ? zoomForMiles(closest.miles) : 12, key: Date.now() });
+      const home = { lat: result.lat, lon: result.lon };
+      setFocus({ points: closest ? [home, closest.site] : [home], maxZoom: closest ? FIT_MAX_ZOOM : 12, key: Date.now() });
     }
   }
 
   return (
     <div className="relative h-dvh w-full overflow-hidden md:flex">
-      <aside
-        ref={panelRef}
-        className={`absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.18)] transition-[height] duration-200 md:static md:h-full md:w-[400px] md:shrink-0 md:rounded-none md:border-r md:border-neutral-200 md:shadow-none ${
-          expanded ? "h-[62dvh]" : "h-44"
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => setExpanded((e) => !e)}
-          aria-expanded={expanded}
-          aria-label={expanded ? "Show less" : "Show more"}
-          className="flex h-11 w-full shrink-0 items-center justify-center md:hidden"
-        >
-          <span aria-hidden className="h-1.5 w-12 rounded-full bg-neutral-300" />
-        </button>
-        <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pb-6 md:pt-5">
+      <Sheet
+        snap={snap}
+        onSnapChange={setSnap}
+        onInsetChange={setBottomInset}
+        scrollRef={scrollRef}
+        header={
           <header className="space-y-3">
-            <h1 className="text-base font-semibold leading-tight md:text-lg">
-              How far is this home from a data center?
-            </h1>
-            <SearchForm onResult={onSearchResult} />
+            <h1 className="text-base font-semibold leading-tight md:text-lg">How far is this home from a data center?</h1>
+            <SearchForm
+              onResult={onSearchResult}
+              onLocate={(lat, lon) => onSearchResult(locationResult(lat, lon, parcelPoints))}
+            />
           </header>
-
+        }
+      >
+        <div className="space-y-5">
           {selected ? (
             <DataCenterDetail
               dc={selected}
@@ -181,41 +171,55 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
             />
           ) : (
             <>
-              {geocode && (
-                <SearchResults
-                  result={geocode}
-                  nearest={nearestSites}
-                  visibleCount={visible.length}
-                  onSelect={(id) => select(id, true)}
-                />
+              {geocode ? (
+                <ResultCard result={geocode} ranked={ranked} onSelect={(id) => select(id, true)} />
+              ) : (
+                <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                  Search a Northern Virginia address, or use your location, to see how far it is from the nearest of{" "}
+                  {dataCenters.length} operating and planned data centers.
+                </p>
               )}
-              <HomesFilter
-                housing={housing}
-                onHousingChange={setHousing}
-                bands={bands}
-                bandCounts={bandCounts}
-                onToggleBand={toggleBand}
-                loadError={parcelError}
-              />
-              <StatusFilter
-                selected={statuses}
-                counts={counts}
-                disputedOnly={disputedOnly}
-                disputedCount={disputedCount}
-                onToggle={toggleStatus}
-                onDisputedOnlyChange={setDisputedOnly}
-              />
-              <SiteList sites={visible} onSelect={(id) => select(id, true)} />
-              <p className="text-xs text-neutral-600">
-                Straight-line distances to each site&apos;s center point. Many sites have only approximate locations.{" "}
-                <Link href="/methodology" className="inline-flex min-h-11 items-center text-sm text-blue-700 underline">
-                  Methodology and sources
-                </Link>
-              </p>
+              <div className="space-y-2">
+                <div className="relative flex flex-wrap items-stretch gap-2">
+                  <HousingToggle housing={housing} onChange={setHousing} />
+                  <FiltersMenu
+                    selected={statuses}
+                    counts={counts}
+                    disputedOnly={disputedOnly}
+                    disputedCount={disputedCount}
+                    onToggle={toggleStatus}
+                    onDisputedOnlyChange={setDisputedOnly}
+                    onOpen={() => setSnap("full")}
+                    onReset={() => {
+                      setStatuses(new Set(DATA_CENTER_STATUSES));
+                      setDisputedOnly(false);
+                    }}
+                  />
+                </div>
+                {parcelError ? (
+                  <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+                    {parcelError}
+                  </p>
+                ) : (
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    {bandCounts === null
+                      ? "Loading homes…"
+                      : `The map shows a sample of ${bandCounts.reduce((a, b) => a + b, 0).toLocaleString()} ${housingOption.hint}, colored by distance to the nearest data center shown.`}
+                  </p>
+                )}
+              </div>
+              <SiteList rows={listRows} selectedId={selectedId} onSelect={(id) => select(id, true)} />
             </>
           )}
+          <footer className="border-t border-neutral-100 pt-3 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+            Straight-line distances to each site&apos;s center point, not driving distance. Many sites have only approximate
+            locations.{" "}
+            <Link href="/methodology" className="inline-flex min-h-11 items-center text-sm text-blue-700 underline dark:text-blue-300">
+              Methodology and sources
+            </Link>
+          </footer>
         </div>
-      </aside>
+      </Sheet>
 
       <main className="absolute inset-0 md:relative md:flex-1">
         <MapView
@@ -225,10 +229,13 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
           focus={focus}
           bottomInset={bottomInset}
           home={home}
-          nearestSite={nearestSites[0]?.site ?? null}
+          nearestSite={ranked[0]?.site ?? null}
           parcels={bandedParcels}
           visibleBands={visibleBands}
         />
+        {!parcelError && (
+          <DistanceLegend bands={bands} counts={bandCounts} noun={housingOption.noun} onToggle={toggleBand} />
+        )}
       </main>
     </div>
   );
