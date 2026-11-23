@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ExpressionSpecification, GeoJSONSource, JumpToOptions, Map as MapLibreMap } from "maplibre-gl";
 import { COVERAGE_BOUNDS, DISTANCE_BAND_COLORS, STATUS_COLORS, isDisputed, type DataCenter } from "@/lib/domain";
+import { boundsOf, fitPadding } from "@/lib/camera";
 import type { BandedParcel } from "@/lib/parcel-bands";
 
 const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
@@ -13,8 +14,9 @@ const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 const TAP_SLOP_PX = 22;
 const FOCUS_SETTLE_MS = 1500;
 
-export type MapFocus = { lat: number; lon: number; zoom: number; key: number };
 type LatLon = { lat: number; lon: number };
+/** Points to frame together, zooming in no further than `maxZoom`. */
+export type MapFocus = { points: LatLon[]; maxZoom: number; key: number };
 
 type Props = {
   dataCenters: DataCenter[];
@@ -117,6 +119,8 @@ export default function MapView({
       });
       if (cameraRef.current) map.jumpTo(cameraRef.current);
       mapRef.current = map;
+      // The e2e tests read the camera through this to check what a search frames.
+      Object.assign(container.current, { maplibreMap: map });
       map.addControl(new NavigationControl({ showCompass: false }), "top-right");
       // On phones the bottom is under the sheet and the distance legend spans the top,
       // so the credit sits under the zoom buttons and starts collapsed.
@@ -250,10 +254,12 @@ export default function MapView({
     // The sheet often expands right after a new focus; re-aim once its height settles,
     // but leave the map alone when the user resizes the sheet later.
     if (Date.now() - focus.key > FOCUS_SETTLE_MS) return;
-    mapRef.current?.flyTo({
-      center: [focus.lon, focus.lat],
-      zoom: focus.zoom,
-      padding: { top: 40, left: 40, right: 40, bottom: bottomInset + 40 },
+    const map = mapRef.current;
+    if (!map) return;
+    const { clientWidth: width, clientHeight: height } = map.getContainer();
+    map.fitBounds(boundsOf(focus.points), {
+      padding: fitPadding({ desktop: window.matchMedia("(min-width: 768px)").matches, width, height, bottomInset }),
+      maxZoom: focus.maxZoom,
       duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800,
     });
   }, [ready, focus, bottomInset]);

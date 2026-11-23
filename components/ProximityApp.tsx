@@ -13,6 +13,7 @@ import {
   type ParcelPoint,
 } from "@/lib/domain";
 import type { GeocodeResult } from "@/lib/geocode";
+import { FIT_MAX_ZOOM } from "@/lib/camera";
 import { haversineMiles, nearest } from "@/lib/geo";
 import { locationResult } from "@/lib/locate";
 import type { Snap } from "@/lib/sheet";
@@ -36,11 +37,6 @@ const PARCELS_URL = "/data/parcels.json";
 const ALL_BANDS = Array.from({ length: DISTANCE_BAND_COUNT }, (_, i) => i);
 
 const STATUS_ORDER = Object.fromEntries(DATA_CENTER_STATUSES.map((s, i) => [s, i])) as Record<DataCenterStatus, number>;
-
-// Zoom at which roughly `miles` fits in half the width of a phone screen.
-function zoomForMiles(miles: number): number {
-  return Math.min(14, Math.max(9, Math.log2(8000 / Math.max(miles, 0.1))));
-}
 
 export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[] }) {
   const [statuses, setStatuses] = useState<Set<DataCenterStatus>>(() => new Set(DATA_CENTER_STATUSES));
@@ -135,7 +131,7 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
     setSelectedId(id);
     setSnap((s) => (s === "peek" ? "half" : s));
     const dc = dataCenters.find((d) => d.id === id);
-    if (fly && dc) setFocus({ lat: dc.lat, lon: dc.lon, zoom: 13, key: Date.now() });
+    if (fly && dc) setFocus({ points: [dc], maxZoom: 13, key: Date.now() });
   }
 
   function onSearchResult(result: GeocodeResult) {
@@ -144,7 +140,8 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
     setSnap("half");
     if (result.status === "ok" && result.inCoverage) {
       const closest = nearest(result.lat, result.lon, visible, 1)[0];
-      setFocus({ lat: result.lat, lon: result.lon, zoom: closest ? zoomForMiles(closest.miles) : 12, key: Date.now() });
+      const home = { lat: result.lat, lon: result.lon };
+      setFocus({ points: closest ? [home, closest.site] : [home], maxZoom: closest ? FIT_MAX_ZOOM : 12, key: Date.now() });
     }
   }
 
