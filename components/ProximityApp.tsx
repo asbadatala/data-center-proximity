@@ -19,8 +19,8 @@ import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands
 import DataCenterDetail from "./DataCenterDetail";
 import HomesFilter from "./HomesFilter";
 import type { MapFocus } from "./MapView";
+import ResultCard from "./ResultCard";
 import SearchForm from "./SearchForm";
-import SearchResults from "./SearchResults";
 import SiteList from "./SiteList";
 import StatusFilter from "./StatusFilter";
 
@@ -29,11 +29,12 @@ const MapView = dynamic(() => import("./MapView"), {
   loading: () => <div className="h-full w-full bg-neutral-100" />,
 });
 
-const NEAREST_COUNT = 5;
 const PARCELS_URL = "/data/parcels.json";
 const ALL_BANDS = Array.from({ length: DISTANCE_BAND_COUNT }, (_, i) => i);
 
 // Zoom at which roughly `miles` fits in half the width of a phone screen.
+const STATUS_ORDER = Object.fromEntries(DATA_CENTER_STATUSES.map((s, i) => [s, i])) as Record<DataCenterStatus, number>;
+
 function zoomForMiles(miles: number): number {
   return Math.min(14, Math.max(9, Math.log2(8000 / Math.max(miles, 0.1))));
 }
@@ -69,7 +70,16 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
     () => (geocode?.status === "ok" && geocode.inCoverage ? { lat: geocode.lat, lon: geocode.lon } : null),
     [geocode],
   );
-  const nearestSites = useMemo(() => (home ? nearest(home.lat, home.lon, visible, NEAREST_COUNT) : []), [home, visible]);
+  const ranked = useMemo(() => (home ? nearest(home.lat, home.lon, visible, visible.length) : []), [home, visible]);
+  const listRows = useMemo(
+    () =>
+      home
+        ? ranked
+        : [...visible]
+            .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.name.localeCompare(b.name))
+            .map((site) => ({ site, miles: null })),
+    [home, ranked, visible],
+  );
   const bandedParcels = useMemo(
     () => (parcelPoints ? bandParcels(parcelPoints, housing, visible) : []),
     [parcelPoints, housing, visible],
@@ -185,13 +195,13 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
             />
           ) : (
             <>
-              {geocode && (
-                <SearchResults
-                  result={geocode}
-                  nearest={nearestSites}
-                  visibleCount={visible.length}
-                  onSelect={(id) => select(id, true)}
-                />
+              {geocode ? (
+                <ResultCard result={geocode} ranked={ranked} onSelect={(id) => select(id, true)} />
+              ) : (
+                <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                  Search a Northern Virginia address, or use your location, to see how far it is from the nearest of{" "}
+                  {dataCenters.length} operating and planned data centers.
+                </p>
               )}
               <HomesFilter
                 housing={housing}
@@ -209,7 +219,7 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
                 onToggle={toggleStatus}
                 onDisputedOnlyChange={setDisputedOnly}
               />
-              <SiteList sites={visible} onSelect={(id) => select(id, true)} />
+              <SiteList rows={listRows} selectedId={selectedId} onSelect={(id) => select(id, true)} />
               <p className="text-xs text-neutral-600">
                 Straight-line distances to each site&apos;s center point. Many sites have only approximate locations.{" "}
                 <Link href="/methodology" className="inline-flex min-h-11 items-center text-sm text-blue-700 underline">
@@ -229,7 +239,7 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
           focus={focus}
           bottomInset={bottomInset}
           home={home}
-          nearestSite={nearestSites[0]?.site ?? null}
+          nearestSite={ranked[0]?.site ?? null}
           parcels={bandedParcels}
           visibleBands={visibleBands}
         />
