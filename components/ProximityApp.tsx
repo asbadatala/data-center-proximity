@@ -14,6 +14,7 @@ import {
 } from "@/lib/domain";
 import type { GeocodeResult } from "@/lib/geocode";
 import { haversineMiles, nearest } from "@/lib/geo";
+import { locationResult } from "@/lib/locate";
 import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands";
 import DataCenterDetail from "./DataCenterDetail";
 import HomesFilter from "./HomesFilter";
@@ -170,7 +171,10 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
             <h1 className="text-base font-semibold leading-tight md:text-lg">
               How far is this home from a data center?
             </h1>
-            <SearchForm onResult={onSearchResult} />
+            <SearchForm
+              onResult={onSearchResult}
+              onLocate={(lat, lon) => onSearchResult(locationResult(lat, lon, parcelPoints))}
+            />
           </header>
 
           {selected ? (

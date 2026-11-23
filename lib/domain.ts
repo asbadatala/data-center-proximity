@@ -97,6 +97,12 @@ export type JurisdictionId = (typeof JURISDICTIONS)[number]["id"];
 
 export const COVERAGE_FIPS: ReadonlySet<string> = new Set(JURISDICTIONS.map((j) => j.fips));
 
+// [[west, south], [east, north]] around the covered jurisdictions.
+export const COVERAGE_BOUNDS: [[number, number], [number, number]] = [
+  [-77.96, 38.47],
+  [-77.04, 39.33],
+];
+
 export const HOUSING_TYPES = ["owner", "rental"] as const;
 export type HousingType = (typeof HOUSING_TYPES)[number];
 

@@ -2,15 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ExpressionSpecification, GeoJSONSource, JumpToOptions, Map as MapLibreMap } from "maplibre-gl";
-import { DISTANCE_BAND_COLORS, STATUS_COLORS, isDisputed, type DataCenter } from "@/lib/domain";
+import { COVERAGE_BOUNDS, DISTANCE_BAND_COLORS, STATUS_COLORS, isDisputed, type DataCenter } from "@/lib/domain";
 import type { BandedParcel } from "@/lib/parcel-bands";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
-const COVERAGE_BOUNDS: [[number, number], [number, number]] = [
-  [-77.96, 38.47],
-  [-77.04, 39.33],
-];
 // Half the width of the tap box around a touch, so markers get a 44px target.
 const TAP_SLOP_PX = 22;
 const FOCUS_SETTLE_MS = 1500;

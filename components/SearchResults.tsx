@@ -1,6 +1,7 @@
 import { JURISDICTIONS, type DataCenter } from "@/lib/domain";
 import { formatMiles } from "@/lib/format";
 import type { GeocodeResult } from "@/lib/geocode";
+import { LOCATION_LABEL } from "@/lib/locate";
 import StatusBadge from "./StatusBadge";
 
 type Props = {
@@ -33,11 +34,12 @@ export default function SearchResults({ result, nearest, visibleCount, onSelect 
     );
   }
   if (!result.inCoverage) {
+    const subject = result.address === LOCATION_LABEL ? "Your location is " : "This address is ";
     return (
       <Notice tone="warn">
         <p className="font-medium">{result.address}</p>
         <p className="mt-1">
-          {result.countyName ? `This address is in ${result.countyName}, ` : "This address is "}
+          {result.countyName ? `This address is in ${result.countyName}, ` : subject}
           outside the area this tool covers. It covers {coverageList}.
         </p>
       </Notice>
