@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ExpressionSpecification, GeoJSONSource, LngLat, Map as MapLibreMap } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, JumpToOptions, Map as MapLibreMap } from "maplibre-gl";
 import { DISTANCE_BAND_COLORS, STATUS_COLORS, isDisputed, type DataCenter } from "@/lib/domain";
 import type { BandedParcel } from "@/lib/parcel-bands";
 
@@ -17,8 +17,6 @@ const FOCUS_SETTLE_MS = 1500;
 
 export type MapFocus = { lat: number; lon: number; zoom: number; key: number };
 type LatLon = { lat: number; lon: number };
-type Camera = { center: LngLat; zoom: number; bearing: number; pitch: number };
-
 type Props = {
   dataCenters: DataCenter[];
   selectedId: string | null;
@@ -91,7 +89,7 @@ export default function MapView({
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const cameraRef = useRef<Camera | null>(null);
+  const cameraRef = useRef<JumpToOptions | null>(null);
   const onSelectRef = useRef(onSelect);
   const [ready, setReady] = useState(false);
 
@@ -108,9 +106,10 @@ export default function MapView({
       map = new Map({
         container: container.current,
         style: STYLE_URL,
-        ...(cameraRef.current ?? { bounds: COVERAGE_BOUNDS }),
+        bounds: COVERAGE_BOUNDS,
         attributionControl: false,
       });
+      if (cameraRef.current) map.jumpTo(cameraRef.current);
       mapRef.current = map;
       map.addControl(new NavigationControl({ showCompass: false }), "top-right");
       // Top-left keeps the credit clear of the mobile bottom sheet.
@@ -188,7 +187,13 @@ export default function MapView({
     return () => {
       cancelled = true;
       if (map) {
-        cameraRef.current = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
+        cameraRef.current = {
+          center: map.getCenter(),
+          zoom: map.getZoom(),
+          bearing: map.getBearing(),
+          pitch: map.getPitch(),
+          padding: map.getPadding(),
+        };
       }
       map?.remove();
       mapRef.current = null;
