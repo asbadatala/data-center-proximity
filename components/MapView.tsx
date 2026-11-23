@@ -254,7 +254,7 @@ export default function MapView({
       center: [focus.lon, focus.lat],
       zoom: focus.zoom,
       padding: { top: 40, left: 40, right: 40, bottom: bottomInset + 40 },
-      duration: 800,
+      duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800,
     });
   }, [ready, focus, bottomInset]);
 

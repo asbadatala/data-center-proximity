@@ -75,7 +75,7 @@ export default function SearchForm({ onResult, onLocate }: Props) {
         <svg
           aria-hidden
           viewBox="0 0 24 24"
-          className={`size-5 shrink-0 ${locating ? "animate-pulse" : ""}`}
+          className={`size-5 shrink-0 ${locating ? "animate-pulse motion-reduce:animate-none" : ""}`}
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
