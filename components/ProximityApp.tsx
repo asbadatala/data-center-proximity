@@ -17,12 +17,12 @@ import { haversineMiles, nearest } from "@/lib/geo";
 import { locationResult } from "@/lib/locate";
 import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands";
 import DataCenterDetail from "./DataCenterDetail";
+import FiltersMenu from "./FiltersMenu";
 import HomesFilter from "./HomesFilter";
 import type { MapFocus } from "./MapView";
 import ResultCard from "./ResultCard";
 import SearchForm from "./SearchForm";
 import SiteList from "./SiteList";
-import StatusFilter from "./StatusFilter";
 
 const MapView = dynamic(() => import("./MapView"), {
   ssr: false,
@@ -211,14 +211,21 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
                 onToggleBand={toggleBand}
                 loadError={parcelError}
               />
-              <StatusFilter
-                selected={statuses}
-                counts={counts}
-                disputedOnly={disputedOnly}
-                disputedCount={disputedCount}
-                onToggle={toggleStatus}
-                onDisputedOnlyChange={setDisputedOnly}
-              />
+              <div className="relative flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold">Data centers on the map</h2>
+                <FiltersMenu
+                  selected={statuses}
+                  counts={counts}
+                  disputedOnly={disputedOnly}
+                  disputedCount={disputedCount}
+                  onToggle={toggleStatus}
+                  onDisputedOnlyChange={setDisputedOnly}
+                  onReset={() => {
+                    setStatuses(new Set(DATA_CENTER_STATUSES));
+                    setDisputedOnly(false);
+                  }}
+                />
+              </div>
               <SiteList rows={listRows} selectedId={selectedId} onSelect={(id) => select(id, true)} />
               <p className="text-xs text-neutral-600">
                 Straight-line distances to each site&apos;s center point. Many sites have only approximate locations.{" "}
