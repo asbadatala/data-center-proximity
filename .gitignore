@@ -13,6 +13,10 @@ next-env.d.ts
 # raw downloads cached by scripts/build-data.ts
 /.cache/
 
+# playwright
+/test-results/
+/playwright-report/
+
 # misc
 .DS_Store
 *.pem
