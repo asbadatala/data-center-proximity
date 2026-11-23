@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { GeocodeResult } from "@/lib/geocode";
-import { GEOLOCATION_OPTIONS, locationBlocker, locationErrorMessage } from "@/lib/locate";
+import { approximateNote, isMac, locateDevice, locationBlocker, locationErrorMessage } from "@/lib/locate";
 
 type Props = { onResult: (result: GeocodeResult) => void; onLocate: (lat: number, lon: number) => void };
 
@@ -10,11 +10,14 @@ export default function SearchForm({ onResult, onLocate }: Props) {
   const [address, setAddress] = useState("");
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
+  const locatingRef = useRef(false);
+  const [note, setNote] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (loading) return;
     setLoading(true);
+    setNote(null);
     try {
       const res = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
       onResult((await res.json()) as GeocodeResult);
@@ -25,21 +28,23 @@ export default function SearchForm({ onResult, onLocate }: Props) {
     }
   }
 
-  function locate() {
+  async function locate() {
+    if (locatingRef.current) return;
     const blocker = locationBlocker({ isSecureContext: window.isSecureContext, hasGeolocation: "geolocation" in navigator });
     if (blocker) return onResult({ status: "unavailable", message: blocker });
+    locatingRef.current = true;
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false);
-        onLocate(pos.coords.latitude, pos.coords.longitude);
-      },
-      (err) => {
-        setLocating(false);
-        onResult({ status: "unavailable", message: locationErrorMessage(err.code) });
-      },
-      GEOLOCATION_OPTIONS,
-    );
+    setNote(null);
+    try {
+      const pos = await locateDevice(navigator.geolocation);
+      setNote(approximateNote(pos.coords.accuracy));
+      onLocate(pos.coords.latitude, pos.coords.longitude);
+    } catch (err) {
+      onResult({ status: "unavailable", message: locationErrorMessage((err as GeolocationPositionError).code, isMac(navigator)) });
+    } finally {
+      locatingRef.current = false;
+      setLocating(false);
+    }
   }
 
   return (
@@ -86,6 +91,7 @@ export default function SearchForm({ onResult, onLocate }: Props) {
         </svg>
         <span className="hidden sm:inline">{locating ? "Locating…" : "Use my location"}</span>
       </button>
+      {note && <p className="basis-full text-xs text-neutral-500 dark:text-neutral-400">{note}</p>}
     </form>
   );
 }

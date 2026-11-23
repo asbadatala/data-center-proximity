@@ -32,6 +32,72 @@ test.describe("inside coverage", () => {
     await expect(panel.getByText(closest.site.name).first()).toBeVisible();
     expect(requests.filter((u) => u.includes("/api/geocode"))).toEqual([]);
     expect(requests.filter((u) => /39\.11|77\.56/.test(u))).toEqual([]);
+    await expect(page.getByText(/Approximate location/)).toHaveCount(0);
+  });
+});
+
+test.describe("coarse fix", () => {
+  test.use({ geolocation: { ...LEESBURG, accuracy: 5000 }, permissions: ["geolocation"] });
+
+  test("says the location is approximate", async ({ page }) => {
+    await useMyLocation(page);
+    await expect(page.getByRole("complementary").getByText("Your location", { exact: true })).toBeVisible();
+    await expect(page.getByText("Approximate location (±3.1 mi)", { exact: true })).toBeVisible();
+  });
+});
+
+type Outcome = number | { latitude: number; longitude: number; accuracy: number };
+
+/** Replaces the browser's geolocation with one that answers each request, after a delay, with the next outcome. */
+async function scriptGeolocation(page: Page, outcomes: Outcome[], platform?: string) {
+  await page.addInitScript(
+    ({ outcomes, platform }) => {
+      const calls: PositionOptions[] = [];
+      (window as unknown as { geoCalls: PositionOptions[] }).geoCalls = calls;
+      if (platform) Object.defineProperty(Navigator.prototype, "platform", { get: () => platform });
+      Object.defineProperty(Geolocation.prototype, "getCurrentPosition", {
+        value(ok: PositionCallback, fail: PositionErrorCallback, options: PositionOptions) {
+          calls.push(options);
+          const next = outcomes[calls.length - 1];
+          setTimeout(() => {
+            if (typeof next === "number") fail({ code: next, message: "" } as GeolocationPositionError);
+            else ok({ coords: next, timestamp: Date.now() } as unknown as GeolocationPosition);
+          }, 500);
+        },
+      });
+    },
+    { outcomes, platform },
+  );
+}
+
+const geoCalls = (page: Page) => page.evaluate(() => (window as unknown as { geoCalls: PositionOptions[] }).geoCalls);
+
+test.describe("precise fix unavailable", () => {
+  test("retries once with low accuracy, staying in one locating state", async ({ page }) => {
+    const requests = recordRequests(page);
+    await scriptGeolocation(page, [2, { ...LEESBURG, accuracy: 30 }]);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Use my location" }).evaluate((b: HTMLElement) => {
+      b.click();
+      b.click();
+    });
+    const busy = page.getByRole("button", { name: "Finding your location" });
+    await expect(busy).toBeDisabled();
+    await expect.poll(() => geoCalls(page).then((c) => c.length)).toBe(2);
+    await expect(busy).toBeDisabled();
+    await expect(page.getByRole("complementary").getByText("Your location", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Use my location" })).toBeEnabled();
+    const calls = await geoCalls(page);
+    expect(calls.map((c) => c.enableHighAccuracy)).toEqual([true, false]);
+    expect(calls[1].timeout).toBeGreaterThan(calls[0].timeout!);
+    expect(requests.filter((u) => /39\.11|77\.56/.test(u))).toEqual([]);
+  });
+
+  test("on a Mac, points to Location Services when the fallback fails too", async ({ page }) => {
+    await scriptGeolocation(page, [2, 3], "MacIntel");
+    await useMyLocation(page);
+    await expect(page.getByText(/System Settings > Privacy & Security > Location Services/)).toBeVisible();
+    expect(await geoCalls(page)).toHaveLength(2);
   });
 });
 
@@ -50,5 +116,12 @@ test.describe("permission denied", () => {
   test("explains how to turn location back on", async ({ page }) => {
     await useMyLocation(page);
     await expect(page.getByText(/Location access is turned off for this site/)).toBeVisible();
+  });
+
+  test("does not retry", async ({ page }) => {
+    await scriptGeolocation(page, [1]);
+    await useMyLocation(page);
+    await expect(page.getByText(/Location access is turned off for this site/)).toBeVisible();
+    expect(await geoCalls(page)).toHaveLength(1);
   });
 });
