@@ -17,6 +17,7 @@ const FOCUS_SETTLE_MS = 1500;
 
 export type MapFocus = { lat: number; lon: number; zoom: number; key: number };
 type LatLon = { lat: number; lon: number };
+
 type Props = {
   dataCenters: DataCenter[];
   selectedId: string | null;
