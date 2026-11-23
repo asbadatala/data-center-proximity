@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { withinSummary } from "../lib/format";
+import { formatAddress, withinSummary } from "../lib/format";
+
+describe("formatAddress", () => {
+  it("turns the geocoder's capitals into a readable address", () => {
+    expect(formatAddress("1 HARRISON ST SE, LEESBURG, VA, 20175")).toBe("1 Harrison St SE, Leesburg, VA 20175");
+  });
+
+  it("keeps directions, ordinals and ZIP+4 readable", () => {
+    expect(formatAddress("4100 N 1ST ST, ARLINGTON, VA, 22203-1234")).toBe("4100 N 1st St, Arlington, VA 22203-1234");
+  });
+
+  it("leaves mixed-case labels alone", () => {
+    expect(formatAddress("Your location")).toBe("Your location");
+  });
+});
 
 describe("withinSummary", () => {
   it("counts sites within 1 and 3 miles", () => {
