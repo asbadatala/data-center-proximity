@@ -23,26 +23,26 @@ describe("boundsOf", () => {
 });
 
 describe("fitPadding", () => {
-  it("clears the legend and the sheet on a phone", () => {
-    expect(fitPadding({ desktop: false, width: 390, height: 844, bottomInset: 422 })).toEqual({
-      top: 96,
-      right: 64,
-      bottom: 454,
+  it("clears the search column at the top and the legend at the bottom on a phone", () => {
+    expect(fitPadding({ width: 390, height: 844, covered: { top: 240, bottom: 84, left: 0 } })).toEqual({
+      top: 272,
+      right: 72,
+      bottom: 116,
       left: 32,
     });
   });
 
-  it("clears the legend at the bottom on desktop, whatever the inset", () => {
-    expect(fitPadding({ desktop: true, width: 1020, height: 900, bottomInset: 0 })).toEqual({
+  it("clears the search column along the left on desktop", () => {
+    expect(fitPadding({ width: 1440, height: 900, covered: { top: 0, bottom: 0, left: 416 } })).toEqual({
       top: 32,
-      right: 64,
-      bottom: 112,
-      left: 32,
+      right: 72,
+      bottom: 32,
+      left: 448,
     });
   });
 
-  it("leaves a usable frame when the sheet covers most of the screen", () => {
-    const p = fitPadding({ desktop: false, width: 390, height: 844, bottomInset: 788 });
+  it("leaves a usable frame when floating UI covers most of the screen", () => {
+    const p = fitPadding({ width: 390, height: 844, covered: { top: 600, bottom: 300, left: 0 } });
     expect(844 - p.top - p.bottom).toBe(48);
   });
 });

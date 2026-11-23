@@ -1,15 +1,13 @@
 type LatLon = { lat: number; lon: number };
 export type Padding = { top: number; right: number; bottom: number; left: number };
+/** Pixels hidden by floating UI along each edge of the map. */
+export type Covered = { top: number; bottom: number; left: number };
 
 export const FIT_MAX_ZOOM = 14;
 
-// Space for marker radii, plus the overlays that float over the map:
-// phones have the legend along the top and the zoom/credit column top-right; desktop has
-// the zoom buttons top-right and the legend bottom-left.
+// Space for marker radii, plus the zoom and credit column along the right edge and a marker's radius beside it.
 const MARGIN = 32;
-const PHONE_TOP = 96;
-const CONTROLS_RIGHT = 64;
-const DESKTOP_BOTTOM = 112;
+const CONTROLS_RIGHT = 72;
 // Never squeeze the framed area below this many pixels in either direction.
 const MIN_FRAME = 48;
 
@@ -22,12 +20,12 @@ export function boundsOf(points: readonly LatLon[]): [[number, number], [number,
   ];
 }
 
-/** Padding that keeps a fitted area clear of the panel and floating controls. `bottomInset` is the sheet height on phones. */
-export function fitPadding(opts: { desktop: boolean; width: number; height: number; bottomInset: number }): Padding {
-  const { desktop, width, height, bottomInset } = opts;
-  const top = desktop ? MARGIN : PHONE_TOP;
-  const wanted = desktop ? DESKTOP_BOTTOM : bottomInset + MARGIN;
-  const bottom = Math.max(0, Math.min(wanted, height - top - MIN_FRAME));
-  const right = Math.min(CONTROLS_RIGHT, Math.max(0, width - MARGIN - MIN_FRAME));
-  return { top, right, bottom, left: MARGIN };
+/** Padding that keeps a fitted area clear of the floating search, legend and map controls. */
+export function fitPadding(opts: { width: number; height: number; covered: Covered }): Padding {
+  const { width, height, covered } = opts;
+  const top = Math.min(covered.top + MARGIN, height - MIN_FRAME);
+  const bottom = Math.max(0, Math.min(covered.bottom + MARGIN, height - top - MIN_FRAME));
+  const left = Math.min(covered.left + MARGIN, width - MIN_FRAME);
+  const right = Math.max(0, Math.min(CONTROLS_RIGHT, width - left - MIN_FRAME));
+  return { top, right, bottom, left };
 }

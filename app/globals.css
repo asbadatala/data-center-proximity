@@ -9,8 +9,72 @@
   height: 44px;
 }
 
-.maplibregl-ctrl-top-right .maplibregl-ctrl-attrib {
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib {
   max-width: calc(100vw - 24px);
+}
+
+/* Invisible hit targets over the drawn pins: the canvas draws the dot, the button takes hover, focus and taps. */
+.dc-pin {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .dc-pin {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.dc-pin:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.maplibregl-popup {
+  z-index: 2;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.dc-preview .maplibregl-popup-content {
+  padding: 14px 16px;
+  border-radius: 20px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 12px 32px -8px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes detail-sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes detail-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+.detail-dialog {
+  animation: detail-sheet-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 768px) {
+  .detail-dialog {
+    animation: detail-pop-in 180ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-dialog {
+    animation: none;
+  }
 }
 
 .maplibregl-ctrl-attrib.maplibregl-compact {
@@ -76,11 +140,11 @@ body {
     color: #ededed;
   }
 
-  .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  [class*="maplibregl-popup-anchor-bottom"] .maplibregl-popup-tip {
     border-top-color: #171717;
   }
 
-  .maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  [class*="maplibregl-popup-anchor-top"] .maplibregl-popup-tip {
     border-bottom-color: #171717;
   }
 }

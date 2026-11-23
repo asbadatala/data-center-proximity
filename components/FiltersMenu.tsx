@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 import { DATA_CENTER_STATUSES, STATUS_COLORS, STATUS_LABELS, type DataCenterStatus } from "@/lib/domain";
+import { iconButton } from "./SearchForm";
 
 type Props = {
   selected: ReadonlySet<DataCenterStatus>;
@@ -11,86 +12,48 @@ type Props = {
   onToggle: (status: DataCenterStatus) => void;
   onDisputedOnlyChange: (value: boolean) => void;
   onReset: () => void;
-  onOpen?: () => void;
 };
 
 const row =
   "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm transition-colors hover:bg-neutral-100 motion-reduce:transition-none dark:hover:bg-neutral-800";
 const count = "tabular-nums text-neutral-500 dark:text-neutral-400";
 
-/**
- * A Filters button and its checklist, rendered as siblings so the parent flex row decides placement:
- * the list wraps onto its own line on phones and floats as a popover from md up.
- */
-export default function FiltersMenu({
-  selected,
-  counts,
-  disputedOnly,
-  disputedCount,
-  onToggle,
-  onDisputedOnlyChange,
-  onReset,
-  onOpen,
-}: Props) {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const changed = DATA_CENTER_STATUSES.filter((s) => !selected.has(s)).length + (disputedOnly ? 1 : 0);
+/** Floating panel under the search bar from md up; below that, a sheet from the bottom of the screen. */
+export const floatingPanel =
+  "fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border-0 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-neutral-900 shadow-2xl backdrop:bg-black/30 md:top-[76px] md:right-auto md:bottom-auto md:left-4 md:w-[400px] md:rounded-2xl md:p-2 md:ring-1 md:ring-black/5 md:backdrop:bg-transparent dark:bg-neutral-900 dark:text-neutral-100 md:dark:ring-white/10";
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    };
-    const onPointer = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (!buttonRef.current?.contains(t) && !panelRef.current?.contains(t)) setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
-  }, [open]);
+/** A Filters button for the search bar and its checklist popover. */
+export default function FiltersMenu({ selected, counts, disputedOnly, disputedCount, onToggle, onDisputedOnlyChange, onReset }: Props) {
+  const panelId = useId();
+  const changed = DATA_CENTER_STATUSES.filter((s) => !selected.has(s)).length + (disputedOnly ? 1 : 0);
 
   return (
     <>
-      <button
-        ref={buttonRef}
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => {
-          if (!open) onOpen?.();
-          setOpen(!open);
-        }}
-        className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-sm font-medium shadow-sm transition-colors hover:bg-neutral-50 aria-expanded:border-neutral-400 motion-reduce:transition-none dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800"
-      >
-        <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <path d="M4 6h16M7 12h10M10 18h4" />
+      <button type="button" popoverTarget={panelId} title="Filters" className={`${iconButton} relative`}>
+        <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+          <circle cx="16" cy="7" r="2" />
+          <circle cx="8" cy="17" r="2" />
         </svg>
-        Filters
+        <span className="sr-only">Filters</span>
         {changed > 0 && (
-          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-semibold text-white">
+          <span className="absolute top-1 right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-semibold text-white">
             {changed}
             <span className="sr-only"> changed</span>
           </span>
         )}
       </button>
-      <div
-        ref={panelRef}
-        id={panelId}
-        hidden={!open}
-        className="basis-full rounded-2xl border border-neutral-200 bg-white p-2 md:absolute md:top-full md:right-0 md:z-20 md:mt-2 md:w-80 md:shadow-lg dark:border-neutral-800 dark:bg-neutral-900"
-      >
+      <div id={panelId} popover="auto" aria-label="Filters" className={floatingPanel}>
+        <div className="flex items-center justify-between pl-2 md:hidden">
+          <p className="font-semibold">Filters</p>
+          <button type="button" popoverTarget={panelId} popoverTargetAction="hide" className={iconButton} aria-label="Done">
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
         <fieldset>
-          <legend className="px-2 pt-1 pb-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">
-            Data center status
-          </legend>
+          <legend className="px-2 pt-1 pb-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">Data center status</legend>
           {DATA_CENTER_STATUSES.map((s) => (
             <label key={s} className={row}>
               <input type="checkbox" checked={selected.has(s)} onChange={() => onToggle(s)} className="size-4 accent-blue-600" />

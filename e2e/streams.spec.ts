@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import type { StreamProperties } from "@/lib/environment";
-import { tapToSnap } from "./sheet";
 
 const streams = JSON.parse(
   readFileSync(path.join(__dirname, "..", "public", "data", "impaired-streams.geojson"), "utf8"),
@@ -34,11 +33,11 @@ const streamsVisible = (page: Page) =>
     return Boolean(map?.getLayer("streams")) && map!.getLayoutProperty("streams", "visibility") !== "none";
   }, MAP);
 
-/** Overlays (legend, map controls, the mobile sheet) that cover part of the open stream popup. */
+/** Overlays (search column, legend, map controls) that cover part of the open stream popup. */
 const popupCovered = (page: Page) =>
   page.evaluate(() => {
     const popup = document.querySelector(".maplibregl-popup-content")!.getBoundingClientRect();
-    return [...document.querySelectorAll("[data-map-overlay], .maplibregl-ctrl-group, aside[data-snap]")]
+    return [...document.querySelectorAll("[data-map-overlay], .maplibregl-ctrl-group")]
       .filter((el) => {
         const r = el.getBoundingClientRect();
         return r.left < popup.right && popup.left < r.right && r.top < popup.bottom && popup.top < r.bottom;
@@ -67,9 +66,8 @@ test("tapping a stream shows its name and causes, and turning the layer off hide
   await page.goto("/");
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
   await expect.poll(() => streamsVisible(page)).toBe(true);
-  await tapToSnap(page, "half");
 
-  // Low enough that the popup opens upward, where it would hide behind the phone legend unless the map pans.
+  // Near the top of the map, where the popup would hide behind the search column unless it opens downward or the map pans.
   await page.evaluate(
     ({ sel, lon, lat }) => {
       const map = document.querySelector<MapContainer>(sel)!.maplibreMap!;
@@ -108,7 +106,6 @@ test("tapping a stream shows its name and causes, and turning the layer off hide
   await expect(popup).not.toContainText(/impact|data center/i);
   await expect.poll(() => popupCovered(page)).toEqual([]);
 
-  await tapToSnap(page, "half");
   await page.getByRole("checkbox", { name: "Impaired streams" }).uncheck();
   await expect.poll(() => streamsVisible(page)).toBe(false);
   await expect(popup).toHaveCount(0);

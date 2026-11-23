@@ -10,13 +10,13 @@ const PARCEL_COLORS = DISTANCE_BAND_COLORS.map((c) => overBasemap(hex(c)));
 
 /**
  * Counts pixels on the visible map canvas that match the data center and parcel palettes.
- * The panel and the map legend float over the canvas and use the same colors, so they are masked out.
+ * The search column and the map legend float over the canvas and use the same colors, so they are masked out.
  */
 export async function mapPixelCounts(page: Page): Promise<{ markers: number; parcels: number }> {
   const png = await page
     .locator("canvas.maplibregl-canvas")
     .filter({ visible: true })
-    .screenshot({ mask: [page.locator("aside"), page.locator("[data-map-overlay]")], maskColor: "#000000" });
+    .screenshot({ mask: [page.locator("[data-map-overlay]")], maskColor: "#000000" });
   return page.evaluate(
     async ({ b64, markerColors, parcelColors }) => {
       const img = new Image();

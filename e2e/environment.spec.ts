@@ -3,7 +3,7 @@ import airPermits from "@/data/air-permits.json";
 import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
 import { ENVIRONMENT_NOTE, type AirPermitsDataset } from "@/lib/environment";
-import { tapToSnap } from "./sheet";
+import { openSite as openDetail } from "./sites";
 
 const sites = dataCenters as DataCenter[];
 const records = (airPermits as AirPermitsDataset).sites;
@@ -14,14 +14,11 @@ test.beforeEach(async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
 });
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 async function openSite(page: Page, name: string) {
   await page.goto("/");
-  await tapToSnap(page, "full");
-  await page.getByRole("button", { name: new RegExp(`^${escape(name)}`) }).click();
-  await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
-  return page.getByRole("region", { name: "Environmental context" });
+  const dialog = await openDetail(page, sites.find((d) => d.name === name)!);
+  await expect(dialog.getByRole("heading", { name, level: 2 })).toBeVisible();
+  return dialog.getByRole("region", { name: "Environmental context" });
 }
 
 test("a site with a matched permit shows the permit, generators and EPA compliance", async ({ page }) => {

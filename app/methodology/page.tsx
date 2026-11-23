@@ -70,8 +70,8 @@ export default function MethodologyPage() {
         <p>
           When you search an address, the U.S. Census Bureau geocoder turns it into a latitude and longitude and tells
           us which county or city it&apos;s in. We then compute the great-circle (haversine) distance, using an Earth
-          radius of 3,958.8 miles, from that point to every data center that matches your status filters, and list
-          them from closest to farthest.
+          radius of 3,958.8 miles, from that point to every data center that matches your status filters, and show
+          the closest. Hovering or tapping any pin shows its distance from the point too.
         </p>
         <p>
           &ldquo;Use my location&rdquo; asks your browser for your device&apos;s position and measures from there the

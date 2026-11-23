@@ -26,7 +26,7 @@ test.describe("inside coverage", () => {
     const requests = recordRequests(page);
     await useMyLocation(page);
     const [closest] = nearest(LEESBURG.latitude, LEESBURG.longitude, dataCenters as DataCenter[], 1);
-    const panel = page.getByRole("complementary");
+    const panel = page.getByRole("region", { name: "Search result" });
     await expect(panel.getByText("Your location", { exact: true })).toBeVisible();
     await expect(panel.getByText(formatMiles(closest.miles), { exact: true }).first()).toBeVisible();
     await expect(panel.getByText(closest.site.name).first()).toBeVisible();
@@ -41,7 +41,7 @@ test.describe("coarse fix", () => {
 
   test("says the location is approximate", async ({ page }) => {
     await useMyLocation(page);
-    await expect(page.getByRole("complementary").getByText("Your location", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Search result" }).getByText("Your location", { exact: true })).toBeVisible();
     await expect(page.getByText("Approximate location (±3.1 mi)", { exact: true })).toBeVisible();
   });
 });
@@ -86,7 +86,7 @@ test.describe("precise fix unavailable", () => {
     // The fallback answers 500ms after it is asked, so poll faster than the default backoff to still catch it busy.
     await expect.poll(() => geoCalls(page).then((c) => c.length), { intervals: [50] }).toBe(2);
     await expect(busy).toBeDisabled();
-    await expect(page.getByRole("complementary").getByText("Your location", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Search result" }).getByText("Your location", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Use my location" })).toBeEnabled();
     const calls = await geoCalls(page);
     expect(calls.map((c) => c.enableHighAccuracy)).toEqual([true, false]);

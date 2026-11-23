@@ -1,0 +1,102 @@
+import { expect, test } from "@playwright/test";
+import dataCenters from "@/data/data-centers.json";
+import type { DataCenter } from "@/lib/domain";
+import { STATUS_LABELS } from "@/lib/domain";
+import { formatMiles } from "@/lib/format";
+import { nearest } from "@/lib/geo";
+import { mockGeocode, openSite, pinFor, search } from "./sites";
+
+const sites = dataCenters as DataCenter[];
+const HOME = { lat: 39.1135, lon: -77.564 };
+const [CLOSEST] = nearest(HOME.lat, HOME.lon, sites, 1);
+
+test.beforeEach(async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
+  await mockGeocode(page, HOME);
+  await page.goto("/");
+});
+
+test("a search shows the answer under the search bar, which opens the nearest site and can be dismissed", async ({ page }) => {
+  await expect(page.getByRole("complementary")).toHaveCount(0);
+  await search(page);
+  const result = page.getByRole("region", { name: "Search result" });
+  await expect(result.getByText(formatMiles(CLOSEST.miles), { exact: true })).toBeVisible();
+  await expect(result.getByText(CLOSEST.site.name)).toBeVisible();
+  await result.getByRole("button", { name: /^Air quality nearby/ }).click();
+  await expect(result.getByTestId("nearest-monitor").getByText(/^Nearest air monitor: /)).toBeVisible();
+
+  await result.getByRole("button", { name: new RegExp(`${CLOSEST.site.name}`) }).click();
+  const dialog = page.getByRole("dialog", { name: CLOSEST.site.name });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText(`${formatMiles(CLOSEST.miles)}`, { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  await result.getByRole("button", { name: "Clear result" }).click();
+  await expect(page.getByText("to the nearest data center", { exact: true })).toHaveCount(0);
+});
+
+test("hovering or tapping a pin previews the site, and Read more opens every detail", async ({ page, isMobile }) => {
+  await search(page);
+  const pin = pinFor(page, CLOSEST.site.id);
+  if (isMobile) await pin.tap();
+  else await pin.hover();
+
+  const preview = page.getByTestId("pin-preview");
+  await expect(preview.getByText(CLOSEST.site.name, { exact: true })).toBeVisible();
+  await expect(preview.getByText(CLOSEST.site.operator || "Operator not stated", { exact: true })).toBeVisible();
+  await expect(preview.getByText(STATUS_LABELS[CLOSEST.site.status])).toBeVisible();
+  await expect(preview.getByText(`${formatMiles(CLOSEST.miles)} from your search`)).toBeVisible();
+
+  await preview.getByRole("button", { name: `Read more about ${CLOSEST.site.name}` }).click();
+  const dialog = page.getByRole("dialog", { name: CLOSEST.site.name });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("region", { name: "Environmental context" })).toBeVisible();
+  await expect(dialog.getByText("Operator", { exact: true })).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(pin).toBeFocused();
+});
+
+test("pins are reachable from the keyboard, and Esc returns focus to the pin", async ({ page }) => {
+  const site = sites.find((d) => d.name === "Aligned IAD-03")!;
+  const dialog = await openSite(page, site);
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(pinFor(page, site.id)).toBeFocused();
+  await expect(page.getByTestId("pin-preview").getByText(site.name, { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("pin-preview")).toHaveCount(0);
+});
+
+test("a point shared by two sites lists both in its preview", async ({ page }) => {
+  const [a, b] = sites.filter((d) => d.lat === 38.53 && d.lon === -77.8);
+  const pin = pinFor(page, a.id);
+  await expect(pin).toHaveAttribute("aria-label", new RegExp(`^2 data centers: `));
+  await pin.focus();
+  await page.keyboard.press("Enter");
+  const preview = page.getByTestId("pin-preview");
+  await expect(preview.getByRole("button", { name: `Read more about ${a.name}` })).toBeVisible();
+  await expect(preview.getByRole("button", { name: `Read more about ${b.name}` })).toBeVisible();
+  await expect(preview.getByRole("button", { name: /^Read more about / }).first()).toBeFocused();
+});
+
+test("the detail closes from its close button and from the backdrop", async ({ page }) => {
+  const site = sites.find((d) => d.name === "Aligned IAD-03")!;
+  let dialog = await openSite(page, site);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  dialog = await openSite(page, site);
+  await page.mouse.click(5, 5);
+  await expect(dialog).toHaveCount(0);
+});
+
+test("the methodology stays one tap away from the menu", async ({ page }) => {
+  await page.getByRole("button", { name: "About this map" }).click();
+  await expect(page.getByRole("link", { name: "Methodology and sources" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("link", { name: "Methodology and sources" })).toBeHidden();
+});

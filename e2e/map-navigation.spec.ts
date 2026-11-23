@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectPopulatedMap, mapPixelCounts } from "./map-pixels";
 
 async function openMethodology(page: Page) {
+  await page.getByRole("button", { name: "About this map" }).click();
   await page.getByRole("link", { name: "Methodology and sources" }).click();
   await expect(page.getByRole("heading", { name: "Methodology and sources" })).toBeVisible();
 }
