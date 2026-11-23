@@ -11,16 +11,24 @@ import type {
   Popup as MapLibrePopup,
   PointLike,
 } from "maplibre-gl";
-import { COVERAGE_BOUNDS, DISTANCE_BAND_COLORS, STATUS_COLORS, STATUS_LABELS, isDisputed, type DataCenter } from "@/lib/domain";
+import {
+  COVERAGE_BOUNDS,
+  DATA_CENTER_STATUSES,
+  DISTANCE_BAND_COLORS,
+  PIN_COLOR,
+  STATUS_LABELS,
+  isDisputed,
+  type DataCenter,
+} from "@/lib/domain";
 import { boundsOf, fitPadding, type Covered } from "@/lib/camera";
 import type { StreamProperties } from "@/lib/environment";
 import { milesToLines } from "@/lib/geo";
 import type { BandedParcel } from "@/lib/parcel-bands";
+import { statusGlyphUrl } from "@/lib/status-glyph";
 import { streamPopupContent } from "./stream-popup";
 
 const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const DARK_STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
-const DARK_QUERY = "(prefers-color-scheme: dark)";
 const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 // Half the width of the tap box around a touch.
 const TAP_SLOP_PX = 22;
@@ -32,6 +40,26 @@ const PREVIEW = ".dc-preview";
 const POPUP_HALF_WIDTH = 160;
 const STREAMS_URL = "/data/impaired-streams.geojson";
 export const STREAM_COLORS = { light: "#0d9488", dark: "#2dd4bf" };
+// Pins are drawn this many pixels across at full size, and shrink to PIN_MIN_SCALE when zoomed out.
+const PIN_PX = 22;
+const PIN_MIN_SCALE = 0.7;
+const pinScale = ["interpolate", ["linear"], ["zoom"], 8, PIN_MIN_SCALE, 14, 1] as unknown as ExpressionSpecification;
+// The pin's white halo, in pixels from its center, at each end of that zoom range.
+const HALO_MIN = PIN_PX * 0.45 * PIN_MIN_SCALE;
+const HALO_MAX = PIN_PX * 0.45;
+
+/** The status pins as images at the screen's pixel density, so the map draws them crisp. */
+async function loadPinImages(): Promise<{ status: string; image: HTMLImageElement; pixelRatio: number }[]> {
+  const pixelRatio = Math.max(1, window.devicePixelRatio);
+  return Promise.all(
+    DATA_CENTER_STATUSES.map(async (status) => {
+      const image = new Image();
+      image.src = statusGlyphUrl(status, Math.round(PIN_PX * pixelRatio));
+      await image.decode();
+      return { status, image, pixelRatio };
+    }),
+  );
+}
 
 type Streams = GeoJSON.FeatureCollection<GeoJSON.MultiLineString, StreamProperties>;
 let streamsRequest: Promise<Streams> | null = null;
@@ -90,7 +118,7 @@ function dataCenterFeatures(dcs: DataCenter[], selectedId: string | null): GeoJS
       geometry: { type: "Point", coordinates: [d.lon, d.lat] },
       properties: {
         id: d.id,
-        color: STATUS_COLORS[d.status],
+        status: d.status,
         disputed: isDisputed(d.reception),
         selected: d.id === selectedId,
       },
@@ -129,10 +157,11 @@ function homeFeatures(home: LatLon | null, site: LatLon | null): GeoJSON.Feature
   return { type: "FeatureCollection", features };
 }
 
+// The theme script and toggle keep the "dark" class on <html> in step with the saved choice and the OS.
 function subscribeToColorScheme(onChange: () => void) {
-  const query = window.matchMedia(DARK_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
 }
 
 /** Moves the map so an open popup sits clear of the floating UI. */
@@ -191,7 +220,7 @@ export default function MapView({
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewNode] = useState(() => document.createElement("div"));
   const [ready, setReady] = useState(false);
-  const dark = useSyncExternalStore(subscribeToColorScheme, () => window.matchMedia(DARK_QUERY).matches, () => false);
+  const dark = useSyncExternalStore(subscribeToColorScheme, () => document.documentElement.classList.contains("dark"), () => false);
   // Open details replace the preview, and a filter change can remove the previewed pin.
   const shownPreview = preview && !selectedId && dataCenters.some((d) => d.id === preview.sites[0].id) ? preview : null;
 
@@ -295,7 +324,7 @@ export default function MapView({
   useEffect(() => {
     let cancelled = false;
     let map: MapLibreMap | undefined;
-    import("maplibre-gl").then((lib) => {
+    Promise.all([import("maplibre-gl"), loadPinImages()]).then(([lib, pinImages]) => {
       const { AttributionControl, Map, NavigationControl, Popup, setWorkerUrl } = lib;
       if (cancelled || !container.current) return;
       libRef.current = lib;
@@ -329,23 +358,42 @@ export default function MapView({
             "circle-opacity": 0.85,
           },
         });
+        for (const { status, image, pixelRatio } of pinImages) map.addImage(`pin-${status}`, image, { pixelRatio });
         map.addSource("data-centers", { type: "geojson", data: dataCenterFeatures([], null) });
+        // Under the pins: a solid blue ring around the open site, and a thin outer ring, clear of the halo, around disputed ones.
+        const selected = ["get", "selected"] as unknown as ExpressionSpecification;
+        const highlight = dark ? "#60a5fa" : "#2563eb";
         map.addLayer({
-          id: "data-centers",
+          id: "data-center-rings",
           type: "circle",
           source: "data-centers",
+          filter: ["any", selected, ["get", "disputed"]],
           paint: {
-            "circle-color": ["get", "color"],
-            "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 6, 14, 11],
-            "circle-stroke-color": [
-              "case",
-              ["get", "selected"],
-              dark ? "#60a5fa" : "#2563eb",
-              ["get", "disputed"],
-              dark ? "#f5f5f5" : "#111827",
-              dark ? "#0a0a0a" : "#ffffff",
+            "circle-radius": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              8,
+              ["case", selected, HALO_MIN + 3.5, HALO_MIN + 1.5],
+              14,
+              ["case", selected, HALO_MAX + 3.5, HALO_MAX + 1.5],
             ],
-            "circle-stroke-width": ["case", ["get", "selected"], 4, ["get", "disputed"], 3, 1.5],
+            "circle-color": highlight,
+            "circle-opacity": ["case", selected, 1, 0],
+            "circle-stroke-color": dark ? "#ffffff" : PIN_COLOR,
+            "circle-stroke-width": ["case", selected, 0, 1.5],
+          },
+        });
+        map.addLayer({
+          id: "data-centers",
+          type: "symbol",
+          source: "data-centers",
+          layout: {
+            "icon-image": ["concat", "pin-", ["get", "status"]],
+            "icon-size": pinScale,
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true,
+            "symbol-sort-key": ["case", selected, 1, 0],
           },
         });
         map.addSource("home", { type: "geojson", data: homeFeatures(null, null) });
@@ -357,7 +405,7 @@ export default function MapView({
             filter: ["==", ["geometry-type"], "LineString"],
             paint: { "line-color": dark ? "#60a5fa" : "#1d4ed8", "line-width": 2, "line-dasharray": [2, 2] },
           },
-          "data-centers",
+          "data-center-rings",
         );
         map.addLayer({
           id: "home",

@@ -1,8 +1,9 @@
 "use client";
 
 import { useId } from "react";
-import { DATA_CENTER_STATUSES, STATUS_COLORS, STATUS_LABELS, type DataCenterStatus } from "@/lib/domain";
+import { DATA_CENTER_STATUSES, STATUS_LABELS, type DataCenterStatus } from "@/lib/domain";
 import { iconButton } from "./SearchForm";
+import { StatusGlyph } from "./StatusGlyph";
 
 type Props = {
   selected: ReadonlySet<DataCenterStatus>;
@@ -57,7 +58,7 @@ export default function FiltersMenu({ selected, counts, disputedOnly, disputedCo
           {DATA_CENTER_STATUSES.map((s) => (
             <label key={s} className={row}>
               <input type="checkbox" checked={selected.has(s)} onChange={() => onToggle(s)} className="size-4 accent-blue-600" />
-              <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: STATUS_COLORS[s] }} />
+              <StatusGlyph status={s} />
               <span className="flex-1">{STATUS_LABELS[s]}</span>
               <span className={count}>{counts[s]}</span>
             </label>

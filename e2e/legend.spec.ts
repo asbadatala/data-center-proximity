@@ -26,3 +26,19 @@ test("toggling a legend band hides and shows those homes on the map", async ({ p
   const shown = await stableMapPixelCounts(page);
   expect(shown.parcels).toBeGreaterThan(hidden.parcels);
 });
+
+test("the legend keys every data center status on one line", async ({ page }) => {
+  await page.goto("/");
+  const legend = page.locator("[data-map-overlay]").filter({ has: page.getByRole("group", { name: /by distance/ }) });
+  const items = legend.getByRole("list", { name: "Data center pins" }).getByRole("listitem");
+  await expect(items).toHaveText(["Active", "Building", "Permitted", "Proposed", "Dropped"]);
+  const box = (await legend.boundingBox())!;
+  const rows = new Set<number>();
+  for (const item of await items.all()) {
+    await expect(item.locator("img")).toHaveJSProperty("complete", true);
+    const b = (await item.boundingBox())!;
+    rows.add(Math.round(b.y));
+    expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width);
+  }
+  expect(rows.size).toBe(1);
+});

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useRef } from "react";
 import { floatingPanel } from "./FiltersMenu";
 import { iconButton } from "./SearchForm";
+import ThemeToggle from "./ThemeToggle";
 
 /** The menu at the start of the search bar: what this tool is, its caveats, and the methodology. */
 export default function AppMenu({ siteCount }: { siteCount: number }) {
@@ -27,6 +28,7 @@ export default function AppMenu({ siteCount }: { siteCount: number }) {
             Straight-line distances to each site&apos;s center point, not driving distance. Many sites have only
             approximate locations.
           </p>
+          <ThemeToggle />
           {/* Navigation keeps this page alive in the background, so close the menu or it reopens on Back. */}
           <Link
             href="/methodology"

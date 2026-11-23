@@ -25,6 +25,7 @@ import type { MapFocus } from "./MapView";
 import PinPreview from "./PinPreview";
 import ResultCard from "./ResultCard";
 import SearchForm from "./SearchForm";
+import { DataCenterKey } from "./StatusGlyph";
 import StreamsToggle, { StreamsNote } from "./StreamsToggle";
 
 const MapView = dynamic(() => import("./MapView"), {
@@ -228,6 +229,7 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
       />
       {!parcelError && (
         <DistanceLegend ref={legendRef} bands={bands} counts={bandCounts} noun={housingOption.noun} onToggle={toggleBand}>
+          <DataCenterKey />
           {(showStreams || streamsError) && <StreamsNote on={showStreams} error={streamsError} />}
         </DistanceLegend>
       )}

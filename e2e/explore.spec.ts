@@ -71,6 +71,20 @@ test("pins are reachable from the keyboard, and Esc returns focus to the pin", a
   await expect(page.getByTestId("pin-preview")).toHaveCount(0);
 });
 
+test("the open site's pin is ringed on the map until its details close", async ({ page }) => {
+  const site = sites.find((d) => d.name === "Aligned IAD-03")!;
+  const ringed = () =>
+    page.evaluate(() => {
+      const map = (document.querySelector(".maplibregl-map") as HTMLElement & { maplibreMap: import("maplibre-gl").Map }).maplibreMap;
+      return map.queryRenderedFeatures({ layers: ["data-center-rings"] }).filter((f) => f.properties.selected).map((f) => f.properties.id);
+    });
+  const dialog = await openSite(page, site);
+  await expect.poll(ringed).toEqual([site.id]);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(ringed).toEqual([]);
+});
+
 test("a point shared by two sites lists both in its preview", async ({ page }) => {
   const [a, b] = sites.filter((d) => d.lat === 38.53 && d.lon === -77.8);
   const pin = pinFor(page, a.id);

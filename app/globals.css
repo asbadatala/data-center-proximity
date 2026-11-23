@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
 }
@@ -102,51 +104,49 @@ body {
   overflow-x: hidden;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+html.dark {
+  color-scheme: dark;
+}
 
-  html,
-  body {
-    background: #0a0a0a;
-    color: #ededed;
-  }
+html.dark,
+html.dark body {
+  background: #0a0a0a;
+  color: #ededed;
+}
 
-  .maplibregl-ctrl-group,
-  .maplibregl-ctrl-attrib.maplibregl-compact {
-    background: #262626;
-    color: #ededed;
-  }
+.dark .maplibregl-ctrl-group,
+.dark .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: #262626;
+  color: #ededed;
+}
 
-  .maplibregl-ctrl-group button + button {
-    border-top-color: #404040;
-  }
+.dark .maplibregl-ctrl-group button + button {
+  border-top-color: #404040;
+}
 
-  .maplibregl-ctrl button .maplibregl-ctrl-icon,
-  .maplibregl-ctrl-attrib-button {
-    filter: invert(1);
-  }
+.dark .maplibregl-ctrl button .maplibregl-ctrl-icon,
+.dark .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
 
-  .maplibregl-ctrl-attrib a {
-    color: #d4d4d4;
-  }
+.dark .maplibregl-ctrl-attrib a {
+  color: #d4d4d4;
+}
 
-  .maplibregl-popup-content {
-    background: #171717;
-  }
+.dark .maplibregl-popup-content {
+  background: #171717;
+}
 
-  .maplibregl-popup-close-button {
-    color: #ededed;
-  }
+.dark .maplibregl-popup-close-button {
+  color: #ededed;
+}
 
-  [class*="maplibregl-popup-anchor-bottom"] .maplibregl-popup-tip {
-    border-top-color: #171717;
-  }
+.dark [class*="maplibregl-popup-anchor-bottom"] .maplibregl-popup-tip {
+  border-top-color: #171717;
+}
 
-  [class*="maplibregl-popup-anchor-top"] .maplibregl-popup-tip {
-    border-bottom-color: #171717;
-  }
+.dark [class*="maplibregl-popup-anchor-top"] .maplibregl-popup-tip {
+  border-bottom-color: #171717;
 }
 
 .maplibregl-popup-content {

@@ -1,15 +1,15 @@
 import { expect, type Page } from "@playwright/test";
-import { DISTANCE_BAND_COLORS, STATUS_COLORS } from "@/lib/domain";
+import { DISTANCE_BAND_COLORS, PIN_COLOR } from "@/lib/domain";
 
 type Rgb = [number, number, number];
 const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
 // Parcels are drawn at 0.85 opacity over the near-white Positron base map.
 const overBasemap = ([r, g, b]: Rgb): Rgb => [r, g, b].map((c) => Math.round(c * 0.85 + 245 * 0.15)) as Rgb;
-const MARKER_COLORS = Object.values(STATUS_COLORS).map(hex);
+const MARKER_COLORS = [hex(PIN_COLOR)];
 const PARCEL_COLORS = DISTANCE_BAND_COLORS.map((c) => overBasemap(hex(c)));
 
 /**
- * Counts pixels on the visible map canvas that match the data center and parcel palettes.
+ * Counts pixels on the visible map canvas that match the data center pin color and the parcel palette.
  * The search column and the map legend float over the canvas and use the same colors, so they are masked out.
  */
 export async function mapPixelCounts(page: Page): Promise<{ markers: number; parcels: number }> {
