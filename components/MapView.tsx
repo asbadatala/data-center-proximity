@@ -13,18 +13,15 @@ import type {
 } from "maplibre-gl";
 import {
   COVERAGE_BOUNDS,
-  DATA_CENTER_STATUSES,
   DISTANCE_BAND_COLORS,
   PIN_COLOR,
   STATUS_LABELS,
-  isDisputed,
   type DataCenter,
 } from "@/lib/domain";
 import { boundsOf, fitPadding, type Covered } from "@/lib/camera";
 import type { StreamProperties } from "@/lib/environment";
 import { milesToLines } from "@/lib/geo";
 import type { BandedParcel } from "@/lib/parcel-bands";
-import { statusGlyphUrl } from "@/lib/status-glyph";
 import { streamPopupContent } from "./stream-popup";
 
 const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
@@ -48,17 +45,15 @@ const pinScale = ["interpolate", ["linear"], ["zoom"], 8, PIN_MIN_SCALE, 14, 1] 
 const HALO_MIN = PIN_PX * 0.45 * PIN_MIN_SCALE;
 const HALO_MAX = PIN_PX * 0.45;
 
-/** The status pins as images at the screen's pixel density, so the map draws them crisp. */
-async function loadPinImages(): Promise<{ status: string; image: HTMLImageElement; pixelRatio: number }[]> {
+/** The one pin every data center uses: a solid disc on a white halo, as an image at the screen's pixel density so the map draws it crisp. */
+async function loadPinImage(): Promise<{ image: HTMLImageElement; pixelRatio: number }> {
   const pixelRatio = Math.max(1, window.devicePixelRatio);
-  return Promise.all(
-    DATA_CENTER_STATUSES.map(async (status) => {
-      const image = new Image();
-      image.src = statusGlyphUrl(status, Math.round(PIN_PX * pixelRatio));
-      await image.decode();
-      return { status, image, pixelRatio };
-    }),
-  );
+  const size = Math.round(PIN_PX * pixelRatio);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#fff"/><circle cx="10" cy="10" r="7" fill="${PIN_COLOR}"/></svg>`;
+  const image = new Image();
+  image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  await image.decode();
+  return { image, pixelRatio };
 }
 
 type Streams = GeoJSON.FeatureCollection<GeoJSON.MultiLineString, StreamProperties>;
@@ -118,8 +113,6 @@ function dataCenterFeatures(dcs: DataCenter[], selectedId: string | null): GeoJS
       geometry: { type: "Point", coordinates: [d.lon, d.lat] },
       properties: {
         id: d.id,
-        status: d.status,
-        disputed: isDisputed(d.reception),
         selected: d.id === selectedId,
       },
     })),
@@ -324,7 +317,7 @@ export default function MapView({
   useEffect(() => {
     let cancelled = false;
     let map: MapLibreMap | undefined;
-    Promise.all([import("maplibre-gl"), loadPinImages()]).then(([lib, pinImages]) => {
+    Promise.all([import("maplibre-gl"), loadPinImage()]).then(([lib, pin]) => {
       const { AttributionControl, Map, NavigationControl, Popup, setWorkerUrl } = lib;
       if (cancelled || !container.current) return;
       libRef.current = lib;
@@ -358,30 +351,19 @@ export default function MapView({
             "circle-opacity": 0.85,
           },
         });
-        for (const { status, image, pixelRatio } of pinImages) map.addImage(`pin-${status}`, image, { pixelRatio });
+        map.addImage("pin", pin.image, { pixelRatio: pin.pixelRatio });
         map.addSource("data-centers", { type: "geojson", data: dataCenterFeatures([], null) });
-        // Under the pins: a solid blue ring around the open site, and a thin outer ring, clear of the halo, around disputed ones.
+        // Under the pins: a solid blue ring around the open site.
         const selected = ["get", "selected"] as unknown as ExpressionSpecification;
         const highlight = dark ? "#60a5fa" : "#2563eb";
         map.addLayer({
           id: "data-center-rings",
           type: "circle",
           source: "data-centers",
-          filter: ["any", selected, ["get", "disputed"]],
+          filter: selected,
           paint: {
-            "circle-radius": [
-              "interpolate",
-              ["linear"],
-              ["zoom"],
-              8,
-              ["case", selected, HALO_MIN + 3.5, HALO_MIN + 1.5],
-              14,
-              ["case", selected, HALO_MAX + 3.5, HALO_MAX + 1.5],
-            ],
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, HALO_MIN + 3.5, 14, HALO_MAX + 3.5],
             "circle-color": highlight,
-            "circle-opacity": ["case", selected, 1, 0],
-            "circle-stroke-color": dark ? "#ffffff" : PIN_COLOR,
-            "circle-stroke-width": ["case", selected, 0, 1.5],
           },
         });
         map.addLayer({
@@ -389,7 +371,7 @@ export default function MapView({
           type: "symbol",
           source: "data-centers",
           layout: {
-            "icon-image": ["concat", "pin-", ["get", "status"]],
+            "icon-image": "pin",
             "icon-size": pinScale,
             "icon-allow-overlap": true,
             "icon-ignore-placement": true,

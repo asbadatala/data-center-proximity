@@ -114,3 +114,22 @@ test("the methodology stays one tap away from the menu", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("link", { name: "Methodology and sources" })).toBeHidden();
 });
+
+test("every pin uses one icon, and status shows only as plain text in the details", async ({ page }) => {
+  const site = sites.find((d) => d.name === "Aligned IAD-03")!;
+  await page.goto("/");
+  await expect(pinFor(page, site.id)).toBeAttached();
+  const layers = await page.evaluate(() => {
+    const map = (document.querySelector(".maplibregl-map") as HTMLElement & { maplibreMap: import("maplibre-gl").Map }).maplibreMap;
+    return map
+      .getStyle()
+      .layers.filter((l) => "source" in l && l.source === "data-centers")
+      .map((l) => ({ id: l.id, type: l.type, icon: l.type === "symbol" ? map.getLayoutProperty(l.id, "icon-image") : null, filter: map.getFilter(l.id) }));
+  });
+  expect(layers.map((l) => l.id)).toEqual(["data-center-rings", "data-centers"]);
+  expect(layers.find((l) => l.id === "data-centers")).toMatchObject({ type: "symbol", icon: "pin" });
+  expect(layers.find((l) => l.id === "data-center-rings")!.filter).toEqual(["get", "selected"]);
+  const dialog = await openSite(page, site);
+  await expect(dialog.getByText(STATUS_LABELS[site.status]).first()).toBeVisible();
+  await expect(dialog.locator("img")).toHaveCount(0);
+});

@@ -15,7 +15,7 @@ export const STATUS_LABELS: Record<DataCenterStatus, string> = {
   cancelled: "Cancelled or withdrawn",
 };
 
-// Every data center pin uses this one neutral, so only homes carry color; the pin's shape shows status.
+// Every data center pin uses this one neutral, so only homes carry color; status shows only in text.
 export const PIN_COLOR = "#202124";
 
 // Community reception is a separate column in the source. "Contested",
