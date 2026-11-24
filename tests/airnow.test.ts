@@ -25,13 +25,30 @@ const q = (s: string) => new URLSearchParams(s);
 afterEach(() => vi.unstubAllGlobals());
 
 describe("parseCoordinates", () => {
-  it("accepts a point in Northern Virginia and rounds it to 0.01 degree", () => {
+  it("accepts a point and rounds it to the 0.05 degree cell", () => {
     const r = parseCoordinates(q("lat=39.04372&lon=-77.48911"));
     expect(r).toMatchObject({ ok: true });
     if (r.ok) {
-      expect(r.lat.toFixed(2)).toBe("39.04");
-      expect(r.lon.toFixed(2)).toBe("-77.49");
+      expect(r.lat.toFixed(2)).toBe("39.05");
+      expect(r.lon.toFixed(2)).toBe("-77.50");
     }
+  });
+
+  it.each([
+    ["Phoenix", "lat=33.4484&lon=-112.074", "33.45", "-112.05"],
+    ["Seattle", "lat=47.6062&lon=-122.3321", "47.60", "-122.35"],
+    ["Miami", "lat=25.7617&lon=-80.1918", "25.75", "-80.20"],
+    ["Anchorage", "lat=61.2181&lon=-149.9003", "61.20", "-149.90"],
+    ["Honolulu", "lat=21.3069&lon=-157.8583", "21.30", "-157.85"],
+    ["Adak, west of the antimeridian", "lat=51.88&lon=-176.66", "51.90", "-176.65"],
+    ["San Juan", "lat=18.4655&lon=-66.1057", "18.45", "-66.10"],
+    ["Charlotte Amalie", "lat=18.3419&lon=-64.9307", "18.35", "-64.95"],
+    ["Hagatna", "lat=13.4443&lon=144.7937", "13.45", "144.80"],
+    ["Pago Pago", "lat=-14.2756&lon=-170.702", "-14.30", "-170.70"],
+  ])("accepts %s", (_name, qs, lat, lon) => {
+    const r = parseCoordinates(q(qs));
+    expect(r).toMatchObject({ ok: true });
+    if (r.ok) expect([r.lat.toFixed(2), r.lon.toFixed(2)]).toEqual([lat, lon]);
   });
 
   it.each([
@@ -47,14 +64,16 @@ describe("parseCoordinates", () => {
   });
 
   it.each([
-    ["Richmond", "lat=37.54&lon=-77.43"],
-    ["Baltimore", "lat=39.29&lon=-76.61"],
+    ["London", "lat=51.5072&lon=-0.1276"],
+    ["Mexico City", "lat=19.4326&lon=-99.1332"],
+    ["Havana", "lat=23.1136&lon=-82.3666"],
+    ["Tokyo", "lat=35.68&lon=139.69"],
     ["swapped", "lat=-77.49&lon=39.04"],
     ["null island", "lat=0&lon=0"],
   ])("rejects a point outside the box: %s", (_name, qs) => {
     const r = parseCoordinates(q(qs));
     expect(r).toMatchObject({ ok: false });
-    if (!r.ok) expect(r.message).toMatch(/Northern Virginia/);
+    if (!r.ok) expect(r.message).toMatch(/United States/);
   });
 
   it("collapses nearby points to the same request URL", () => {
@@ -66,9 +85,10 @@ describe("parseCoordinates", () => {
 });
 
 describe("aqiRequestUrl", () => {
-  it("builds the canonical URL, or null outside the box or for bad numbers", () => {
-    expect(aqiRequestUrl(39.04372, -77.48911)).toBe("/api/aqi?lat=39.04&lon=-77.49");
-    expect(aqiRequestUrl(40, -77.49)).toBeNull();
+  it("builds the canonical URL, or null outside the country or for bad numbers", () => {
+    expect(aqiRequestUrl(39.04372, -77.48911)).toBe("/api/aqi?lat=39.05&lon=-77.50");
+    expect(aqiRequestUrl(33.4484, -112.074)).toBe("/api/aqi?lat=33.45&lon=-112.05");
+    expect(aqiRequestUrl(51.5072, -0.1276)).toBeNull();
     expect(aqiRequestUrl(Number.NaN, -77.49)).toBeNull();
   });
 });
@@ -129,6 +149,21 @@ describe("parseAirNowResponse", () => {
     expect(parseAirNowResponse(rows, NOW)).toMatchObject({ aqi: 120, category: "Unhealthy for Sensitive Groups" });
   });
 
+  it.each([
+    ["Phoenix", "MST", "-07:00"],
+    ["Los Angeles", "PDT", "-07:00"],
+    ["Chicago", "CST", "-06:00"],
+    ["Anchorage", "AKST", "-09:00"],
+    ["Honolulu", "HST", "-10:00"],
+    ["San Juan", "AST", "-04:00"],
+  ])("reads %s's %s clock", (_city, localTimeZone, offset) => {
+    const local = ok.map((o) => ({ ...o, localTimeZone }));
+    expect(parseAirNowResponse(local, new Date(`2026-11-24T11:30:00${offset}`))).toMatchObject({
+      status: "ok",
+      observedAt: `2026-11-24T10:00:00${offset}`,
+    });
+  });
+
   it("uses the daylight-saving offset for EDT", () => {
     const edt = ok.map((o) => ({ ...o, dateObserved: "2026-06-01", localTimeZone: "EDT" }));
     const r = parseAirNowResponse(edt, new Date("2026-06-01T11:00:00-04:00"));
@@ -186,6 +221,7 @@ describe("titleCase", () => {
     ["BROAD RUN HIGH SCHOOL", "Broad Run High School"],
     ["lee district park", "Lee District Park"],
     ["O'BRIEN-SMITH", "O'brien-Smith"],
+    ["CATAÑO 40", "Cataño 40"],
   ])("%s becomes %s", (input, out) => expect(titleCase(input)).toBe(out));
 });
 
@@ -277,10 +313,12 @@ describe("readAqiResponse", () => {
 });
 
 describe("display helpers", () => {
-  it("formats the observed hour in Eastern time, adding the date when it isn't today", () => {
-    expect(formatObserved("2026-11-24T14:00:00-05:00", new Date("2026-11-24T15:30:00-05:00"))).toBe("2 PM EST");
-    expect(formatObserved("2026-11-23T23:00:00-05:00", NOW)).toBe("Nov 23, 11 PM EST");
-    expect(formatObserved("2026-06-01T14:00:00-04:00", new Date("2026-06-01T16:00:00-04:00"))).toBe("2 PM EDT");
+  it("formats the observed hour in the given time zone, adding the date when it isn't today", () => {
+    const ny = "America/New_York";
+    expect(formatObserved("2026-11-24T14:00:00-05:00", new Date("2026-11-24T15:30:00-05:00"), ny)).toBe("2 PM EST");
+    expect(formatObserved("2026-11-23T23:00:00-05:00", NOW, ny)).toBe("Nov 23, 11 PM EST");
+    expect(formatObserved("2026-06-01T14:00:00-04:00", new Date("2026-06-01T16:00:00-04:00"), ny)).toBe("2 PM EDT");
+    expect(formatObserved("2026-11-24T10:00:00-07:00", new Date("2026-11-24T11:00:00-07:00"), "America/Phoenix")).toBe("10 AM MST");
   });
 
   it("names pollutants, passing unknown ones through", () => {

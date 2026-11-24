@@ -47,11 +47,16 @@ const tidyName = (name: string) => {
   return /[a-z]/.test(n) ? n : n.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 };
 
+// AQS also lists sites in Canada ("CC") and Mexico ("80"). The rest are states, D.C. and territories.
+const isUsState = (code: string) => /^\d{2}$/.test(code) && code !== "80";
+// The file ships to the browser, so coordinates (about 10 m) are rounded, and means to the one decimal the app shows.
+const round = (n: number, places: number) => Number(n.toFixed(places));
+
 /**
- * Monitors in `bounds` ([[west, south], [east, north]]) with an annual PM2.5 or NO2 mean.
+ * Every U.S. monitor with an annual PM2.5 or NO2 mean.
  * Where a site runs several monitors (POCs) for a pollutant, takes the complete one with the most samples.
  */
-export function parseAnnualMonitors(csv: string, bounds: [[number, number], [number, number]]): AirMonitor[] {
+export function parseAnnualMonitors(csv: string): AirMonitor[] {
   const [header, ...lines] = csv.split(/\r?\n/);
   const cols = parseCsvLine(header);
   const col = (name: string) => {
@@ -63,7 +68,6 @@ export function parseAnnualMonitors(csv: string, bounds: [[number, number], [num
     "State Code", "County Code", "Site Num", "Latitude", "Longitude", "Pollutant Standard", "Event Type",
     "Completeness Indicator", "Observation Count", "Arithmetic Mean", "Local Site Name",
   ].map(col);
-  const [[west, south], [east, north]] = bounds;
 
   const sites = new Map<string, AirMonitor>();
   const counts = new Map<string, number>();
@@ -72,14 +76,17 @@ export function parseAnnualMonitors(csv: string, bounds: [[number, number], [num
     const r = parseCsvLine(line);
     const pollutant = STANDARD_ROWS[r[standard]];
     if (!pollutant || !MEASURED.has(r[event])) continue;
-    const y = Number(r[lat]);
-    const x = Number(r[lon]);
-    if (!(x >= west && x <= east && y >= south && y <= north)) continue;
+    const y = round(Number(r[lat]), 4);
+    const x = round(Number(r[lon]), 4);
+    if (!isUsState(r[state]) || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+
+    // A mean below zero is instrument noise around a clean-air baseline (a NO2 monitor at Lompoc, CA), not a concentration.
+    const reading: MonitorReading = { mean: round(Number(r[mean]), 1), complete: r[complete] === "Y" };
+    if (!(reading.mean >= 0)) continue;
 
     const id = `${r[state]}-${r[county]}-${r[site]}`;
     const entry = sites.get(id) ?? { id, name: tidyName(r[siteName]) || id, lat: y, lon: x, readings: {} };
     sites.set(id, entry);
-    const reading: MonitorReading = { mean: Number(r[mean]), complete: r[complete] === "Y" };
     const key = `${id} ${pollutant}`;
     const prev = entry.readings[pollutant];
     const better =

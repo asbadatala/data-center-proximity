@@ -1,13 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
-import airMonitorsJson from "@/data/air-monitors.json";
+import { useEffect, useId, useMemo, useState } from "react";
 import { aqiRequestUrl, formatObserved, pollutantLabel, readAqiResponse, type AqiReading } from "@/lib/airnow";
-import { ENVIRONMENT_NOTE, nearestMonitors, POLLUTANTS, type AirMonitorsDataset } from "@/lib/environment";
+import { ENVIRONMENT_NOTE, nearestMonitors, POLLUTANTS, readMonitorsDataset, type AirMonitorsDataset } from "@/lib/environment";
 import { formatMiles } from "@/lib/format";
 
-const airMonitors = airMonitorsJson as AirMonitorsDataset;
+const MONITORS_URL = "/data/air-monitors.json";
+
+let monitorsRequest: Promise<AirMonitorsDataset | null> | null = null;
+
+/** The annual monitor history, fetched once, the first time a result is shown. A failure is retried on the next one. */
+function loadMonitors(): Promise<AirMonitorsDataset | null> {
+  monitorsRequest ??= fetch(MONITORS_URL)
+    .then((res) => (res.ok ? res.json() : null))
+    .then(readMonitorsDataset)
+    .catch(() => null)
+    .then((dataset) => {
+      if (!dataset) monitorsRequest = null;
+      return dataset;
+    });
+  return monitorsRequest;
+}
+
+function useMonitors(): AirMonitorsDataset | null {
+  const [dataset, setDataset] = useState<AirMonitorsDataset | null>(null);
+  useEffect(() => {
+    let current = true;
+    void loadMonitors().then((d) => current && setDataset(d));
+    return () => {
+      current = false;
+    };
+  }, []);
+  return dataset;
+}
 
 /** The current AirNow reading for a point, or null while loading and whenever it isn't available. */
 function useLiveAqi(lat: number, lon: number, enabled: boolean): AqiReading | null {
@@ -35,10 +61,14 @@ export default function NearestMonitor({ lat, lon, live: allowLive = true }: { l
   const [open, setOpen] = useState(false);
   const detailsId = useId();
   const live = useLiveAqi(lat, lon, allowLive);
-  const lines = nearestMonitors(lat, lon, airMonitors.monitors);
-  if (!lines.length) return null;
-  const { monitor, miles, pollutants } = lines[0];
-  const { label, unit } = POLLUTANTS[pollutants[0]];
+  const airMonitors = useMonitors();
+  const lines = useMemo(() => (airMonitors ? nearestMonitors(lat, lon, airMonitors.monitors) : []), [airMonitors, lat, lon]);
+  const first = lines[0];
+  if (!live && !first) return null;
+  const year = airMonitors?.year;
+  const sources = [live && "EPA AirNow (current AQI)", first && `EPA Air Quality System, ${year} annual means`]
+    .filter(Boolean)
+    .join(" and ");
   return (
     <div
       className="border-t border-neutral-100 text-xs leading-snug text-neutral-500 dark:border-neutral-800 dark:text-neutral-400"
@@ -65,7 +95,9 @@ export default function NearestMonitor({ lat, lon, live: allowLive = true }: { l
           </>
         ) : (
           <span className="min-w-0 flex-1 truncate tabular-nums">
-            {label} {monitor.readings[pollutants[0]]!.mean.toFixed(1)} {unit} · {formatMiles(miles)}
+            {POLLUTANTS[first.pollutants[0]].label} {year} avg{" "}
+            {first.monitor.readings[first.pollutants[0]]!.mean.toFixed(1)} {POLLUTANTS[first.pollutants[0]].unit} ·{" "}
+            {formatMiles(first.miles)}
           </span>
         )}
         <svg
@@ -94,7 +126,7 @@ export default function NearestMonitor({ lat, lon, live: allowLive = true }: { l
         {lines.map(({ monitor, miles, pollutants }, i) => (
           <p key={monitor.id}>
             {i === 0 ? "Nearest air monitor" : `Nearest ${POLLUTANTS[pollutants[0]].label} monitor`}: {monitor.name},{" "}
-            {formatMiles(miles)} · {airMonitors.year}{" "}
+            {formatMiles(miles)} · {year}{" "}
             {pollutants
               .map((p) => {
                 const { label, unit, standard } = POLLUTANTS[p];
@@ -105,7 +137,7 @@ export default function NearestMonitor({ lat, lon, live: allowLive = true }: { l
           </p>
         ))}
         <p>
-          Source: {live && "EPA AirNow (current AQI) and "}EPA Air Quality System, {airMonitors.year} annual means.{" "}
+          Source: {sources}.{" "}
           {ENVIRONMENT_NOTE}{" "}
           <Link href="/methodology#air-monitors" className="text-blue-700 underline dark:text-blue-300">
             About these readings

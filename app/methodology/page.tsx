@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import dataCenters from "@/data/data-centers.json";
-import airMonitorsJson from "@/data/air-monitors.json";
+import airMonitorsJson from "@/public/data/air-monitors.json";
 import airPermitsJson from "@/data/air-permits.json";
 import streamsSourceJson from "@/data/impaired-streams-source.json";
 import manifest from "@/data/manifest.json";
@@ -337,8 +337,8 @@ export default function MethodologyPage() {
           </a>{" "}
           (downloaded {formatDate(airMonitors.asOf)}). EPA&apos;s query API needs a key, so we use this public download
           instead. If the nearest monitor doesn&apos;t measure PM2.5, the nearest one that does is shown too. Distances
-          are straight lines from the searched address. The file covers {airMonitors.monitors.length} monitors in and
-          around the area. EPA data is in the public domain.
+          are straight lines from the searched address. The file covers {airMonitors.monitors.length} monitors across the
+          United States. EPA data is in the public domain.
         </p>
         <p>
           Values are the annual mean as measured, including days EPA flags for wildfire smoke and other exceptional
@@ -359,9 +359,10 @@ export default function MethodologyPage() {
           : the highest NowCast AQI among the pollutants AirNow reports, which also gives the main pollutant, and the hour it
           was observed. Each pollutant comes from the closest AirNow monitor within 50 miles, and the row names that
           monitor, so the reading describes the air at the monitor, which can be miles from the searched address.
-          AirNow data is preliminary and can change after quality checks. A reading
-          older than four hours isn&apos;t shown. When AirNow has no current reading, the row shows the annual monitor
-          average alone. Live air quality is looked up only for a searched address, which is already sent to a server;
+          If AirNow&apos;s service is rate limited or down, the same reading is taken from AirNow&apos;s public hourly
+          observation file, which lists the same monitors. AirNow data is preliminary and can change after quality
+          checks. A reading older than four hours isn&apos;t shown, and times are in your time zone. When AirNow has no
+          current reading, the row shows the {airMonitors.year} annual monitor average alone, labeled as one. Live air quality is looked up only for a searched address, which is already sent to a server;
           it is skipped for &ldquo;Use my location&rdquo;, so that position still never leaves your browser.
         </p>
         <h3 id="impaired-streams" className="font-semibold">

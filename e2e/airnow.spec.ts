@@ -44,7 +44,7 @@ test("a live AirNow reading leads the collapsed row, labelled preliminary, with 
   );
   await expect(row).toHaveAttribute("aria-expanded", "false");
   expect(requests).toHaveLength(1);
-  expect(new URL(requests[0]).search).toBe("?lat=39.04&lon=-77.49");
+  expect(new URL(requests[0]).search).toBe("?lat=39.05&lon=-77.50");
   expect(requests[0]).not.toMatch(/key/i);
 
   await row.click();
@@ -72,7 +72,7 @@ for (const [name, body] of Object.entries({
 })) {
   test(`falls back to the AQS monitor when the route says: ${name}`, async ({ page }) => {
     const { monitor, row } = await search(page, body);
-    await expect(row).toHaveText("Air quality nearby PM2.5 6.8 µg/m³ · 1.3 mi");
+    await expect(row).toHaveText("Air quality nearby PM2.5 2025 avg 6.8 µg/m³ · 1.3 mi");
     await expect(monitor.getByTestId("live-aqi")).toHaveCount(0);
     await row.click();
     await expect(monitor.getByText(/^Nearest air monitor: Broad Run High School/)).toBeVisible();
@@ -90,7 +90,7 @@ test("falls back to the AQS monitor when the route fails outright", async ({ pag
   await page.getByLabel("Northern Virginia address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByTestId("nearest-monitor").getByRole("button", { name: /^Air quality nearby/ })).toHaveText(
-    "Air quality nearby PM2.5 6.8 µg/m³ · 1.3 mi",
+    "Air quality nearby PM2.5 2025 avg 6.8 µg/m³ · 1.3 mi",
   );
 });
 
@@ -111,14 +111,76 @@ test("the phone row is two lines at 390px: the AQI, then the monitor and the pre
   expect(await row.evaluate((n) => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test("the real route without a key answers unavailable, rejects points outside the area, and redirects to the rounded URL", async ({ request }) => {
+const PHOENIX = { lat: 33.4484, lon: -112.074, countyFips: "04013", countyName: "Maricopa County" };
+
+async function searchAt(page: Page, home: typeof PHOENIX) {
+  await page.route("**/api/geocode**", (route) =>
+    route.fulfill({ json: { status: "ok", address: "1 TEST ST, PHOENIX, AZ", inCoverage: true, ...home } }),
+  );
+  await page.goto("/");
+  await page.getByLabel("Northern Virginia address").fill("1 Test St");
+  await page.getByRole("button", { name: "Search" }).click();
+  const monitor = page.getByTestId("nearest-monitor");
+  return { monitor, row: monitor.getByRole("button", { name: /^Air quality nearby/ }) };
+}
+
+test("a Phoenix address loads the national monitor file only after the search, and shows a labeled annual mean", async ({ page }) => {
+  const monitorFiles: string[] = [];
+  page.on("request", (req) => {
+    if (req.url().endsWith("/data/air-monitors.json")) monitorFiles.push(req.url());
+  });
+  await page.route("**/api/aqi**", (route) => route.fulfill({ json: { status: "unavailable", reason: "upstream_error" } }));
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  expect(monitorFiles).toHaveLength(0);
+
+  const { monitor, row } = await searchAt(page, PHOENIX);
+  await expect(row).toHaveText(/^Air quality nearby (PM2\.5|NO2) 2025 avg \d+\.\d (µg\/m³|ppb) · \d+(\.\d+)? mi$/);
+  await row.click();
+  await expect(monitor.getByText(/^Nearest air monitor: .*, [\d.]+ mi · 2025 /)).toBeVisible();
+  await expect(monitor.getByText(/^Source: EPA Air Quality System, 2025 annual means\./)).toBeVisible();
+  await expect(monitor).not.toContainText("AirNow");
+  expect(monitorFiles).toHaveLength(1);
+});
+
+test("a Phoenix address shows the live reading from the hourly-file fallback, in the monitor's own time zone", async ({ page }) => {
+  const requests: string[] = [];
+  const { monitor, row } = await (async () => {
+    await page.route("**/api/aqi**", (route) => {
+      requests.push(route.request().url());
+      return route.fulfill({
+        json: { status: "ok", aqi: 73, category: "Moderate", pollutant: "PM2.5", siteName: "South Phoenix", reportingArea: "Phoenix", observedAt: new Date().toISOString().replace(/\.\d+Z$/, "Z") },
+      });
+    });
+    return searchAt(page, PHOENIX);
+  })();
+  await expect(monitor.getByTestId("live-aqi")).toHaveText("AQI 73 · Moderate");
+  await expect(monitor.getByTestId("live-note")).toHaveText(/^South Phoenix monitor · AirNow, preliminary data · \d{1,2} [AP]M E[SD]T$/);
+  expect(requests.map((u) => new URL(u).search)).toEqual(["?lat=33.45&lon=-112.05"]);
+  await row.click();
+  await expect(monitor.getByText(/^Source: EPA AirNow \(current AQI\) and EPA Air Quality System, 2025 annual means\./)).toBeVisible();
+});
+
+test("the live reading still shows when the monitor file can't be loaded", async ({ page }) => {
+  await page.route("**/data/air-monitors.json", (route) => route.fulfill({ status: 500, body: "nope" }));
+  await page.route("**/api/aqi**", (route) =>
+    route.fulfill({ json: { status: "ok", aqi: 21, category: "Good", pollutant: "PM2.5", siteName: "Ashburn", reportingArea: "Northern Virginia", observedAt: new Date().toISOString() } }),
+  );
+  const { monitor, row } = await searchAt(page, PHOENIX);
+  await expect(monitor.getByTestId("live-aqi")).toHaveText("AQI 21 · Good");
+  await row.click();
+  await expect(monitor.getByText(/^Source: EPA AirNow \(current AQI\)\./)).toBeVisible();
+  await expect(monitor.getByText(/^Nearest air monitor/)).toHaveCount(0);
+});
+
+test("the real route without a key answers unavailable, rejects points outside the United States, and redirects to the rounded URL", async ({ request }) => {
   test.skip(!!process.env.AIRNOW_API_KEY, "Needs the key unset");
-  const res = await request.get("/api/aqi?lat=39.04&lon=-77.49");
+  const res = await request.get("/api/aqi?lat=39.05&lon=-77.50");
   expect(res.status()).toBe(200);
   expect(await res.json()).toEqual({ status: "unavailable", reason: "no_key" });
-  expect((await request.get("/api/aqi?lat=37.5&lon=-77.4")).status()).toBe(400);
+  expect((await request.get("/api/aqi?lat=51.5&lon=-0.13")).status()).toBe(400);
   const redirected = await request.get("/api/aqi?lat=39.0437&lon=-77.4891");
-  expect(redirected.url()).toMatch(/\/api\/aqi\?lat=39\.04&lon=-77\.49$/);
+  expect(redirected.url()).toMatch(/\/api\/aqi\?lat=39\.05&lon=-77\.50$/);
 });
 
 test.describe("device location", () => {

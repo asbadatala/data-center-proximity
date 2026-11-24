@@ -23,7 +23,7 @@ export const REFRESH_FILES = {
   dataCenters: "data/data-centers.json",
   manifest: "data/manifest.json",
   airPermits: "data/air-permits.json",
-  airMonitors: "data/air-monitors.json",
+  airMonitors: "public/data/air-monitors.json",
   streamsSource: "data/impaired-streams-source.json",
   streams: "public/data/impaired-streams.geojson",
   streamAssessments: "public/data/stream-assessments.json",

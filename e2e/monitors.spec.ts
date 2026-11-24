@@ -32,7 +32,7 @@ test("the air quality row starts collapsed on a phone, with the nearest reading 
   await page.getByRole("button", { name: "Search" }).click();
   const row = page.getByTestId("nearest-monitor").getByRole("button", { name: /^Air quality nearby/ });
   await expect(row).toHaveAttribute("aria-expanded", "false");
-  await expect(row).toHaveText("Air quality nearby PM2.5 6.8 µg/m³ · 1.3 mi");
+  await expect(row).toHaveText("Air quality nearby PM2.5 2025 avg 6.8 µg/m³ · 1.3 mi");
   expect((await row.boundingBox())!.height).toBeLessThan(48);
   await expect(page.getByText(/^Nearest air monitor:/)).toBeHidden();
 });

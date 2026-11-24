@@ -151,6 +151,29 @@ export type AirMonitor = {
 };
 export type AirMonitorsDataset = { asOf: string; year: number; url: string; monitors: AirMonitor[] };
 
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** Checks a fetched air-monitors.json, dropping any monitor that isn't well formed. Null when it isn't the dataset. */
+export function readMonitorsDataset(json: unknown): AirMonitorsDataset | null {
+  if (!isObject(json) || !Array.isArray(json.monitors)) return null;
+  if (typeof json.year !== "number" || typeof json.asOf !== "string" || typeof json.url !== "string") return null;
+  const monitors: AirMonitor[] = [];
+  for (const m of json.monitors) {
+    if (!isObject(m) || !isObject(m.readings)) continue;
+    if (typeof m.id !== "string" || typeof m.name !== "string") continue;
+    if (typeof m.lat !== "number" || typeof m.lon !== "number" || !Number.isFinite(m.lat) || !Number.isFinite(m.lon)) continue;
+    const readings: AirMonitor["readings"] = {};
+    for (const p of ["pm25", "no2"] as const) {
+      const r = m.readings[p];
+      if (isObject(r) && typeof r.mean === "number" && Number.isFinite(r.mean) && typeof r.complete === "boolean") {
+        readings[p] = { mean: r.mean, complete: r.complete };
+      }
+    }
+    monitors.push({ id: m.id, name: m.name, lat: m.lat, lon: m.lon, readings });
+  }
+  return monitors.length ? { asOf: json.asOf, year: json.year, url: json.url, monitors } : null;
+}
+
 export const POLLUTANTS: Record<Pollutant, { label: string; unit: string; standard: number }> = {
   pm25: { label: "PM2.5", unit: "µg/m³", standard: 9 },
   no2: { label: "NO2", unit: "ppb", standard: 53 },

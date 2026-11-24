@@ -1,5 +1,3 @@
-import { COVERAGE_BOUNDS } from "./domain";
-
 /**
  * AirNow "current observations by latitude/longitude or ZIP code". It replaced /aq/observation/latLong/current/,
  * which was retired on October 1, 2026. It has no distance parameter: for each pollutant it returns the closest
@@ -10,8 +8,26 @@ export const AIRNOW_URL = "https://www.airnowapi.org/aq/observation/current/zipl
 export const TIMEOUT_MS = 5000;
 /** An observation older than this is not "current". AirNow posts hourly, usually within the hour. */
 export const MAX_AGE_MS = 4 * 60 * 60 * 1000;
-/** Coordinates are rounded to this grid, so nearby searches share one cache entry and one upstream call. */
-const GRID_DEG = 0.01;
+/**
+ * Coordinates are rounded to this grid, so nearby searches share one cache entry and one upstream call. AirNow
+ * returns the nearest monitor within 50 miles, so a cell about 3.5 miles across costs no accuracy.
+ */
+const GRID_DEG = 0.05;
+
+/** [west, south, east, north] boxes around the 50 states and the territories AirNow covers. */
+export const US_BOUNDS: [number, number, number, number][] = [
+  [-125.1, 24.3, -66.8, 49.5], // contiguous states
+  [-180, 51, -129.9, 71.6], // Alaska
+  [172, 51, 180, 53.5], // Alaska, Aleutians west of the antimeridian
+  [-160.7, 18.8, -154.7, 22.3], // Hawaii
+  [-67.5, 17.8, -65.1, 18.6], // Puerto Rico
+  [-65.2, 17.6, -64.5, 18.5], // U.S. Virgin Islands
+  [144.5, 13.2, 146.2, 20.6], // Guam and the Northern Marianas
+  [-171.2, -14.7, -168, -14.1], // American Samoa
+];
+
+export const inUnitedStates = (lat: number, lon: number) =>
+  US_BOUNDS.some(([west, south, east, north]) => lon >= west && lon <= east && lat >= south && lat <= north);
 
 const HOUR_S = 3600;
 export const CACHE_CONTROL = {
@@ -50,7 +66,7 @@ export type AqiResult =
 
 const COORD = /^-?\d{1,3}(\.\d+)?$/;
 
-/** Reads `lat` and `lon` from a query string. Anything outside the Northern Virginia box is rejected. */
+/** Reads `lat` and `lon` from a query string. Anything outside the U.S. boxes is rejected. */
 export function parseCoordinates(
   params: URLSearchParams,
 ): { ok: true; lat: number; lon: number } | { ok: false; message: string } {
@@ -59,10 +75,7 @@ export function parseCoordinates(
   if (!COORD.test(rawLat) || !COORD.test(rawLon)) return { ok: false, message: "lat and lon must be numbers." };
   const lat = roundToGrid(Number(rawLat));
   const lon = roundToGrid(Number(rawLon));
-  const [[west, south], [east, north]] = COVERAGE_BOUNDS;
-  if (lat < south || lat > north || lon < west || lon > east) {
-    return { ok: false, message: "Air quality is only available for Northern Virginia." };
-  }
+  if (!inUnitedStates(lat, lon)) return { ok: false, message: "Air quality is only available for the United States." };
   return { ok: true, lat, lon };
 }
 
@@ -72,11 +85,10 @@ export function roundToGrid(deg: number): number {
 
 /** The one URL a point is served from. The route redirects anything else here, so cache keys can't multiply. */
 export function aqiRequestUrl(lat: number, lon: number): string | null {
-  const [[west, south], [east, north]] = COVERAGE_BOUNDS;
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   const rLat = roundToGrid(lat);
   const rLon = roundToGrid(lon);
-  if (rLat < south || rLat > north || rLon < west || rLon > east) return null;
+  if (!inUnitedStates(rLat, rLon)) return null;
   return `/api/aqi?lat=${rLat.toFixed(2)}&lon=${rLon.toFixed(2)}`;
 }
 
@@ -103,8 +115,16 @@ export function aqiCategory(aqi: number): string {
   return CATEGORIES.find(([max]) => aqi <= max)?.[1] ?? "Hazardous";
 }
 
-// AirNow reports local clock time and a zone abbreviation. Northern Virginia is always Eastern.
-const OFFSETS: Record<string, string> = { EST: "-05:00", EDT: "-04:00" };
+// AirNow reports local clock time and a zone abbreviation.
+const OFFSETS: Record<string, string> = {
+  EST: "-05:00", EDT: "-04:00",
+  CST: "-06:00", CDT: "-05:00",
+  MST: "-07:00", MDT: "-06:00",
+  PST: "-08:00", PDT: "-07:00",
+  AKST: "-09:00", AKDT: "-08:00",
+  HST: "-10:00", HAST: "-10:00", HADT: "-09:00",
+  AST: "-04:00", SST: "-11:00", CHST: "+10:00",
+};
 
 type Observation = {
   dateObserved?: unknown;
@@ -122,7 +142,7 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice
 function observedAt(o: Observation): string | null {
   const date = str(o.dateObserved, 10);
   const hour = /^([01]\d|2[0-3]):00$/.exec(str(o.hourObserved, 5))?.[0];
-  const offset = OFFSETS[str(o.localTimeZone, 3).toUpperCase()];
+  const offset = OFFSETS[str(o.localTimeZone, 5).toUpperCase()];
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !hour || !offset) return null;
   const iso = `${date}T${hour}:00${offset}`;
   return Number.isNaN(Date.parse(iso)) ? null : iso;
@@ -130,7 +150,7 @@ function observedAt(o: Observation): string | null {
 
 /** "ASHBURN" becomes "Ashburn". */
 export function titleCase(name: string): string {
-  return name.toLowerCase().replace(/(^|[^a-z0-9'])([a-z])/g, (_m, sep: string, c: string) => sep + c.toUpperCase());
+  return name.toLowerCase().replace(/(^|[^\p{L}\p{N}'])(\p{L})/gu, (_m, sep: string, c: string) => sep + c.toUpperCase());
 }
 
 /**
@@ -189,7 +209,11 @@ export async function fetchAqi(
     const timedOut = err instanceof DOMException && (err.name === "TimeoutError" || err.name === "AbortError");
     return { status: "unavailable", reason: timedOut ? "timeout" : "upstream_error" };
   }
-  if (!res.ok) return { status: "unavailable", reason: "upstream_error" };
+  if (!res.ok) {
+    // A rejected key would otherwise hide behind the hourly-file fallback. Never include the key or the URL.
+    if (res.status === 401 || res.status === 403) console.warn(`AirNow rejected the API key (HTTP ${res.status}); check AIRNOW_API_KEY.`);
+    return { status: "unavailable", reason: "upstream_error" };
+  }
 
   let json: unknown;
   try {
@@ -239,15 +263,17 @@ export function pollutantLabel(parameterName: string): string {
   return POLLUTANT_NAMES[parameterName] ?? parameterName;
 }
 
-const NY = "America/New_York";
-const sameDay = (a: Date, b: Date) =>
-  a.toLocaleDateString("en-US", { timeZone: NY }) === b.toLocaleDateString("en-US", { timeZone: NY });
+const sameDay = (a: Date, b: Date, timeZone?: string) =>
+  a.toLocaleDateString("en-US", { timeZone }) === b.toLocaleDateString("en-US", { timeZone });
 
-/** "2 PM EST", or "Nov 23, 11 PM EST" when the observation isn't from today (Eastern time). */
-export function formatObserved(observedAtIso: string, now: Date = new Date()): string {
+/**
+ * "2 PM EST", or "Nov 23, 11 PM EST" when the observation isn't from today. Shown in the reader's time zone
+ * unless one is given, since a reading can come from anywhere in the country.
+ */
+export function formatObserved(observedAtIso: string, now: Date = new Date(), timeZone?: string): string {
   const at = new Date(observedAtIso);
-  const time = at.toLocaleTimeString("en-US", { timeZone: NY, hour: "numeric", timeZoneName: "short" });
-  if (sameDay(at, now)) return time;
-  const day = at.toLocaleDateString("en-US", { timeZone: NY, month: "short", day: "numeric" });
+  const time = at.toLocaleTimeString("en-US", { timeZone, hour: "numeric", timeZoneName: "short" });
+  if (sameDay(at, now, timeZone)) return time;
+  const day = at.toLocaleDateString("en-US", { timeZone, month: "short", day: "numeric" });
   return `${day}, ${time}`;
 }

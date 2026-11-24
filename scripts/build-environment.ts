@@ -2,7 +2,7 @@
  * Builds the environmental context data the app ships with:
  *   data/air-permits.json                Virginia DEQ air permits and EPA ECHO compliance, matched to registry sites
  *   data/review/air-permit-matches.md    every match and non-match, for auditing the matching
- *   data/air-monitors.json               annual PM2.5 and NO2 means at EPA regulatory monitors in and around the area
+ *   public/data/air-monitors.json        annual PM2.5 and NO2 means at every U.S. EPA regulatory monitor, loaded on demand
  *   public/data/impaired-streams.geojson Virginia's impaired stream segments in the area, for the map overlay
  *   data/impaired-streams-source.json    where and when the overlay came from
  *   public/data/stream-assessments.json  the same streams' newest assessment cycle (needs DATA_GOV_API_KEY; skipped without it)
@@ -331,15 +331,10 @@ async function writeAirPermits() {
   log.push(`Wrote data/air-permits.json and data/review/air-permit-matches.md`);
 }
 
-// About 20 miles past the covered area, so homes near its edges still find their nearest monitor.
-const MONITOR_MARGIN_DEG = 0.3;
+// The file is fetched by the browser when a result is shown.
+const MONITORS_MAX_BYTES = 200_000;
 
 async function writeAirMonitors() {
-  const [[west, south], [east, north]] = COVERAGE_BOUNDS;
-  const bounds: [[number, number], [number, number]] = [
-    [west - MONITOR_MARGIN_DEG, south - MONITOR_MARGIN_DEG],
-    [east + MONITOR_MARGIN_DEG, north + MONITOR_MARGIN_DEG],
-  ];
   // The most recent full year EPA has published; the current year's file is partial.
   const thisYear = new Date().getUTCFullYear();
   for (const year of [thisYear - 1, thisYear - 2]) {
@@ -350,11 +345,16 @@ async function writeAirMonitors() {
       log.push(`AQS: no ${year} annual file yet`);
       continue;
     }
-    const monitors = parseAnnualMonitors(unzipFirst(zip.bytes), bounds);
+    const monitors = parseAnnualMonitors(unzipFirst(zip.bytes));
     const dataset: AirMonitorsDataset = { asOf: day(zip.fetchedAt), year, url: aqsAnnualUrl(year), monitors };
-    await writeFile(path.join(root, "data", "air-monitors.json"), JSON.stringify(dataset, null, 1) + "\n");
+    const json = JSON.stringify(dataset);
+    if (json.length > MONITORS_MAX_BYTES) throw new Error(`air monitors: ${json.length} bytes, over ${MONITORS_MAX_BYTES}`);
+    await mkdir(path.join(root, "public", "data"), { recursive: true });
+    await writeFile(path.join(root, "public", "data", "air-monitors.json"), json + "\n");
     const has = (p: "pm25" | "no2") => monitors.filter((m) => m.readings[p]).length;
-    log.push(`AQS ${year}: ${monitors.length} monitors, ${has("pm25")} with PM2.5, ${has("no2")} with NO2. Wrote data/air-monitors.json`);
+    log.push(
+      `AQS ${year}: ${monitors.length} monitors, ${has("pm25")} with PM2.5, ${has("no2")} with NO2, ${(json.length / 1024).toFixed(0)} KB. Wrote public/data/air-monitors.json`,
+    );
     return;
   }
   throw new Error("AQS: no annual file found");

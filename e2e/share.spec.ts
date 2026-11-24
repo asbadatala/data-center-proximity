@@ -86,12 +86,15 @@ test("a search, then its URL in a fresh tab, shows the same result", async ({ pa
   await input(page).fill("1 Harrison St SE, Leesburg, VA");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(answer(page)).toBeVisible();
+  // The air quality row loads its monitor file after the result appears.
+  await expect(page.getByTestId("nearest-monitor")).toBeVisible();
   const first = await result(page).innerText();
 
   const fresh = await context.newPage();
   await geocodeAs(fresh, { "1 Harrison St SE, Leesburg, VA 20175": LEESBURG });
   await fresh.goto(page.url());
   await expect(answer(fresh)).toBeVisible();
+  await expect(fresh.getByTestId("nearest-monitor")).toBeVisible();
   expect(await result(fresh).innerText()).toBe(first);
 });
 
