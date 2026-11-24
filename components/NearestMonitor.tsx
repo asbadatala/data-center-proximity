@@ -1,20 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import airMonitorsJson from "@/data/air-monitors.json";
+import { aqiRequestUrl, formatObserved, pollutantLabel, readAqiResponse, type AqiReading } from "@/lib/airnow";
 import { ENVIRONMENT_NOTE, nearestMonitors, POLLUTANTS, type AirMonitorsDataset } from "@/lib/environment";
 import { formatMiles } from "@/lib/format";
 
 const airMonitors = airMonitorsJson as AirMonitorsDataset;
 
+/** The current AirNow reading for a point, or null while loading and whenever it isn't available. */
+function useLiveAqi(lat: number, lon: number, enabled: boolean): AqiReading | null {
+  const url = enabled ? aqiRequestUrl(lat, lon) : null;
+  const [loaded, setLoaded] = useState<{ url: string; reading: AqiReading | null } | null>(null);
+  useEffect(() => {
+    if (!url) return;
+    const controller = new AbortController();
+    fetch(url, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => setLoaded({ url, reading: readAqiResponse(json) }))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [url]);
+  return loaded?.url === url ? loaded.reading : null;
+}
+
 /**
  * A collapsed "Air quality nearby" row with the nearest reading; expanded, "Nearest air monitor: Lee District Park,
- * 1.8 mi · 2025 PM2.5 avg 6.2 µg/m³ (federal limit 9)" and the source.
+ * 1.8 mi · 2025 PM2.5 avg 6.2 µg/m³ (federal limit 9)" and the source. When AirNow has a current reading the row
+ * leads with it ("AQI 42 · Good") and the monitor's annual average moves to the details. `live` is off for a device
+ * location, which the app promises never leaves the browser; the live lookup goes through our server.
  */
-export default function NearestMonitor({ lat, lon }: { lat: number; lon: number }) {
+export default function NearestMonitor({ lat, lon, live: allowLive = true }: { lat: number; lon: number; live?: boolean }) {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
+  const live = useLiveAqi(lat, lon, allowLive);
   const lines = nearestMonitors(lat, lon, airMonitors.monitors);
   if (!lines.length) return null;
   const { monitor, miles, pollutants } = lines[0];
@@ -29,16 +49,31 @@ export default function NearestMonitor({ lat, lon }: { lat: number; lon: number 
         aria-expanded={open}
         aria-controls={detailsId}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 w-full items-center gap-2 text-left"
+        className={`min-h-11 w-full gap-x-2 text-left ${
+          live ? "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center py-1" : "flex items-center"
+        }`}
       >
         <span className="shrink-0 font-medium text-neutral-700 dark:text-neutral-200">Air quality nearby</span>{" "}
-        <span className="min-w-0 flex-1 truncate tabular-nums">
-          {label} {monitor.readings[pollutants[0]]!.mean.toFixed(1)} {unit} · {formatMiles(miles)}
-        </span>
+        {live ? (
+          <>
+            <span className="min-w-0 truncate tabular-nums" data-testid="live-aqi">
+              AQI {live.aqi} · {live.category}
+            </span>
+            <span className="col-span-3 col-start-1 row-start-2 min-w-0" data-testid="live-note">
+              {live.siteName} monitor · AirNow, preliminary data · {formatObserved(live.observedAt)}
+            </span>
+          </>
+        ) : (
+          <span className="min-w-0 flex-1 truncate tabular-nums">
+            {label} {monitor.readings[pollutants[0]]!.mean.toFixed(1)} {unit} · {formatMiles(miles)}
+          </span>
+        )}
         <svg
           aria-hidden
           viewBox="0 0 24 24"
-          className={`size-4 shrink-0 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+          className={`size-4 shrink-0 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""} ${
+            live ? "col-start-3 row-start-1" : ""
+          }`}
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
@@ -48,6 +83,14 @@ export default function NearestMonitor({ lat, lon }: { lat: number; lon: number 
         </svg>
       </button>
       <div id={detailsId} hidden={!open} className="space-y-1 pb-1">
+        {live && (
+          <p>
+            Current air quality: AQI {live.aqi} ({live.category}), mainly {pollutantLabel(live.pollutant)}, from the{" "}
+            {live.siteName} monitor ({live.reportingArea} reporting area), which can be miles from this address.
+            Observed {formatObserved(live.observedAt)}. AirNow data is preliminary and may change after quality
+            checks.
+          </p>
+        )}
         {lines.map(({ monitor, miles, pollutants }, i) => (
           <p key={monitor.id}>
             {i === 0 ? "Nearest air monitor" : `Nearest ${POLLUTANTS[pollutants[0]].label} monitor`}: {monitor.name},{" "}
@@ -62,7 +105,8 @@ export default function NearestMonitor({ lat, lon }: { lat: number; lon: number 
           </p>
         ))}
         <p>
-          Source: EPA Air Quality System, {airMonitors.year} annual means. {ENVIRONMENT_NOTE}{" "}
+          Source: {live && "EPA AirNow (current AQI) and "}EPA Air Quality System, {airMonitors.year} annual means.{" "}
+          {ENVIRONMENT_NOTE}{" "}
           <Link href="/methodology#air-monitors" className="text-blue-700 underline dark:text-blue-300">
             About these readings
           </Link>

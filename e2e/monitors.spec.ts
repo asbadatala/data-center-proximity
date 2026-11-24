@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
+  await page.route("**/api/aqi**", (route) => route.fulfill({ json: { status: "unavailable", reason: "no_key" } }));
 });
 
 async function search(page: Page, home: { lat: number; lon: number; countyFips: string; countyName: string }) {

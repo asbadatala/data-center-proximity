@@ -351,6 +351,19 @@ export default function MethodologyPage() {
           it stands, which can differ from the air at a home miles away. We don&apos;t show ozone, whose standard also
           rests on a three-year value.
         </p>
+        <p>
+          When the site has an AirNow key, the same row also shows the current Air Quality Index from{" "}
+          <a href="https://www.airnow.gov/" className={linkClass}>
+            EPA AirNow
+          </a>
+          : the highest NowCast AQI among the pollutants AirNow reports, which also gives the main pollutant, and the hour it
+          was observed. Each pollutant comes from the closest AirNow monitor within 50 miles, and the row names that
+          monitor, so the reading describes the air at the monitor, which can be miles from the searched address.
+          AirNow data is preliminary and can change after quality checks. A reading
+          older than four hours isn&apos;t shown. When AirNow has no current reading, the row shows the annual monitor
+          average alone. Live air quality is looked up only for a searched address, which is already sent to a server;
+          it is skipped for &ldquo;Use my location&rdquo;, so that position still never leaves your browser.
+        </p>
         <h3 id="impaired-streams" className="font-semibold">
           Impaired streams: EPA ATTAINS
         </h3>

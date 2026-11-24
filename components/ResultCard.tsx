@@ -128,7 +128,7 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
             This site&apos;s location is approximate, so the distance may be off by miles.
           </p>
         )}
-        <NearestMonitor lat={result.lat} lon={result.lon} />
+        <NearestMonitor lat={result.lat} lon={result.lon} live={result.address !== LOCATION_LABEL} />
       </div>
       <Dismiss onDismiss={onDismiss} />
     </section>

@@ -14,7 +14,7 @@ npm run dev        # http://localhost:3000
 npm run build && npm start
 ```
 
-No API keys or paid services: addresses go through `/api/geocode` to the free U.S. Census geocoder, and the base map uses OpenFreeMap tiles. The `predev`/`prebuild` scripts copy MapLibre's worker into `public/maplibre/` (gitignored).
+No API keys are required: addresses go through `/api/geocode` to the free U.S. Census geocoder, and the base map uses OpenFreeMap tiles. One optional key, `AIRNOW_API_KEY`, turns on live air quality (see below); without it the app works as before. The `predev`/`prebuild` scripts copy MapLibre's worker into `public/maplibre/` (gitignored).
 
 Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
@@ -38,6 +38,16 @@ Scanned permit PDFs whose text layer is unusable are read by OCR when `pdftoppm`
 DEQ's website refuses automated downloads, so when the live page fails the build reads the Internet Archive's copy of the permit table and of each permit PDF, and records which one it used.
 
 Raw downloads are cached in `.cache/raw/` (gitignored), so reruns don't refetch. OCR text is kept in `data/ocr/`, named by the PDF's hash: tesseract versions read a scan differently, so a scan is OCR'd once and every later build, on any machine, reuses the text. Pass `--refresh` to refetch: `npm run data -- --refresh`. With the same raw downloads the output is identical. The browser never calls these sources; the app only reads the generated files.
+
+## Live air quality (optional)
+
+The "Air quality nearby" row on a search result shows EPA AirNow's current AQI when the server has a key, and falls back to the nearest AQS monitor's annual mean when it doesn't (or when AirNow is down, has no station nearby, or its newest reading is over 4 hours old).
+
+- Get a free key at <https://docs.airnowapi.org/> and set `AIRNOW_API_KEY` on the server (`.env.local` for `npm run dev`; Vercel Production and Preview in production). It is read only in `app/api/aqi/route.ts`, never sent to the browser, never in code.
+- `GET /api/aqi?lat=&lon=` accepts points inside the Northern Virginia box (`COVERAGE_BOUNDS`), rounds them to 0.01 degree and redirects any other URL form to the rounded one, so a cell has one cache key. It calls AirNow's current observations by latitude/longitude or ZIP code (`/aq/observation/current/ziplatlong/`, which replaced the retired `/aq/observation/latLong/current/`; it has no distance parameter and returns the closest monitor's reading per pollutant within 50 miles; 5 second timeout). The headline AQI is the highest NowCast AQI and its pollutant. The route answers `{ status: "ok", aqi, category, pollutant, siteName, reportingArea, observedAt }` or `{ status: "unavailable", reason }`.
+- Caching is the CDN's: readings and "no station" for 30 minutes (plus 10 minutes stale-while-revalidate), failures for 1 minute, a stale observation for 5 minutes, a missing key never. AirNow's default limit is 500 requests per hour per key; at most one upstream call per cell per 30 minutes per CDN region keeps real use far below it, and a 429 just shows the fallback.
+- The lookup is skipped for "Use my location" results: the app promises a device position never leaves the browser, and this route is a server call. Only searched addresses (already sent to the Census geocoder) get live AQI.
+- Tests use fixtures in `tests/fixtures/airnow/` (a real recorded response, plus error bodies; see the README there); none need a key.
 
 ## Monthly refresh
 
