@@ -14,7 +14,7 @@ npm run dev        # http://localhost:3000
 npm run build && npm start
 ```
 
-No API keys are required: addresses go through `/api/geocode` to the free U.S. Census geocoder, and the base map uses OpenFreeMap tiles. Two optional keys turn on more: `AIRNOW_API_KEY` for live air quality and `DATA_GOV_API_KEY` for the newest stream assessments (see below); without them the app works as before. The `predev`/`prebuild` scripts copy MapLibre's worker into `public/maplibre/` (gitignored).
+No API keys are required: as you type, `/api/suggest` asks Photon (OpenStreetMap, no key) for US address suggestions biased to the map; a search with no suggestion goes through `/api/geocode` to the free U.S. Census geocoder, and the base map uses OpenFreeMap tiles. Two optional keys turn on more: `AIRNOW_API_KEY` for live air quality and `DATA_GOV_API_KEY` for the newest stream assessments (see below); without them the app works as before. The `predev`/`prebuild` scripts copy MapLibre's worker into `public/maplibre/` (gitignored).
 
 Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 

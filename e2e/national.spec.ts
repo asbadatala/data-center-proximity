@@ -38,6 +38,7 @@ test("a search outside Virginia labels an approximate site", async ({ page }) =>
       },
     }),
   );
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
   await page.goto("/");
   await page.getByLabel("US street address").fill("555 Walnut St, Abilene, TX 79601");
   await page.getByRole("button", { name: "Search" }).click();

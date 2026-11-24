@@ -1,8 +1,17 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { GeocodeResult } from "@/lib/geocode";
 import { approximateNote, isMac, locateDevice, locationBlocker, locationErrorMessage } from "@/lib/locate";
+import {
+  SUGGEST_DEBOUNCE_MS,
+  SUGGEST_MIN_CHARS,
+  choiceForSubmit,
+  fetchSuggestions,
+  normalizeSuggestQuery,
+  type SuggestBias,
+  type Suggestion,
+} from "@/lib/suggest";
 
 type Props = {
   address: string;
@@ -12,6 +21,10 @@ type Props = {
   loading: boolean;
   onResult: (result: GeocodeResult) => void;
   onLocate: (lat: number, lon: number) => void;
+  /** Map center, or the device position when location was already allowed. */
+  bias: SuggestBias;
+  /** A suggestion was chosen; its coordinates are the search. */
+  onPick: (suggestion: Suggestion) => void;
   /** Buttons at the start and end of the bar. */
   start?: ReactNode;
   end?: ReactNode;
@@ -21,16 +34,87 @@ export const iconButton =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60 motion-reduce:transition-none dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-50";
 
 /** A floating search bar: address, Search and Use my location, plus whatever the caller puts at either end. */
-export default function SearchForm({ address, onAddressChange, onSubmit, loading, onResult, onLocate, start, end }: Props) {
+export default function SearchForm({ address, onAddressChange, onSubmit, loading, onResult, onLocate, bias, onPick, start, end }: Props) {
+  const listId = useId();
   const [locating, setLocating] = useState(false);
   const locatingRef = useRef(false);
   const [note, setNote] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [suggestionsFor, setSuggestionsFor] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [dismissed, setDismissed] = useState(false);
+  // The address we just picked, so filling it in doesn't immediately open the list again.
+  const held = useRef<string | null>(null);
+
+  useEffect(() => {
+    const query = normalizeSuggestQuery(address);
+    if (held.current && query !== held.current) held.current = null;
+    if (query.length < SUGGEST_MIN_CHARS || query === held.current) {
+      setSuggestions([]);
+      setSuggestionsFor(null);
+      setOpen(false);
+      setActive(-1);
+      return;
+    }
+    // Hide the previous query's rows until this one comes back, so Enter can't pick a stale address.
+    setSuggestions([]);
+    setSuggestionsFor(null);
+    setOpen(false);
+    setActive(-1);
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => {
+      void fetchSuggestions(query, bias, ctrl.signal).then((next) => {
+        if (ctrl.signal.aborted) return;
+        setSuggestions(next);
+        setSuggestionsFor(query);
+        setActive(-1);
+        setDismissed(false);
+        setOpen(next.length > 0);
+      });
+    }, SUGGEST_DEBOUNCE_MS);
+    return () => {
+      window.clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [address, bias]);
+
+  function pick(suggestion: Suggestion) {
+    held.current = suggestion.address;
+    setOpen(false);
+    setSuggestions([]);
+    setSuggestionsFor(null);
+    setActive(-1);
+    onAddressChange(suggestion.address);
+    onPick(suggestion);
+  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (loading) return;
     setNote(null);
+    const choice = choiceForSubmit({ query: address, suggestionsFor, suggestions, activeIndex: active, dismissed });
+    if (choice.source === "suggestion") {
+      pick(choice.suggestion);
+      return;
+    }
+    setOpen(false);
     onSubmit();
+  }
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Escape") {
+      if (!open) return;
+      e.preventDefault();
+      setOpen(false);
+      setActive(-1);
+      setDismissed(true);
+      return;
+    }
+    if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || suggestions.length === 0 || dismissed) return;
+    e.preventDefault();
+    setOpen(true);
+    setActive((i) => (e.key === "ArrowDown" ? (i + 1) % suggestions.length : i <= 0 ? suggestions.length - 1 : i - 1));
   }
 
   async function locate() {
@@ -40,6 +124,7 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
     locatingRef.current = true;
     setLocating(true);
     setNote(null);
+    setOpen(false);
     try {
       const pos = await locateDevice(navigator.geolocation);
       setNote(approximateNote(pos.coords.accuracy));
@@ -52,8 +137,10 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
     }
   }
 
+  const expanded = open && suggestions.length > 0;
+
   return (
-    <div className="pointer-events-auto">
+    <div className="pointer-events-auto relative z-30">
       <form
         role="search"
         onSubmit={submit}
@@ -65,13 +152,23 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
         </label>
         <input
           id="address"
+          role="combobox"
           type="search"
           inputMode="search"
           enterKeyHint="search"
-          autoComplete="street-address"
+          autoComplete="off"
+          aria-autocomplete="list"
+          aria-expanded={expanded}
+          aria-controls={listId}
+          aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
           placeholder="Search an address"
           value={address}
           onChange={(e) => onAddressChange(e.target.value)}
+          onKeyDown={onKeyDown}
+          onFocus={() => {
+            if (!dismissed && suggestions.length > 0) setOpen(true);
+          }}
+          onBlur={() => setOpen(false)}
           className="h-11 min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
         />
         <button type="submit" disabled={loading} aria-label={loading ? "Searching…" : "Search"} className={iconButton}>
@@ -112,6 +209,30 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
         </button>
         {end}
       </form>
+      {expanded && (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label="Address suggestions"
+          className="absolute top-full right-0 left-0 z-30 mt-2 overflow-hidden rounded-2xl bg-white py-1 shadow-[0_1px_2px_rgba(0,0,0,0.12),0_8px_24px_-6px_rgba(0,0,0,0.28)] ring-1 ring-black/5 dark:bg-neutral-900 dark:ring-white/10"
+        >
+          {suggestions.map((s, i) => (
+            <li
+              key={s.id}
+              id={`${listId}-${i}`}
+              role="option"
+              aria-selected={i === active}
+              onPointerDown={(e) => e.preventDefault()}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => pick(s)}
+              className={`flex min-h-11 cursor-pointer flex-col justify-center px-4 py-2 ${i === active ? "bg-neutral-100 dark:bg-neutral-800" : ""}`}
+            >
+              <span className="truncate text-sm font-medium">{s.primary}</span>
+              {s.secondary && <span className="truncate text-xs text-neutral-500 dark:text-neutral-400">{s.secondary}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
       {note && (
         <p className="mt-2 w-fit rounded-full bg-white/95 px-3 py-1.5 text-xs text-neutral-600 shadow-md ring-1 ring-black/5 backdrop-blur dark:bg-neutral-900/95 dark:text-neutral-300 dark:ring-white/10">
           {note}

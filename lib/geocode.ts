@@ -13,6 +13,10 @@ export type GeocodeResult =
 
 export const CENSUS_GEOCODER_URL = "https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress";
 
+/** Shown when a search has no suggestion to pick and the Census geocoder also misses. */
+export const NO_MATCH_MESSAGE =
+  "The Census geocoder couldn't find that address. Pick a suggestion from the list, or check the street number and spelling and add the city or ZIP code.";
+
 export function normalizeAddress(raw: string): { ok: true; address: string } | { ok: false; message: string } {
   const address = raw.replace(/\s+/g, " ").trim();
   if (address.length < 5) return { ok: false, message: "Enter a street address with a city and state, for example 1 Main St, Leesburg, VA." };

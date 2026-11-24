@@ -42,7 +42,13 @@ export async function mockGeocode(page: Page, home: { lat: number; lon: number }
   );
 }
 
+/** Keeps typed searches on the Census path. Suggestion tests mock `/api/suggest` themselves. */
+export async function silenceSuggestions(page: Page) {
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
+}
+
 export async function search(page: Page, text = "1 Harrison St SE, Leesburg, VA") {
+  await silenceSuggestions(page);
   await page.getByLabel("US street address").fill(text);
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByText("to the nearest data center", { exact: true })).toBeVisible();

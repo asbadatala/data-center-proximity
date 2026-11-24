@@ -48,6 +48,8 @@ type Props = {
   parcels: BandedParcel[];
   visibleBands: readonly number[];
   showStreams: boolean;
+  /** The map's center, so address suggestions prefer places on screen. */
+  onCenter?: (center: { lat: number; lon: number }) => void;
 };
 
 function pinLabel(sites: SitePin[]): string {
@@ -141,12 +143,14 @@ export default function MapView({
   parcels,
   visibleBands,
   showStreams,
+  onCenter,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const libRef = useRef<typeof import("maplibre-gl") | null>(null);
   const cameraRef = useRef<JumpToOptions | null>(null);
   const onOpenRef = useRef(onOpen);
+  const onCenterRef = useRef(onCenter);
   const homeRef = useRef(home);
   const coveredRef = useRef(covered);
   const [streamDetail, setStreamDetail] = useState<StreamOpen | null>(null);
@@ -164,9 +168,10 @@ export default function MapView({
 
   useEffect(() => {
     onOpenRef.current = onOpen;
+    onCenterRef.current = onCenter;
     homeRef.current = home;
     coveredRef.current = covered;
-  }, [onOpen, home, covered]);
+  }, [onOpen, onCenter, home, covered]);
 
   // Pins are buttons, so hover, focus, tap and Enter all work on them; one set of listeners serves every pin and the preview.
   useEffect(() => {
@@ -279,9 +284,16 @@ export default function MapView({
       // The e2e tests read the camera through this to check what a search frames.
       Object.assign(container.current, { maplibreMap: map });
       map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
+      const publishCenter = () => {
+        if (!map) return;
+        const c = map.getCenter();
+        onCenterRef.current?.({ lat: c.lat, lon: c.lng });
+      };
+      map.on("moveend", publishCenter);
 
       map.on("load", () => {
         if (!map) return;
+        publishCenter();
         if (PARCELS_ENABLED) {
           map.addSource("parcels", { type: "geojson", data: parcelFeatures([]) });
           map.addLayer({

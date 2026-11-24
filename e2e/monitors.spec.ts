@@ -9,6 +9,7 @@ async function search(page: Page, home: { lat: number; lon: number; countyFips: 
   await page.route("**/api/geocode**", (route) =>
     route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", ...home } }),
   );
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
   await page.goto("/");
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
@@ -27,6 +28,7 @@ test("the air quality row starts collapsed on a phone, with the nearest reading 
   await page.route("**/api/geocode**", (route) =>
     route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", lat: 39.044, lon: -77.4893, countyFips: "51107", countyName: "Loudoun County" } }),
   );
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
   await page.goto("/");
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();

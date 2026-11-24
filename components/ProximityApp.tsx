@@ -12,12 +12,13 @@ import {
   type SitePin,
 } from "@/lib/domain";
 import { lookupAddress, type GeocodeResult } from "@/lib/geocode";
-import { FIT_MAX_ZOOM, type Covered } from "@/lib/camera";
+import { FIT_MAX_ZOOM, US_BOUNDS, type Covered } from "@/lib/camera";
 import { haversineMiles, nearest } from "@/lib/geo";
 import { PARCELS_ENABLED } from "@/lib/features";
 import { locationResult } from "@/lib/locate";
 import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands";
 import { addressFromSearch, shareHref } from "@/lib/share";
+import { resultFromSuggestion, type SuggestBias } from "@/lib/suggest";
 import { loadPins } from "@/lib/sites";
 import AppMenu from "./AppMenu";
 import DataCenterDetail from "./DataCenterDetail";
@@ -37,6 +38,8 @@ const MapView = dynamic(() => import("./MapView"), {
 });
 
 const PARCELS_URL = "/data/parcels.json";
+const [[US_WEST, US_SOUTH], [US_EAST, US_NORTH]] = US_BOUNDS;
+const INITIAL_CENTER: SuggestBias = { lat: (US_SOUTH + US_NORTH) / 2, lon: (US_WEST + US_EAST) / 2 };
 const ALL_BANDS = Array.from({ length: DISTANCE_BAND_COUNT }, (_, i) => i);
 const NOTHING_COVERED: Covered = { top: 0, bottom: 0, left: 0 };
 
@@ -59,6 +62,8 @@ export default function ProximityApp() {
   const [parcelError, setParcelError] = useState<string | null>(null);
   const [housing, setHousing] = useState<HousingType>("owner");
   const [bands, setBands] = useState<Set<number>>(() => new Set(ALL_BANDS));
+  const [mapCenter, setMapCenter] = useState<SuggestBias>(INITIAL_CENTER);
+  const [deviceBias, setDeviceBias] = useState<SuggestBias | null>(null);
   const [showStreams, setShowStreams] = useState(false);
   const columnRef = useRef<HTMLDivElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
@@ -105,6 +110,28 @@ export default function ProximityApp() {
       (pins) => !cancelled && setDataCenters(pins),
       () => !cancelled && setSitesError(true),
     );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // A granted location ranks streets near the device. Asking only after "granted" never prompts.
+  useEffect(() => {
+    let cancelled = false;
+    const query = navigator.permissions?.query?.bind(navigator.permissions);
+    if (!query) return;
+    query({ name: "geolocation" })
+      .then((status) => {
+        if (cancelled || status.state !== "granted") return;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (!cancelled) setDeviceBias({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+          },
+          () => undefined,
+          { maximumAge: 300_000, timeout: 2_000, enableHighAccuracy: false },
+        );
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -229,6 +256,12 @@ export default function ProximityApp() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  const onCenter = useCallback((center: SuggestBias) => {
+    setMapCenter((prev) =>
+      prev.lat.toFixed(2) === center.lat.toFixed(2) && prev.lon.toFixed(2) === center.lon.toFixed(2) ? prev : center,
+    );
+  }, []);
+
   return (
     <main className="relative h-dvh w-full overflow-hidden">
       <h1 className="sr-only">How far is this home from a data center?</h1>
@@ -243,6 +276,8 @@ export default function ProximityApp() {
           onSubmit={() => void lookup(address, { push: true })}
           loading={searching}
           onResult={show}
+          bias={deviceBias ?? mapCenter}
+          onPick={(suggestion) => show(resultFromSuggestion(suggestion))}
           onLocate={(lat, lon) => {
             setAddress("");
             show(locationResult(lat, lon));
@@ -311,6 +346,7 @@ export default function ProximityApp() {
         parcels={bandedParcels}
         visibleBands={visibleBands}
         showStreams={showStreams}
+        onCenter={onCenter}
       />
       {PARCELS_ENABLED && !parcelError && (
         <DistanceLegend ref={legendRef} bands={bands} counts={bandCounts} noun={housingOption.noun} onToggle={toggleBand}>

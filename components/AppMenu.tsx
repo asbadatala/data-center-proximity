@@ -83,6 +83,16 @@ export default function AppMenu({ siteCount }: { siteCount: number | null }) {
                 (CC BY 4.0)
               </li>
               <li>
+                Address suggestions:{" "}
+                <a href="https://photon.komoot.io" target="_blank" rel="noopener" className={linkClass}>
+                  Photon
+                </a>
+                , ©{" "}
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" className={linkClass}>
+                  OpenStreetMap
+                </a>
+              </li>
+              <li>
                 Base map:{" "}
                 <a href="https://openfreemap.org" target="_blank" rel="noopener" className={linkClass}>
                   OpenFreeMap

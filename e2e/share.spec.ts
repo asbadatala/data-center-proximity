@@ -7,6 +7,7 @@ const [ashburnExample] = EXAMPLE_ADDRESSES;
 
 test.beforeEach(async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
 });
 
 /** Answers each address with a fixed place and records what the app asked for. */

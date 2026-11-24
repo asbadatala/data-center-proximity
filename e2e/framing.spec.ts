@@ -61,6 +61,7 @@ test("a search frames the home and its nearest site in the visible map", async (
       },
     }),
   );
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
   await page.goto("/");
   await page.getByLabel("US street address").fill("1 Harrison St SE, Leesburg, VA");
   await page.getByRole("button", { name: "Search" }).click();

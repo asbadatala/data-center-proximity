@@ -71,15 +71,19 @@ export default function MethodologyPage() {
 
       <Section id="distance" title="How distance is measured">
         <p>
-          When you search an address, the U.S. Census Bureau geocoder turns it into a latitude and longitude and tells
-          us which county or city it&apos;s in. We then compute the great-circle (haversine) distance, using an Earth
+          When you pick an address suggestion, the distance is measured from that suggestion&apos;s coordinates.
+          Searching without one, or opening a shared link, uses the U.S. Census Bureau geocoder to turn the address
+          into a latitude and longitude and to tell us which county or city it&apos;s in. We then compute the
+          great-circle (haversine) distance, using an Earth
           radius of 3,958.8 miles, from that point to every data center that matches your status filters, and show
           the closest. Hovering or tapping any pin shows its distance from the point too.
         </p>
         <p>
           &ldquo;Use my location&rdquo; asks your browser for your device&apos;s position and measures from there the
-          same way. The position stays in your browser: it isn&apos;t sent to our server or the Census geocoder, and
-          it isn&apos;t stored.
+          same way. The precise position stays in your browser: it isn&apos;t sent to the Census geocoder, it isn&apos;t
+          stored, and it isn&apos;t put in a link. Address suggestions are biased to the map center. If location access
+          was already allowed, that bias uses your position rounded to about a kilometer instead, and only to rank
+          streets.
         </p>
         <p>
           Searches work for any U.S. address the Census geocoder can match, including D.C., Puerto Rico and the other
@@ -369,7 +373,7 @@ export default function MethodologyPage() {
           observation file, which lists the same monitors. AirNow data is preliminary and can change after quality
           checks. A reading older than four hours isn&apos;t shown, and times are in your time zone. When AirNow has no
           current reading, the row shows the {airMonitors.year} annual monitor average alone, labeled as one. Live air quality is looked up only for a searched address, which is already sent to a server;
-          it is skipped for &ldquo;Use my location&rdquo;, so that position still never leaves your browser.
+          it is skipped for &ldquo;Use my location&rdquo;, so that precise position isn&apos;t sent for air quality.
         </p>
         <h3 id="impaired-streams" className="font-semibold">
           Impaired streams: EPA ATTAINS
@@ -409,11 +413,20 @@ export default function MethodologyPage() {
       <Section id="other-sources" title="Other sources">
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            Address lookup:{" "}
+            Address suggestions:{" "}
+            <a href="https://photon.komoot.io" className={linkClass}>
+              Photon
+            </a>
+            , ©{" "}
+            <a href="https://www.openstreetmap.org/copyright" className={linkClass}>
+              OpenStreetMap
+            </a>{" "}
+            contributors. The text you type is sent to Photon to list matching US streets. Picking one uses its
+            coordinates. A search with no suggestion, and a shared link, still go to the{" "}
             <a href="https://geocoding.geo.census.gov/geocoder/" className={linkClass}>
               U.S. Census Bureau Geocoder
             </a>
-            , current benchmark and vintage. Addresses you search are sent to the Census Bureau to be located.
+            , current benchmark and vintage.
           </li>
           <li>
             Base map:{" "}

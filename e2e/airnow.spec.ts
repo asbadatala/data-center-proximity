@@ -26,6 +26,7 @@ async function search(page: Page, aqi: object, requests: string[] = []) {
     requests.push(route.request().url());
     return route.fulfill({ json: aqi });
   });
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
   await page.goto("/");
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
@@ -86,6 +87,7 @@ test("falls back to the AQS monitor when the route fails outright", async ({ pag
     route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", ...HOME } }),
   );
   await page.route("**/api/aqi**", (route) => route.abort());
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
   await page.goto("/");
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
@@ -117,6 +119,7 @@ async function searchAt(page: Page, home: typeof PHOENIX) {
   await page.route("**/api/geocode**", (route) =>
     route.fulfill({ json: { status: "ok", address: "1 TEST ST, PHOENIX, AZ", inCoverage: true, ...home } }),
   );
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
   await page.goto("/");
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();

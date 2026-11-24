@@ -1,6 +1,6 @@
 import { STATUS_LABELS, type SitePin } from "@/lib/domain";
 import { formatAddress, formatMiles, withinSummary } from "@/lib/format";
-import type { GeocodeResult } from "@/lib/geocode";
+import { NO_MATCH_MESSAGE, type GeocodeResult } from "@/lib/geocode";
 import { LOCATION_LABEL } from "@/lib/locate";
 import AirPermitLine, { DeepDataBadge } from "./AirPermitLine";
 import NearestMonitor from "./NearestMonitor";
@@ -87,8 +87,7 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
   if (result.status === "no_match") {
     return (
       <Notice tone="warn" onDismiss={onDismiss}>
-        The Census geocoder couldn&apos;t find that address. Check the street number and spelling, and add the city or
-        ZIP code.
+        {NO_MATCH_MESSAGE}
       </Notice>
     );
   }
