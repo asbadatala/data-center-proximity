@@ -51,7 +51,6 @@ test("a search outside Virginia labels an approximate site", async ({ page }) =>
 test("a phone can tap a dot at country zoom, a few pixels off its center", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Phone layout");
   await page.goto("/");
-  await page.getByRole("button", { name: "Hide intro" }).click();
   const site = { id: "aspen-creek-digital-olathe-co", name: "Aspen Creek Digital, Olathe Solar Bitcoin Mine", lon: -107.973, lat: 38.5986 };
   const map = '[aria-label="Map of data centers"]';
   // Country zoom packs sites about 16px apart, so the miss has to stay closer to this dot than to its neighbor.

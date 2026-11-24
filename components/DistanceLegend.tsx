@@ -28,7 +28,7 @@ export default function DistanceLegend({ bands, counts, noun, onToggle, children
     <div
       ref={ref}
       data-map-overlay
-      className="absolute right-[68px] bottom-14 left-3 z-10 space-y-1.5 rounded-2xl bg-white/95 px-2 pt-1.5 pb-0.5 shadow-lg ring-1 ring-black/5 backdrop-blur md:right-auto md:bottom-14 md:left-4 md:w-100 dark:bg-neutral-900/90 dark:ring-white/10"
+      className="absolute right-[68px] bottom-14 left-3 z-10 space-y-1.5 rounded-2xl bg-white px-2 pt-1.5 pb-0.5 shadow-lg ring-1 ring-black/5 md:right-auto md:bottom-14 md:left-4 md:w-100 dark:bg-neutral-900 dark:ring-white/10"
     >
       <div
         role="group"

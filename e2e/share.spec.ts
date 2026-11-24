@@ -1,9 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { EXAMPLE_ADDRESSES } from "@/lib/examples";
 
+const ASHBURN_QUERY = "20686 Tally Ho Ct, Ashburn, VA 20147";
 const ASHBURN = { address: "20686 TALLY HO CT, ASHBURN, VA, 20147", lat: 39.0436, lon: -77.482 };
 const LEESBURG = { address: "1 HARRISON ST SE, LEESBURG, VA, 20175", lat: 39.1157, lon: -77.5636 };
-const [ashburnExample] = EXAMPLE_ADDRESSES;
 
 test.beforeEach(async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
@@ -30,40 +29,35 @@ const answer = (page: Page) => page.getByText("to the nearest data center", { ex
 const intro = (page: Page) => page.getByRole("region", { name: "Getting started" });
 const input = (page: Page) => page.getByLabel("US street address");
 
-test("with nothing searched, the first screen says what the app does and offers three examples", async ({ page }) => {
-  await page.goto("/");
-  await expect(intro(page)).toBeVisible();
-  await expect(intro(page)).toContainText("See how far any US address is from the nearest data centers");
-  await expect(intro(page).getByRole("list").getByRole("button")).toHaveCount(3);
-  await expect(page).toHaveURL(/\/$/);
-});
+async function searchFor(page: Page, address: string) {
+  await input(page).fill(address);
+  await page.getByRole("button", { name: "Search" }).click();
+}
 
-test("the intro can be hidden to get at the map, and stays hidden after a search is cleared", async ({ page }) => {
-  await geocodeAs(page, { [ashburnExample.address]: ASHBURN });
+test("an empty map has no intro, and clearing a search stays that way", async ({ page }) => {
+  await geocodeAs(page, { [ASHBURN_QUERY]: ASHBURN });
   await page.goto("/");
-  await page.getByRole("button", { name: "Hide intro" }).click();
   await expect(intro(page)).toHaveCount(0);
 
-  await input(page).fill(ashburnExample.address);
-  await page.getByRole("button", { name: "Search" }).click();
+  await searchFor(page, ASHBURN_QUERY);
   await expect(answer(page)).toBeVisible();
   await page.getByRole("button", { name: "Clear result" }).click();
   await expect(answer(page)).toHaveCount(0);
   await expect(intro(page)).toHaveCount(0);
 });
 
-test("tapping an example runs a real search, fills the box and puts the address in the URL", async ({ page }) => {
-  const asked = await geocodeAs(page, { [ashburnExample.address]: ASHBURN });
+test("a typed search fills the box and puts the address in the URL", async ({ page }) => {
+  const asked = await geocodeAs(page, { [ASHBURN_QUERY]: ASHBURN });
   await page.goto("/");
-  await intro(page).getByRole("button", { name: new RegExp(ashburnExample.street) }).click();
+  await searchFor(page, ASHBURN_QUERY);
 
   await expect(answer(page)).toBeVisible();
-  expect(asked).toEqual([ashburnExample.address]);
-  await expect(result(page)).toContainText("20686 Tally Ho Ct, Ashburn, VA 20147");
+  expect(asked).toEqual([ASHBURN_QUERY]);
+  await expect(result(page)).toContainText(ASHBURN_QUERY);
   await expect(result(page)).toContainText("Equinix Ashburn Campus");
-  await expect(input(page)).toHaveValue(ashburnExample.address);
+  await expect(input(page)).toHaveValue(ASHBURN_QUERY);
   await expect(intro(page)).toHaveCount(0);
-  await expect(page).toHaveURL(`/?q=${encodeURIComponent("20686 Tally Ho Ct, Ashburn, VA 20147").replace(/%20/g, "+")}`);
+  await expect(page).toHaveURL(`/?q=${encodeURIComponent(ASHBURN_QUERY).replace(/%20/g, "+")}`);
 });
 
 test("opening a result's link restores it without searching again by hand", async ({ page }) => {
@@ -72,7 +66,7 @@ test("opening a result's link restores it without searching again by hand", asyn
 
   await expect(answer(page)).toBeVisible();
   await expect(result(page)).toContainText("Equinix Ashburn Campus");
-  await expect(input(page)).toHaveValue("20686 Tally Ho Ct, Ashburn, VA 20147");
+  await expect(input(page)).toHaveValue(ASHBURN_QUERY);
   await expect(intro(page)).toHaveCount(0);
   expect(asked).toEqual(["20686 Tally Ho Ct, Ashburn, VA 20147"]);
 
@@ -99,14 +93,14 @@ test("a search, then its URL in a fresh tab, shows the same result", async ({ pa
   expect(await result(fresh).innerText()).toBe(first);
 });
 
-test("each search is a history entry: Back and Forward walk the results, and the start is the intro", async ({ page }) => {
+test("each search is a history entry: Back and Forward walk the results, and the start is the empty map", async ({ page }) => {
   await geocodeAs(page, {
-    [ashburnExample.address]: ASHBURN,
+    [ASHBURN_QUERY]: ASHBURN,
     "1 Harrison St SE, Leesburg, VA": LEESBURG,
     "1 Harrison St SE, Leesburg, VA 20175": LEESBURG,
   });
   await page.goto("/");
-  await intro(page).getByRole("button", { name: new RegExp(ashburnExample.street) }).click();
+  await searchFor(page, ASHBURN_QUERY);
   await expect(result(page)).toContainText("20686 Tally Ho Ct");
 
   await input(page).fill("1 Harrison St SE, Leesburg, VA");
@@ -118,7 +112,7 @@ test("each search is a history entry: Back and Forward walk the results, and the
   await expect(input(page)).toHaveValue("20686 Tally Ho Ct, Ashburn, VA 20147");
 
   await page.goBack();
-  await expect(intro(page)).toBeVisible();
+  await expect(intro(page)).toHaveCount(0);
   await expect(answer(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
 
@@ -128,26 +122,26 @@ test("each search is a history entry: Back and Forward walk the results, and the
 });
 
 test("searching the same address again, or clearing the result, doesn't pile up history", async ({ page }) => {
-  await geocodeAs(page, { [ashburnExample.address]: ASHBURN });
+  await geocodeAs(page, { [ASHBURN_QUERY]: ASHBURN });
   await page.goto("/");
   const start = await page.evaluate(() => history.length);
-  await intro(page).getByRole("button", { name: new RegExp(ashburnExample.street) }).click();
+  await searchFor(page, ASHBURN_QUERY);
   await expect(answer(page)).toBeVisible();
   await page.getByRole("button", { name: "Search" }).click();
   await expect(answer(page)).toBeVisible();
   expect(await page.evaluate(() => history.length)).toBe(start + 1);
 
   await page.getByRole("button", { name: "Clear result" }).click();
-  await expect(intro(page)).toBeVisible();
+  await expect(intro(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
   await page.goBack();
   await expect(answer(page)).toBeVisible();
 });
 
 test("an address that isn't found doesn't leave a link that restores nothing", async ({ page }) => {
-  await geocodeAs(page, { [ashburnExample.address]: ASHBURN });
+  await geocodeAs(page, { [ASHBURN_QUERY]: ASHBURN });
   await page.goto("/");
-  await intro(page).getByRole("button", { name: new RegExp(ashburnExample.street) }).click();
+  await searchFor(page, ASHBURN_QUERY);
   await expect(page).toHaveURL(/\?q=/);
 
   await input(page).fill("99999 Nowhere Rd, Leesburg, VA");

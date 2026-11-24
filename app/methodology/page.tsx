@@ -30,8 +30,6 @@ const airMatched = (c: "exact" | "likely") =>
     (rs) =>
       rs.some((r) => r.confidence === c && r.permit) && (c === "exact" || !rs.some((r) => r.confidence === "exact" && r.permit)),
   ).length;
-const jurisdictionName = (id: string) => JURISDICTIONS.find((j) => j.id === id)?.name ?? id;
-
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="space-y-3">
@@ -152,54 +150,6 @@ export default function MethodologyPage() {
             every site&apos;s map point, and one per state with the full records.
           </p>
         </div>
-      </Section>
-
-      <Section id="homes" title="Homes on the map">
-        <p>
-          The colored dots are a sample of {manifest.parcels.total.toLocaleString()} residential parcels, not every
-          home. For each jurisdiction we pulled the parcels whose land-use code matches the housing type, took an
-          evenly spaced sample of them (the same sample every time the data is rebuilt), and placed a dot at each
-          parcel&apos;s center. There are no prices or owner names.
-        </p>
-        <p>
-          <strong>Buying</strong> shows types that are usually owner-occupied: single-family detached homes,
-          townhouses, duplexes and condos. <strong>Renting</strong> shows apartment buildings and other multifamily
-          rental properties. The split comes from each jurisdiction&apos;s land-use codes, which describe the building,
-          not whether the current occupant owns or rents.
-        </p>
-        <div className="-mx-4 overflow-x-auto px-4">
-          <table className="w-full min-w-[22rem] text-left text-sm">
-            <caption className="sr-only">Parcel sample by jurisdiction</caption>
-            <thead>
-              <tr className="border-b border-neutral-300 dark:border-neutral-700">
-                <th className="py-2 pr-3 font-semibold">Jurisdiction</th>
-                <th className="py-2 pr-3 font-semibold">Buying</th>
-                <th className="py-2 font-semibold">Renting</th>
-              </tr>
-            </thead>
-            <tbody>
-              {parcelSources.map((s) => (
-                <tr key={s.jurisdiction} className="border-b border-neutral-200 align-middle dark:border-neutral-800">
-                  <td className="pr-3">
-                    <a href={s.url} className={`${linkClass} inline-flex min-h-11 items-center`}>
-                      {jurisdictionName(s.jurisdiction)}
-                    </a>
-                  </td>
-                  <td className="py-2 pr-3">
-                    {s.stats.owner.kept.toLocaleString()} of {s.stats.owner.candidateParcels.toLocaleString()}
-                  </td>
-                  <td className="py-2">
-                    {s.stats.rental.kept.toLocaleString()} of {s.stats.rental.candidateParcels.toLocaleString()}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          Each cell is the number of sampled parcels shown on the map, out of all parcels matching that housing
-          type. Rental counts are parcels, and one apartment parcel can hold hundreds of units.
-        </p>
       </Section>
 
       <Section id="approximations" title="Known approximations, by jurisdiction">

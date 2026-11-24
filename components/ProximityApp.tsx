@@ -24,7 +24,6 @@ import AppMenu from "./AppMenu";
 import DataCenterDetail from "./DataCenterDetail";
 import FiltersMenu from "./FiltersMenu";
 import DistanceLegend from "./DistanceLegend";
-import IntroCard from "./IntroCard";
 import HousingToggle, { HOUSING_OPTIONS } from "./HousingToggle";
 import type { MapFocus } from "./MapView";
 import PinPreview from "./PinPreview";
@@ -52,9 +51,6 @@ export default function ProximityApp() {
   const [geocode, setGeocode] = useState<GeocodeResult | null>(null);
   const [address, setAddress] = useState("");
   const [searching, setSearching] = useState(false);
-  // Until the address in the URL has been read there is nothing to say about a search, so the intro waits.
-  const [urlRead, setUrlRead] = useState(false);
-  const [introHidden, setIntroHidden] = useState(false);
   const searchSeq = useRef(0);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [covered, setCovered] = useState<Covered>(NOTHING_COVERED);
@@ -238,7 +234,6 @@ export default function ProximityApp() {
 
   // The URL is the result's address: opening a link, reloading or going Back runs the same search again.
   const syncFromUrl = useEffectEvent(async () => {
-    setUrlRead(true);
     const q = addressFromSearch(location.search);
     if (!q) {
       searchSeq.current++;
@@ -303,15 +298,6 @@ export default function ProximityApp() {
           <StreamsToggle on={showStreams} onChange={setShowStreams} />
         </div>
         <div role="region" aria-label="Search result" className="contents">
-          {!geocode && urlRead && !searching && !introHidden && (
-            <IntroCard
-              onHide={() => setIntroHidden(true)}
-              onPick={(example) => {
-                setAddress(example.address);
-                void lookup(example.address, { push: true });
-              }}
-            />
-          )}
           {geocode && (
             <ResultCard result={geocode} ranked={ranked} onOpen={setOpenId} onDismiss={() => show(null)} />
           )}
@@ -357,7 +343,7 @@ export default function ProximityApp() {
         <div
           ref={legendRef}
           data-map-overlay
-          className="absolute right-[68px] bottom-14 left-3 z-10 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-black/5 backdrop-blur md:right-auto md:bottom-14 md:left-4 md:w-100 dark:bg-neutral-900/90 dark:ring-white/10"
+          className="absolute right-[68px] bottom-14 left-3 z-10 rounded-2xl bg-white p-3 shadow-lg ring-1 ring-black/5 md:right-auto md:bottom-14 md:left-4 md:w-100 dark:bg-neutral-900 dark:ring-white/10"
         >
           <StreamsNote />
         </div>

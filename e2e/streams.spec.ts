@@ -73,7 +73,6 @@ test("tapping a Texas stream shows its name and causes, and turning the layer of
   // EPA's assessment lookup has nothing, so this is the popup built from the tile alone.
   await mockStreamApi(page, { waterbody: waterbody.unavailable });
   await page.goto("/");
-  await page.getByRole("button", { name: "Hide intro" }).click();
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
   await expect.poll(() => streamsVisible(page)).toBe(true);
 

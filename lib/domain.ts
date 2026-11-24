@@ -15,8 +15,8 @@ export const STATUS_LABELS: Record<DataCenterStatus, string> = {
   cancelled: "Cancelled or withdrawn",
 };
 
-// Every data center marker uses this one orange-red, on either base map. It is 3.3:1 against the
-// OpenFreeMap positron land (#f2f3f0), which clears the 3:1 bar for a non-text mark, and it sits far
+// Every data center marker uses this one orange-red, on either base map. It is 3.37:1 against the
+// OpenFreeMap liberty land (#f8f4f0), which clears the 3:1 bar for a non-text mark, and it sits far
 // from the teal impaired-stream line. Status shows only in text.
 export const PIN_COLOR = "#E4572E";
 

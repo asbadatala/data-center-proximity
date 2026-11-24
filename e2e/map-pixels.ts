@@ -1,11 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 import { DISTANCE_BAND_COLORS, PIN_COLOR } from "@/lib/domain";
-// Exact dots are the solid accent. Approximate dots at country zoom are that color at 0.6 over the positron land.
+// Exact dots are the solid accent. Approximate dots at country zoom are that color at 0.6 over the liberty land (#f8f4f0).
 import { PARCELS_ENABLED } from "@/lib/features";
 
 type Rgb = [number, number, number];
 const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
-// Parcels are drawn at 0.85 opacity over the near-white Positron base map.
+// Parcels are drawn at 0.85 opacity over a near-white land. The layer is off, so this blend is unused.
 const overBasemap = ([r, g, b]: Rgb): Rgb => [r, g, b].map((c) => Math.round(c * 0.85 + 245 * 0.15)) as Rgb;
 const MARKER_COLORS = [hex(PIN_COLOR), hex("#EA957C")];
 const PARCEL_COLORS = DISTANCE_BAND_COLORS.map((c) => overBasemap(hex(c)));

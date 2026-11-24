@@ -6,6 +6,30 @@
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
 }
 
+/* Paper and ink neutrals, and a spruce accent in the blue slots. Site dots stay #E4572E. */
+@theme {
+  --color-neutral-50: #fff8f1;
+  --color-neutral-100: #f3e6d4;
+  --color-neutral-200: #e4d0b8;
+  --color-neutral-300: #cdb89a;
+  --color-neutral-400: #a89072;
+  --color-neutral-500: #7a6550;
+  --color-neutral-600: #5c4a38;
+  --color-neutral-700: #3f3226;
+  --color-neutral-800: #2a221b;
+  --color-neutral-900: #1c1612;
+  --color-neutral-950: #100e0c;
+  --color-blue-50: #e7f4ef;
+  --color-blue-100: #c6e6da;
+  --color-blue-300: #3e9a7c;
+  --color-blue-400: #1f6b52;
+  --color-blue-500: #1b5c4c;
+  --color-blue-600: #185743;
+  --color-blue-700: #144a3c;
+  --color-blue-800: #103c31;
+  --color-blue-950: #071c18;
+}
+
 .maplibregl-ctrl-group button {
   width: 44px;
   height: 44px;
@@ -31,8 +55,12 @@
 }
 
 .dc-pin:focus-visible {
-  outline: 3px solid #2563eb;
+  outline: 3px solid #185743;
   outline-offset: 1px;
+}
+
+.dark .dc-pin:focus-visible {
+  outline-color: #3e9a7c;
 }
 
 .maplibregl-popup {
@@ -82,8 +110,8 @@
 
 html,
 body {
-  background: #ffffff;
-  color: #171717;
+  background: #fff8f1;
+  color: #1c1612;
   overflow-x: hidden;
 }
 
@@ -93,42 +121,55 @@ html.dark {
 
 html.dark,
 html.dark body {
-  background: #0a0a0a;
-  color: #ededed;
+  background: #1c1612;
+  color: #f6ede3;
+}
+
+.maplibregl-ctrl-group {
+  background: #fff8f1;
 }
 
 .dark .maplibregl-ctrl-group {
-  background: #262626;
-  color: #ededed;
+  background: #2a221b;
+  color: #f6ede3;
 }
 
 .dark .maplibregl-ctrl-group button + button {
-  border-top-color: #404040;
+  border-top-color: #3f3226;
 }
 
 .dark .maplibregl-ctrl button .maplibregl-ctrl-icon {
   filter: invert(1);
 }
 
+.maplibregl-popup-content {
+  background: #fff8f1;
+  border-radius: 12px;
+  padding: 10px 40px 6px 12px;
+}
+
+[class*="maplibregl-popup-anchor-bottom"] .maplibregl-popup-tip {
+  border-top-color: #fff8f1;
+}
+
+[class*="maplibregl-popup-anchor-top"] .maplibregl-popup-tip {
+  border-bottom-color: #fff8f1;
+}
+
 .dark .maplibregl-popup-content {
-  background: #171717;
+  background: #1c1612;
 }
 
 .dark .maplibregl-popup-close-button {
-  color: #ededed;
+  color: #f6ede3;
 }
 
 .dark [class*="maplibregl-popup-anchor-bottom"] .maplibregl-popup-tip {
-  border-top-color: #171717;
+  border-top-color: #1c1612;
 }
 
 .dark [class*="maplibregl-popup-anchor-top"] .maplibregl-popup-tip {
-  border-bottom-color: #171717;
-}
-
-.maplibregl-popup-content {
-  border-radius: 12px;
-  padding: 10px 40px 6px 12px;
+  border-bottom-color: #1c1612;
 }
 
 .maplibregl-popup-close-button {

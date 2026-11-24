@@ -35,8 +35,8 @@ function lab(hex: string): number[] {
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
 }
 
-// OpenFreeMap positron background, and the dark style's background.
-const LIGHT_LAND = "#f2f3f0";
+// OpenFreeMap liberty background, and the dark style's background.
+const LIGHT_LAND = "#f8f4f0";
 const DARK_LAND = "#0c0c0c";
 
 describe("data center pin", () => {

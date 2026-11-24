@@ -18,7 +18,7 @@ import { addDataCenterLayers, LAYERS, pinHit, pinRadiusPaint, renderedPins, ring
 import StreamDetail from "./StreamDetail";
 import { registerStreamsLayer, type StreamOpen } from "./map/streams-layer";
 
-const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const DARK_STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
 const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 // Past this many on-screen points, dots stay on the canvas and taps use a padding box. A button per site would cover the country.
@@ -158,6 +158,7 @@ export default function MapView({
   const byIdRef = useRef(new Map<string, SitePin>());
   const markersRef = useRef(new Map<string, MapLibreMarker>());
   const focusPreviewRef = useRef(false);
+  const fittedFocusRef = useRef<number | null>(null);
   const previewKeyRef = useRef("");
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewNode] = useState(() => document.createElement("div"));
@@ -315,7 +316,7 @@ export default function MapView({
             type: "line",
             source: "home",
             filter: ["==", ["geometry-type"], "LineString"],
-            paint: { "line-color": dark ? "#60a5fa" : "#1d4ed8", "line-width": 2, "line-dasharray": [2, 2] },
+            paint: { "line-color": dark ? "#3e9a7c" : "#144a3c", "line-width": 2, "line-dasharray": [2, 2] },
           },
           LAYERS.rings,
         );
@@ -325,7 +326,7 @@ export default function MapView({
           source: "home",
           filter: ["==", ["geometry-type"], "Point"],
           paint: {
-            "circle-color": dark ? "#3b82f6" : "#1d4ed8",
+            "circle-color": dark ? "#3e9a7c" : "#144a3c",
             "circle-radius": 8,
             "circle-stroke-color": "#ffffff",
             "circle-stroke-width": 3,
@@ -402,6 +403,13 @@ export default function MapView({
       pinsRef.current = groups;
     };
     map.on("idle", sync);
+    // Liberty keeps loading tiles after the camera stops, so idle can lag a search. The buttons follow the camera,
+    // including the frame after it stops, when the dots have been drawn at the new zoom.
+    const onMoveEnd = () => {
+      sync();
+      requestAnimationFrame(sync);
+    };
+    map.on("moveend", onMoveEnd);
     // A source update can finish after the map has already gone idle, which would leave the new view without buttons.
     const onSource = (e: { dataType?: string; sourceId?: string }) => {
       if (e.dataType === "source" && e.sourceId === SOURCE && map.isSourceLoaded(SOURCE)) sync();
@@ -409,6 +417,7 @@ export default function MapView({
     map.on("data", onSource);
     return () => {
       map.off("idle", sync);
+      map.off("moveend", onMoveEnd);
       map.off("data", onSource);
     };
   }, [ready, dataCenters]);
@@ -481,8 +490,10 @@ export default function MapView({
   useEffect(() => {
     if (!ready || !focus) return;
     // The answer card appears right after a new focus; re-aim once the floating UI settles,
-    // but leave the map alone when it changes size later.
-    if (Date.now() - focus.key > FOCUS_SETTLE_MS) return;
+    // but leave the map alone when it changes size later. A slow style load still gets the first aim.
+    const firstAim = fittedFocusRef.current !== focus.key;
+    if (!firstAim && Date.now() - focus.key > FOCUS_SETTLE_MS) return;
+    fittedFocusRef.current = focus.key;
     const map = mapRef.current;
     if (!map) return;
     const { clientWidth: width, clientHeight: height } = map.getContainer();

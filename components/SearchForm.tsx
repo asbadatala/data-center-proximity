@@ -234,7 +234,7 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
         </ul>
       )}
       {note && (
-        <p className="mt-2 w-fit rounded-full bg-white/95 px-3 py-1.5 text-xs text-neutral-600 shadow-md ring-1 ring-black/5 backdrop-blur dark:bg-neutral-900/95 dark:text-neutral-300 dark:ring-white/10">
+        <p className="mt-2 w-fit rounded-full bg-white px-3 py-1.5 text-xs text-neutral-600 shadow-md ring-1 ring-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-white/10">
           {note}
         </p>
       )}
