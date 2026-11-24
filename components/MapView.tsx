@@ -9,24 +9,18 @@ import type {
   Map as MapLibreMap,
   Marker as MapLibreMarker,
   Popup as MapLibrePopup,
-  PointLike,
 } from "maplibre-gl";
 import { DISTANCE_BAND_COLORS, STATUS_LABELS, type SitePin } from "@/lib/domain";
 import { PARCELS_ENABLED } from "@/lib/features";
 import { boundsOf, fitPadding, US_BOUNDS, type Covered } from "@/lib/camera";
-import type { StreamProperties } from "@/lib/environment";
-import { milesToLines } from "@/lib/geo";
 import type { BandedParcel } from "@/lib/parcel-bands";
-import type { StreamAssessment, StreamAssessments } from "@/lib/stream-assessments";
 import { addDataCenterLayers, LAYERS, pinHit, pinRadiusPaint, renderedPins, ringFilter, SOURCE, siteFeatures } from "./data-center-layers";
 import StreamDetail from "./StreamDetail";
-import { streamPopupContent } from "./stream-popup";
+import { registerStreamsLayer, type StreamOpen } from "./map/streams-layer";
 
 const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const DARK_STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
 const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
-// Half the width of the tap box around a touch.
-const TAP_SLOP_PX = 22;
 // Past this many on-screen points, dots stay on the canvas and taps use a padding box. A button per site would cover the country.
 const BUTTON_CAP = 80;
 const FOCUS_SETTLE_MS = 1500;
@@ -35,33 +29,6 @@ const HOVER_GRACE_MS = 250;
 const PIN = ".dc-pin";
 const PREVIEW = ".dc-preview";
 const POPUP_HALF_WIDTH = 160;
-const STREAMS_URL = "/data/impaired-streams.geojson";
-const ASSESSMENTS_URL = "/data/stream-assessments.json";
-export const STREAM_COLORS = { light: "#0d9488", dark: "#2dd4bf" };
-type Streams = GeoJSON.FeatureCollection<GeoJSON.MultiLineString, StreamProperties>;
-let streamsRequest: Promise<Streams> | null = null;
-
-/** Our own static file, fetched once when the overlay is first turned on. */
-function loadStreams(): Promise<Streams> {
-  streamsRequest ??= fetch(STREAMS_URL).then((res) => {
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json() as Promise<Streams>;
-  });
-  streamsRequest.catch(() => (streamsRequest = null));
-  return streamsRequest;
-}
-
-let assessmentsRequest: Promise<StreamAssessments | null> | null = null;
-
-/** The newest assessment of each stream. The popup falls back to the map service's data without it, so a failure is not an error. */
-function loadAssessments(): Promise<StreamAssessments | null> {
-  assessmentsRequest ??= fetch(ASSESSMENTS_URL)
-    .then((res) => (res.ok ? (res.json() as Promise<StreamAssessments>) : null))
-    .catch(() => null);
-  return assessmentsRequest;
-}
-
-type StreamOpen = { props: StreamProperties; miles: number | null; assessment: StreamAssessment; org: string; asOf: string };
 
 type LatLon = { lat: number; lon: number };
 /** Points to frame together, zooming in no further than `maxZoom`. */
@@ -81,7 +48,6 @@ type Props = {
   parcels: BandedParcel[];
   visibleBands: readonly number[];
   showStreams: boolean;
-  onStreamsError: () => void;
 };
 
 function pinLabel(sites: SitePin[]): string {
@@ -175,7 +141,6 @@ export default function MapView({
   parcels,
   visibleBands,
   showStreams,
-  onStreamsError,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -184,10 +149,7 @@ export default function MapView({
   const onOpenRef = useRef(onOpen);
   const homeRef = useRef(home);
   const coveredRef = useRef(covered);
-  const streamsRef = useRef<Streams | null>(null);
-  const assessmentsRef = useRef<StreamAssessments | null>(null);
   const [streamDetail, setStreamDetail] = useState<StreamOpen | null>(null);
-  const popupRef = useRef<MapLibrePopup | null>(null);
   const pinsRef = useRef(new Map<string, SitePin[]>());
   const byIdRef = useRef(new Map<string, SitePin>());
   const markersRef = useRef(new Map<string, MapLibreMarker>());
@@ -302,7 +264,7 @@ export default function MapView({
     let map: MapLibreMap | undefined;
     const markers = markersRef.current;
     import("maplibre-gl").then((lib) => {
-      const { Map, NavigationControl, Popup, setWorkerUrl } = lib;
+      const { Map, NavigationControl, setWorkerUrl } = lib;
       if (cancelled || !container.current) return;
       libRef.current = lib;
       setWorkerUrl(WORKER_URL);
@@ -359,38 +321,12 @@ export default function MapView({
         });
         map.on("click", (e) => {
           if ((e.originalEvent.target as Element).closest(`${PIN}, ${PREVIEW}`)) return;
-          popupRef.current?.remove();
           const hit = pinHit(map!, byIdRef.current, e.point);
           if (hit) {
             setPreview({ key: hit.key, sites: hit.sites, pan: false });
             return;
           }
           setPreview(null);
-          const { x, y } = e.point;
-          const tapBox: [PointLike, PointLike] = [
-            [x - TAP_SLOP_PX, y - TAP_SLOP_PX],
-            [x + TAP_SLOP_PX, y + TAP_SLOP_PX],
-          ];
-          const visible = map!.getLayer("streams") && map!.getLayoutProperty("streams", "visibility") !== "none";
-          const [stream] = visible ? map!.queryRenderedFeatures(tapBox, { layers: ["streams"] }) : [];
-          if (!stream) return;
-          const props = stream.properties as StreamProperties;
-          const line = streamsRef.current?.features.find((f) => f.properties.id === props.id);
-          const h = homeRef.current;
-          const miles = h && line ? milesToLines(h.lat, h.lon, line.geometry.coordinates) : null;
-          const all = assessmentsRef.current;
-          const assessment = all?.units[props.id] ?? null;
-          const popup = new Popup({ maxWidth: "280px" }).setDOMContent(
-            streamPopupContent(
-              props,
-              miles,
-              assessment,
-              () => all && assessment && setStreamDetail({ props, miles, assessment, org: all.org, asOf: all.asOf }),
-            ),
-          );
-          openPopup(map!, popup, [e.lngLat.lng, e.lngLat.lat], coveredRef.current);
-          popupRef.current = popup;
-          panIntoFrame(map!, popup, coveredRef.current);
         });
         setReady(true);
       });
@@ -515,45 +451,20 @@ export default function MapView({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!ready || !map) return;
-    if (!showStreams) {
-      popupRef.current?.remove();
-      if (map.getLayer("streams")) map.setLayoutProperty("streams", "visibility", "none");
-      return;
-    }
-    let cancelled = false;
-    loadAssessments().then((a) => (assessmentsRef.current = a));
-    loadStreams()
-      .then((streams) => {
-        if (cancelled || map !== mapRef.current) return;
-        streamsRef.current = streams;
-        if (!map.getSource("streams")) {
-          map.addSource("streams", { type: "geojson", data: streams, attribution: "Impaired streams: EPA ATTAINS" });
-          map.addLayer(
-            {
-              id: "streams",
-              type: "line",
-              source: "streams",
-              layout: { "line-cap": "round", "line-join": "round" },
-              paint: {
-                "line-color": dark ? STREAM_COLORS.dark : STREAM_COLORS.light,
-                "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 14, 4],
-              },
-            },
-            PARCELS_ENABLED ? "parcels" : "data-center-rings",
-          );
-          map.on("mouseenter", "streams", () => (map.getCanvas().style.cursor = "pointer"));
-          map.on("mouseleave", "streams", () => (map.getCanvas().style.cursor = ""));
-        }
-        map.setLayoutProperty("streams", "visibility", "visible");
-      })
-      .catch(() => {
-        if (!cancelled) onStreamsError();
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [ready, showStreams, dark, onStreamsError]);
+    const lib = libRef.current;
+    if (!ready || !map || !lib || !showStreams) return;
+    return registerStreamsLayer(map, {
+      dark,
+      Popup: lib.Popup,
+      claimsClick: (e) => pinHit(map, byIdRef.current, e.point) !== null,
+      home: () => homeRef.current,
+      place: (popup, lngLat) => {
+        openPopup(map, popup, lngLat, coveredRef.current);
+        panIntoFrame(map, popup, coveredRef.current);
+      },
+      onDetail: setStreamDetail,
+    });
+  }, [ready, showStreams, dark]);
 
   useEffect(() => {
     if (!ready || !focus) return;

@@ -1,64 +1,19 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
-import type { StreamProperties } from "@/lib/environment";
-
-const streams = JSON.parse(
-  readFileSync(path.join(__dirname, "..", "public", "data", "impaired-streams.geojson"), "utf8"),
-) as GeoJSON.FeatureCollection<GeoJSON.MultiLineString, StreamProperties>;
+import { expect, test } from "@playwright/test";
+import { VIRGINIA, find, mockStreamApi, tapStream, waterbody } from "./stream-mocks";
 
 // South Fork Broad Run: Virginia's 2026 assessment (awaiting EPA approval) beside its EPA-approved 2024 one.
-const SFBR_ID = "VAN-A09R_SOR01A04";
-const DUTCHMAN_ID = "VAN-A01R_DUT01A06";
-// Served in place of the shipped file, so these tests don't change when a refresh updates the real assessments.
-const SAMPLE = readFileSync(path.join(__dirname, "..", "tests", "fixtures", "attains-rest", "stream-assessments-sample.json"), "utf8");
-const SIDECAR = "**/data/stream-assessments.json";
-
-type MapLike = {
-  jumpTo: (o: object) => void;
-  project: (p: [number, number]) => { x: number; y: number };
-  queryRenderedFeatures: (p: [number, number], o: object) => unknown[];
-};
-type MapContainer = HTMLElement & { maplibreMap?: MapLike };
-const MAP = '[aria-label="Map of data centers"]';
+const SFBR = find(VIRGINIA, "VAN-A09R_SOR01A04");
+const SFBR_ID = SFBR.properties.id;
 
 test.beforeEach(async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
-  await page.route(SIDECAR, (route) => route.fulfill({ contentType: "application/json", body: SAMPLE }));
+  await mockStreamApi(page);
   await page.goto("/");
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
 });
 
-/** Centers the map on the stream and taps it. */
-async function tapStream(page: Page, id: string) {
-  const line = streams.features.find((f) => f.properties.id === id)!.geometry.coordinates[0];
-  const [lon, lat] = line[Math.floor(line.length / 2)];
-  await expect
-    .poll(() => page.evaluate((sel) => Boolean(document.querySelector<MapContainer>(sel)?.maplibreMap), MAP))
-    .toBe(true);
-  const point = await page.evaluate(
-    ({ sel, lon, lat }) => {
-      const el = document.querySelector<MapContainer>(sel)!;
-      el.maplibreMap!.jumpTo({ center: [lon, lat], zoom: 14 });
-      const box = el.getBoundingClientRect();
-      const p = el.maplibreMap!.project([lon, lat]);
-      return { x: box.left + p.x, y: box.top + p.y, local: [p.x, p.y] as [number, number] };
-    },
-    { sel: MAP, lon, lat },
-  );
-  await expect
-    .poll(() =>
-      page.evaluate(
-        ({ sel, local }) => document.querySelector<MapContainer>(sel)!.maplibreMap!.queryRenderedFeatures(local, { layers: ["streams"] }).length,
-        { sel: MAP, local: point.local },
-      ),
-    )
-    .toBeGreaterThan(0);
-  await page.mouse.click(point.x, point.y);
-}
-
 test("the popup stays short: name, headline, approval tag and a Read more button", async ({ page }) => {
-  await tapStream(page, SFBR_ID);
+  await tapStream(page, SFBR);
   const popup = page.getByTestId("stream-popup");
   await expect(popup.getByText("South Fork Broad Run", { exact: true })).toBeVisible();
   await expect(popup.getByText("Not safe for swimming (E. coli) · Aquatic life impaired")).toBeVisible();
@@ -68,7 +23,7 @@ test("the popup stays short: name, headline, approval tag and a Read more button
 });
 
 test("Read more opens the comparison of the 2026 and 2024 assessments, and Escape closes it", async ({ page }) => {
-  await tapStream(page, SFBR_ID);
+  await tapStream(page, SFBR);
   const readMore = page.getByRole("button", { name: "Read more" });
   await readMore.click();
 
@@ -94,7 +49,7 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
   await expect(dialog.getByText(/Stream insect \(benthic\) community is unhealthy/)).toBeVisible();
   await expect(dialog.getByText(/On the impaired list since 2014/).first()).toBeVisible();
   await expect(dialog.getByText("No cleanup plan (TMDL) yet")).toBeVisible();
-  await expect(dialog.getByText("Virginia scheduled one for 2026")).toBeVisible();
+  await expect(dialog.getByText("The state scheduled one for 2026")).toBeVisible();
   await expect(dialog.getByText("High priority")).toBeVisible();
   await expect(dialog.getByText("Unknown", { exact: true })).toBeVisible();
   await expect(dialog.getByText("Oct 17, 2025")).toBeVisible();
@@ -115,7 +70,7 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
 });
 
 test("focus stays inside the open dialog", async ({ page }) => {
-  await tapStream(page, SFBR_ID);
+  await tapStream(page, SFBR);
   await page.getByRole("button", { name: "Read more" }).click();
   const dialog = page.getByRole("dialog", { name: "South Fork Broad Run" });
   await expect(dialog).toBeVisible();
@@ -126,7 +81,7 @@ test("focus stays inside the open dialog", async ({ page }) => {
 });
 
 test("the close button and a tap outside the dialog close it", async ({ page, isMobile }) => {
-  await tapStream(page, SFBR_ID);
+  await tapStream(page, SFBR);
   await page.getByRole("button", { name: "Read more" }).click();
   const dialog = page.getByRole("dialog", { name: "South Fork Broad Run" });
   await dialog.getByRole("button", { name: "Close" }).click();
@@ -139,7 +94,7 @@ test("the close button and a tap outside the dialog close it", async ({ page, is
 });
 
 test("it is a bottom sheet on a phone and a centered modal on desktop", async ({ page, isMobile }) => {
-  await tapStream(page, SFBR_ID);
+  await tapStream(page, SFBR);
   await page.getByRole("button", { name: "Read more" }).click();
   const dialog = page.getByRole("dialog", { name: "South Fork Broad Run" });
   await expect(dialog).toBeVisible();
@@ -155,14 +110,12 @@ test("it is a bottom sheet on a phone and a centered modal on desktop", async ({
   }
 });
 
-test("without the newest assessment a stream keeps the map service popup and has no Read more", async ({ page }) => {
-  await page.unroute(SIDECAR);
-  await page.route(SIDECAR, (route) => route.fulfill({ status: 404 }));
-  await page.reload();
-  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
-  await tapStream(page, DUTCHMAN_ID);
+test("when EPA has no assessment to compare, the stream keeps its map service popup and has no Read more", async ({ page }) => {
+  await page.unroute("**/api/waterbody?*");
+  await page.route("**/api/waterbody?*", (route) => route.fulfill({ json: waterbody.unavailable() }));
+  await tapStream(page, SFBR);
   const popup = page.getByTestId("stream-popup");
-  await expect(popup.getByText("Dutchman Creek", { exact: true })).toBeVisible();
+  await expect(popup.getByText("South Fork Broad Run", { exact: true })).toBeVisible();
   await expect(popup.getByRole("link", { name: "EPA waterbody report" })).toBeVisible();
   await expect(popup.getByRole("button", { name: "Read more" })).toHaveCount(0);
 });

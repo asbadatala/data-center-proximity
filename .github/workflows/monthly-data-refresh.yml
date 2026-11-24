@@ -2,8 +2,7 @@ name: Monthly data refresh
 
 # Rebuilds the offline dataset from its live sources and opens a PR with the result and a summary of what
 # changed. It never pushes to the base branch and never merges: merging deploys to production, so a person
-# approves every refresh. The only secret is DATA_GOV_API_KEY (a free api.data.gov key) for the newest stream
-# assessments; without it the refresh keeps the committed ones. See scripts/refresh-data.ts.
+# approves every refresh. It needs no secrets. See scripts/refresh-data.ts.
 
 on:
   schedule:
@@ -58,8 +57,6 @@ jobs:
 
       - name: Refresh data
         id: refresh
-        env:
-          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
         run: npm run data:refresh -- ${{ github.event_name == 'workflow_dispatch' && inputs.skip_sanity_gates && '--skip-sanity-gates' || '' }}
 
       - name: Unit tests
@@ -99,7 +96,7 @@ jobs:
           set -euo pipefail
           month=$(date -u +%Y-%m)
           branch="data-refresh/$month"
-          files="data public/data/sites.geojson public/data/sites public/data/impaired-streams.geojson public/data/stream-assessments.json public/data/air-monitors.json"
+          files="data public/data/sites.geojson public/data/sites public/data/air-monitors.json"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

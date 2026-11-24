@@ -146,7 +146,7 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
       <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-7 md:pb-7">
         {latest.status === "awaiting" && (
           <p className="text-sm text-neutral-700 dark:text-neutral-200">
-            Virginia has submitted its {latest.cycle} assessment, but EPA hasn&apos;t approved it yet, so it could still change.
+            The state has submitted its {latest.cycle} assessment, but EPA hasn&apos;t approved it yet, so it could still change.
             {before ? ` The ${before.cycle} assessment is the newest EPA has approved.` : ""}
           </p>
         )}

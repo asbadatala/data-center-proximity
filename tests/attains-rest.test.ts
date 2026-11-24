@@ -5,13 +5,13 @@ import {
   actionIds,
   actionsUrl,
   assessmentsUrl,
-  createAttainsApi,
   fetchStreamAssessments,
   parseActions,
   parseAssessments,
   type Api,
   type AssessmentsBody,
-} from "../scripts/lib/attains-rest";
+} from "../lib/attains";
+import { createAttainsApi } from "../scripts/lib/attains-rest";
 
 // Recorded from api.epa.gov on 2026-11-24: Virginia's 2026 and 2024 assessments of South Fork Broad Run and Piney Run.
 const fixture = (name: string) => JSON.parse(readFileSync(path.join(__dirname, "fixtures", "attains-rest", name), "utf8"));

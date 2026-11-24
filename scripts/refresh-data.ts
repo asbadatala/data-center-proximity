@@ -4,7 +4,7 @@
  * that, only when this exits 0 and reports `changed=true`.
  *
  *   1. Copies the committed data files to .cache/refresh/baseline.
- *   2. Runs the existing pipeline with --refresh-sources: the registry CSV, the DEQ table, ECHO, AQS and ATTAINS
+ *   2. Runs the existing pipeline with --refresh-sources: the registry CSV, the DEQ table, ECHO and AQS
  *      are fetched again; permit PDFs, OCR text and geocodes are reused from .cache when already downloaded.
  *   3. Fails (exit 1) when the schema checks or the sanity bounds in scripts/lib/refresh.ts fail.
  *   4. If only fetch dates differ from the baseline, restores the baseline files: unchanged sources, no diff.
@@ -68,9 +68,6 @@ async function loadSnapshot(dir: string): Promise<Snapshot> {
     manifest: await json(REFRESH_FILES.manifest),
     airPermits: await json(REFRESH_FILES.airPermits),
     airMonitors: await json(REFRESH_FILES.airMonitors),
-    streamsSource: await json(REFRESH_FILES.streamsSource),
-    streams: await json(REFRESH_FILES.streams),
-    streamAssessments: await json(REFRESH_FILES.streamAssessments),
     review: await read(REFRESH_FILES.review),
   };
 }
@@ -149,7 +146,7 @@ async function main() {
     const registry = await runScript("scripts/build-data.ts", ["--datacenters-only"]);
     if (registry.code !== 0) return fail("the registry download or build", [tail(registry.output)]);
     const environment = await runScript("scripts/build-environment.ts", []);
-    if (environment.code !== 0) return fail("the permit, compliance, monitor or stream build", [tail(environment.output)]);
+    if (environment.code !== 0) return fail("the permit, compliance or monitor build", [tail(environment.output)]);
     await writeFile(path.join(out, "pipeline.log"), registry.output + "\n" + environment.output);
   }
 

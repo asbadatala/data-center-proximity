@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import airMonitorsJson from "@/public/data/air-monitors.json";
 import airPermitsJson from "@/data/air-permits.json";
-import streamsSourceJson from "@/data/impaired-streams-source.json";
 import manifest from "@/data/manifest.json";
 import {
   ENVIRONMENT_NOTE,
   POLLUTANTS,
   type AirMonitorsDataset,
   type AirPermitsDataset,
-  type ImpairedStreamsSource,
 } from "@/lib/environment";
+import { ATTAINS_LINES_URL } from "@/lib/attains";
 import { formatDate } from "@/lib/format";
 import { DISTANCE_BAND_LABELS, JURISDICTIONS, STATUS_LABELS, type DataCenterStatus } from "@/lib/domain";
 
@@ -25,7 +24,6 @@ const jurisdictionList = JURISDICTIONS.map((j) => j.name).join(", ");
 const parcelSources = manifest.parcels.sources;
 const airPermits = airPermitsJson as AirPermitsDataset;
 const airMonitors = airMonitorsJson as AirMonitorsDataset;
-const streamsSource = streamsSourceJson as ImpairedStreamsSource;
 const airSites = Object.values(airPermits.sites);
 const airMatched = (c: "exact" | "likely") =>
   airSites.filter(
@@ -377,14 +375,15 @@ export default function MethodologyPage() {
           Impaired streams: EPA ATTAINS
         </h3>
         <p>
-          The optional &ldquo;Impaired streams&rdquo; map layer shows the {streamsSource.segments} stream and river
-          segments in the area that Virginia reported to EPA as impaired (Integrated Report categories 4 and 5) in its{" "}
-          {streamsSource.cycles.join(" and ")} assessment. It comes from EPA&apos;s{" "}
-          <a href={streamsSource.url} className={linkClass}>
+          The optional &ldquo;Impaired streams&rdquo; map layer covers the whole country. Zoom in to street level and it
+          shows the stream and river segments that states and tribes reported to EPA as impaired (Integrated Report
+          categories 4 and 5) in their latest EPA-approved assessment. Each map tile is looked up live from EPA&apos;s{" "}
+          <a href={ATTAINS_LINES_URL} className={linkClass}>
             ATTAINS assessment map service
-          </a>
-          , downloaded {formatDate(streamsSource.asOf)}. Lakes and reservoirs aren&apos;t included. Lines are simplified to about 50 meters, so they can sit slightly off the mapped stream.
-          EPA data is in the public domain.
+          </a>{" "}
+          and kept for a day. Lakes and reservoirs aren&apos;t included. Lines are simplified to about 20 meters, so they
+          can sit slightly off the mapped stream. If EPA&apos;s service is down, the layer shows an
+          &ldquo;unavailable&rdquo; note instead of streams. EPA data is in the public domain.
         </p>
         <p>
           Tapping a stream shows its name, the groups of causes EPA lists for it (such as &ldquo;bacteria&rdquo; or
@@ -394,8 +393,8 @@ export default function MethodologyPage() {
           is approved, and category 5 means one is still needed.
         </p>
         <p>
-          Virginia sends EPA a new assessment every two years, and EPA takes months to approve it. For streams with
-          newer data, the popup shows Virginia&apos;s newest assessment with an &ldquo;Awaiting EPA approval&rdquo;
+          States send EPA a new assessment every two years, and EPA takes months to approve it. For streams with
+          newer data, the popup shows the state&apos;s newest assessment with an &ldquo;Awaiting EPA approval&rdquo;
           tag when EPA hasn&apos;t approved it yet. &ldquo;Read more&rdquo; sets it beside the newest EPA-approved
           assessment, marks the uses whose status changed, and lists the causes with the year each was first listed,
           the cleanup plan, the likely sources and the assessment dates. This comes from the{" "}
@@ -403,7 +402,7 @@ export default function MethodologyPage() {
             ATTAINS web services
           </a>
           . A cleanup plan is named only when ATTAINS lists one for the stream; otherwise the detail says none is
-          recorded yet. A newest assessment can still change before EPA approves it.
+          recorded yet. A newest assessment can still change before EPA approves it. When the ATTAINS web services can&apos;t be reached, the detail shows only the EPA-approved assessment from the map service.
         </p>
       </Section>
 

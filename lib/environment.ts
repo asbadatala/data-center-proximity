@@ -211,15 +211,14 @@ export type StreamProperties = {
   /** EPA assessment unit id. */
   id: string;
   name: string;
+  /** ATTAINS organization id of the state or tribe that reported it, used in report links. */
+  org: string;
   /** EPA Integrated Report category, e.g. "5" or "4A". */
   category: string;
   /** EPA cause groups, comma-separated. */
   causes: string;
   cycle: number;
-  url: string;
 };
-
-export type ImpairedStreamsSource = { asOf: string; url: string; cycles: number[]; segments: number };
 
 /** What each EPA Integrated Report category means, in plain words. */
 export const IMPAIRED_CATEGORIES: Record<string, string> = {

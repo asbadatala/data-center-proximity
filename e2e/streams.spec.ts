@@ -1,37 +1,22 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import type { StreamProperties } from "@/lib/environment";
+import { GEORGIA, MAP, TEXAS, find, mockStreamApi, showStream, tapStream, waterbody, type MapContainer } from "./stream-mocks";
 
-const streams = JSON.parse(
-  readFileSync(path.join(__dirname, "..", "public", "data", "impaired-streams.geojson"), "utf8"),
-) as GeoJSON.FeatureCollection<GeoJSON.MultiLineString, StreamProperties>;
-// A western Loudoun creek, away from any data center marker.
-const CREEK = streams.features.find((f) => f.properties.id === "VAN-A01R_DUT01A06")!;
-const line = CREEK.geometry.coordinates[0];
-const [LON, LAT] = line[Math.floor(line.length / 2)];
+// Houston, Texas: a bayou the map service lists with low oxygen and bacteria.
+const BAYOU = find(TEXAS, "TX-1013C_01");
+const [HOUSTON_LON, HOUSTON_LAT] = BAYOU.geometry.coordinates[0][0];
 
 test.beforeEach(async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
 });
 
-type MapLike = {
-  getLayer: (id: string) => unknown;
-  getLayoutProperty: (id: string, p: string) => unknown;
-  jumpTo: (o: object) => void;
-  panBy: (offset: [number, number], o: object) => void;
-  project: (p: [number, number]) => { x: number; y: number };
-  queryRenderedFeatures: (p: [number, number], o: object) => unknown[];
-  loaded: () => boolean;
-};
-type MapContainer = HTMLElement & { maplibreMap?: MapLike };
-const MAP = '[aria-label="Map of data centers"]';
-
 const streamsVisible = (page: Page) =>
   page.evaluate((sel) => {
     const map = document.querySelector<MapContainer>(sel)?.maplibreMap;
-    return Boolean(map?.getLayer("streams")) && map!.getLayoutProperty("streams", "visibility") !== "none";
+    return Boolean(map?.getLayer("streams"));
   }, MAP);
+
+const flyTo = (page: Page, lon: number, lat: number, zoom: number) =>
+  page.evaluate(({ sel, lon, lat, zoom }) => document.querySelector<MapContainer>(sel)!.maplibreMap!.jumpTo({ center: [lon, lat], zoom }), { sel: MAP, lon, lat, zoom });
 
 /** Overlays (search column, legend, map controls) that cover part of the open stream popup. */
 const popupCovered = (page: Page) =>
@@ -45,71 +30,138 @@ const popupCovered = (page: Page) =>
       .map((el) => el.getAttribute("aria-label") ?? el.tagName);
   });
 
-test("impaired streams are off by default and load only when turned on", async ({ page }) => {
-  const requests: string[] = [];
-  page.on("request", (r) => requests.push(r.url()));
+test("impaired streams are off by default, and zoomed out they ask for a closer look instead of loading", async ({ page }) => {
+  const tiles = await mockStreamApi(page);
   await page.goto("/");
   const toggle = page.getByRole("checkbox", { name: "Impaired streams" });
   await expect(toggle).not.toBeChecked();
   await expect(page.locator(MAP)).toBeVisible();
   await page.waitForTimeout(1000);
-  expect(requests.filter((u) => u.includes("impaired-streams"))).toEqual([]);
+  expect(tiles).toEqual([]);
+  expect(await streamsVisible(page)).toBe(false);
 
   await toggle.check();
   await expect.poll(() => streamsVisible(page)).toBe(true);
-  expect(requests.filter((u) => u.includes("impaired-streams"))).toEqual([expect.stringMatching(/\/data\/impaired-streams\.geojson$/)]);
-  expect(requests.some((u) => /epa\.gov/.test(u))).toBe(false);
-  await expect(page.getByText(/^Streams Virginia reported to EPA as impaired in its 2024 assessment/)).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Zoom in to see streams" })).toBeVisible();
+  await expect(page.getByText(/^Streams that states reported to EPA as impaired/)).toBeVisible();
+  expect(tiles).toEqual([]);
 });
 
-test("tapping a stream shows its name and causes, and turning the layer off hides it", async ({ page }) => {
-  // This is the popup for a stream without a newest assessment.
-  await page.route("**/data/stream-assessments.json", (route) => route.fulfill({ status: 404 }));
+test("zooming in anywhere in the country loads that area's tiles, one request per z12 tile", async ({ page }) => {
+  const tiles = await mockStreamApi(page);
+  await page.goto("/");
+  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  const hint = page.getByRole("status").filter({ hasText: "Zoom in to see streams" });
+  await expect(hint).toBeVisible();
+
+  await flyTo(page, HOUSTON_LON, HOUSTON_LAT, 13);
+  await expect(hint).toBeHidden();
+  await expect.poll(() => tiles).toContain("962/1693");
+  expect(new Set(tiles).size).toBe(tiles.length);
+  expect(tiles.every((t) => /^\d+\/\d+$/.test(t))).toBe(true);
+
+  const [atl] = GEORGIA;
+  const [lon, lat] = atl.geometry.coordinates[0][0];
+  await flyTo(page, lon, lat, 13);
+  await expect.poll(() => tiles).toContain("1087/1639");
+
+  await flyTo(page, lon, lat, 8);
+  await expect(hint).toBeVisible();
+});
+
+test("tapping a Texas stream shows its name and causes, and turning the layer off hides it", async ({ page }) => {
+  // EPA's assessment lookup has nothing, so this is the popup built from the tile alone.
+  await mockStreamApi(page, { waterbody: waterbody.unavailable });
   await page.goto("/");
   await page.getByRole("button", { name: "Hide intro" }).click();
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
   await expect.poll(() => streamsVisible(page)).toBe(true);
 
-  // Near the top of the map, where the popup would hide behind the search column unless it opens downward or the map pans.
-  await page.evaluate(
-    ({ sel, lon, lat }) => {
-      const map = document.querySelector<MapContainer>(sel)!.maplibreMap!;
-      map.jumpTo({ center: [lon, lat], zoom: 14 });
-      const { y } = map.project([lon, lat]);
-      map.panBy([0, y - 250], { duration: 0 });
-    },
-    { sel: MAP, lon: LON, lat: LAT },
-  );
-  const point = await page.evaluate(
-    ({ sel, lon, lat }) => {
-      const el = document.querySelector<MapContainer>(sel)!;
-      const p = el.maplibreMap!.project([lon, lat]);
-      const box = el.getBoundingClientRect();
-      return { x: box.left + p.x, y: box.top + p.y, local: [p.x, p.y] as [number, number] };
-    },
-    { sel: MAP, lon: LON, lat: LAT },
-  );
-  await expect
-    .poll(() =>
-      page.evaluate(
-        ({ sel, local }) => document.querySelector<MapContainer>(sel)!.maplibreMap!.queryRenderedFeatures(local, { layers: ["streams"] }).length,
-        { sel: MAP, local: point.local },
-      ),
-    )
-    .toBeGreaterThan(0);
-
-  await page.mouse.click(point.x, point.y);
+  const { x, y } = await showStream(page, BAYOU);
+  await page.mouse.click(x, y);
   const popup = page.getByTestId("stream-popup");
   await expect(popup).toBeVisible();
-  await expect(popup.getByText("Dutchman Creek", { exact: true })).toBeVisible();
-  await expect(popup.getByText(`Causes: ${CREEK.properties.causes}.`)).toBeVisible();
-  await expect(popup.getByText(/^EPA category 5: impaired, cleanup plan \(TMDL\) needed\. Virginia's 2024 assessment\.$/)).toBeVisible();
-  await expect(popup.getByRole("link", { name: "EPA waterbody report" })).toHaveAttribute("href", CREEK.properties.url);
+  await expect(popup.getByText("Unnamed Non-Tidal Tributary of Buffalo Bayou Tidal", { exact: true })).toBeVisible();
+  await expect(popup.getByText("Causes: low oxygen, bacteria (pathogens).")).toBeVisible();
+  await expect(popup.getByText(/^EPA category 5: impaired, cleanup plan \(TMDL\) needed\. Reported in the 2026 assessment\.$/)).toBeVisible();
+  await expect(popup.getByRole("link", { name: "EPA waterbody report" })).toHaveAttribute(
+    "href",
+    "https://mywaterway.epa.gov/waterbody-report/TCEQMAIN/TX-1013C_01/2026",
+  );
   await expect(popup.getByText("Source: EPA ATTAINS.")).toBeVisible();
   await expect(popup).not.toContainText(/impact|data center/i);
+  await expect(popup.getByRole("button", { name: "Read more" })).toHaveCount(0);
   await expect.poll(() => popupCovered(page)).toEqual([]);
 
   await page.getByRole("checkbox", { name: "Impaired streams" }).uncheck();
   await expect.poll(() => streamsVisible(page)).toBe(false);
   await expect(popup).toHaveCount(0);
+});
+
+test("without the newest assessment, Read more shows the EPA-approved one alone", async ({ page }) => {
+  // What /api/waterbody answers with no DATA_GOV_API_KEY: the map service's approved cycle.
+  await mockStreamApi(page, { waterbody: waterbody.mapService });
+  await page.goto("/");
+  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await tapStream(page, BAYOU);
+
+  const popup = page.getByTestId("stream-popup");
+  await expect(popup.getByText("Aquatic life impaired · Not safe for swimming")).toBeVisible();
+  await expect(popup.getByText("Awaiting EPA approval")).toHaveCount(0);
+  await popup.getByRole("button", { name: "Read more" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Unnamed Non-Tidal Tributary of Buffalo Bayou Tidal" });
+  await expect(dialog).toBeVisible();
+  const table = dialog.getByRole("table");
+  await expect(table.getByRole("columnheader", { name: /2026\s*EPA-approved/ })).toBeVisible();
+  await expect(table.getByRole("columnheader")).toHaveCount(2);
+  await expect(table.getByRole("row", { name: /Swimming and recreation/ }).getByRole("cell").first()).toHaveText("Impaired");
+  await expect(dialog.getByText("Awaiting EPA approval")).toHaveCount(0);
+  await expect(dialog.getByRole("link", { name: /How's My Waterway report, 2026 \(EPA-approved\)/ })).toHaveAttribute(
+    "href",
+    "https://mywaterway.epa.gov/waterbody-report/TCEQMAIN/TX-1013C_01/2026",
+  );
+});
+
+test("when EPA's map service is down the layer says so, then recovers the next time the map moves", async ({ page }) => {
+  let down = true;
+  const tiles = await mockStreamApi(page, { streamsDown: () => down });
+  await page.goto("/");
+  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await expect.poll(() => streamsVisible(page)).toBe(true);
+  await flyTo(page, HOUSTON_LON, HOUSTON_LAT, 13);
+  const note = page.getByRole("status").filter({ hasText: "Streams unavailable right now" });
+  await expect(note).toBeVisible();
+  expect(tiles.length).toBeGreaterThan(0);
+  await expect(page.getByRole("checkbox", { name: "Impaired streams" })).toBeChecked();
+
+  down = false;
+  await flyTo(page, HOUSTON_LON + 0.001, HOUSTON_LAT, 13);
+  await expect(note).toBeHidden();
+  await expect.poll(() => streamsVisible(page)).toBe(true);
+});
+
+test("the layer comes back, in the dark color, when the map is rebuilt for the dark theme", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.emulateMedia({ colorScheme: "light" });
+  await mockStreamApi(page);
+  await page.goto("/");
+  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await showStream(page, BAYOU);
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect
+    .poll(() =>
+      page.evaluate((sel) => {
+        const map = document.querySelector<MapContainer & { maplibreMap: { getPaintProperty: (l: string, p: string) => unknown } }>(sel)?.maplibreMap;
+        try {
+          return map?.getPaintProperty("streams", "line-color");
+        } catch {
+          return undefined;
+        }
+      }, MAP),
+    )
+    .toBe("#2dd4bf");
+  expect(errors).toEqual([]);
 });

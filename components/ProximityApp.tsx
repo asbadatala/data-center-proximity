@@ -60,7 +60,6 @@ export default function ProximityApp() {
   const [housing, setHousing] = useState<HousingType>("owner");
   const [bands, setBands] = useState<Set<number>>(() => new Set(ALL_BANDS));
   const [showStreams, setShowStreams] = useState(false);
-  const [streamsError, setStreamsError] = useState(false);
   const columnRef = useRef<HTMLDivElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
 
@@ -230,11 +229,6 @@ export default function ProximityApp() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  const onStreamsError = useCallback(() => {
-    setShowStreams(false);
-    setStreamsError(true);
-  }, []);
-
   return (
     <main className="relative h-dvh w-full overflow-hidden">
       <h1 className="sr-only">How far is this home from a data center?</h1>
@@ -271,13 +265,7 @@ export default function ProximityApp() {
         />
         <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
           {PARCELS_ENABLED && <HousingToggle housing={housing} onChange={setHousing} />}
-          <StreamsToggle
-            on={showStreams}
-            onChange={(on) => {
-              setShowStreams(on);
-              setStreamsError(false);
-            }}
-          />
+          <StreamsToggle on={showStreams} onChange={setShowStreams} />
         </div>
         <div role="region" aria-label="Search result" className="contents">
           {!geocode && urlRead && !searching && !introHidden && (
@@ -323,20 +311,19 @@ export default function ProximityApp() {
         parcels={bandedParcels}
         visibleBands={visibleBands}
         showStreams={showStreams}
-        onStreamsError={onStreamsError}
       />
       {PARCELS_ENABLED && !parcelError && (
         <DistanceLegend ref={legendRef} bands={bands} counts={bandCounts} noun={housingOption.noun} onToggle={toggleBand}>
-          {(showStreams || streamsError) && <StreamsNote on={showStreams} error={streamsError} />}
+          {showStreams && <StreamsNote />}
         </DistanceLegend>
       )}
-      {!PARCELS_ENABLED && (showStreams || streamsError) && (
+      {!PARCELS_ENABLED && showStreams && (
         <div
           ref={legendRef}
           data-map-overlay
           className="absolute right-[68px] bottom-14 left-3 z-10 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-black/5 backdrop-blur md:right-auto md:bottom-14 md:left-4 md:w-100 dark:bg-neutral-900/90 dark:ring-white/10"
         >
-          <StreamsNote on={showStreams} error={streamsError} />
+          <StreamsNote />
         </div>
       )}
 

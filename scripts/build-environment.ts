@@ -3,9 +3,6 @@
  *   data/air-permits.json                Virginia DEQ air permits and EPA ECHO compliance, matched to registry sites
  *   data/review/air-permit-matches.md    every match and non-match, for auditing the matching
  *   public/data/air-monitors.json        annual PM2.5 and NO2 means at every U.S. EPA regulatory monitor, loaded on demand
- *   public/data/impaired-streams.geojson Virginia's impaired stream segments in the area, for the map overlay
- *   data/impaired-streams-source.json    where and when the overlay came from
- *   public/data/stream-assessments.json  the same streams' newest assessment cycle (needs DATA_GOV_API_KEY; skipped without it)
  *
  * Reads data/data-centers.json, so rerun this after `npm run data` changes the registry.
  * Raw downloads are cached in .cache/raw (gitignored). Pass --refresh to refetch.
@@ -14,7 +11,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import dataCenters from "../data/data-centers.json";
-import { COVERAGE_BOUNDS, JURISDICTIONS, type DataCenter } from "../lib/domain";
+import { JURISDICTIONS, type DataCenter } from "../lib/domain";
 import { haversineMiles } from "../lib/geo";
 import type {
   AirMonitorsDataset,
@@ -22,7 +19,6 @@ import type {
   AirRecord,
   Confidence,
   GeneratorSummary,
-  ImpairedStreamsSource,
 } from "../lib/environment";
 import {
   joinFacilities,
@@ -34,8 +30,6 @@ import {
   type SiteMatch,
 } from "./lib/air-match";
 import { aqsAnnualUrl, parseAnnualMonitors, unzipFirst } from "./lib/aqs";
-import { ATTAINS_LINES_URL, attainsQueryUrl, toImpairedStreams } from "./lib/attains";
-import { createAttainsApi, fetchStreamAssessments } from "./lib/attains-rest";
 import { archivedUrl, captureDate, capturesUnder, latestCapture } from "./lib/archive";
 import {
   DEQ_PAGE_URL,
@@ -47,7 +41,7 @@ import {
   type GeneratorParse,
 } from "./lib/deq";
 import { echoCountyUrl, echoReportUrl, parseEchoFacilities, type EchoRow } from "./lib/echo";
-import { cachedArcgis, cachedBytes, cachedGet } from "./lib/fetch-cache";
+import { cachedBytes, cachedGet } from "./lib/fetch-cache";
 import { geocodeAddress } from "./lib/geocode";
 import { ocrAvailable, ocrPdf } from "./lib/ocr";
 import { pdfText } from "./lib/pdf-text";
@@ -360,69 +354,9 @@ async function writeAirMonitors() {
   throw new Error("AQS: no annual file found");
 }
 
-// The overlay ships to every browser that turns it on.
-const STREAMS_MAX_BYTES = 300_000;
-
-async function writeImpairedStreams() {
-  const { data, fetchedAt } = await cachedArcgis<Parameters<typeof toImpairedStreams>[0]>(attainsQueryUrl(COVERAGE_BOUNDS));
-  const streams = toImpairedStreams(data);
-  const json = JSON.stringify(streams);
-  if (json.length > STREAMS_MAX_BYTES) throw new Error(`impaired streams: ${json.length} bytes, over ${STREAMS_MAX_BYTES}`);
-  await mkdir(path.join(root, "public", "data"), { recursive: true });
-  await writeFile(path.join(root, "public", "data", "impaired-streams.geojson"), json + "\n");
-  const source: ImpairedStreamsSource = {
-    asOf: day(fetchedAt),
-    url: ATTAINS_LINES_URL,
-    cycles: [...new Set(streams.features.map((f) => f.properties.cycle))].sort(),
-    segments: streams.features.length,
-  };
-  await writeFile(path.join(root, "data", "impaired-streams-source.json"), JSON.stringify(source, null, 1) + "\n");
-  log.push(
-    `ATTAINS: ${data.features.length} line features, ${streams.features.length} impaired assessment units, ` +
-      `${(json.length / 1024).toFixed(0)} KB. Wrote public/data/impaired-streams.geojson`,
-  );
-  return streams.features.map((f) => f.properties.id);
-}
-
-// Each overlay stream's newest and newest EPA-approved cycle, from the ATTAINS REST API.
-const ASSESSMENTS_MAX_BYTES = 600_000;
-const ASSESSMENTS_ORG = "21VASWCB";
-
-/**
- * Without DATA_GOV_API_KEY, or when the API can't be read, the committed sidecar stays as it is and the app
- * shows the map service's data for any stream it doesn't cover.
- */
-async function writeStreamAssessments(ids: string[]) {
-  const key = process.env.DATA_GOV_API_KEY?.trim();
-  if (!key) {
-    log.push("ATTAINS REST: DATA_GOV_API_KEY is not set, so public/data/stream-assessments.json was left as committed.");
-    return;
-  }
-  let units: Awaited<ReturnType<typeof fetchStreamAssessments>>;
-  try {
-    units = await fetchStreamAssessments(ASSESSMENTS_ORG, ids, createAttainsApi(key));
-    if (!Object.keys(units).length) throw new Error("the API returned no assessments for any overlay stream");
-  } catch (err) {
-    const message = `ATTAINS REST: ${String((err as Error)?.message ?? err)}. public/data/stream-assessments.json was left as committed.`;
-    console.warn(`::warning::${message}`);
-    log.push(message);
-    return;
-  }
-  const sorted = Object.fromEntries(Object.entries(units).sort(([a], [b]) => a.localeCompare(b)));
-  const json = JSON.stringify({ asOf: day(new Date().toISOString()), org: ASSESSMENTS_ORG, units: sorted });
-  if (json.length > ASSESSMENTS_MAX_BYTES) throw new Error(`stream assessments: ${json.length} bytes, over ${ASSESSMENTS_MAX_BYTES}`);
-  await writeFile(path.join(root, "public", "data", "stream-assessments.json"), json + "\n");
-  const awaiting = Object.values(units).filter((u) => u.latest.status === "awaiting").length;
-  log.push(
-    `ATTAINS REST: ${Object.keys(units).length} of ${ids.length} streams, ${awaiting} with a newest cycle awaiting EPA approval, ` +
-      `${(json.length / 1024).toFixed(0)} KB. Wrote public/data/stream-assessments.json`,
-  );
-}
-
 async function main() {
   await writeAirPermits();
   await writeAirMonitors();
-  await writeStreamAssessments(await writeImpairedStreams());
   console.log(log.join("\n"));
 }
 

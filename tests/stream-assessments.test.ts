@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   approvedCycle,
+  causeLabel,
   compareCauses,
   compareUses,
   headline,
@@ -69,12 +70,16 @@ describe("comparing the newest cycle with the newest approved one", () => {
 });
 
 describe("sources and cleanup plan", () => {
+  it("labels the map service's cause groups, keeping acronyms as written", () => {
+    expect(["PCBs", "PFAS", "pH", "low oxygen"].map(causeLabel)).toEqual(["PCBs", "PFAS", "pH", "Low oxygen"]);
+  });
+
   it("shows an unknown source as Unknown", () => {
     expect(sourceLabels(sfbr.latest)).toEqual(["Unknown"]);
   });
 
   it("names no TMDL when the actions service returned none, and shows its schedule instead", () => {
-    expect(tmdlSummary(sfbr.latest)).toEqual({ title: "No cleanup plan (TMDL) yet", detail: ["Virginia scheduled one for 2026", "High priority"] });
+    expect(tmdlSummary(sfbr.latest)).toEqual({ title: "No cleanup plan (TMDL) yet", detail: ["The state scheduled one for 2026", "High priority"] });
   });
 
   it("names the TMDL the actions service returned", () => {

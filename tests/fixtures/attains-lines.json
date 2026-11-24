@@ -6,12 +6,12 @@
     "assessmentunitname": "Dutchman Creek",
     "ircategory": "5",
     "reportingcycle": 2024,
-    "waterbodyreportlink": "https://mywaterway.epa.gov/waterbody-report/21VASWCB/VAN-A01R_DUT01A06/2024",
     "cause_unknown_impaired_biota": "Cause",
     "oxygen_depletion": "Meeting Criteria",
     "pathogens": "Insufficient Information",
     "ph_acidity_caustic_conditions": "Meeting Criteria",
-    "temperature": "Meeting Criteria"
+    "temperature": "Meeting Criteria",
+    "organizationid": "21VASWCB"
    },
    "geometry": {
     "paths": [
@@ -90,12 +90,12 @@
     "assessmentunitname": "Dutchman Creek",
     "ircategory": "5",
     "reportingcycle": 2024,
-    "waterbodyreportlink": "https://mywaterway.epa.gov/waterbody-report/21VASWCB/VAN-A01R_DUT01A06/2024",
     "cause_unknown_impaired_biota": "Cause",
     "oxygen_depletion": "Meeting Criteria",
     "pathogens": "Insufficient Information",
     "ph_acidity_caustic_conditions": "Meeting Criteria",
-    "temperature": "Meeting Criteria"
+    "temperature": "Meeting Criteria",
+    "organizationid": "21VASWCB"
    },
    "geometry": {
     "paths": [
@@ -174,12 +174,12 @@
     "assessmentunitname": "Dutchman Creek",
     "ircategory": "5",
     "reportingcycle": 2024,
-    "waterbodyreportlink": "https://mywaterway.epa.gov/waterbody-report/21VASWCB/VAN-A01R_DUT01A06/2024",
     "cause_unknown_impaired_biota": "Cause",
     "oxygen_depletion": "Meeting Criteria",
     "pathogens": "Insufficient Information",
     "ph_acidity_caustic_conditions": "Meeting Criteria",
-    "temperature": "Meeting Criteria"
+    "temperature": "Meeting Criteria",
+    "organizationid": "21VASWCB"
    },
    "geometry": {
     "paths": [
@@ -258,12 +258,12 @@
     "assessmentunitname": "Dutchman Creek",
     "ircategory": "5",
     "reportingcycle": 2024,
-    "waterbodyreportlink": "https://mywaterway.epa.gov/waterbody-report/21VASWCB/VAN-A01R_DUT01A06/2024",
     "cause_unknown_impaired_biota": "Cause",
     "oxygen_depletion": "Meeting Criteria",
     "pathogens": "Insufficient Information",
     "ph_acidity_caustic_conditions": "Meeting Criteria",
-    "temperature": "Meeting Criteria"
+    "temperature": "Meeting Criteria",
+    "organizationid": "21VASWCB"
    },
    "geometry": {
     "paths": [
@@ -342,12 +342,12 @@
     "assessmentunitname": "Dutchman Creek",
     "ircategory": "5",
     "reportingcycle": 2024,
-    "waterbodyreportlink": "https://mywaterway.epa.gov/waterbody-report/21VASWCB/VAN-A01R_DUT01A06/2024",
     "cause_unknown_impaired_biota": "Cause",
     "oxygen_depletion": "Meeting Criteria",
     "pathogens": "Insufficient Information",
     "ph_acidity_caustic_conditions": "Meeting Criteria",
-    "temperature": "Meeting Criteria"
+    "temperature": "Meeting Criteria",
+    "organizationid": "21VASWCB"
    },
    "geometry": {
     "paths": [
@@ -426,12 +426,12 @@
     "assessmentunitname": "Milltown Creek",
     "ircategory": "5",
     "reportingcycle": 2024,
-    "waterbodyreportlink": "https://mywaterway.epa.gov/waterbody-report/21VASWCB/VAN-A02R_MIH01A06/2024",
     "cause_unknown_impaired_biota": "Cause",
     "oxygen_depletion": "Meeting Criteria",
     "pathogens": "Cause",
     "ph_acidity_caustic_conditions": "Meeting Criteria",
-    "temperature": "Meeting Criteria"
+    "temperature": "Meeting Criteria",
+    "organizationid": "21VASWCB"
    },
    "geometry": {
     "paths": [
@@ -530,12 +530,12 @@
     "assessmentunitname": "Milltown Creek",
     "ircategory": "5",
     "reportingcycle": 2024,
-    "waterbodyreportlink": "https://mywaterway.epa.gov/waterbody-report/21VASWCB/VAN-A02R_MIH01A06/2024",
     "cause_unknown_impaired_biota": "Cause",
     "oxygen_depletion": "Meeting Criteria",
     "pathogens": "Cause",
     "ph_acidity_caustic_conditions": "Meeting Criteria",
-    "temperature": "Meeting Criteria"
+    "temperature": "Meeting Criteria",
+    "organizationid": "21VASWCB"
    },
    "geometry": {
     "paths": [
@@ -634,12 +634,12 @@
     "assessmentunitname": "Milltown Creek",
     "ircategory": "5",
     "reportingcycle": 2024,
-    "waterbodyreportlink": "https://mywaterway.epa.gov/waterbody-report/21VASWCB/VAN-A02R_MIH01A06/2024",
     "cause_unknown_impaired_biota": "Cause",
     "oxygen_depletion": "Meeting Criteria",
     "pathogens": "Cause",
     "ph_acidity_caustic_conditions": "Meeting Criteria",
-    "temperature": "Meeting Criteria"
+    "temperature": "Meeting Criteria",
+    "organizationid": "21VASWCB"
    },
    "geometry": {
     "paths": [
@@ -738,12 +738,12 @@
     "assessmentunitname": "Milltown Creek",
     "ircategory": "5",
     "reportingcycle": 2024,
-    "waterbodyreportlink": "https://mywaterway.epa.gov/waterbody-report/21VASWCB/VAN-A02R_MIH01A06/2024",
     "cause_unknown_impaired_biota": "Cause",
     "oxygen_depletion": "Meeting Criteria",
     "pathogens": "Cause",
     "ph_acidity_caustic_conditions": "Meeting Criteria",
-    "temperature": "Meeting Criteria"
+    "temperature": "Meeting Criteria",
+    "organizationid": "21VASWCB"
    },
    "geometry": {
     "paths": [
@@ -842,12 +842,12 @@
     "assessmentunitname": "Milltown Creek",
     "ircategory": "5",
     "reportingcycle": 2024,
-    "waterbodyreportlink": "https://mywaterway.epa.gov/waterbody-report/21VASWCB/VAN-A02R_MIH01A06/2024",
     "cause_unknown_impaired_biota": "Cause",
     "oxygen_depletion": "Meeting Criteria",
     "pathogens": "Cause",
     "ph_acidity_caustic_conditions": "Meeting Criteria",
-    "temperature": "Meeting Criteria"
+    "temperature": "Meeting Criteria",
+    "organizationid": "21VASWCB"
    },
    "geometry": {
     "paths": [

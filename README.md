@@ -14,7 +14,7 @@ npm run dev        # http://localhost:3000
 npm run build && npm start
 ```
 
-No API keys are required: addresses go through `/api/geocode` to the free U.S. Census geocoder, and the base map uses OpenFreeMap tiles. One optional key, `AIRNOW_API_KEY`, turns on live air quality (see below); without it the app works as before. The `predev`/`prebuild` scripts copy MapLibre's worker into `public/maplibre/` (gitignored).
+No API keys are required: addresses go through `/api/geocode` to the free U.S. Census geocoder, and the base map uses OpenFreeMap tiles. Two optional keys turn on more: `AIRNOW_API_KEY` for live air quality and `DATA_GOV_API_KEY` for the newest stream assessments (see below); without them the app works as before. The `predev`/`prebuild` scripts copy MapLibre's worker into `public/maplibre/` (gitignored).
 
 Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
@@ -39,14 +39,20 @@ Link previews use `next/og`: `/og/site` is the site's image, rendered once at bu
 - `data/air-permits.json`: Virginia DEQ air permits for data centers in the five covered jurisdictions, generator counts read from each permit PDF where the equipment table is unambiguous, and EPA ECHO air compliance, matched to registry sites with an `exact` or `likely` confidence.
 - `data/review/air-permit-matches.md`: every match and non-match with its reason, matches flagged for manual review (not shown in the app), and why each permit PDF could not be read, for checking the matching by hand.
 - `public/data/air-monitors.json`: annual PM2.5 and NO2 means at every U.S. EPA regulatory monitor (about 1,200 sites, about 150 KB, coordinates and means rounded), from EPA's public annual summary file for the latest full year (the AQS API needs a key; the file doesn't). The app fetches it when a result is shown.
-- `public/data/impaired-streams.geojson` and `data/impaired-streams-source.json`: Virginia's Category 4 and 5 (impaired) stream segments in the area from EPA ATTAINS, via its public map service (the ATTAINS API needs a key), simplified and capped at 300 KB. The app fetches this file only when the "Impaired streams" layer is turned on.
-- `public/data/stream-assessments.json`: for those same streams, Virginia's newest assessment cycle and the newest EPA-approved cycle from the ATTAINS REST API (`api.epa.gov/attains`), which carries a cycle before EPA approves it. It is keyed by assessment unit id and shows in the stream popup and its "Read more" dialog; a stream missing from it keeps the map service popup. It needs a free [api.data.gov key](https://api.data.gov/signup/) in `DATA_GOV_API_KEY`, sent as a header and never logged or cached. Without the key (or if the API can't be read) the build leaves the committed file as it is. Requests are batched (25 streams, about 1.2 s apart). Capped at 600 KB. The committed file currently covers only two streams, recorded with the demo key; the monthly refresh fills in the rest once the secret exists.
 
 Scanned permit PDFs whose text layer is unusable are read by OCR when `pdftoppm` (poppler-utils) and `tesseract` (tesseract-ocr) are installed; without them the build logs that OCR was skipped and those permits stay unread. Each permit's cover-page addresses are geocoded with the free Census geocoder, one request at a time, and cached with the other downloads.
 
 DEQ's website refuses automated downloads, so when the live page fails the build reads the Internet Archive's copy of the permit table and of each permit PDF, and records which one it used.
 
 Raw downloads are cached in `.cache/raw/` (gitignored), so reruns don't refetch. OCR text is kept in `data/ocr/`, named by the PDF's hash: tesseract versions read a scan differently, so a scan is OCR'd once and every later build, on any machine, reuses the text. Pass `--refresh` to refetch: `npm run data -- --refresh`. With the same raw downloads the output is identical. The browser never calls these sources; the app only reads the generated files.
+
+## Impaired streams, nationwide
+
+The "Impaired streams" layer works anywhere in the U.S. and needs no data files.
+
+- `GET /api/streams?x=&y=` returns the Category 4 and 5 line segments in one z12 web-map tile as slim GeoJSON (id, name, organization, category, cause groups, cycle), queried from EPA's ATTAINS map service (`ATTAINS_Assessment/MapServer/1`) and simplified to about 20 m. It accepts only those two parameters, so a tile has one cache key. Cached `s-maxage=86400, stale-while-revalidate=604800`; when EPA fails the route answers an uncacheable 502, so it never replaces a copy the CDN still holds (stale-while-revalidate serves that copy), and the map shows "Streams unavailable right now" for the rest. `components/map/streams-layer.ts` loads the tiles in view as the map moves (nothing below zoom 11, where it says "Zoom in to see streams") and is the only thing `MapView` calls.
+- `GET /api/waterbody?org=&id=` looks up one assessment unit when its popup opens and returns the newest cycle beside the newest EPA-approved one for the "Read more" dialog. It uses the ATTAINS REST API (`api.epa.gov/attains`) with a free [api.data.gov key](https://api.data.gov/signup/) in `DATA_GOV_API_KEY`, sent as an `X-Api-Key` header from the server only and never logged. Without the key, or when the API fails, it answers `source: "map-service"`: the approved cycle from the map service's attributes, without dates, sources or named cleanup plans. When EPA is down altogether it answers `{ status: "unavailable" }` (still HTTP 200) and the popup keeps what the tile carried. The route never errors the UI.
+- Shared ATTAINS code is in `lib/attains.ts`; tile math is in `lib/stream-tiles.ts`. Tests use recordings in `tests/fixtures/attains-map/` and `tests/fixtures/attains-rest/`; none reach EPA or need a key.
 
 ## Live air quality (optional)
 
@@ -62,12 +68,10 @@ The "Air quality nearby" row on a search result shows EPA AirNow's current AQI w
 
 `.github/workflows/monthly-data-refresh.yml` keeps the data from going stale. On the 1st of each month (or by hand, from the Actions tab: "Run workflow") it runs `npm run data:refresh`, then the unit tests and the type check, and opens a PR with the regenerated files. It never pushes to the base branch and never merges; merging deploys to production, so a person approves each refresh.
 
-The workflow reads the repository secret `DATA_GOV_API_KEY` for `public/data/stream-assessments.json`. Without it, that file is kept as committed and the rest of the refresh still runs.
-
 `npm run data:refresh` (`scripts/refresh-data.ts`):
 
-- refetches the live sources (Sue registry CSV, DEQ permit table, ECHO, AQS annual file, ATTAINS) and rebuilds the registry, air permits and compliance, monitors and impaired streams. Permit PDFs, OCR text and geocodes are reused from `.cache/` when their URL was already downloaded, so a run only fetches new or revised permits. The parcel sample is not touched.
-- fails, with the reason in the job summary and no PR, when a regenerated file breaks the schema checks, a source came back empty, or a size drops past its bound (sites -10%, DEQ permits -10%, permit PDFs read -10%, sites matched to a permit -15%, ECHO -10%, monitors and stream segments -25%, or over a quarter of sites changing status), or the registry stops being national (under 2,000 sites or 50 states and territories). The bounds are in `scripts/lib/refresh.ts`. The `skip_sanity_gates` input skips the bounds, never the schema checks.
+- refetches the live sources (Sue registry CSV, DEQ permit table, ECHO, AQS annual file) and rebuilds the registry, air permits and compliance, and monitors. Impaired streams are loaded live (see above) and are not part of the refresh. Permit PDFs, OCR text and geocodes are reused from `.cache/` when their URL was already downloaded, so a run only fetches new or revised permits. The parcel sample is not touched.
+- fails, with the reason in the job summary and no PR, when a regenerated file breaks the schema checks, a source came back empty, or a size drops past its bound (sites -10%, DEQ permits -10%, permit PDFs read -10%, sites matched to a permit -15%, ECHO -10%, monitors -25%, or over a quarter of sites changing status), or the registry stops being national (under 2,000 sites or 50 states and territories). The bounds are in `scripts/lib/refresh.ts`. The `skip_sanity_gates` input skips the bounds, never the schema checks.
 - restores the committed files when the only difference is the date the sources were fetched, so unchanged sources give no diff and no PR. Otherwise every "as of" date in the app comes from the actual fetch dates of that run.
 - writes `.cache/refresh/report.md`, the PR description: as-of dates, before and after counts, sites added, removed and with a new status, permit matches gained, lost and revised, and ECHO compliance changes.
 

@@ -92,7 +92,7 @@ export function sentenceCase(raw: string): string {
   const s = raw
     .trim()
     .toLowerCase()
-    .replace(ACRONYMS, (m) => (m === "e. coli" ? "E. coli" : m === "ph" ? "pH" : m.toUpperCase()));
+    .replace(ACRONYMS, (m) => (m === "e. coli" ? "E. coli" : m === "ph" ? "pH" : m === "pcbs" ? "PCBs" : m.toUpperCase()));
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
@@ -181,7 +181,7 @@ export function tmdlSummary(c: Cycle): TmdlSummary {
   }
   if (c.category === "4A") return { title: "Cleanup plan (TMDL) approved", detail: ["EPA doesn't name the plan in this record"] };
   const detail: string[] = [];
-  if (scheduled) detail.push(`Virginia scheduled one for ${scheduled}`);
+  if (scheduled) detail.push(`The state scheduled one for ${scheduled}`);
   if (priority) detail.push(`${priority} priority`);
   const meaning = IMPAIRED_CATEGORIES[c.category];
   if (/^4[BC]/.test(c.category) && meaning) return { title: "No TMDL needed", detail: [sentenceCase(meaning)] };

@@ -1,6 +1,6 @@
 import { IMPAIRED_CATEGORIES, type StreamProperties } from "@/lib/environment";
 import { formatMiles } from "@/lib/format";
-import { headline, type StreamAssessment } from "@/lib/stream-assessments";
+import { headline, reportUrl, type StreamAssessment } from "@/lib/stream-assessments";
 
 function el(tag: string, className: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -48,10 +48,10 @@ export function streamPopupContent(
   }
   root.append(el("p", "", `Causes: ${p.causes}.`));
   const meaning = IMPAIRED_CATEGORIES[p.category];
-  root.append(el("p", MUTED, `EPA category ${p.category}${meaning ? `: ${meaning}` : ""}. Virginia's ${p.cycle} assessment.`));
+  root.append(el("p", MUTED, `EPA category ${p.category}${meaning ? `: ${meaning}` : ""}. Reported in the ${p.cycle} assessment.`));
   if (milesFromHome !== null) root.append(el("p", "text-xs", `${formatMiles(milesFromHome)} from the address you searched.`));
   const link = el("a", "inline-flex min-h-11 items-center text-blue-700 underline dark:text-blue-300", "EPA waterbody report");
-  Object.assign(link, { href: p.url, target: "_blank", rel: "noopener noreferrer" });
+  Object.assign(link, { href: reportUrl(p.org, p.id, p.cycle), target: "_blank", rel: "noopener noreferrer" });
   root.append(link);
   root.append(el("p", MUTED, "Source: EPA ATTAINS."));
   return root;
