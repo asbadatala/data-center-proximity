@@ -1,0 +1,92 @@
+Equipment List - Equipment at this facility covered by this permit consists of:
+Equipment to be Constructed:
+Reference
+No.
+Equipment
+Description
+Maximum
+Rated
+Capacity
+(each)
+Add-on
+Control
+Technology
+Referenced
+Federal
+Requirements
+Original
+Permit
+Date
+GEN-97
+through
+GEN-144
+(48) Caterpillar Model
+C175-20 emergency
+diesel fired engine gen-
+sets
+3,620 ekW*
+5,166 bhp
+Selective
+Catalytic
+Reduction
+(SCR)
+None 9/28/2026
+GEN-145
+through
+GEN-192
+(48) Caterpillar Model
+C175-20 emergency
+diesel fired engine gen-
+sets / Cummins Model
+C3500D6E with
+QSK95-G9 emergency
+diesel fired engine gen-
+sets
+3,620 ekW*
+5,166 bhp /
+3,500 ekW
+5,051 bhp
+SCR None 9/28/2026
+*To account for parasitic load of the fan the generator nameplate reads 3,620 ekW. The manufacturer specification
+sheet indicates that the available ekW output for use is 3,500 ekW.
+Other Permitted Equipment:
+Reference
+No.
+Equipment
+Description
+Maximum
+Rated
+Capacity
+(each)
+Add-on
+Control
+Technology
+Referenced
+Federal
+Requirements
+Original
+Permit
+Date
+GEN-1
+through
+GEN-48
+(48) Caterpillar Model
+C175-20 emergency
+diesel fired engine gen-
+sets
+3,620 ekW*
+5,166 bhp SCR None 1/28/2026
+GEN-49
+through
+GEN-96
+(48) Cummins Model
+C3500D6E with
+QSK95-G9 emergency
+diesel fired engine gen-
+sets
+3,500 ekW
+5,051 bhp SCR None 1/28/2026
+*To account for parasitic load of the fan the generator nameplate reads 3,620 ekW. The manufacturer specification
+sheet indicates that the available ekW output for use is 3,500 ekW.
+Specifications included in the above table are for informational purposes only and do not form
+enforceable terms or cond

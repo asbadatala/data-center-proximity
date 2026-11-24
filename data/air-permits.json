@@ -1,15 +1,15 @@
 {
- "asOf": "2026-11-23",
+ "asOf": "2026-11-24",
  "deq": {
   "url": "https://www.deq.virginia.gov/news-info/shortcuts/permits/air/issued-air-permits-for-data-centers",
   "retrieved": "2026-11-15",
   "via": "Internet Archive copy of 2026-11-15",
   "permits": 143,
-  "pdfsRead": 91
+  "pdfsRead": 110
  },
  "echo": {
   "url": "https://echo.epa.gov/tools/web-services/facility-search-air",
-  "retrieved": "2026-11-23",
+  "retrieved": "2026-11-24",
   "facilities": 1491
  },
  "sites": {
@@ -17,7 +17,7 @@
   "aligned-iad-01-va": [
    {
     "confidence": "likely",
-    "reason": "same operator (Aligned), mapped 0.14 mi apart",
+    "reason": "same operator (Aligned), mapped 0.07 mi apart",
     "permit": {
      "facility": "Aligned Energy Data Centers (Ashburn), LLC",
      "registration": "74169-2",
@@ -96,8 +96,86 @@
   ],
   "amazon-bridgefield-tech-center-ashburn-loudoun-va": [],
   "amazon-devlin-tech-park-va": [],
-  "cloudhq-lc1-va": [],
-  "cloudhq-lc3-va": [],
+  "cloudhq-lc1-va": [
+   {
+    "confidence": "likely",
+    "reason": "building code LC1, mapped 0.11 mi apart",
+    "permit": {
+     "facility": "Iskander (LC-1A) Jamshid (LC-1B) Kaveh (LC2) Lohrasp Ventures (LC3)",
+     "registration": "74155-4",
+     "issued": "2025-02-12",
+     "program": "Article 6 - mNSR",
+     "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25855/638754663567370000",
+     "generators": {
+      "emergency": {
+       "count": 115,
+       "kw": 345000
+      },
+      "nonEmergency": {
+       "count": 75,
+       "kw": 225000
+      },
+      "other": {
+       "count": 0,
+       "kw": 0
+      },
+      "otherEquipment": false
+     }
+    },
+    "echo": {
+     "name": "ISKANDER (LC-1A) JAMSHID (LC-1B) KAVEH (LC2) LOHRASP VENTURES (LC3)",
+     "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110070520700",
+     "status": "Operating",
+     "classification": "80% Synthetic Minor Emissions",
+     "complianceStatus": "Violation w/in 1 Year",
+     "quartersInViolation": 1,
+     "inspections": 7,
+     "lastInspection": "2026-03-06",
+     "formalActions": 0,
+     "penaltiesUsd": 0
+    }
+   }
+  ],
+  "cloudhq-lc3-va": [
+   {
+    "confidence": "likely",
+    "reason": "building code LC3, mapped 0.17 mi apart",
+    "permit": {
+     "facility": "Iskander (LC-1A) Jamshid (LC-1B) Kaveh (LC2) Lohrasp Ventures (LC3)",
+     "registration": "74155-4",
+     "issued": "2025-02-12",
+     "program": "Article 6 - mNSR",
+     "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25855/638754663567370000",
+     "generators": {
+      "emergency": {
+       "count": 115,
+       "kw": 345000
+      },
+      "nonEmergency": {
+       "count": 75,
+       "kw": 225000
+      },
+      "other": {
+       "count": 0,
+       "kw": 0
+      },
+      "otherEquipment": false
+     }
+    },
+    "echo": {
+     "name": "ISKANDER (LC-1A) JAMSHID (LC-1B) KAVEH (LC2) LOHRASP VENTURES (LC3)",
+     "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110070520700",
+     "status": "Operating",
+     "classification": "80% Synthetic Minor Emissions",
+     "complianceStatus": "Violation w/in 1 Year",
+     "quartersInViolation": 1,
+     "inspections": 7,
+     "lastInspection": "2026-03-06",
+     "formalActions": 0,
+     "penaltiesUsd": 0
+    }
+   }
+  ],
   "cloudhq-manassas-mcc-va": [
    {
     "confidence": "likely",
@@ -230,7 +308,46 @@
     }
    }
   ],
-  "coresite-va3-reston-va-va": [],
+  "coresite-va3-reston-va-va": [
+   {
+    "confidence": "likely",
+    "reason": "same operator (CoreSite), mapped 0.13 mi apart",
+    "permit": {
+     "facility": "CoreSite Real Estate Sunrise Technology Park, LLC",
+     "registration": "74130-2",
+     "issued": "2022-03-03",
+     "program": "Article 6 - mNSR",
+     "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25845/638628763112700000",
+     "generators": {
+      "emergency": {
+       "count": 34,
+       "kw": 93980
+      },
+      "nonEmergency": {
+       "count": 0,
+       "kw": 0
+      },
+      "other": {
+       "count": 0,
+       "kw": 0
+      },
+      "otherEquipment": false
+     }
+    },
+    "echo": {
+     "name": "CORESITE REAL ESTATE SUNRISE TECHNOLOGY PARK, LLC",
+     "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110070361655",
+     "status": "Operating",
+     "classification": "80% Synthetic Minor Emissions",
+     "complianceStatus": "No Violation Identified",
+     "quartersInViolation": 0,
+     "inspections": 1,
+     "lastInspection": "2024-11-18",
+     "formalActions": 0,
+     "penaltiesUsd": 0
+    }
+   }
+  ],
   "corscale-gainesville-crossing-va": [
    {
     "confidence": "likely",
@@ -291,7 +408,7 @@
   "cyrusone-nva1-nva2-nva3-sterling-va": [
    {
     "confidence": "likely",
-    "reason": "same operator (CyrusOne), mapped 0.10 mi apart",
+    "reason": "same operator (CyrusOne), mapped 0.09 mi apart",
     "permit": {
      "facility": "CyrusOne Loudoun Tech Center",
      "registration": "74086-3",
@@ -371,7 +488,7 @@
   "cyrusone-nva7-sterling-va": [
    {
     "confidence": "likely",
-    "reason": "same operator (CyrusOne), mapped 0.13 mi apart",
+    "reason": "same operator (CyrusOne), mapped 0.12 mi apart",
     "permit": {
      "facility": "CyrusOne Kincora",
      "registration": "74114-3",
@@ -411,7 +528,7 @@
   "cyrusone-nva8-sterling-va": [
    {
     "confidence": "likely",
-    "reason": "same operator (CyrusOne), mapped 0.10 mi apart",
+    "reason": "same operator (CyrusOne), mapped 0.09 mi apart",
     "permit": {
      "facility": "CyrusOne Northern Virginia Data Center - Maries Road",
      "registration": "74164-3",
@@ -486,34 +603,65 @@
     }
    }
   ],
-  "digital-realty-8100-boone-boulevard-former-dupont-fabros-va3-va": [
+  "digital-realty-8100-boone-boulevard-former-dupont-fabros-va3-va": [],
+  "digital-realty-acc10-va": [
    {
-    "confidence": "likely",
-    "reason": "same operator (Digital Realty) and building code VA3, but mapped 5.9 mi apart",
+    "confidence": "exact",
+    "reason": "same operator (Digital Realty) and building code ACC10",
     "permit": {
-     "facility": "Digital Realty - Lemur Properties, LLC (VA3)",
-     "registration": "73162-3",
-     "issued": "2010-03-05",
+     "facility": "Digital Realty - Ashburn Campus",
+     "registration": "73370-16",
+     "issued": "2017-08-23",
      "program": "Article 6 - mNSR",
-     "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/26115/638639803959100000",
-     "generators": null
+     "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25728/638628555765770000",
+     "generators": {
+      "emergency": {
+       "count": 18,
+       "kw": 40500
+      },
+      "nonEmergency": {
+       "count": 0,
+       "kw": 0
+      },
+      "other": {
+       "count": 0,
+       "kw": 0
+      },
+      "otherEquipment": false
+     }
     },
     "echo": {
-     "name": "DIGITAL REALTY - LEMUR PROPERTIES, LLC (VA3)",
-     "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110001914910",
+     "name": "DIGITAL REALTY - ASHBURN CAMPUS",
+     "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110054206783",
      "status": "Operating",
-     "classification": "Synthetic Minor Emissions",
+     "classification": "Major Emissions",
      "complianceStatus": "No Violation Identified",
-     "quartersInViolation": 0,
-     "inspections": 0,
-     "lastInspection": "2021-05-12",
+     "quartersInViolation": 5,
+     "inspections": 13,
+     "lastInspection": "2026-01-20",
      "formalActions": 0,
      "penaltiesUsd": 0
     }
    }
   ],
-  "digital-realty-acc10-va": [],
   "digital-realty-acc3-va": [
+   {
+    "confidence": "likely",
+    "reason": "building code ACC3, mapped 0.06 mi apart",
+    "permit": null,
+    "echo": {
+     "name": "ACC3 (QUILL VENTURES)",
+     "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110062742741",
+     "status": "Permanently Closed",
+     "classification": "Minor Emissions",
+     "complianceStatus": "No Violation Identified",
+     "quartersInViolation": 0,
+     "inspections": 0,
+     "lastInspection": "2007-03-29",
+     "formalActions": 0,
+     "penaltiesUsd": 0
+    }
+   },
    {
     "confidence": "likely",
     "reason": "same operator (Digital Realty), mapped 0.07 mi apart",
@@ -563,7 +711,7 @@
   "digital-realty-iad55-va": [
    {
     "confidence": "likely",
-    "reason": "same operator (Digital Realty), mapped 0.13 mi apart",
+    "reason": "same operator (Digital Realty), mapped 0.12 mi apart",
     "permit": {
      "facility": "Digital Realty - Sterling Premiere LLC",
      "registration": "74264-2",
@@ -764,7 +912,47 @@
   "equinix-dc2-va": [
    {
     "confidence": "likely",
-    "reason": "same operator (Equinix), mapped 0.13 mi apart",
+    "reason": "same operator (Equinix), mapped 0.14 mi apart",
+    "permit": {
+     "facility": "Equinix LLC",
+     "registration": "73233-8",
+     "issued": "2024-03-19",
+     "program": "Article 6 - mNSR",
+     "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25708/638628525678670000",
+     "generators": {
+      "emergency": {
+       "count": 41,
+       "kw": 94650
+      },
+      "nonEmergency": {
+       "count": 0,
+       "kw": 0
+      },
+      "other": {
+       "count": 0,
+       "kw": 0
+      },
+      "otherEquipment": false
+     }
+    },
+    "echo": {
+     "name": "EQUINIX LLC",
+     "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110007394239",
+     "status": "Operating",
+     "classification": "Synthetic Minor Emissions",
+     "complianceStatus": "No Violation Identified",
+     "quartersInViolation": 0,
+     "inspections": 0,
+     "lastInspection": "2018-03-26",
+     "formalActions": 0,
+     "penaltiesUsd": 0
+    }
+   }
+  ],
+  "equinix-dc3-va": [
+   {
+    "confidence": "exact",
+    "reason": "same operator (Equinix) and building code DC3",
     "permit": {
      "facility": "Equinix LLC",
      "registration": "73199-3",
@@ -782,32 +970,6 @@
      "quartersInViolation": 0,
      "inspections": 4,
      "lastInspection": "2026-03-04",
-     "formalActions": 0,
-     "penaltiesUsd": 0
-    }
-   }
-  ],
-  "equinix-dc3-va": [
-   {
-    "confidence": "likely",
-    "reason": "same operator (Equinix), mapped 0.08 mi apart",
-    "permit": {
-     "facility": "Equinix LLC",
-     "registration": "73233-8",
-     "issued": "2024-03-19",
-     "program": "Article 6 - mNSR",
-     "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25708/638628525678670000",
-     "generators": null
-    },
-    "echo": {
-     "name": "EQUINIX LLC",
-     "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110007394239",
-     "status": "Operating",
-     "classification": "Synthetic Minor Emissions",
-     "complianceStatus": "No Violation Identified",
-     "quartersInViolation": 0,
-     "inspections": 0,
-     "lastInspection": "2018-03-26",
      "formalActions": 0,
      "penaltiesUsd": 0
     }
@@ -869,7 +1031,7 @@
   "iron-mountain-va-4-va": [
    {
     "confidence": "likely",
-    "reason": "same operator (Iron Mountain), mapped 0.15 mi apart",
+    "reason": "same operator (Iron Mountain), mapped 0.11 mi apart",
     "permit": {
      "facility": "Iron Mountain Information Management LLC",
      "registration": "74112-5",
@@ -907,7 +1069,21 @@
      "issued": "2024-08-05",
      "program": "Article 6 - mNSR",
      "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25976/638633871882970000",
-     "generators": null
+     "generators": {
+      "emergency": {
+       "count": 21,
+       "kw": 62750
+      },
+      "nonEmergency": {
+       "count": 0,
+       "kw": 0
+      },
+      "other": {
+       "count": 0,
+       "kw": 0
+      },
+      "otherEquipment": false
+     }
     },
     "echo": {
      "name": "MICROSOFT - GAINESVILLE DATA CENTER - MNZ03",
@@ -928,7 +1104,14 @@
    {
     "confidence": "exact",
     "reason": "same operator (NTT) and building code VA1",
-    "permit": null,
+    "permit": {
+     "facility": "VA1 Data Center",
+     "registration": "73954-1",
+     "issued": "2011-11-11",
+     "program": "Article 6 - mNSR",
+     "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25789/638628695431430000",
+     "generators": null
+    },
     "echo": {
      "name": "NTT GLOBAL DATA CENTERS AMERICAS, INC.- VA1",
      "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110043702801",
@@ -983,14 +1166,131 @@
     }
    }
   ],
-  "ntt-ashburn-va5-data-center-va": [],
-  "ntt-ashburn-va7-data-center-va": [],
+  "ntt-ashburn-va5-data-center-va": [
+   {
+    "confidence": "exact",
+    "reason": "same operator (NTT) and building code VA5",
+    "permit": {
+     "facility": "NTT Global Data Centers Americas, Inc.",
+     "registration": "74120-7",
+     "issued": "2025-07-11",
+     "program": "Article 6 - mNSR",
+     "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25835/638880859260730000",
+     "generators": {
+      "emergency": {
+       "count": 109,
+       "kw": 306200
+      },
+      "nonEmergency": {
+       "count": 0,
+       "kw": 0
+      },
+      "other": {
+       "count": 0,
+       "kw": 0
+      },
+      "otherEquipment": false
+     }
+    },
+    "echo": {
+     "name": "NTT GLOBAL DATA CENTERS AMERICAS, INC.",
+     "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110070083500",
+     "status": "Operating",
+     "classification": "80% Synthetic Minor Emissions",
+     "complianceStatus": "No Violation Identified",
+     "quartersInViolation": 0,
+     "inspections": 8,
+     "lastInspection": "2026-10-29",
+     "formalActions": 0,
+     "penaltiesUsd": 0
+    }
+   }
+  ],
+  "ntt-ashburn-va7-data-center-va": [
+   {
+    "confidence": "exact",
+    "reason": "same operator (NTT) and building code VA7",
+    "permit": {
+     "facility": "NTT Global Data Centers Americas, Inc.",
+     "registration": "74120-7",
+     "issued": "2025-07-11",
+     "program": "Article 6 - mNSR",
+     "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25835/638880859260730000",
+     "generators": {
+      "emergency": {
+       "count": 109,
+       "kw": 306200
+      },
+      "nonEmergency": {
+       "count": 0,
+       "kw": 0
+      },
+      "other": {
+       "count": 0,
+       "kw": 0
+      },
+      "otherEquipment": false
+     }
+    },
+    "echo": {
+     "name": "NTT GLOBAL DATA CENTERS AMERICAS, INC.",
+     "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110070083500",
+     "status": "Operating",
+     "classification": "80% Synthetic Minor Emissions",
+     "complianceStatus": "No Violation Identified",
+     "quartersInViolation": 0,
+     "inspections": 8,
+     "lastInspection": "2026-10-29",
+     "formalActions": 0,
+     "penaltiesUsd": 0
+    }
+   }
+  ],
   "ntt-ashburn-va8-data-center-va": [],
   "penzance-chantilly-premier-fairfax-va": [],
   "peterson-leesburg-gateway-loudoun-va": [],
   "powerhouse-abx-1-va": [],
   "prince-william-digital-gateway-va": [],
-  "qts-ashburn-1-va": [],
+  "qts-ashburn-1-va": [
+   {
+    "confidence": "likely",
+    "reason": "same operator (QTS), mapped 0.11 mi apart",
+    "permit": {
+     "facility": "QTS Investment Properties Ashburn LLC",
+     "registration": "74141-3",
+     "issued": "2025-06-10",
+     "program": "Article 6 - mNSR",
+     "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25847/638852257938270000",
+     "generators": {
+      "emergency": {
+       "count": 38,
+       "kw": 101300
+      },
+      "nonEmergency": {
+       "count": 0,
+       "kw": 0
+      },
+      "other": {
+       "count": 0,
+       "kw": 0
+      },
+      "otherEquipment": false
+     }
+    },
+    "echo": {
+     "name": "QTS INVESTMENT PROPERTIES ASHBURN LLC",
+     "reportUrl": "https://echo.epa.gov/detailed-facility-report?fid=110070360637",
+     "status": "Operating",
+     "classification": "80% Synthetic Minor Emissions",
+     "complianceStatus": "No Violation Identified",
+     "quartersInViolation": 0,
+     "inspections": 3,
+     "lastInspection": "2026-11-04",
+     "formalActions": 0,
+     "penaltiesUsd": 0
+    }
+   }
+  ],
   "qts-ashburn-2-ashburn-lockridge-va": [
    {
     "confidence": "likely",
@@ -1112,8 +1412,8 @@
      "pdfUrl": "https://www.deq.virginia.gov/home/showpublisheddocument/25986/638633875365530000",
      "generators": {
       "emergency": {
-       "count": 40,
-       "kw": 110000
+       "count": 49,
+       "kw": 134750
       },
       "nonEmergency": {
        "count": 0,

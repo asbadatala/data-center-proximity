@@ -27,7 +27,11 @@ const airPermits = airPermitsJson as AirPermitsDataset;
 const airMonitors = airMonitorsJson as AirMonitorsDataset;
 const streamsSource = streamsSourceJson as ImpairedStreamsSource;
 const airSites = Object.values(airPermits.sites);
-const airMatched = (c: "exact" | "likely") => airSites.filter((rs) => rs.some((r) => r.confidence === c && r.permit)).length;
+const airMatched = (c: "exact" | "likely") =>
+  airSites.filter(
+    (rs) =>
+      rs.some((r) => r.confidence === c && r.permit) && (c === "exact" || !rs.some((r) => r.confidence === "exact" && r.permit)),
+  ).length;
 const jurisdictionName = (id: string) => JURISDICTIONS.find((j) => j.id === id)?.name ?? id;
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -263,7 +267,10 @@ export default function MethodologyPage() {
           Generator counts are read from each permit&apos;s equipment table. Permits list generators in many layouts,
           so we only report a count when the table&apos;s numbers agree with each other; otherwise the detail view says
           the count couldn&apos;t be read. That happened for {airPermits.deq.permits - airPermits.deq.pdfsRead} of{" "}
-          {airPermits.deq.permits} permits. &ldquo;Emergency&rdquo; and &ldquo;non-emergency&rdquo; follow the
+          {airPermits.deq.permits} permits. Tables are read whole: equipment permitted earlier counts too, and
+          equipment a permit replaces does not. Permits that are scans are read by optical character recognition
+          (OCR) when the scan&apos;s own text layer is unusable, and only when every row starts with its count and
+          each engine&apos;s kilowatts agree with its horsepower. &ldquo;Emergency&rdquo; and &ldquo;non-emergency&rdquo; follow the
           permit&apos;s own wording, and megawatts are the generators&apos; rated output added together. Being permitted
           to run a generator is not the same as running it.
         </p>
@@ -281,7 +288,10 @@ export default function MethodologyPage() {
         <p>
           The registry, DEQ and ECHO don&apos;t share an identifier, and the registry has no street addresses, so we
           match by operator, building code, name and distance. DEQ permits join to ECHO through the registration
-          number at the end of ECHO&apos;s Virginia source ID, or an identical name.
+          number at the end of ECHO&apos;s Virginia source ID, an identical name, or the one ECHO facility at an
+          address the permit names. Each permit&apos;s cover page says where its equipment is, with building labels
+          such as &ldquo;VA5&rdquo;; we use those labels as building codes and place the addresses on the map with
+          the U.S. Census geocoder, since ECHO&apos;s own coordinates are often a shared placeholder.
         </p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
@@ -293,7 +303,20 @@ export default function MethodologyPage() {
             quarter mile when both are precise, or the operator&apos;s only site and only permit in a county. These are
             labeled &ldquo;possible match, not confirmed&rdquo; with the reason.
           </li>
-          <li>Anything more than 3 miles apart is not matched unless a building code matches, and then only as possible.</li>
+          <li>
+            A permit for one building is not matched to a different building code of the same operator, however
+            close. Anything more than 3 miles from every point we have is not matched.
+          </li>
+          <li>
+            Plausible matches that fall short of these rules, such as the same operator a third of a mile away, or a
+            building code more than 3 miles away, are <strong>not shown</strong>. They are flagged for manual review
+            in the report below, because a wrong match is worse than none.
+          </li>
+          <li>
+            A site with no match says why it is not expected to have one when it is proposed, cancelled, approved or
+            under construction. An operating site says only that no permit was matched; it may be filed under another
+            name.
+          </li>
         </ul>
         <p>
           Of the {airSites.length} registry sites in the covered jurisdictions, {airMatched("exact")} have an exact

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import airPermitsJson from "@/data/air-permits.json";
 import { JURISDICTIONS, type DataCenter } from "@/lib/domain";
-import { ENVIRONMENT_NOTE, generatorSentence, type AirPermitsDataset, type AirRecord } from "@/lib/environment";
+import { ENVIRONMENT_NOTE, generatorSentence, noPermitMessage, type AirPermitsDataset, type AirRecord } from "@/lib/environment";
 import { formatDate } from "@/lib/format";
 
 const airPermits = airPermitsJson as AirPermitsDataset;
@@ -70,6 +70,16 @@ function AirFacility({ record }: { record: AirRecord }) {
   );
 }
 
+function NoPermit({ dc }: { dc: DataCenter }) {
+  const { headline, detail } = noPermitMessage(dc.status);
+  return (
+    <div className="space-y-1">
+      <p className="font-medium">{headline}</p>
+      <p className={muted}>{detail}</p>
+    </div>
+  );
+}
+
 export default function EnvironmentalContext({ dc }: { dc: DataCenter }) {
   const records = airPermits.sites[dc.id];
   return (
@@ -80,7 +90,7 @@ export default function EnvironmentalContext({ dc }: { dc: DataCenter }) {
       {records === undefined ? (
         <p>Air permits are checked only for sites in {coverageList}.</p>
       ) : records.length === 0 ? (
-        <p>No state air permit found. Virginia&apos;s list of data center air permits has no entry we could match to this site.</p>
+        <NoPermit dc={dc} />
       ) : (
         <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
           {records.map((r) => (

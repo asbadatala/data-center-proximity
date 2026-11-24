@@ -3,19 +3,47 @@ import type { Confidence } from "../../lib/environment";
 import { haversineMiles } from "../../lib/geo";
 import { registrationBase, type DeqRow } from "./deq";
 import { isDataCenterIndustry, type EchoRow } from "./echo";
+import type { PermitIdentity } from "./permit-identity";
 
 /** A DEQ permit registration and/or an ECHO air facility, joined when they're the same place. */
+/** What a permit's cover page says about where it is, with the street addresses placed on the map where possible. */
+export type PermitPlace = PermitIdentity & { points: { lat: number; lon: number; street: string }[] };
+
 export type AirFacility = {
   names: string[];
   permit: DeqRow | null;
   echo: EchoRow | null;
   /** How the permit and ECHO record were joined. */
-  joinedBy: "registration number" | "name" | null;
+  joinedBy: "registration number" | "name" | "street address" | null;
   /** ECHO's coordinates, unless several facilities share them (a placeholder, not a location). */
   point: { lat: number; lon: number } | null;
+  /** Where the permit itself says its equipment is. */
+  place: PermitPlace | null;
 };
 
-export type SiteMatch = { facility: AirFacility; confidence: Confidence; reason: string; miles: number | null };
+/** "review" matches are plausible but not safe to show: the review report lists them for a person to decide. */
+export type MatchConfidence = Confidence | "review";
+
+export type SiteMatch = { facility: AirFacility; confidence: MatchConfidence; reason: string; miles: number | null };
+
+const STREET_WORDS: Record<string, string> = {
+  drive: "dr", road: "rd", court: "ct", circle: "cir", place: "pl", parkway: "pkwy", boulevard: "blvd", lane: "ln",
+  street: "st", avenue: "ave", highway: "hwy", terrace: "ter", square: "sq",
+};
+
+/** "21955 Loudoun County Parkway" and "21955 LOUDOUN COUNTY PKWY." compare equal. */
+export function streetKey(street: string): string {
+  return street
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => STREET_WORDS[w] ?? w)
+    .join(" ");
+}
+
+/** Every known point for a facility: ECHO's, and the permit's geocoded addresses. */
+export const facilityPoints = (f: AirFacility) => [...(f.point ? [f.point] : []), ...(f.place?.points ?? [])];
 
 const CORPORATE = new Set(["llc", "inc", "incorporated", "corp", "corporation", "co", "company", "lp", "ltd", "the", "c", "o"]);
 
@@ -36,7 +64,11 @@ const sameName = (a: string, b: string) => nameWords(a).join(" ") === nameWords(
  * registration number; older ones don't, so those join on an identical name instead.
  * ECHO facilities without a DEQ permit are kept if ECHO files them under data processing.
  */
-export function joinFacilities(permits: DeqRow[], echo: EchoRow[]): AirFacility[] {
+export function joinFacilities(
+  permits: DeqRow[],
+  echo: EchoRow[],
+  places: Map<DeqRow, PermitPlace> = new Map(),
+): AirFacility[] {
   const sharedCoords = new Map<string, Set<string>>();
   for (const e of echo) {
     const k = `${e.lat},${e.lon}`;
@@ -54,6 +86,13 @@ export function joinFacilities(permits: DeqRow[], echo: EchoRow[]): AirFacility[
       joinedBy = "name";
       e = echo.find((r) => !used.has(r) && sameName(r.name, p.facility));
     }
+    if (!e) {
+      // The same street address, when exactly one unclaimed ECHO facility is there: a campus has several.
+      joinedBy = "street address";
+      const streets = new Set((places.get(p)?.addresses ?? []).map((a) => streetKey(a.street)));
+      const there = echo.filter((r) => !used.has(r) && streets.has(streetKey(r.street)));
+      e = there.length === 1 ? there[0] : undefined;
+    }
     if (e) used.add(e);
     return {
       names: e ? [p.facility, e.name] : [p.facility],
@@ -61,11 +100,12 @@ export function joinFacilities(permits: DeqRow[], echo: EchoRow[]): AirFacility[
       echo: e ?? null,
       joinedBy: e ? joinedBy : null,
       point: e ? pointOf(e) : null,
+      place: places.get(p) ?? null,
     };
   });
   for (const e of echo) {
     if (used.has(e) || !isDataCenterIndustry(e)) continue;
-    facilities.push({ names: [e.name], permit: null, echo: e, joinedBy: null, point: pointOf(e) });
+    facilities.push({ names: [e.name], permit: null, echo: e, joinedBy: null, point: pointOf(e), place: null });
   }
   return facilities;
 }
@@ -145,14 +185,21 @@ export const FAR_MILES = 3;
 /** An operator's only site and only facility in a county can't be farther apart than this. */
 const SOLE_MILES = 1;
 
+/** Same operator and a point within this distance but over NEAR_MILES: worth a person's look, not showing. */
+export const REVIEW_MILES = 0.5;
+
 /**
  * Matches one registry site to air facilities.
  * - exact: same operator and a shared building code, e.g. "Aligned IAD-03" and "Aligned Data Centers IAD03".
- *   A code match more than FAR_MILES away (by either point) is only likely.
+ *   Codes come from the facility's names and from its permit's cover page. A code match more than
+ *   FAR_MILES away (by every point) is only "review".
  * - likely: same operator and a shared distinctive name word; same operator with both points
- *   known and within NEAR_MILES; the operator's only registry site and only air facility in the
- *   same jurisdiction; or two shared distinctive name words with no operator named.
+ *   known and within NEAR_MILES; a shared building code with both points known and within NEAR_MILES;
+ *   the operator's only registry site and only air facility in the same jurisdiction; or two shared
+ *   distinctive name words with no operator named.
+ * - review: the same operator, 0.25 to 0.5 mi apart, with nothing else in common. Never shown in the app.
  * Distance never confirms a match when the registry only has an approximate point, but it can rule one out.
+ * A facility's points are ECHO's coordinates and its permit's geocoded addresses; the nearest one counts.
  * `sites` is every registry site being matched, to tell whether an operator has only one.
  */
 export function matchSite(site: DataCenter, facilities: AirFacility[], sites: DataCenter[] = [site]): SiteMatch[] {
@@ -166,23 +213,34 @@ export function matchSite(site: DataCenter, facilities: AirFacility[], sites: Da
     const facilityText = f.names.join(" ");
     const facilityBrands = brands(facilityText);
     const brand = intersect(siteBrands, facilityBrands)[0];
-    const codes = intersect(siteCodeSet, siteCodes(facilityText));
+    const facilityCodes = new Set([...siteCodes(facilityText), ...(f.place?.codes ?? [])]);
+    // Only codes tied to one building say what the permit is not for; a code beside the holder's name may be one of many.
+    const buildingCodes = new Set([...siteCodes(facilityText), ...(f.place?.buildingCodes ?? [])]);
+    const codes = intersect(siteCodeSet, facilityCodes);
     const words = intersect(
       distinctiveWords(siteText, new Set([...siteBrands, ...facilityBrands])),
       distinctiveWords(facilityText, new Set([...siteBrands, ...facilityBrands])),
     );
-    const bothPrecise = site.precision === "exact" && f.point !== null;
-    const miles = f.point ? haversineMiles(site.lat, site.lon, f.point.lat, f.point.lon) : null;
+    const distances = facilityPoints(f).map((p) => haversineMiles(site.lat, site.lon, p.lat, p.lon));
+    const miles = distances.length ? Math.min(...distances) : null;
+    const bothPrecise = site.precision === "exact" && miles !== null;
     const far = miles !== null && miles > FAR_MILES;
 
-    let confidence: Confidence | null = null;
+    let confidence: MatchConfidence | null = null;
     let reason = "";
     if (brand && codes.length) {
       const code = codes.sort((a, b) => b.length - a.length)[0].toUpperCase();
-      confidence = far ? "likely" : "exact";
+      confidence = far ? "review" : "exact";
       reason = `same operator (${brand}) and building code ${code}` + (far ? `, but mapped ${miles!.toFixed(1)} mi apart` : "");
     } else if (far) {
       continue;
+    } else if (site.precision === "exact" && siteCodeSet.size && buildingCodes.size && !codes.length) {
+      // A permit for building DC3 is not the permit for the DC2 next door, however near.
+      continue;
+    } else if (codes.length && bothPrecise && miles! <= NEAR_MILES) {
+      const code = codes.sort((a, b) => b.length - a.length)[0].toUpperCase();
+      confidence = "likely";
+      reason = `building code ${code}, mapped ${miles!.toFixed(2)} mi apart`;
     } else if (brand && words.length) {
       confidence = "likely";
       reason = `same operator (${brand}) and name word "${words[0]}"`;
@@ -202,12 +260,19 @@ export function matchSite(site: DataCenter, facilities: AirFacility[], sites: Da
     } else if (!brand && words.length >= 2 && (siteBrands.size === 0 || facilityBrands.size === 0)) {
       confidence = "likely";
       reason = `shared name words "${words.join('", "')}"`;
+    } else if (brand && bothPrecise && miles! <= REVIEW_MILES) {
+      confidence = "review";
+      reason = `same operator (${brand}), mapped ${miles!.toFixed(2)} mi apart`;
     }
     if (confidence) matches.push({ facility: f, confidence, reason, miles });
   }
 
-  const exact = matches.filter((m) => m.confidence === "exact");
-  return (exact.length ? exact : matches).sort((a, b) => (a.miles ?? Infinity) - (b.miles ?? Infinity));
+  // Facilities worth a person's look are only listed when nothing better matched.
+  const tier = (c: MatchConfidence) => (["exact", "likely", "review"] as const).indexOf(c);
+  const best = Math.min(...matches.map((m) => tier(m.confidence)));
+  return matches
+    .filter((m) => tier(m.confidence) === best)
+    .sort((a, b) => (a.miles ?? Infinity) - (b.miles ?? Infinity));
 }
 
 const jurisdictionName = (id: JurisdictionId) => JURISDICTIONS.find((j) => j.id === id)!.name;

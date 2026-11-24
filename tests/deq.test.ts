@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { latestPermits, parseDeqTable, parseGenerators } from "../scripts/lib/deq";
+import { latestPermits, parseDeqTable, parseGeneratorRows, parseGenerators } from "../scripts/lib/deq";
 
 const fixture = (name: string) => readFileSync(path.join(__dirname, "fixtures", name), "utf8");
 
@@ -74,14 +74,63 @@ describe("parseGenerators", () => {
   });
 
   it("keeps black start units apart and notes turbines without counting them", () => {
+    // 40 emergency and 2 black start units to be built, and 9 emergency units permitted before.
     expect(permit("74242-2")).toEqual({
       generators: {
-        emergency: { count: 40, kw: 110000 },
+        emergency: { count: 49, kw: 134750 },
         nonEmergency: none,
         other: { count: 2, kw: 5500 },
         otherEquipment: true,
       },
     });
+  });
+
+  it("counts previously permitted tables that follow a footnote", () => {
+    // 75 non-emergency units to be built, then 88 + 27 emergency units permitted before; fire pumps are skipped.
+    expect(permit("74155-4")).toEqual({
+      generators: { emergency: { count: 115, kw: 345000 }, nonEmergency: { count: 75, kw: 225000 }, other: none, otherEquipment: false },
+    });
+    // Two tables, with a footnote between them, of 48 units each.
+    expect(permit("74321-2")).toEqual({
+      generators: { emergency: { count: 192, kw: 689280 }, nonEmergency: none, other: none, otherEquipment: false },
+    });
+  });
+
+  it("doesn't count equipment the permit replaces", () => {
+    // "Equipment Being Replaced" lists two 1,825 kW units that are shut down once their replacements start.
+    expect(permit("73355-21")).toEqual({
+      generators: { emergency: { count: 41, kw: 97825 }, nonEmergency: none, other: none, otherEquipment: false },
+    });
+  });
+
+  it("reads rows with spelled-out counts, no parentheses, and the engine and generator named separately", () => {
+    // "Three Caterpillar engine generator sets, each with model 3412C diesel engine and model SR4B generator".
+    expect(permit("73233-8")).toEqual({
+      generators: { emergency: { count: 41, kw: 94650 }, nonEmergency: none, other: none, otherEquipment: false },
+    });
+    expect(permit("72375-9")).toEqual({
+      generators: { emergency: { count: 23, kw: 48550 }, nonEmergency: none, other: none, otherEquipment: false },
+    });
+  });
+
+  it("takes the first rating of a row that lists one per manufacturer", () => {
+    // 140 + 120 non-emergency units, each "3,000 ekW (Cummins) ... 3,000 ekW (Caterpillar)", and 13 emergency units.
+    expect(permit("74212-3")).toEqual({
+      generators: { emergency: { count: 13, kw: 11500 }, nonEmergency: { count: 260, kw: 780000 }, other: none, otherEquipment: false },
+    });
+  });
+
+  it("leaves unlabeled units in 'other' when the permit also has non-emergency ones", () => {
+    expect(permit("73860-16")).toEqual({
+      generators: { emergency: { count: 67, kw: 164250 }, nonEmergency: { count: 26, kw: 71500 }, other: { count: 2, kw: 5000 }, otherEquipment: false },
+    });
+  });
+
+  it("gives up on a scan whose text layer lists descriptions apart from their ratings", () => {
+    // Column-ordered text: "Five (5) Caterpillar diesel" comes before the first rating and "fired engine generator sets" after.
+    expect(permit("72296-5")).toEqual({ unreadable: "description separated from its rating before 2,000 kWe" });
+    // Six rows' descriptions run together before the first rating, which would otherwise count as one generator.
+    expect(permit("73199-3")).toEqual({ unreadable: "rows run together before 2000 kW" });
   });
 
   it("gives up when the permit's own numbers disagree", () => {
@@ -96,3 +145,26 @@ describe("parseGenerators", () => {
     expect(parseGenerators("This permit has no table.")).toEqual({ unreadable: expect.any(String) });
   });
 });
+
+describe("parseGeneratorRows", () => {
+  // The same tables as tesseract reads them from the page images, one printed line at a time.
+  const scan = (id: string) => parseGeneratorRows(fixture(`permits/ocr-${id}.txt`));
+  const none = { count: 0, kw: 0 };
+
+  it("counts rows that each start with their count", () => {
+    expect(scan("74181-1")).toEqual({
+      generators: { emergency: { count: 46, kw: 114000 }, nonEmergency: none, other: none, otherEquipment: false },
+    });
+    expect(scan("74265-3")).toEqual({
+      generators: { emergency: { count: 121, kw: 272250 }, nonEmergency: none, other: none, otherEquipment: false },
+    });
+  });
+
+  it("gives up when a row's start was garbled, which would drop its generators", () => {
+    // "Sixty-two 62)MTU" lost its parenthesis, so its rating lands in the row above.
+    expect(scan("74232-2")).toEqual({ unreadable: expect.stringMatching(/^OCR /) });
+    // "Thirty (130)" became "hirty (130)" and the 937 bhp engines fell into the previous row.
+    expect(scan("74163-9")).toEqual({ unreadable: expect.stringMatching(/^OCR /) });
+  });
+});
+

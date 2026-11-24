@@ -1,3 +1,4 @@
+import type { DataCenterStatus } from "./domain";
 import { haversineMiles } from "./geo";
 
 export const ENVIRONMENT_NOTE =
@@ -73,6 +74,41 @@ export function generatorSentence(g: GeneratorSummary): string | null {
   if (!parts.length) return null;
   const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
   return `Permitted to run ${list}.`;
+}
+
+/**
+ * What to say about a covered site with no air permit match, by how far along the site is. Not finding
+ * a permit never claims none exists: only a site that isn't built yet can say one isn't expected.
+ */
+export function noPermitMessage(status: DataCenterStatus): { headline: string; detail: string } {
+  switch (status) {
+    case "proposed":
+      return {
+        headline: "No air permit found; this site is proposed.",
+        detail: "Air permits come later, so none is expected yet.",
+      };
+    case "cancelled":
+      return {
+        headline: "No air permit found; this project was cancelled or withdrawn.",
+        detail: "Virginia's list of data center air permits has no entry for it.",
+      };
+    case "permitted":
+      return {
+        headline: "No air permit found; this site is approved but not yet built.",
+        detail: "Its backup generators may not be permitted yet.",
+      };
+    case "under_construction":
+      return {
+        headline: "No air permit found; this site is still under construction.",
+        detail: "A permit may not be issued yet, or may be filed under another name.",
+      };
+    case "operational":
+      return {
+        headline: "No air permit matched to this site, although it is operating.",
+        detail:
+          "A permit may exist under another name or outside Virginia's list of data center air permits. We only show a permit when we can tie it to this site.",
+      };
+  }
 }
 
 export type Pollutant = "pm25" | "no2";

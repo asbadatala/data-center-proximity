@@ -29,13 +29,15 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 `npm run data:environment` builds the environmental context shown in each site's detail view. It reads `data/data-centers.json`, so run it after `npm run data`:
 
 - `data/air-permits.json`: Virginia DEQ air permits for data centers in the five covered jurisdictions, generator counts read from each permit PDF where the equipment table is unambiguous, and EPA ECHO air compliance, matched to registry sites with an `exact` or `likely` confidence.
-- `data/review/air-permit-matches.md`: every match and non-match with its reason, for checking the matching by hand.
+- `data/review/air-permit-matches.md`: every match and non-match with its reason, matches flagged for manual review (not shown in the app), and why each permit PDF could not be read, for checking the matching by hand.
 - `data/air-monitors.json`: annual PM2.5 and NO2 means at EPA regulatory monitors in and around the area, from EPA's public annual summary file for the latest full year (the AQS API needs a key; the file doesn't).
 - `public/data/impaired-streams.geojson` and `data/impaired-streams-source.json`: Virginia's Category 4 and 5 (impaired) stream segments in the area from EPA ATTAINS, via its public map service (the ATTAINS API needs a key), simplified and capped at 300 KB. The app fetches this file only when the "Impaired streams" layer is turned on.
 
+Scanned permit PDFs whose text layer is unusable are read by OCR when `pdftoppm` (poppler-utils) and `tesseract` (tesseract-ocr) are installed; without them the build logs that OCR was skipped and those permits stay unread. Each permit's cover-page addresses are geocoded with the free Census geocoder, one request at a time, and cached with the other downloads.
+
 DEQ's website refuses automated downloads, so when the live page fails the build reads the Internet Archive's copy of the permit table and of each permit PDF, and records which one it used.
 
-Raw downloads are cached in `.cache/raw/` (gitignored), so reruns don't refetch. Pass `--refresh` to refetch: `npm run data -- --refresh`. With the same raw downloads the output is identical. The browser never calls these sources; the app only reads the generated files.
+Raw downloads are cached in `.cache/raw/` and OCR text in `.cache/ocr/` (gitignored), so reruns don't refetch. Pass `--refresh` to refetch: `npm run data -- --refresh`. With the same raw downloads the output is identical. The browser never calls these sources; the app only reads the generated files.
 
 ## Tests
 

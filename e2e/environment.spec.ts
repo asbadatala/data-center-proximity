@@ -2,12 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 import airPermits from "@/data/air-permits.json";
 import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
-import { ENVIRONMENT_NOTE, type AirPermitsDataset } from "@/lib/environment";
+import { ENVIRONMENT_NOTE, noPermitMessage, type AirPermitsDataset } from "@/lib/environment";
 import { openSite as openDetail } from "./sites";
 
 const sites = dataCenters as DataCenter[];
 const records = (airPermits as AirPermitsDataset).sites;
-const UNMATCHED = sites.find((d) => records[d.id]?.length === 0)!;
+const unmatched = (status: DataCenter["status"]) => sites.find((d) => d.status === status && records[d.id]?.length === 0)!;
 const OUT_OF_SCOPE = sites.find((d) => !(d.id in records))!;
 
 test.beforeEach(async ({ page, isMobile }) => {
@@ -42,17 +42,44 @@ test("a site with a matched permit shows the permit, generators and EPA complian
 
 test("a likely match says it isn't confirmed", async ({ page }) => {
   const section = await openSite(page, "Digital Realty ACC3");
-  await expect(section.getByText(/^Possible match, not confirmed: same operator \(Digital Realty\)/)).toBeVisible();
+  await expect(section.getByText(/^Possible match, not confirmed: /).first()).toBeVisible();
 });
 
-test("a covered site with no permit says so plainly", async ({ page }) => {
-  const section = await openSite(page, UNMATCHED.name);
-  await expect(section.getByText(/^No state air permit found\./)).toBeVisible();
-  await expect(section.getByRole("link", { name: "Permit PDF" })).toHaveCount(0);
+test("a site filled in from the permit's own cover page shows its permit, generators and EPA compliance", async ({ page }) => {
+  const section = await openSite(page, "NTT Ashburn VA5 Data Center");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.getByText(/^Virginia air permit 74120-7, issued /)).toBeVisible();
+  await expect(section.getByText("Permitted to run 109 emergency generators (306 MW).")).toBeVisible();
+  await expect(section.getByText(/^EPA: operating/)).toBeVisible();
+  await expect(section.getByText(/Possible match/)).toHaveCount(0);
+});
+
+test("a permit tied to a building by its code is only a possible match when the code is all we have", async ({ page }) => {
+  const section = await openSite(page, "CloudHQ LC1");
+  await expect(section.getByText("Possible match, not confirmed: building code LC1, mapped 0.11 mi apart.")).toBeVisible();
+  await expect(section.getByText(/^Virginia air permit 74155-4/)).toBeVisible();
+});
+
+for (const status of ["proposed", "cancelled", "permitted", "under_construction", "operational"] as const) {
+  test(`a covered ${status} site with no permit says so plainly`, async ({ page }) => {
+    const site = unmatched(status);
+    const { headline, detail } = noPermitMessage(status);
+    const section = await openSite(page, site.name);
+    await expect(section.getByText(headline, { exact: true })).toBeVisible();
+    await expect(section.getByText(detail, { exact: true })).toBeVisible();
+    await expect(section.getByRole("link", { name: "Permit PDF" })).toHaveCount(0);
+    await expect(section.getByText(/Air permits from Virginia DEQ, as of/)).toBeVisible();
+  });
+}
+
+test("a site with no permit match never claims no permit exists unless it isn't built", async ({ page }) => {
+  const section = await openSite(page, unmatched("operational").name);
+  await expect(section.getByText(/may exist under another name/)).toBeVisible();
+  await expect(section.getByText(/none is expected/)).toHaveCount(0);
 });
 
 test("a site outside the covered jurisdictions isn't called unpermitted", async ({ page }) => {
   const section = await openSite(page, OUT_OF_SCOPE.name);
   await expect(section.getByText(/^Air permits are checked only for sites in Loudoun County/)).toBeVisible();
-  await expect(section.getByText(/No state air permit found/)).toHaveCount(0);
+  await expect(section.getByText(/No air permit/)).toHaveCount(0);
 });

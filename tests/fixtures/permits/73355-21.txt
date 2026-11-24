@@ -1,0 +1,301 @@
+Equipment List – Equipment at this facility consists of the following:
+Equipment to be Constructed at IAD-6
+Reference
+No. Equipment Description Rated Capacity Federal
+Requirements Original
+Permit Date
+Generator 1
+and 4
+Two (2) Caterpillar model
+3516C-HD diesel engine-
+driven emergency generators
+2,500 kW /
+3,634 bhp (each)
+9VAC5-50-410
+and
+9VAC5-60-100
+July 26, 2013
+Amazon Data Services, Inc.
+Registration Number: 73355
+May 19, 2025
+Page 3
+Equipment to be Constructed at IAD-54
+Reference
+No. Equipment Description Rated Capacity Federal
+Requirements Original
+Permit Date
+Generator
+20 through
+24
+Five (5) Caterpillar model
+3516C-HD diesel engine-
+driven emergency generators
+2,500 kW /
+3,634 bhp (each)
+9VAC5-50-410
+and
+9VAC5-60-100
+July 26, 2013
+Transitory Equipment to be Operated at IAD-6 and/or IAD-13:
+Reference
+No. Equipment Description Rated Capacity Federal
+Requirements
+Original
+Permit Date
+Transitory
+Generator
+1, 2, 3 and
+4
+Four (4) Caterpillar model
+3516 C diesel engine-driven
+emergency generators
+2,000 kW /
+2,937 bhp (each)
+9VAC5-50-410
+and
+9VAC5-60-100
+May 25, 2011
+Previously Permitted Equipment located at IAD-6
+Reference
+No. Equipment Description Rated Capacity Federal
+Requirements
+Original
+Permit Date
+MEG-1
+One (1) Caterpillar model
+3516B diesel engine-driven
+emergency generator
+1,825 kW /
+2,593 bhp 9VAC5-60-100
+Previously
+permitted
+under Reg. No.
+73783
+Generator
+2, 3, 5, and
+6
+Four (4) Caterpillar 3516C
+diesel engine-driven
+emergency generators
+2,000 kW /
+2,937 bhp (each)
+9VAC5-50-410
+and
+9VAC5-60-100
+January 30,
+2013
+Generator 7
+and 9
+Two (2) Kohler model
+2250REOZDC diesel engine-
+driven emergency generators
+2,250 kW /
+3,353 bhp (each)
+9VAC5-50-410
+and
+9VAC5-60-100
+April 14, 2010
+Generator 8
+One (1) Caterpillar model
+3516 C diesel engine-driven
+emergency generators
+2,000 kW /
+2,937 bhp
+9VAC5-50-410
+and
+9VAC5-60-100
+April 14, 2010
+Generator
+10
+One (1) Caterpillar model
+3516 C HD diesel engine-
+driven emergency generators
+2,500 kW /
+3,604 bhp
+9VAC5-50-410
+and
+9VAC5-60-100
+May 27, 2010
+Generator
+11 and 12
+Two (2) Caterpillar C175
+diesel engine-driven
+emergency generators
+3,000 kW /
+4,423 bhp (each)
+9VAC5-50-410
+and
+9VAC5-60-100
+April 14, 2010
+Amazon Data Services, Inc.
+Registration Number: 73355
+May 19, 2025
+Page 4
+Equipment Being Replaced at IAD-6
+Reference
+No. Equipment Description Rated Capacity Federal
+Requirements
+Original
+Permit Date
+Generator
+1R and 4R*
+Two (2) Caterpillar model
+3516B diesel engine-driven
+emergency generators
+1,825 kW /
+2,593 bhp (each) 9VAC5-60-100 May 17, 2006
+*Generator 1R and 4R previously permitted as Generator 1 and 4 at IAD-6 and are being
+replaced by Generator 1 and 4 at IAD-6 as of the date of this permit.
+Previously Permitted Equipment located at IAD-13
+Reference
+No. Equipment Description Rated Capacity Federal
+Requirements
+Original
+Permit Date
+Generator 1
+through 17
+Seventeen (17) Caterpillar
+3516C-HD diesel-engine
+driven emergency generators
+2,500 kW /
+3,634 bhp (each)
+9VAC5-50-410
+and
+9VAC5-60-100
+April 9, 2012 /
+May 30, 2013
+Generator
+18 and 19
+Two (2) MTU Model
+16V4000G83L diesel engine-
+driven emergency generators
+2,500 kW /
+3,673 bhp (each)
+9VAC5-50-410
+and
+9VAC5-60-100
+January 30,
+2013
+Equipment Exempt from Permitting
+Reference
+No. Equipment Description Rated Capacity Exemption
+Citation
+Exemption
+Date
+TK-1R,
+TK-4R, and
+MEG-1TK
+Three (3) diesel fuel oil
+storage tanks, one each for
+Generator 5, 6, and MEG-1
+at IAD-6
+1,250 gallons,
+each
+9VAC5-80-1105
+B.8. May 17, 2006
+TK-1
+through
+TK-10
+Ten (10) diesel fuel oil
+storage tanks, one each for
+Generator 1 through 10 at
+IAD-6
+2,500 gallons,
+each
+9VAC5-80-1105
+B.8.
+April 14, 2010;
+May 27, 2010;
+and
+July 26, 2013
+TK-11 and
+TK-12
+Two (2) diesel fuel oil
+storage tanks for Generators
+11 and 12 at IAD-6
+3,000 gallons
+each
+9VAC5-80-1105
+B.8 May 27, 2010
+D-AST-1 One diesel fuel oil storage
+tank 8,000 gallons 9VAC5-80-1105
+B.8. May 27, 2010
+TK-1
+through
+TK - 24
+Twenty-Four (24) diesel
+fuel oil storage tanks, one
+each for Generator 1
+through Generator 19 at
+IAD-13
+2,500 gallons
+each
+9VAC5-80-1105
+B.8.
+June 14, 2012
+and
+July 26, 2013
+(9 VAC 80-1180 D 3) [7/26/2013]
+Amazon Data Services, Inc.
+Registration Number: 73355
+May 19, 2025
+Page 5
+2. Emission Controls – Emissions from the engine-generator sets shall be controlled by the
+following:
+a. Nitrogen oxides (NOX) emissions from the engine-generator sets (Ref. Nos. Generator
+1 through 4, and 7 through 12 at IAD-6 and Generator 1 through 19 at IAD-13,
+Generator 20 through 24 at IAD-54, and Transitory Generators 1 through 4) shall be
+controlled by electronic fuel injection and turbocharged engines. NOx emissions from
+the engine-generator sets (Ref. Nos. Generator 1R, 4R, and Meg-1) shall be controlled
+by turbo charged engines. The permittee shall maintain documentation that
+demonstrates the control devices have been installed on the engine-generator sets.
+b. Carbon monoxide (CO), particulate matter (PM10/PM2.5), volatile organic compounds
+(VOCs), and visible emissions from the engine-generator sets (Ref. Nos. Generator 1
+through 12, 1R, 4R, and MEG-1 at IAD-6, Generator 1 through 19 at IAD-13,
+Generator 20 through 24 at IAD-54, and Transitory Generators 1 through 4) shall be
+controlled by the use of good operating practices and performing maintenance in
+accordance with the manufacturer recommendations. In addition, the permittee may
+only change those settings that are permitted by the manufacturer and do not degrade
+the air emissions from the engines.
+(9VAC5-80-1180 and 9VAC5-50-260) [7/26/2013]
+3. Monitoring –
+a. Fuel Flow: Each engine generator set (Ref. Nos. Generator 1 through 12, 1R, 4R, and
+MEG-1 at IAD-6, Generator 1 through 19 at IAD-13, Generator 20 through 24 at IAD-
+54, and Transitory Generators 1 through 4) shall be equipped with a device to
+continuously measure and record individual fuel consumption (in gallons) for each
+engine-generator set.
+b. Engine Operating Hours: Each engine-generator set (Ref. Nos. Generator 1 through
+12, 1R, 4R, and MEG-1 at IAD-6, Generator 1 through 19 at IAD-13, Generator 20
+through 24 at IAD-54, and Transitory Generators 1 through 4) shall be equipped with
+a non-resettable hour meter which measures the duration of time that each engine is
+operated.
+Each monitoring device (as required in a. and b. above) shall be observed by the permittee
+with a frequency of not less than once each day the engine-generator set is operated. The
+permittee shall keep a log of these observations.
+Each monitoring device shall be installed, maintained, calibrated (as appropriate), and
+operated in accordance with approved procedures which shall include, as a minimum, the
+manufacturer's written requirements or recommendations. The details of the monitoring
+device calibrations are to be arranged with the Regional Air Compliance Manager of the
+DEQ’s NRO.
+Amazon Data Services, Inc.
+Registration Number: 73355
+May 19, 2025
+Page 6
+Each monitoring device shall be provided with adequate access for inspection and shall be
+in operation when the engines are operating.
+(9VAC5-80-1180 D, 9VAC5-50-20 C, and 9VAC5-50-260) [7/26/2013]
+OPERATING/EMISSION LIMITATIONS
+4. Emergency Power Generation – The engine-generator sets (Ref. Nos. Generator 1
+through 12, 1R, 4R, and MEG-1 at IAD-6, Generator 1 through 19 at IAD-13, Generator 20
+through 24 at IAD-54, and Transitory Generators 1 through 4) shall only be operated in the
+following modes:
+a. In situations that arise from sudden and reasonably unforeseeable events where the
+primary energy or power source is disrupted or disconnected due to conditions beyond
+the control of an owner or operator of a facility including:
+i. A failure of the electrical grid;
+ii. On-site disaster or equipment failure; or
+iii. Public service emergencies such as flood, fire, natural disaster, or severe weather
+conditions.
+b. For participation in an ISO-declared emergency, where an ISO emergency is:
+i. An abnormal system condition requiring manual or automatic action to maintain
+system frequency, to prevent

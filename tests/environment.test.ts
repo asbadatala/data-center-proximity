@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatMw, generatorSentence } from "../lib/environment";
+import { formatMw, generatorSentence, noPermitMessage } from "../lib/environment";
+import { DATA_CENTER_STATUSES } from "../lib/domain";
 import { formatDate } from "../lib/format";
 
 const none = { count: 0, kw: 0 };
@@ -32,6 +33,28 @@ describe("generatorSentence", () => {
 
   it("is null when the permit lists no generators", () => {
     expect(generatorSentence({ emergency: none, nonEmergency: none, other: none, otherEquipment: true })).toBeNull();
+  });
+});
+
+describe("noPermitMessage", () => {
+  it("says plainly that no permit was found, and why that is expected for a site that isn't built", () => {
+    expect(noPermitMessage("proposed")).toEqual({
+      headline: "No air permit found; this site is proposed.",
+      detail: "Air permits come later, so none is expected yet.",
+    });
+    expect(noPermitMessage("cancelled").headline).toBe("No air permit found; this project was cancelled or withdrawn.");
+    expect(noPermitMessage("permitted").headline).toMatch(/approved but not yet built/);
+    expect(noPermitMessage("under_construction").headline).toMatch(/still under construction/);
+  });
+
+  it("never says an operating site has no permit, only that none was matched", () => {
+    const { headline, detail } = noPermitMessage("operational");
+    expect(headline).toBe("No air permit matched to this site, although it is operating.");
+    expect(detail).toMatch(/may exist under another name/);
+  });
+
+  it("covers every status", () => {
+    for (const status of DATA_CENTER_STATUSES) expect(noPermitMessage(status).headline).toMatch(/^No air permit/);
   });
 });
 

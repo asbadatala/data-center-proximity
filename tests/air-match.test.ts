@@ -1,8 +1,19 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { DataCenter } from "../lib/domain";
-import { brands, joinFacilities, matchSite, siteCodes, siteJurisdiction } from "../scripts/lib/air-match";
+import {
+  brands,
+  joinFacilities,
+  matchSite,
+  siteCodes,
+  siteJurisdiction,
+  streetKey,
+  type PermitPlace,
+} from "../scripts/lib/air-match";
 import type { DeqRow } from "../scripts/lib/deq";
 import type { EchoRow } from "../scripts/lib/echo";
+import { permitIdentity } from "../scripts/lib/permit-identity";
 
 const site = (over: Partial<DataCenter>): DataCenter => ({
   id: "site",
@@ -57,6 +68,15 @@ const echo = (name: string, sourceId: string, lat: number | null, lon: number | 
   penaltiesUsd: 0,
   lastPenalty: null,
 });
+
+// The cover page of a real permit, with each street address put at a point the given distance north of the site.
+const placeOf = (id: string, milesNorth: number[]): PermitPlace => {
+  const identity = permitIdentity(readFileSync(path.join(__dirname, "fixtures", "permits", `cover-${id}.txt`), "utf8"));
+  return {
+    ...identity,
+    points: identity.addresses.map((a, i) => ({ lat: 39.0 + milesNorth[i % milesNorth.length] / 69.09, lon: -77.45, street: a.street })),
+  };
+};
 
 // 0.1 mile of latitude.
 const TENTH_MILE = 0.1 / 69.09;
@@ -120,13 +140,27 @@ describe("matchSite", () => {
 
   it("downgrades a building code match more than 3 miles away", () => {
     const [m] = matchSite(site({ name: "Aligned IAD-03", operator: "Aligned", lat: 39.1, precision: "approximate" }), aligned);
-    expect(m.confidence).toBe("likely");
+    expect(m.confidence).toBe("review");
     expect(m.reason).toMatch(/but mapped 6\.\d mi apart/);
   });
 
   it("is only likely with the same operator and nearby precise points", () => {
-    const [m] = matchSite(site({ name: "Aligned IAD-01", operator: "Aligned" }), aligned);
+    const [m] = matchSite(site({ name: "Aligned Ashburn", operator: "Aligned" }), aligned);
     expect(m).toMatchObject({ confidence: "likely", reason: "same operator (Aligned), mapped 0.10 mi apart" });
+  });
+
+  it("doesn't match a different building code of the same operator next door", () => {
+    expect(matchSite(site({ name: "Aligned IAD-01", operator: "Aligned" }), aligned)).toEqual([]);
+  });
+
+  it("flags the same operator 0.25 to 0.5 mi away for review, and only when nothing better matched", () => {
+    const facility = joinFacilities([permit("Digital Filigree LLC", "74308-1")], []);
+    facility[0].place = { addresses: [], codes: new Set(), buildingCodes: new Set(), city: null, points: [{ lat: 39 + 0.4 / 69.09, lon: -77.45, street: "1 A St" }] };
+    const s = site({ name: "Digital Realty IAD41 (Building P)", operator: "Digital Realty" });
+    const sites = [s, site({ id: "other", name: "Digital Realty ACC4", operator: "Digital Realty" })];
+    expect(matchSite(s, facility, sites)).toMatchObject([{ confidence: "review", reason: "same operator (Digital Realty), mapped 0.40 mi apart" }]);
+    const better = joinFacilities([permit("Digital Realty IAD41", "74309-1")], [echo("DIGITAL REALTY IAD41", "VA0000005110774309", 39 + TENTH_MILE, -77.45)]);
+    expect(matchSite(s, [...facility, ...better], sites).map((m) => [m.facility.permit?.registration, m.confidence])).toEqual([["74309-1", "exact"]]);
   });
 
   it("never matches on distance alone when the registry point is approximate", () => {
@@ -161,6 +195,73 @@ describe("matchSite", () => {
     expect(matchSite(site({ name: "Aligned IAD-03", operator: "Aligned" }), facilities).map((m) => m.facility.permit?.registration)).toEqual([
       "74247-1",
     ]);
+  });
+});
+
+describe("matching with the addresses and building codes printed on a permit", () => {
+  it("matches a building code that only the permit's cover page names, when the points are close", () => {
+    // Permit 74155-4 is filed under "Iskander (LC-1A) Jamshid (LC-1B) Kaveh (LC2) Lohrasp Ventures (LC3)".
+    const [f] = joinFacilities([permit("Iskander (LC-1A) Jamshid (LC-1B) Kaveh (LC2) Lohrasp Ventures (LC3)", "74155-4")], []);
+    f.place = placeOf("74155-4", [0.11, 0.9, 0.9]);
+    expect(matchSite(site({ name: "CloudHQ LC1", operator: "CloudHQ" }), [f])).toMatchObject([
+      { confidence: "likely", reason: "building code LC1, mapped 0.11 mi apart" },
+    ]);
+  });
+
+  it("doesn't match on a building code alone when the registry point is approximate or far", () => {
+    const [f] = joinFacilities([permit("Iskander (LC-1A) Jamshid (LC-1B) Kaveh (LC2) Lohrasp Ventures (LC3)", "74155-4")], []);
+    f.place = placeOf("74155-4", [0.9]);
+    expect(matchSite(site({ name: "CloudHQ LC1", operator: "CloudHQ" }), [f])).toEqual([]);
+    f.place = placeOf("74155-4", [0.11]);
+    expect(matchSite(site({ name: "CloudHQ LC1", operator: "CloudHQ", precision: "approximate" }), [f])).toEqual([]);
+  });
+
+  it("is exact when the operator and a building code on the cover page agree, even with no map point", () => {
+    const [f] = joinFacilities([permit("NTT Global Data Centers Americas, Inc.", "74120-7")], []);
+    f.place = { ...placeOf("74120-7", [0]), points: [] };
+    const va5 = site({ name: "NTT Ashburn VA5 Data Center", operator: "NTT Global Data Centers", precision: "approximate" });
+    expect(matchSite(va5, [f])).toMatchObject([{ confidence: "exact", reason: "same operator (NTT) and building code VA5", miles: null }]);
+    const va2 = { ...va5, id: "va2", name: "NTT Ashburn VA2 Data Center" };
+    expect(matchSite(va2, [f], [va5, va2])).toEqual([]);
+  });
+
+  it("tells two buildings of one operator apart by the building the permit names", () => {
+    // Permit 73199-3 is for "Equinix, Building DC3"; DC2 is next door.
+    const [f] = joinFacilities([permit("Equinix LLC", "73199-3")], []);
+    f.place = placeOf("73199-3", [0.05]);
+    expect(matchSite(site({ name: "Equinix DC3", operator: "Equinix" }), [f])).toMatchObject([{ confidence: "exact" }]);
+    expect(matchSite(site({ name: "Equinix DC2", operator: "Equinix" }), [f])).toEqual([]);
+  });
+
+  it("downgrades a code match that is far from every point the permit gives", () => {
+    const [f] = joinFacilities([permit("Digital Realty - Lemur Properties, LLC (VA3)", "73162-3")], []);
+    f.place = { addresses: [], codes: new Set(["va3"]), buildingCodes: new Set(["va3"]), city: null, points: [{ lat: 39.1, lon: -77.45, street: "1 A St" }] };
+    const s = site({ name: "Digital Realty 8100 Boone Boulevard (former DuPont Fabros VA3)", operator: "Digital Realty", precision: "approximate" });
+    expect(matchSite(s, [f])).toMatchObject([{ confidence: "review" }]);
+  });
+});
+
+describe("joining by street address", () => {
+  const place = (street: string): PermitPlace => ({ addresses: [{ street, label: null }], codes: new Set(), buildingCodes: new Set(), city: null, points: [] });
+
+  it("joins a permit to the one ECHO facility at the same address, however the street is spelled", () => {
+    const p = permit("Iskander Ventures LLC", "74155-4");
+    const facilities = joinFacilities([p], [echo("LOUDOUN CAMPUS", "9", 39, -77.4, "21955 LOUDOUN COUNTY PKWY.")], new Map([[p, place("21955 Loudoun County Parkway")]]));
+    expect(facilities[0]).toMatchObject({ joinedBy: "street address", echo: { name: "LOUDOUN CAMPUS" } });
+  });
+
+  it("doesn't join when two ECHO facilities share the address", () => {
+    const p = permit("Iskander Ventures LLC", "74155-4");
+    const facilities = joinFacilities(
+      [p],
+      [echo("A", "8", 39, -77.4, "21955 Loudoun County Pkwy"), echo("B", "9", 39.01, -77.4, "21955 Loudoun County Pkwy")],
+      new Map([[p, place("21955 Loudoun County Parkway")]]),
+    );
+    expect(facilities[0].echo).toBeNull();
+  });
+
+  it("normalizes street types", () => {
+    expect(streetKey("44621 Waxpool Road")).toBe(streetKey("44621 WAXPOOL RD."));
   });
 });
 

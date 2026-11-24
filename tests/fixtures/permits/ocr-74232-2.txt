@@ -1,0 +1,27 @@
+Equipment List — Equipment at this facility subject to permit requirements of 9VAC5-80-1100
+et. seq. consists of:
+Equipment not previously permitted:
+. Delegated an
+Reference No. Equipment Rated Capacity Federal Oe sgiel
+Description 4 Permit Date
+Requirements
+One (1) MTU Model
+12V4000 DS1750 1,588 ekW
+33 emergency diesel 2,328 bhp None August 5, 2024
+engine gen-set
+One (1) MTU Model
+12V4000 DS1500 1,500 ekW
+62 emergency diesel 2,328 bhp None August 5, 2024
+engine gen-set
+Equipment previously permitted:
+. Delegated an
+Reference No. Equipment Rated Capacity Federal Original
+Description q Permit Date
+Requirements
+1 through 32 | Sixty-two 62)MTU | 5 550 ekw
+Model 16V4000
+and DS2250 emergenc 3,353 bhp None June 2, 2022
+34 through 61 : emergency (each)
+diesel engine gen-sets
+The specifications included in the table above are for informational purposes only and do not
+form enforceable terms or

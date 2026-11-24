@@ -1,0 +1,36 @@
+Equipment List — Equipment at this facility covered by this permit consists of:
+Equipment to be Constructed:
+. Maximum Add-on Referenced a
+Equipment Rated Original
+Ref. Nos. «ae . Control Federal .
+Description Capacity q Permit Date
+Technology | Requirements
+(each)
+EG-81 (41) MTU Model Selective
+throu h 16V4000G84S 2,250 ekW Catalytic N/A August 13,
+EG- DI emergency diesel 3,357 bhp Reduction 2026
+engine gen-sets (SCR)
+Other Permitted Equipment:
+Maximum
+Ref. Equipment Rated Add-on Lege Original
+hae F Control Federal .
+Nos. Description Capacity 4 Permit Date
+Technology | Requirements
+(each)
+EG-01 (40) MTU Model
+16V4000G84S 2,250 ekW September 28,
+through . N/A N/A
+EG-40 emergency diesel 3,357 bhp 2023
+engine gen-sets
+EG-4] (15) MTU Model
+16V4000G84S 2,250 ekW October 22,
+through . N/A N/A
+EG-55 emergency diesel 3,357 bhp 2024
+engine gen-sets
+EG-56 (25) MTU Model
+16V4000G84S 2,250 ekW October 22,
+through . SCR N/A
+EG-80 emergency diesel 3,357 bhp 2024
+engine gen-sets
+Specifications included in the above tables are for informational purposes only and do not form
+enforceable terms or con

@@ -1,0 +1,226 @@
+Equipment List - Equipment at this facility consists of the following:
+Equipment to be Constructed:
+Reference
+No. Equipment Description Rated Capacity
+Delegated
+Federal
+Requirements
+Original
+Permit Date
+DC2EG-7
+DC2EG-R
+Two (2) Caterpillar Model
+3516C diesel-fired
+emergency engine gen-sets
+2,937 bhp, each;
+2,000 ekW, each None March 19, 2024
+Equipment permitted prior to the date of this permit:
+Reference
+No. Equipment Description Rated
+Capacity
+Add-On
+Control
+Technology
+Original
+Permit Date
+DC1EG-1
+DC1EG-2
+DC1EG-3
+Three Caterpillar engine
+generator sets, each with
+model 3412C diesel engine
+and model SR4B generator
+1180 bhp, each;
+800 kW, each -
+10/31/2002
+(as amended
+9/5/2003)
+DC1EG-4
+One Caterpillar engine
+generator set with model
+3412C diesel engine and
+model SR4B generator
+1108 bhp;
+750 kW - 2/10/2010
+DC2EG-1
+DC2EG-2
+DC2EG-3
+DC2EG-4
+DC2EG-5
+DC2EG-6
+Six Caterpillar engine
+generator sets, each with
+model 3516B diesel engine
+and model SR4B generator
+2876 bhp, each;
+2000 kW, each -
+10/31/2002
+(as amended
+9/5/2003)
+Equinix, LLC.
+Registration Number: 73233
+March 19, 2024
+Page 4
+Equipment permitted prior to the date of this permit:
+DC4EG-A
+DC4EG-B
+DC4EG-C
+DC4EG-D
+DC4EG-E
+DC4EG-R
+DC4EG-S
+Seven Caterpillar engine
+generator sets, each with
+model 3516C diesel engine
+and model SR5 generator
+3634 bhp, each;
+2500 kW, each - 10/13/2006
+DC5EG-A
+DC5EG-B
+DC5EG-C
+DC5EG-D
+DC5EG-E
+DC5EG-R
+DC5EG-S
+Seven Caterpillar engine
+generator sets, each with
+model 3516C diesel engine
+and model SR5 generator
+3634 bhp, each;
+2500 kW, each
+SCR – Miratech
+(closed loop)
+NOx control
+system
+11/7/2007
+DC6EG-A
+DC6EG-B
+DC6EG-R
+DC6EG-C
+DC6EG-D
+DC6EG-E
+Six Caterpillar engine
+generator sets, each with
+model C175-16 diesel
+engine and model SR5
+generator
+4423 bhp, each;
+3000 kW, each
+SCR – Miratech
+(closed loop)
+NOx control
+system
+4/8/2010
+DC11EG-1
+DC11EG-2
+DC11EG-3
+DC11EG-4
+DC11EG-5
+DC11EG-6
+DC11EG-7
+DC11EG-8
+DC11EG-9
+Nine (9) Caterpillar engine
+generator sets, each with
+model 3516C-HD diesel
+engine and matching
+generator rated at 2500
+kilowatts (kW) output
+3634 brake
+horsepower
+(bhp), each;
+2500 kW, each
+- 3/31/2015
+Specifications included in tables above are for informational purposes only and do not form
+enforceable terms or conditions of the permit.
+1. Emission Controls - Emissions from the engine gen-sets shall be controlled by the
+following:
+a. Nitrogen oxides (as NO2) emissions from each of the six engine gen-sets at Building
+DC6 (Ref. Nos. DC6EG-A through DC6EG-E and DC6EG-R) and the seven engine
+gen-sets at Building DC5 (Ref. Nos. DC5EG-A through DC5EG-E, DC5EG-R, and
+DC5EG-S) shall be controlled by a closed loop Selective Catalytic Reduction (SCR).
+Each SCR system shall be equipped with a temperature probe to continuously monitor
+the catalyst bed exhaust temperature while the engine gen-set is operational. Engine
+exhaust gas shall be treated with urea solution when the engines are operating at or
+above twenty percent load and the catalyst bed exhaust temperature of 570°F is
+Equinix, LLC.
+Registration Number: 73233
+March 19, 2024
+Page 5
+achieved, except for periods of start-up, shutdown or malfunction. In the event that
+engine exhaust gas temperature exceeds 950°F, urea solution injection shall be
+discontinued and any operations above that level will be considered a malfunction.
+The SCR system control device shall be provided with adequate access for inspection.
+b. Nitrogen oxides (as NO2) emissions from each engine gen-set at Building DC11 (Ref.
+Nos. DC11EG-1 through DC11EG-9) shall be controlled by electronic fuel injection,
+turbocharged engine and aftercooler. The permittee shall maintain documentation that
+demonstrates the control features have been installed on the engine gen-sets.
+c. Sulfur Dioxide (SO2) emissions from the engine gen-sets (Ref. Nos. DC1EG-1
+through DC1EG-4, DC2EG-1 through DC2EG-6, DC4EG-A through DC4EG-E,
+DC4EG-R, DC4EG-S, DC5EG-A through DC5EG-E, DC5EG-R, DC5EG-S, DC6EG-
+A through DC6EG-E, DC6EG-R, and DC11EG-1 through DC11EG-9) shall be
+controlled by the use of ultra low sulfur diesel fuel oil with a sulfur content not to
+exceed 0.0015% by weight.
+d. Proper combustion for and visible emissions from the diesel engine gen-sets (Ref.
+Nos. DC1EG-1 through DC1EG-4, DC2EG-1 through DC2EG-6, DC4EG-A through
+DC4EG-E, DC4EG-R, DC4EG-S, DC5EG-A through DC5EG-E, DC5EG-R,
+DC5EG-S, DC6EG-A through DC6EG-E, DC6EG-R, and DC11EG-1 through
+DC11EG-9) shall be controlled by the use of proper operating practices and
+performing appropriate maintenance in accordance with the manufacturer
+recommendations.
+(9VAC5-80-1180 and 9VAC5-50-260) [3/19/2024]
+2. Emission Controls - Emissions from the emergency diesel engine gen-sets shall be
+controlled by the following:
+a. Nitrogen oxides (NOX) emissions from each emergency diesel engine gen-set (Ref.
+Nos. DC2EG-7 and DC2EG-R) shall be controlled by engine design.
+b. Carbon monoxide (CO) emissions, particulate matter (PM10/PM2.5) emissions, volatile
+organic compounds (VOC) emissions, nitrogen oxide (NOX) emissions (as NO2), and
+visible emissions from the emergency diesel engine gen-sets (Ref. Nos. DC2EG-7 and
+DC2EG-R) shall be controlled by the use of good operating practices and performing
+maintenance in accordance with the manufacturer recommendations. In addition, the
+permittee may only change those settings that are permitted by the manufacturer and
+do not degrade the air emissions from the emergency diesel engine gen-sets.
+(9VAC5-80-1180 and 9VAC5-50-260) [3/19/2024]
+Equinix, LLC.
+Registration Number: 73233
+March 19, 2024
+Page 6
+3. Monitoring -
+a. Each engine gen-set (Ref. Nos. DC1EG-1 through DC1EG-4, DC2EG-1 through
+DC2EG-7, DC2EG-R, DC4EG-A through DC4EG-E, DC4EG-R, DC4EG-S, DC5EG-
+A through DC5EG-E, DC5EG-R, DC5EG-S, DC6EG-A through DC6EG-E, DC6EG-
+R, and DC11EG-1 through DC11EG-9) shall be equipped with a non-resettable hour
+meter which measures the duration of time that each engine is operated. Refer to
+Condition 25 for record keeping requirements to demonstrate compliance with this
+condition.
+b. The SCR system on each diesel engine gen-set at Building DC6 (Ref. Nos. DC6EG-A
+thru DC6EG-E and DCEG6-R) and Building DC5 (Ref. Nos. DC5EG-A thru DC5EG-
+E, DC5EG-R and DC5EG-S) shall be equipped with a device to continuously measure
+and record the SCR catalyst bed exhaust temperature, and the NOX emissions
+measured after the catalyst (expressed in ppm). The information shall be recorded at a
+minimum frequency of once every fifteen minutes and correlated to run date, engine
+load/kilowatt output, and engine operating hours. Refer to Condition 25 for record
+keeping requirements to demonstrate compliance with this condition.
+Each monitoring device shall be installed, maintained, calibrated and operated in
+accordance with approved procedures which shall include, as a minimum, the
+manufacturer's written requirements or recommendations.
+Each monitoring device shall be provided with adequate access for inspection and shall be
+in operation when the engines are operating.
+(9VAC5-80-1180 D, 9VAC5-50-20 C, and 9VAC5-50-260) [3/19/2024]
+4. Monitoring Device Observation - To ensure good performance, the monitoring devices
+used to continuously measure the operating hours and the SCR parameters required in
+Condition 0 shall be observed by the permittee at a minimum frequency of once per day
+during days in which the engine gen-set is called into service. Refer to Condition 25 for
+record keeping requirements to demonstrate compliance with this condition.
+(9VAC5-80-1180) [3/19/2024]
+OPERATING LIMITATIONS
+5. Emergency Power Generation - The engine gen-sets (Ref. Nos. DC1EG-1 through
+DC1EG-4, DC2EG-1 through DC2EG-7, DC2EG-R, DC4EG-A through DC4EG-E,
+DC4EG-R, DC4EG-S, DC5EG-A through DC5EG-E, DC5EG-R, DC5EG-S, DC6EG-A
+through DC6EG-E, DC6EG-R, and DC11EG-1 through DC11EG-9) shall only be operated
+in the following modes:
+Equinix, LLC.
+Registration Number: 73233
+March 19, 2024
+Page 7
+a. In situations that arise from sudden and reasonably unforeseeable events
