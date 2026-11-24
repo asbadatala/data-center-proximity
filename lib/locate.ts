@@ -1,7 +1,4 @@
-import { COVERAGE_BOUNDS, type ParcelPoint } from "./domain";
 import { formatMiles } from "./format";
-import { PARCELS_ENABLED } from "./features";
-import { haversineMiles } from "./geo";
 import type { GeocodeResult } from "./geocode";
 
 export const LOCATION_LABEL = "Your location";
@@ -40,24 +37,9 @@ export function approximateNote(accuracyMeters: number): string | null {
   return `Approximate location (±${formatMiles(accuracyMeters / METERS_PER_MILE)})`;
 }
 
-// Looking up the county would send the coordinates to a server, so coverage is judged by distance to the
-// sampled homes instead. 2 miles spans the sparsest covered areas but stays short of DC, Bethesda and Arlington.
-export const COVERAGE_RADIUS_MI = 2;
-
-function inBounds(lat: number, lon: number): boolean {
-  const [[west, south], [east, north]] = COVERAGE_BOUNDS;
-  return lon >= west && lon <= east && lat >= south && lat <= north;
-}
-
-/**
- * Turns device coordinates into the same shape an address search returns. With the parcels layer on, `homes`
- * (null until they load) decide coverage; with it off, every location is covered.
- */
-export function locationResult(lat: number, lon: number, homes: readonly ParcelPoint[] | null): GeocodeResult {
-  const inCoverage =
-    !PARCELS_ENABLED ||
-    (homes ? homes.some(([hLon, hLat]) => haversineMiles(lat, lon, hLat, hLon) <= COVERAGE_RADIUS_MI) : inBounds(lat, lon));
-  return { status: "ok", address: LOCATION_LABEL, lat, lon, countyFips: null, countyName: null, inCoverage };
+/** Turns device coordinates into the same shape an address search returns. The county isn't looked up: that would send them to a server. */
+export function locationResult(lat: number, lon: number): GeocodeResult {
+  return { status: "ok", address: LOCATION_LABEL, lat, lon, countyFips: null, countyName: null };
 }
 
 /** Why location can't be requested at all, or null when it can. */

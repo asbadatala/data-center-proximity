@@ -4,6 +4,7 @@
  * without running the pipeline. scripts/refresh-data.ts does the file and process work.
  */
 import {
+  COORDINATE_PRECISIONS,
   DATA_CENTER_STATUSES,
   RECEPTIONS,
   type DataCenter,
@@ -15,12 +16,18 @@ import type {
   AirRecord,
   ImpairedStreamsSource,
 } from "../../lib/environment";
+import { parsePins, STATE_CODE, type PinsGeoJson } from "../../lib/sites";
 import type { StreamAssessments } from "../../lib/stream-assessments";
-import { DATA_CENTER_BBOX } from "./sue";
+
+export const PINS_FILE = "public/data/sites.geojson";
+/** A directory: one file per state, so a refresh replaces it whole. */
+export const DETAIL_DIR = "public/data/sites";
 
 /** Every file the refresh regenerates, relative to the repo root. Parcels are not refreshed. */
 export const REFRESH_FILES = {
   dataCenters: "data/data-centers.json",
+  sitePins: PINS_FILE,
+  siteDetails: DETAIL_DIR,
   manifest: "data/manifest.json",
   airPermits: "data/air-permits.json",
   airMonitors: "public/data/air-monitors.json",
@@ -45,6 +52,9 @@ export type Streams = { type: string; features: unknown[] };
 
 export type Snapshot = {
   dataCenters: DataCenter[];
+  sitePins: PinsGeoJson;
+  /** Each detail file by state code. */
+  siteDetails: Record<string, Record<string, DataCenter>>;
   manifest: Manifest;
   airPermits: AirPermitsDataset;
   airMonitors: AirMonitorsDataset;
@@ -93,7 +103,6 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const isCount = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0;
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-const PRECISIONS = ["exact", "approximate", "unknown"];
 const FACILITY_TYPES = ["data_center", "crypto_mining"];
 
 /** Stops a list of the same problem from burying the first ones. */
@@ -119,10 +128,9 @@ export function schemaProblems(s: Snapshot, today = new Date().toISOString().sli
   // Registry
   const sites = s.dataCenters;
   if (!Array.isArray(sites) || sites.length === 0) {
-    p.add("data-centers.json", "empty: the registry download produced no sites in the covered area");
+    p.add("data-centers.json", "empty: the registry download produced no sites");
   } else {
     const seen = new Set<string>();
-    const { minLat, maxLat, minLon, maxLon } = DATA_CENTER_BBOX;
     for (const d of sites) {
       const where = `data-centers.json ${d?.id ?? "(no id)"}`;
       if (!isObject(d) || typeof d.id !== "string" || !d.id) {
@@ -135,13 +143,28 @@ export function schemaProblems(s: Snapshot, today = new Date().toISOString().sli
       if (!DATA_CENTER_STATUSES.includes(d.status)) p.add(where, `unknown status ${JSON.stringify(d.status)}`);
       if (d.reception !== null && !RECEPTIONS.includes(d.reception as never)) p.add(where, `unknown reception ${JSON.stringify(d.reception)}`);
       if (!FACILITY_TYPES.includes(d.facilityType)) p.add(where, `unknown facility type ${JSON.stringify(d.facilityType)}`);
-      if (!PRECISIONS.includes(d.precision)) p.add(where, `unknown precision ${JSON.stringify(d.precision)}`);
-      if (!isNum(d.lat) || !isNum(d.lon) || d.lat < minLat || d.lat > maxLat || d.lon < minLon || d.lon > maxLon)
-        p.add(where, `coordinates ${d.lat}, ${d.lon} outside the covered area`);
+      if (!COORDINATE_PRECISIONS.includes(d.precision)) p.add(where, `unknown precision ${JSON.stringify(d.precision)}`);
+      if (!isNum(d.lat) || !isNum(d.lon) || Math.abs(d.lat) > 90 || Math.abs(d.lon) > 180) p.add(where, `coordinates ${d.lat}, ${d.lon} are not a point`);
+      if (typeof d.state !== "string" || !STATE_CODE.test(d.state)) p.add(where, `state ${JSON.stringify(d.state)} is not a two-letter code`);
       if (d.capacityMw !== null && !(isNum(d.capacityMw) && d.capacityMw >= 0)) p.add(where, `bad capacity ${d.capacityMw}`);
-      for (const k of ["operator", "city", "county", "state", "profileUrl"] as const)
+      for (const k of ["operator", "city", "county", "profileUrl"] as const)
         if (typeof d[k] !== "string") p.add(where, `${k} is not text`);
     }
+
+    // The app reads the pins and detail files, not data-centers.json, so they must hold exactly the same sites.
+    try {
+      const pins = parsePins(s.sitePins);
+      const pinIds = pins.map((x) => x.id).join();
+      if (pinIds !== sites.map((d) => d.id).join()) p.add("sites.geojson", `has ${pins.length} pins that don't match the ${sites.length} sites in data-centers.json`);
+    } catch (err) {
+      p.add("sites.geojson", String((err as Error).message));
+    }
+    const details = isObject(s.siteDetails) ? s.siteDetails : {};
+    for (const d of sites) {
+      if (details[d.state]?.[d.id]?.name !== d.name) p.add(`sites/${d.state}.json ${d.id}`, "missing from its state's detail file");
+    }
+    const detailCount = Object.values(details).reduce((n, file) => n + Object.keys(file).length, 0);
+    if (detailCount !== sites.length) p.add("sites/", `detail files hold ${detailCount} sites, not ${sites.length}`);
   }
 
   // Manifest
@@ -256,6 +279,12 @@ export const MAX_DROP = {
 /** Share of existing sites whose status changed, above which the registry is more likely re-keyed than updated. */
 export const MAX_STATUS_CHURN = 0.25;
 
+/**
+ * The national registry had 2,535 sites in 55 states and territories in November 2026. Fewer than this means a
+ * truncated download or a filter left on, even when the drop from the committed build is within MAX_DROP.
+ */
+export const NATIONAL_FLOOR = { sites: 2000, states: 50 } as const;
+
 /** A DEQ table older than this means the Internet Archive copy was not recaptured since the last refresh. */
 export const STALE_DEQ_DAYS = 60;
 
@@ -271,6 +300,10 @@ export function sanityProblems(prev: Snapshot, next: Snapshot): string[] {
     }
   };
   drop("Sites in the registry", prev.dataCenters.length, next.dataCenters.length, MAX_DROP.sites);
+  const states = new Set(next.dataCenters.map((d) => d.state)).size;
+  if (next.dataCenters.length < NATIONAL_FLOOR.sites)
+    out.push(`The registry has ${next.dataCenters.length} sites, under the national floor of ${NATIONAL_FLOOR.sites}`);
+  if (states < NATIONAL_FLOOR.states) out.push(`The registry covers ${states} states and territories, under the national floor of ${NATIONAL_FLOOR.states}`);
   drop("DEQ permits in the covered jurisdictions", prev.airPermits.deq.permits, next.airPermits.deq.permits, MAX_DROP.deqPermits);
   drop("DEQ permit PDFs read", prev.airPermits.deq.pdfsRead, next.airPermits.deq.pdfsRead, MAX_DROP.pdfsRead);
   drop("Sites matched to a DEQ permit", sitesWithPermit(prev.airPermits), sitesWithPermit(next.airPermits), MAX_DROP.sitesWithPermit);
@@ -300,8 +333,8 @@ export function warnings(next: Snapshot, today = new Date().toISOString().slice(
 // ---------------------------------------------------------------------------------------------------------
 // What changed
 
-type SiteRef = { id: string; name: string; status: DataCenterStatus; county: string };
-const ref = (d: DataCenter): SiteRef => ({ id: d.id, name: d.name, status: d.status, county: d.county });
+type SiteRef = { id: string; name: string; status: DataCenterStatus; county: string; state: string };
+const ref = (d: DataCenter): SiteRef => ({ id: d.id, name: d.name, status: d.status, county: d.county, state: d.state });
 
 export type ComplianceChange = { site: SiteRef; echo: string; changes: string[] };
 export type PermitChange = { site: SiteRef; added: string[]; removed: string[]; revised: string[]; confidence: string[] };
@@ -408,7 +441,8 @@ function deltas(prev: Snapshot, next: Snapshot): Delta[] {
   const byStatus = (s: Snapshot) =>
     DATA_CENTER_STATUSES.map((st) => `${s.dataCenters.filter((d) => d.status === st).length} ${st.replace("_", " ")}`).join(", ");
   return [
-    ["Registry sites in the covered area", prev.dataCenters.length, next.dataCenters.length],
+    ["Registry sites", prev.dataCenters.length, next.dataCenters.length],
+    ["States and territories with a site", new Set(prev.dataCenters.map((d) => d.state)).size, new Set(next.dataCenters.map((d) => d.state)).size],
     ["Registry sites by status", byStatus(prev), byStatus(next)],
     ["Registry CSV rows", prev.manifest.dataCenters.sourceRows, next.manifest.dataCenters.sourceRows],
     ["DEQ permits (covered jurisdictions)", prev.airPermits.deq.permits, next.airPermits.deq.permits],
@@ -456,8 +490,8 @@ export function renderReport(prev: Snapshot, next: Snapshot, diff: Diff, notes: 
     "",
     "## Sites",
     "",
-    ...list("Added", diff.added, (s) => `${siteLabel(s)}, ${s.status.replace("_", " ")}, ${s.county}`),
-    ...list("Removed", diff.removed, (s) => `${siteLabel(s)}, was ${s.status.replace("_", " ")}, ${s.county}`),
+    ...list("Added", diff.added, (s) => `${siteLabel(s)}, ${s.status.replace("_", " ")}, ${s.county}, ${s.state}`),
+    ...list("Removed", diff.removed, (s) => `${siteLabel(s)}, was ${s.status.replace("_", " ")}, ${s.county}, ${s.state}`),
     ...list("Status changes", diff.statusChanged, (c) => `${siteLabel(c.site)}: ${c.from.replace("_", " ")} → ${c.site.status.replace("_", " ")}`),
     "## Air permit matches",
     "",

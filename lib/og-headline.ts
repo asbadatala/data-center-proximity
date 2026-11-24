@@ -5,7 +5,6 @@ import type { GeocodeResult } from "./geocode";
 
 export type OgHeadline =
   | { kind: "site" }
-  | { kind: "outside"; address: string }
   | {
       kind: "nearest";
       address: string;
@@ -20,7 +19,6 @@ export type OgHeadline =
 export function ogHeadline(result: GeocodeResult, sites: readonly DataCenter[]): OgHeadline {
   if (result.status !== "ok") return { kind: "site" };
   const address = formatAddress(result.address);
-  if (!result.inCoverage) return { kind: "outside", address };
   const ranked = nearest(result.lat, result.lon, sites, sites.length);
   if (!ranked.length) return { kind: "site" };
   const { site, miles } = ranked[0];

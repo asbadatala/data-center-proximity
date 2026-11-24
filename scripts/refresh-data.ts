@@ -20,7 +20,7 @@
  */
 import { spawn } from "node:child_process";
 import { appendFileSync } from "node:fs";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   REFRESH_FILES,
@@ -56,8 +56,15 @@ async function loadSnapshot(dir: string): Promise<Snapshot> {
       throw new Error(`${file}: cannot be read as JSON (${String(err).slice(0, 100)})`);
     }
   };
+  const detailFiles = await readdir(path.join(dir, REFRESH_FILES.siteDetails)).catch(() => []);
+  const siteDetails: Snapshot["siteDetails"] = {};
+  for (const f of detailFiles.filter((f) => f.endsWith(".json"))) {
+    siteDetails[f.slice(0, -".json".length)] = await json(path.join(REFRESH_FILES.siteDetails, f));
+  }
   return {
     dataCenters: await json(REFRESH_FILES.dataCenters),
+    sitePins: await json(REFRESH_FILES.sitePins),
+    siteDetails,
     manifest: await json(REFRESH_FILES.manifest),
     airPermits: await json(REFRESH_FILES.airPermits),
     airMonitors: await json(REFRESH_FILES.airMonitors),
@@ -103,7 +110,7 @@ async function fail(title: string, problems: string[]): Promise<never> {
     // Keep what was rejected for inspection, then leave the tree as committed.
     for (const file of Object.values(REFRESH_FILES)) {
       await mkdir(path.dirname(path.join(out, "rejected", file)), { recursive: true });
-      await cp(path.join(root, file), path.join(out, "rejected", file)).catch(() => {});
+      await cp(path.join(root, file), path.join(out, "rejected", file), { recursive: true }).catch(() => {});
     }
     await restoreBaseline();
   }
@@ -118,7 +125,9 @@ async function fail(title: string, problems: string[]): Promise<never> {
 async function restoreBaseline() {
   for (const file of Object.values(REFRESH_FILES)) {
     await mkdir(path.dirname(path.join(root, file)), { recursive: true });
-    await cp(path.join(baselineDir, file), path.join(root, file));
+    // A directory is replaced whole, so a state file the rejected build added doesn't linger.
+    await rm(path.join(root, file), { recursive: true, force: true });
+    await cp(path.join(baselineDir, file), path.join(root, file), { recursive: true });
   }
 }
 
@@ -130,7 +139,7 @@ async function main() {
     await rm(baselineDir, { recursive: true, force: true });
     for (const file of Object.values(REFRESH_FILES)) {
       await mkdir(path.dirname(path.join(baselineDir, file)), { recursive: true });
-      await cp(path.join(root, file), path.join(baselineDir, file));
+      await cp(path.join(root, file), path.join(baselineDir, file), { recursive: true });
     }
   }
   const prev = await loadSnapshot(baselineDir);

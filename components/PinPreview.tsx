@@ -1,13 +1,27 @@
-import type { DataCenter } from "@/lib/domain";
+import type { SitePin } from "@/lib/domain";
 import { formatMiles } from "@/lib/format";
+import { DeepDataBadge } from "./AirPermitLine";
+import PrecisionNote from "./PrecisionNote";
 import StatusBadge from "./StatusBadge";
+import { useSiteDetail } from "./use-site-detail";
 
-type Props = { sites: DataCenter[]; milesFrom: (site: DataCenter) => number | null; onOpen: (id: string) => void };
+type Props = { sites: SitePin[]; milesFrom: (site: SitePin) => number | null; onOpen: (id: string) => void };
+
+/** The operator is in the state's detail file, which loads while the preview is open; the line keeps its height meanwhile. */
+function Operator({ site }: { site: SitePin }) {
+  const detail = useSiteDetail(site);
+  const text = detail.status === "ok" ? detail.dc.operator || "Operator not stated" : detail.status === "error" ? "Operator not loaded" : "\u00a0";
+  return <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">{text}</p>;
+}
 
 /** The small card over a pin; a point shared by several sites lists each of them. */
 export default function PinPreview({ sites, milesFrom, onOpen }: Props) {
   return (
-    <div data-testid="pin-preview" className="w-[min(17rem,calc(100vw-4rem))] divide-y divide-neutral-100 dark:divide-neutral-800">
+    <div
+      data-testid="pin-preview"
+      style={{ maxHeight: "var(--dc-preview-max, min(60dvh, 28rem))" }}
+      className="w-[min(17rem,calc(100vw-4rem))] divide-y divide-neutral-100 overflow-y-auto overscroll-contain dark:divide-neutral-800"
+    >
       {sites.length > 1 && (
         <p className="pb-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">{sites.length} data centers at this point</p>
       )}
@@ -15,14 +29,21 @@ export default function PinPreview({ sites, milesFrom, onOpen }: Props) {
         const miles = milesFrom(site);
         return (
           <div key={site.id} className="py-2 first:pt-0 last:pb-0">
-            <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">{site.operator || "Operator not stated"}</p>
+            <Operator site={site} />
             <p className="mt-0.5 leading-snug font-semibold text-balance">{site.name}</p>
             <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <StatusBadge dc={site} />
+              <span className="flex items-center gap-2">
+                <StatusBadge dc={site} />
+                <DeepDataBadge id={site.id} />
+              </span>
               {miles !== null && (
-                <span className="text-sm text-neutral-600 tabular-nums dark:text-neutral-300">{formatMiles(miles)} from your search</span>
+                <span className="text-sm text-neutral-600 tabular-nums dark:text-neutral-300">
+                  {site.precision !== "exact" && <span className="sr-only">about </span>}
+                  {formatMiles(miles)} from your search
+                </span>
               )}
             </div>
+            <PrecisionNote precision={site.precision} className="mt-1.5" />
             <button
               type="button"
               onClick={() => onOpen(site.id)}

@@ -11,19 +11,14 @@ import type {
   Popup as MapLibrePopup,
   PointLike,
 } from "maplibre-gl";
-import {
-  COVERAGE_BOUNDS,
-  DISTANCE_BAND_COLORS,
-  PIN_COLOR,
-  STATUS_LABELS,
-  type DataCenter,
-} from "@/lib/domain";
+import { DISTANCE_BAND_COLORS, STATUS_LABELS, type SitePin } from "@/lib/domain";
 import { PARCELS_ENABLED } from "@/lib/features";
-import { boundsOf, fitPadding, type Covered } from "@/lib/camera";
+import { boundsOf, fitPadding, US_BOUNDS, type Covered } from "@/lib/camera";
 import type { StreamProperties } from "@/lib/environment";
 import { milesToLines } from "@/lib/geo";
 import type { BandedParcel } from "@/lib/parcel-bands";
 import type { StreamAssessment, StreamAssessments } from "@/lib/stream-assessments";
+import { addDataCenterLayers, LAYERS, pinHit, pinRadiusPaint, renderedPins, ringFilter, SOURCE, siteFeatures } from "./data-center-layers";
 import StreamDetail from "./StreamDetail";
 import { streamPopupContent } from "./stream-popup";
 
@@ -32,6 +27,8 @@ const DARK_STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
 const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 // Half the width of the tap box around a touch.
 const TAP_SLOP_PX = 22;
+// Past this many on-screen points, dots stay on the canvas and taps use a padding box. A button per site would cover the country.
+const BUTTON_CAP = 80;
 const FOCUS_SETTLE_MS = 1500;
 // Time to move the pointer from a pin onto its preview before the preview closes.
 const HOVER_GRACE_MS = 250;
@@ -41,25 +38,6 @@ const POPUP_HALF_WIDTH = 160;
 const STREAMS_URL = "/data/impaired-streams.geojson";
 const ASSESSMENTS_URL = "/data/stream-assessments.json";
 export const STREAM_COLORS = { light: "#0d9488", dark: "#2dd4bf" };
-// Pins are drawn this many pixels across at full size, and shrink to PIN_MIN_SCALE when zoomed out.
-const PIN_PX = 22;
-const PIN_MIN_SCALE = 0.7;
-const pinScale = ["interpolate", ["linear"], ["zoom"], 8, PIN_MIN_SCALE, 14, 1] as unknown as ExpressionSpecification;
-// The pin's white halo, in pixels from its center, at each end of that zoom range.
-const HALO_MIN = PIN_PX * 0.45 * PIN_MIN_SCALE;
-const HALO_MAX = PIN_PX * 0.45;
-
-/** The one pin every data center uses: a solid disc on a white halo, as an image at the screen's pixel density so the map draws it crisp. */
-async function loadPinImage(): Promise<{ image: HTMLImageElement; pixelRatio: number }> {
-  const pixelRatio = Math.max(1, window.devicePixelRatio);
-  const size = Math.round(PIN_PX * pixelRatio);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#fff"/><circle cx="10" cy="10" r="7" fill="${PIN_COLOR}"/></svg>`;
-  const image = new Image();
-  image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-  await image.decode();
-  return { image, pixelRatio };
-}
-
 type Streams = GeoJSON.FeatureCollection<GeoJSON.MultiLineString, StreamProperties>;
 let streamsRequest: Promise<Streams> | null = null;
 
@@ -90,12 +68,12 @@ type LatLon = { lat: number; lon: number };
 export type MapFocus = { points: LatLon[]; maxZoom: number; key: number };
 
 type Props = {
-  dataCenters: DataCenter[];
+  dataCenters: SitePin[];
   selectedId: string | null;
   /** Clicking a single-site pin, or pressing Enter on it, opens that site. */
   onOpen: (id: string) => void;
   /** The card shown over a hovered, focused or tapped pin; several sites can share one point. */
-  renderPreview: (sites: DataCenter[]) => ReactNode;
+  renderPreview: (sites: SitePin[]) => ReactNode;
   focus: MapFocus | null;
   covered: Covered;
   home: LatLon | null;
@@ -106,33 +84,9 @@ type Props = {
   onStreamsError: () => void;
 };
 
-/** One pin per map point, so sites that share a point stay reachable. */
-function groupByPoint(dcs: DataCenter[]): DataCenter[][] {
-  const groups = new Map<string, DataCenter[]>();
-  for (const d of dcs) {
-    const key = `${d.lon},${d.lat}`;
-    groups.set(key, [...(groups.get(key) ?? []), d]);
-  }
-  return [...groups.values()];
-}
-
-function pinLabel(sites: DataCenter[]): string {
+function pinLabel(sites: SitePin[]): string {
   if (sites.length > 1) return `${sites.length} data centers: ${sites.map((s) => s.name).join(", ")}`;
   return `${sites[0].name}, ${STATUS_LABELS[sites[0].status]}`;
-}
-
-function dataCenterFeatures(dcs: DataCenter[], selectedId: string | null): GeoJSON.FeatureCollection {
-  return {
-    type: "FeatureCollection",
-    features: dcs.map((d) => ({
-      type: "Feature",
-      geometry: { type: "Point", coordinates: [d.lon, d.lat] },
-      properties: {
-        id: d.id,
-        selected: d.id === selectedId,
-      },
-    })),
-  };
 }
 
 function parcelFeatures(parcels: BandedParcel[]): GeoJSON.FeatureCollection {
@@ -173,6 +127,15 @@ function subscribeToColorScheme(onChange: () => void) {
   return () => observer.disconnect();
 }
 
+/** How tall a pin preview can be and still sit between the search card and the legend. */
+function previewMaxHeight(map: MapLibreMap, covered: Covered): number {
+  const { height } = map.getContainer().getBoundingClientRect();
+  const frame = fitPadding({ width: map.getContainer().clientWidth, height, covered });
+  // Popup padding and the anchor offset sit outside the card itself.
+  const room = height - frame.top - frame.bottom - 48;
+  return Math.min(448, Math.max(140, Math.floor(room)));
+}
+
 /** Moves the map so an open popup sits clear of the floating UI. */
 function panIntoFrame(map: MapLibreMap, popup: MapLibrePopup, covered: Covered) {
   const origin = map.getContainer().getBoundingClientRect();
@@ -198,7 +161,7 @@ function openPopup(map: MapLibreMap, popup: MapLibrePopup, lngLat: [number, numb
   popup.setLngLat(lngLat).addTo(map);
 }
 
-type Preview = { key: string; sites: DataCenter[]; pan: boolean };
+type Preview = { key: string; sites: SitePin[]; pan: boolean };
 
 export default function MapView({
   dataCenters,
@@ -225,7 +188,9 @@ export default function MapView({
   const assessmentsRef = useRef<StreamAssessments | null>(null);
   const [streamDetail, setStreamDetail] = useState<StreamOpen | null>(null);
   const popupRef = useRef<MapLibrePopup | null>(null);
-  const pinsRef = useRef(new Map<string, DataCenter[]>());
+  const pinsRef = useRef(new Map<string, SitePin[]>());
+  const byIdRef = useRef(new Map<string, SitePin>());
+  const markersRef = useRef(new Map<string, MapLibreMarker>());
   const focusPreviewRef = useRef(false);
   const previewKeyRef = useRef("");
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -335,29 +300,26 @@ export default function MapView({
   useEffect(() => {
     let cancelled = false;
     let map: MapLibreMap | undefined;
-    Promise.all([import("maplibre-gl"), loadPinImage()]).then(([lib, pin]) => {
-      const { AttributionControl, Map, NavigationControl, Popup, setWorkerUrl } = lib;
+    const markers = markersRef.current;
+    import("maplibre-gl").then((lib) => {
+      const { Map, NavigationControl, Popup, setWorkerUrl } = lib;
       if (cancelled || !container.current) return;
       libRef.current = lib;
       setWorkerUrl(WORKER_URL);
       map = new Map({
         container: container.current,
         style: dark ? DARK_STYLE_URL : LIGHT_STYLE_URL,
-        bounds: COVERAGE_BOUNDS,
+        bounds: US_BOUNDS,
         attributionControl: false,
       });
       if (cameraRef.current) map.jumpTo(cameraRef.current);
       mapRef.current = map;
       // The e2e tests read the camera through this to check what a search frames.
       Object.assign(container.current, { maplibreMap: map });
-      // On phones the credit shares the corner with the legend, so it starts collapsed.
-      const narrow = !window.matchMedia("(min-width: 768px)").matches;
-      map.addControl(new AttributionControl({ compact: true }), "bottom-right");
       map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
 
       map.on("load", () => {
         if (!map) return;
-        if (narrow) map.getContainer().querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
         if (PARCELS_ENABLED) {
           map.addSource("parcels", { type: "geojson", data: parcelFeatures([]) });
           map.addLayer({
@@ -371,33 +333,7 @@ export default function MapView({
             },
           });
         }
-        map.addImage("pin", pin.image, { pixelRatio: pin.pixelRatio });
-        map.addSource("data-centers", { type: "geojson", data: dataCenterFeatures([], null) });
-        // Under the pins: a solid blue ring around the open site.
-        const selected = ["get", "selected"] as unknown as ExpressionSpecification;
-        const highlight = dark ? "#60a5fa" : "#2563eb";
-        map.addLayer({
-          id: "data-center-rings",
-          type: "circle",
-          source: "data-centers",
-          filter: selected,
-          paint: {
-            "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, HALO_MIN + 3.5, 14, HALO_MAX + 3.5],
-            "circle-color": highlight,
-          },
-        });
-        map.addLayer({
-          id: "data-centers",
-          type: "symbol",
-          source: "data-centers",
-          layout: {
-            "icon-image": "pin",
-            "icon-size": pinScale,
-            "icon-allow-overlap": true,
-            "icon-ignore-placement": true,
-            "symbol-sort-key": ["case", selected, 1, 0],
-          },
-        });
+        addDataCenterLayers(map);
         map.addSource("home", { type: "geojson", data: homeFeatures(null, null) });
         map.addLayer(
           {
@@ -407,7 +343,7 @@ export default function MapView({
             filter: ["==", ["geometry-type"], "LineString"],
             paint: { "line-color": dark ? "#60a5fa" : "#1d4ed8", "line-width": 2, "line-dasharray": [2, 2] },
           },
-          "data-center-rings",
+          LAYERS.rings,
         );
         map.addLayer({
           id: "home",
@@ -423,8 +359,13 @@ export default function MapView({
         });
         map.on("click", (e) => {
           if ((e.originalEvent.target as Element).closest(`${PIN}, ${PREVIEW}`)) return;
-          setPreview(null);
           popupRef.current?.remove();
+          const hit = pinHit(map!, byIdRef.current, e.point);
+          if (hit) {
+            setPreview({ key: hit.key, sites: hit.sites, pan: false });
+            return;
+          }
+          setPreview(null);
           const { x, y } = e.point;
           const tapBox: [PointLike, PointLike] = [
             [x - TAP_SLOP_PX, y - TAP_SLOP_PX],
@@ -469,37 +410,68 @@ export default function MapView({
           padding: map.getPadding(),
         };
       }
+      markers.forEach((m) => m.remove());
+      markers.clear();
       map?.remove();
       mapRef.current = null;
       setReady(false);
     };
   }, [dark]);
 
-  useEffect(() => {
-    if (!ready) return;
-    (mapRef.current?.getSource("data-centers") as GeoJSONSource | undefined)?.setData(
-      dataCenterFeatures(dataCenters, selectedId),
-    );
-  }, [ready, dataCenters, selectedId]);
-
+  // Buttons go only over the dots in a sparse view, for hover, focus and the keyboard. A country full of dots
+  // is tapped through the map's padding box instead, so a phone never builds a button per site.
   useEffect(() => {
     const map = mapRef.current;
     const lib = libRef.current;
     if (!ready || !map || !lib) return;
-    const pins = new Map<string, DataCenter[]>();
-    const markers: MapLibreMarker[] = groupByPoint(dataCenters).map((sites) => {
-      const key = sites.map((s) => s.id).join(" ");
-      pins.set(key, sites);
-      const el = document.createElement("button");
-      el.type = "button";
-      el.className = "dc-pin";
-      el.dataset.pin = key;
-      el.setAttribute("aria-label", pinLabel(sites));
-      return new lib.Marker({ element: el }).setLngLat([sites[0].lon, sites[0].lat]).addTo(map);
-    });
-    pinsRef.current = pins;
-    return () => markers.forEach((m) => m.remove());
+    byIdRef.current = new Map(dataCenters.map((d) => [d.id, d]));
+    (map.getSource(SOURCE) as GeoJSONSource).setData(siteFeatures(dataCenters));
+    const sync = () => {
+      const pins = renderedPins(map, byIdRef.current);
+      const markers = markersRef.current;
+      const wanted = new Map<string, () => MapLibreMarker>();
+      const groups = new Map<string, SitePin[]>();
+      if (pins.length <= BUTTON_CAP) {
+        for (const sites of pins) {
+          const key = sites.map((s) => s.id).join(" ");
+          groups.set(key, sites);
+          wanted.set(key, () => {
+            const el = document.createElement("button");
+            el.type = "button";
+            el.className = "dc-pin";
+            el.dataset.pin = key;
+            el.setAttribute("aria-label", pinLabel(sites));
+            return new lib.Marker({ element: el }).setLngLat([sites[0].lon, sites[0].lat]);
+          });
+        }
+      }
+      for (const [key, marker] of markers) {
+        if (wanted.has(key)) continue;
+        marker.remove();
+        markers.delete(key);
+      }
+      for (const [key, make] of wanted) if (!markers.has(key)) markers.set(key, make().addTo(map));
+      pinsRef.current = groups;
+    };
+    map.on("idle", sync);
+    // A source update can finish after the map has already gone idle, which would leave the new view without buttons.
+    const onSource = (e: { dataType?: string; sourceId?: string }) => {
+      if (e.dataType === "source" && e.sourceId === SOURCE && map.isSourceLoaded(SOURCE)) sync();
+    };
+    map.on("data", onSource);
+    return () => {
+      map.off("idle", sync);
+      map.off("data", onSource);
+    };
   }, [ready, dataCenters]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const map = mapRef.current;
+    if (!map) return;
+    map.setFilter(LAYERS.rings, ringFilter(selectedId));
+    map.setPaintProperty(LAYERS.pins, "circle-radius", pinRadiusPaint(selectedId));
+  }, [ready, selectedId]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -507,6 +479,8 @@ export default function MapView({
     if (!ready || !map || !lib || !shownPreview) return;
     const [site] = shownPreview.sites;
     previewKeyRef.current = shownPreview.key;
+    // A property on <html>, not on the preview node: that node is React state, and the card reads this.
+    document.documentElement.style.setProperty("--dc-preview-max", `${previewMaxHeight(map, coveredRef.current)}px`);
     const popup = new lib.Popup({
       closeButton: false,
       closeOnClick: false,

@@ -9,7 +9,7 @@ import { mockGeocode, openSite as openDetail, search } from "./sites";
 const sites = dataCenters as DataCenter[];
 const records = (airPermits as AirPermitsDataset).sites;
 const unmatched = (status: DataCenter["status"]) => sites.find((d) => d.status === status && records[d.id]?.length === 0)!;
-const OUT_OF_SCOPE = sites.find((d) => !(d.id in records))!;
+const OUT_OF_SCOPE = sites.find((d) => d.state === "TX" && !(d.id in records) && sites.filter((s) => s.name === d.name).length === 1)!;
 
 test.beforeEach(async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
@@ -103,7 +103,7 @@ test("a site with no permit match never claims no permit exists unless it isn't 
 
 test("a site outside the covered jurisdictions isn't called unpermitted", async ({ page }) => {
   const section = await openSite(page, OUT_OF_SCOPE.name);
-  await expect(section.getByText(/^Air permits are checked only for sites in Loudoun County/)).toBeVisible();
+  await expect(section.getByText(/^Air permits and EPA compliance records are checked only for sites in Northern Virginia: Loudoun County/)).toBeVisible();
   await expect(section.getByText(/No air permit/)).toHaveCount(0);
   await expect(page.getByRole("dialog").getByTestId("air-permit-line")).toHaveCount(0);
 });

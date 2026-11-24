@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { minIntervalMs, retryDelayMs } from "../scripts/lib/fetch-cache";
 import {
@@ -16,6 +16,10 @@ import {
 const read = (file: string) => readFileSync(file, "utf8");
 const load = (): Snapshot => ({
   dataCenters: JSON.parse(read(REFRESH_FILES.dataCenters)),
+  sitePins: JSON.parse(read(REFRESH_FILES.sitePins)),
+  siteDetails: Object.fromEntries(
+    readdirSync(REFRESH_FILES.siteDetails).map((f) => [f.replace(/\.json$/, ""), JSON.parse(read(`${REFRESH_FILES.siteDetails}/${f}`))]),
+  ),
   manifest: JSON.parse(read(REFRESH_FILES.manifest)),
   airPermits: JSON.parse(read(REFRESH_FILES.airPermits)),
   airMonitors: JSON.parse(read(REFRESH_FILES.airMonitors)),
@@ -81,16 +85,38 @@ describe("schema checks", () => {
     expect(problems).toMatch(/impaired-streams-source\.json: empty source/);
   });
 
-  it("fail on duplicate ids, unknown statuses and coordinates outside the area", () => {
+  it("fail on duplicate ids, unknown statuses or precisions, impossible coordinates and bad state codes", () => {
     const s = fresh();
     s.dataCenters[1].id = s.dataCenters[0].id;
     s.dataCenters[2].status = "demolished" as never;
-    s.dataCenters[3].lat = 12;
+    s.dataCenters[3].lat = 120;
+    s.dataCenters[4].precision = "unknown" as never;
+    s.dataCenters[5].state = "Texas";
     s.manifest.dataCenters.kept = s.dataCenters.length;
     const problems = schemaProblems(s).join("\n");
     expect(problems).toMatch(/duplicate id/);
     expect(problems).toMatch(/unknown status "demolished"/);
-    expect(problems).toMatch(/outside the covered area/);
+    expect(problems).toMatch(/coordinates 120, .* are not a point/);
+    expect(problems).toMatch(/unknown precision "unknown"/);
+    expect(problems).toMatch(/state "Texas" is not a two-letter code/);
+  });
+
+  it("fail when the pins or detail files the app reads don't hold the registry's sites", () => {
+    const s = fresh();
+    s.sitePins.features.pop();
+    const [state] = Object.keys(s.siteDetails);
+    const [id] = Object.keys(s.siteDetails[state]);
+    delete s.siteDetails[state][id];
+    const problems = schemaProblems(s).join("\n");
+    expect(problems).toMatch(/sites\.geojson: has \d+ pins that don't match/);
+    expect(problems).toMatch(new RegExp(`sites/${state}\\.json ${id}: missing from its state's detail file`));
+    expect(problems).toMatch(/detail files hold \d+ sites/);
+  });
+
+  it("fail on a malformed pin", () => {
+    const s = fresh();
+    (s.sitePins.features[0].properties as { precision: string }).precision = "zip";
+    expect(schemaProblems(s).join("\n")).toMatch(/sites\.geojson: pins: feature 0 is malformed/);
   });
 
   it("fail when the manifest disagrees with the registry", () => {
@@ -139,7 +165,7 @@ describe("sanity bounds", () => {
     const prev = load();
     const next = fresh();
     next.dataCenters = drop(next.dataCenters, 0.11);
-    expect(sanityProblems(prev, next).join("\n")).toMatch(/Sites in the registry fell from 118 to 1\d\d? /);
+    expect(sanityProblems(prev, next).join("\n")).toMatch(new RegExp(`Sites in the registry fell from ${prev.dataCenters.length} to \\d+ `));
   });
 
   it("allow a drop just inside 10%", () => {
@@ -179,8 +205,16 @@ describe("sanity bounds", () => {
   it("fail when most sites change status at once", () => {
     const prev = load();
     const next = fresh();
-    for (const d of next.dataCenters.slice(0, 40)) d.status = d.status === "proposed" ? "cancelled" : "proposed";
+    for (const d of next.dataCenters.slice(0, Math.ceil(next.dataCenters.length * 0.3))) d.status = d.status === "proposed" ? "cancelled" : "proposed";
     expect(sanityProblems(prev, next).join("\n")).toMatch(/changed status/);
+  });
+
+  it("fail when the registry is no longer national, even from a build that was already small", () => {
+    const novaOnly = fresh();
+    novaOnly.dataCenters = novaOnly.dataCenters.filter((d) => d.state === "VA");
+    const problems = sanityProblems(novaOnly, novaOnly).join("\n");
+    expect(problems).toMatch(/under the national floor of 2000/);
+    expect(problems).toMatch(/covers 1 states and territories, under the national floor of 50/);
   });
 
   it("don't object to growth", () => {

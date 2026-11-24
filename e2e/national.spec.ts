@@ -1,0 +1,82 @@
+import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
+});
+
+test("the country opens as individual dots, with no clusters", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".dc-cluster")).toHaveCount(0);
+  const view = () =>
+    page.evaluate(() => {
+      const map = (document.querySelector(".maplibregl-map") as HTMLElement & { maplibreMap?: import("maplibre-gl").Map })?.maplibreMap;
+      if (!map?.getLayer("data-centers")) return null;
+      return {
+        heat: Boolean(map.getLayer("data-center-heat")),
+        clusters: Boolean(map.getLayer("data-center-clusters")),
+        zoom: map.getZoom(),
+        pins: new Set(map.queryRenderedFeatures({ layers: ["data-centers"] }).map((f) => f.properties.id)).size,
+      };
+    });
+  await expect.poll(async () => (await view())?.pins ?? 0).toBeGreaterThan(100);
+  const drawn = await view();
+  expect(drawn?.heat).toBe(false);
+  expect(drawn?.clusters).toBe(false);
+  expect(drawn!.zoom).toBeLessThan(7);
+});
+
+test("a search outside Virginia labels an approximate site", async ({ page }) => {
+  await page.route("**/api/geocode**", (route) =>
+    route.fulfill({
+      json: {
+        status: "ok",
+        address: "555 WALNUT ST, ABILENE, TX, 79601",
+        lat: 32.4541,
+        lon: -99.7312,
+        countyFips: "48441",
+        countyName: "Taylor County",
+      },
+    }),
+  );
+  await page.goto("/");
+  await page.getByLabel("US street address").fill("555 Walnut St, Abilene, TX 79601");
+  await page.getByRole("button", { name: "Search" }).click();
+  const result = page.getByRole("region", { name: "Search result" });
+  await expect(result.getByText("Stargate Abilene", { exact: true })).toBeVisible();
+  await expect(result.getByTestId("precision-note")).toContainText("Approximate location: listed at city/county level");
+  await expect(result.getByText("4.4 mi", { exact: true }).first()).toBeVisible();
+});
+
+test("a phone can tap a dot at country zoom, a few pixels off its center", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Phone layout");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Hide intro" }).click();
+  const site = { id: "aspen-creek-digital-olathe-co", name: "Aspen Creek Digital, Olathe Solar Bitcoin Mine", lon: -107.973, lat: 38.5986 };
+  const map = '[aria-label="Map of data centers"]';
+  // Country zoom packs sites about 16px apart, so the miss has to stay closer to this dot than to its neighbor.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        ({ sel, site }) => {
+          const m = document.querySelector<HTMLElement & { maplibreMap?: import("maplibre-gl").Map }>(sel)?.maplibreMap;
+          if (!m?.getLayer("data-centers")) return false;
+          const p = m.project([site.lon, site.lat]);
+          return m.queryRenderedFeatures(p, { layers: ["data-centers"] }).some((f) => f.properties.id === site.id);
+        },
+        { sel: map, site },
+      ),
+    )
+    .toBe(true);
+  await expect(page.locator(".dc-pin")).toHaveCount(0);
+  const box = await page.locator(map).boundingBox();
+  const local = await page.evaluate(
+    ({ sel, site }) => {
+      const m = document.querySelector<HTMLElement & { maplibreMap: import("maplibre-gl").Map }>(sel)!.maplibreMap;
+      const p = m.project([site.lon, site.lat]);
+      return { x: p.x, y: p.y };
+    },
+    { sel: map, site },
+  );
+  await page.mouse.click(box!.x + local.x + 4, box!.y + local.y + 3);
+  await expect(page.getByTestId("pin-preview").getByText(site.name, { exact: true })).toBeVisible();
+});

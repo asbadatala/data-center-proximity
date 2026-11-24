@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { PARCELS_ENABLED } from "../lib/features";
-import parcels from "../public/data/parcels.json";
-import type { ParcelPoint } from "../lib/domain";
 import {
   approximateNote,
   FALLBACK_OPTIONS,
@@ -35,51 +32,22 @@ function fakeGeolocation(...outcomes: (number | GeolocationPosition)[]) {
 const position = (accuracy: number) =>
   ({ coords: { latitude: 39.1135, longitude: -77.564, accuracy }, timestamp: 0 }) as GeolocationPosition;
 
-const homes = parcels.points as ParcelPoint[];
 const LEESBURG = [39.1135, -77.564] as const;
-const WASHINGTON_DC = [38.9072, -77.0369] as const;
 
-describe.skipIf(PARCELS_ENABLED)("locationResult without the parcels layer", () => {
-  it("counts every location as covered, whether or not homes are loaded", () => {
-    expect(locationResult(40.71, -74.0, null)).toMatchObject({ status: "ok", address: LOCATION_LABEL, inCoverage: true });
-    expect(locationResult(...WASHINGTON_DC, homes)).toMatchObject({ inCoverage: true });
-  });
-});
-
-describe.skipIf(!PARCELS_ENABLED)("locationResult", () => {
+describe("locationResult", () => {
   it("labels the point as the user's location and keeps the coordinates", () => {
-    expect(locationResult(...LEESBURG, homes)).toEqual({
+    expect(locationResult(...LEESBURG)).toEqual({
       status: "ok",
       address: LOCATION_LABEL,
       lat: LEESBURG[0],
       lon: LEESBURG[1],
       countyFips: null,
       countyName: null,
-      inCoverage: true,
     });
   });
 
-  it.each([
-    ["Purcellville", 39.1368, -77.7147],
-    ["Nokesville", 38.698, -77.58],
-    ["Great Falls", 39.0, -77.29],
-    ["Manassas", 38.7509, -77.4753],
-  ])("counts %s as covered", (_, lat, lon) => {
-    expect(locationResult(lat, lon, homes)).toMatchObject({ inCoverage: true });
-  });
-
-  it.each([
-    ["Washington, DC", ...WASHINGTON_DC],
-    ["Bethesda, MD", 38.98, -77.1],
-    ["Warrenton", 38.7135, -77.7953],
-    ["New York City", 40.71, -74.0],
-  ])("counts %s as outside coverage", (_, lat, lon) => {
-    expect(locationResult(lat, lon, homes)).toMatchObject({ inCoverage: false });
-  });
-
-  it("falls back to the coverage box before the homes load", () => {
-    expect(locationResult(...LEESBURG, null)).toMatchObject({ inCoverage: true });
-    expect(locationResult(40.71, -74.0, null)).toMatchObject({ inCoverage: false });
+  it("answers anywhere in the country, since the registry is national", () => {
+    expect(locationResult(40.71, -74.0)).toMatchObject({ status: "ok", lat: 40.71, lon: -74.0 });
   });
 });
 

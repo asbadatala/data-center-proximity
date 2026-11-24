@@ -7,9 +7,11 @@ export type ExampleAddress = {
   address: string;
 };
 
-// Real homes the Census geocoder places in a covered county, each close to a different kind of site.
+// Real addresses the Census geocoder matches, each close to a different kind of site: a home in Data Center Alley,
+// whose nearest site has Virginia permit data; Abilene City Hall, near Stargate, whose location is only approximate;
+// and Phoenix City Hall, near a site with an exact location.
 export const EXAMPLE_ADDRESSES: readonly ExampleAddress[] = [
-  { label: "Data Center Alley", street: "20686 Tally Ho Ct", address: "20686 Tally Ho Ct, Ashburn, VA 20147" },
-  { label: "Tysons", street: "8202 Westwood Mews Ct", address: "8202 Westwood Mews Ct, Vienna, VA 22182" },
-  { label: "PW Digital Gateway", street: "16599 Nicarter Ln", address: "16599 Nicarter Ln, Gainesville, VA 20155" },
+  { label: "Ashburn, VA", street: "20686 Tally Ho Ct", address: "20686 Tally Ho Ct, Ashburn, VA 20147" },
+  { label: "Abilene, TX", street: "555 Walnut St", address: "555 Walnut St, Abilene, TX 79601" },
+  { label: "Phoenix, AZ", street: "200 W Washington St", address: "200 W Washington St, Phoenix, AZ 85003" },
 ];

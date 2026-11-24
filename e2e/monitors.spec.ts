@@ -7,10 +7,10 @@ test.beforeEach(async ({ page, isMobile }) => {
 
 async function search(page: Page, home: { lat: number; lon: number; countyFips: string; countyName: string }) {
   await page.route("**/api/geocode**", (route) =>
-    route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", inCoverage: true, ...home } }),
+    route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", ...home } }),
   );
   await page.goto("/");
-  await page.getByLabel("Northern Virginia address").fill("1 Test St");
+  await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByText("to the nearest data center", { exact: true })).toBeVisible();
   const monitor = page.getByTestId("nearest-monitor");
@@ -25,10 +25,10 @@ async function search(page: Page, home: { lat: number; lon: number; countyFips: 
 test("the air quality row starts collapsed on a phone, with the nearest reading inline", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Phone layout");
   await page.route("**/api/geocode**", (route) =>
-    route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", inCoverage: true, lat: 39.044, lon: -77.4893, countyFips: "51107", countyName: "Loudoun County" } }),
+    route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", lat: 39.044, lon: -77.4893, countyFips: "51107", countyName: "Loudoun County" } }),
   );
   await page.goto("/");
-  await page.getByLabel("Northern Virginia address").fill("1 Test St");
+  await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
   const row = page.getByTestId("nearest-monitor").getByRole("button", { name: /^Air quality nearby/ });
   await expect(row).toHaveAttribute("aria-expanded", "false");

@@ -10,10 +10,10 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const TITLE = "Data Center Proximity: Northern Virginia home search";
+const TITLE = "Data Center Proximity: how far is a US home from a data center?";
 const DESCRIPTION =
-  "How far is a Northern Virginia home from the nearest data center? Straight-line distances for Loudoun, Fairfax, Prince William, Manassas and Manassas Park.";
-const PREVIEW_ALT = "How far is your home from a data center? Rings of colored homes around a black data center pin.";
+  "Search any US address for its straight-line distance to the nearest data centers, on a map of every site in the US Data Center Registry.";
+const PREVIEW_ALT = "How far is your home from a data center? Rings of colored homes around a data center pin.";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),

@@ -4,23 +4,24 @@
     "url": "https://suedatacenters.org/data-centers.csv",
     "page": "https://suedatacenters.org/data-centers/data",
     "license": "CC BY 4.0",
-    "fetchedAt": "2026-11-21",
+    "fetchedAt": "2026-11-24",
     "sourceRows": 2535,
     "rejectedRows": 0,
     "rejected": [],
-    "areaBbox": {
-      "minLat": 38.32,
-      "maxLat": 39.48,
-      "minLon": -78.15,
-      "maxLon": -76.85
-    },
-    "kept": 118,
+    "kept": 2535,
+    "states": 55,
     "byStatus": {
-      "operational": 62,
-      "under_construction": 14,
-      "permitted": 18,
-      "proposed": 20,
-      "cancelled": 4
+      "operational": 1257,
+      "under_construction": 275,
+      "permitted": 174,
+      "proposed": 659,
+      "cancelled": 170
+    },
+    "byPrecision": {
+      "exact": 401,
+      "address": 1,
+      "approximate": 2125,
+      "representative_multi_site": 8
     }
   },
   "parcels": {

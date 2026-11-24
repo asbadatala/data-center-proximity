@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import dataCenters from "@/data/data-centers.json";
 import airMonitorsJson from "@/public/data/air-monitors.json";
 import airPermitsJson from "@/data/air-permits.json";
 import streamsSourceJson from "@/data/impaired-streams-source.json";
@@ -13,15 +12,16 @@ import {
   type ImpairedStreamsSource,
 } from "@/lib/environment";
 import { formatDate } from "@/lib/format";
-import { DISTANCE_BAND_LABELS, JURISDICTIONS, STATUS_LABELS, type DataCenter, type DataCenterStatus } from "@/lib/domain";
+import { DISTANCE_BAND_LABELS, JURISDICTIONS, STATUS_LABELS, type DataCenterStatus } from "@/lib/domain";
 
 export const metadata: Metadata = {
   title: "Methodology and sources: Data Center Proximity",
   description: "How distances are measured, where the data comes from, and what it can't tell you.",
 };
 
-const dcs = dataCenters as DataCenter[];
-const approximateCount = dcs.filter((d) => d.precision !== "exact").length;
+const { exact, ...notExact } = manifest.dataCenters.byPrecision;
+const approximateCount = manifest.dataCenters.kept - exact;
+const jurisdictionList = JURISDICTIONS.map((j) => j.name).join(", ");
 const parcelSources = manifest.parcels.sources;
 const airPermits = airPermitsJson as AirPermitsDataset;
 const airMonitors = airMonitorsJson as AirMonitorsDataset;
@@ -63,9 +63,10 @@ export default function MethodologyPage() {
         <p className="font-semibold">Read this before relying on a number</p>
         <p>
           This is a screening tool, not a survey. Distances are straight lines to a single point for each data center,
-          not to the building or property line, and not driving distance. {approximateCount} of the {dc.kept} sites
-          in this area have only an approximate location (the center of a city or county), so the distance to those
-          sites can be off by several miles. Records can lag behind permits, sales and cancellations. Check county
+          not to the building or property line, and not driving distance.{" "}
+          {approximateCount.toLocaleString()} of the {dc.kept.toLocaleString()} sites have only an approximate
+          location (usually the center of a city or county), so the distance to those sites can be off by several
+          miles. Every such distance is marked approximate. Records can lag behind permits, sales and cancellations. Check county
           records and visit the area before making a decision.
         </p>
       </div>
@@ -80,20 +81,27 @@ export default function MethodologyPage() {
         <p>
           &ldquo;Use my location&rdquo; asks your browser for your device&apos;s position and measures from there the
           same way. The position stays in your browser: it isn&apos;t sent to our server or the Census geocoder, and
-          it isn&apos;t stored. Because of that we can&apos;t look up your county, so we treat a location as covered
-          when it is within 2 miles of a sampled home. Near a county line that can count a spot just outside the
-          area as covered, or the reverse.
+          it isn&apos;t stored.
         </p>
         <p>
-          On the map, each sampled home is colored by its straight-line distance to the nearest data center that
-          matches your filters, using these bands: {DISTANCE_BAND_LABELS.join(", ")}. A home exactly on a band edge
+          Searches work for any U.S. address the Census geocoder can match, including D.C., Puerto Rico and the other
+          territories. The result shows the nearest site and the four after it. When a site&apos;s map point isn&apos;t
+          exact, its distance is shown with &ldquo;≈&rdquo; and the reason: the registry placed it at the center of a
+          city or county ({notExact.approximate.toLocaleString()} sites), from a street address (
+          {notExact.address.toLocaleString()}), or as one point for several sites (
+          {notExact.representative_multi_site.toLocaleString()}). We still show these sites, because a nearby
+          project with a rough location is more useful to know about than to hide.
+        </p>
+        <p>
+          Every site is its own dot at every zoom, smaller when the whole country is on screen. A hollow dot is a site
+          whose coordinates are only approximate. In Northern Virginia, each sampled home is
+          colored by its straight-line distance to the nearest data center that matches your filters, using these bands: {DISTANCE_BAND_LABELS.join(", ")}. A home exactly on a band edge
           (for example, exactly 1 mile) falls in the closer band.
         </p>
         <p>
-          Searches only work for addresses in {JURISDICTIONS.map((j) => j.name).join(", ")}. For an address elsewhere
-          we tell you which county it&apos;s in rather than giving a distance. Data centers outside these places, up to
-          about 10 miles past their edges (including sites in D.C., Maryland, West Virginia and neighboring Virginia
-          counties), are still counted, because a nearby site across a county line matters to a home.
+          Some detail is still only available in Northern Virginia ({jurisdictionList}): the sampled homes, air
+          permits, EPA compliance records and impaired streams. Sites with that extra detail carry a &ldquo;Deep
+          data&rdquo; badge.
         </p>
       </Section>
 
@@ -107,8 +115,8 @@ export default function MethodologyPage() {
           <a href={dc.url} className={linkClass}>
             {dc.url}
           </a>
-          . Of its {dc.sourceRows.toLocaleString()} rows, {dc.rejectedRows} failed validation and {dc.kept} fall in or
-          near the covered area. We show every status, including cancelled projects, and nothing is hidden by default:{" "}
+          . Of its {dc.sourceRows.toLocaleString()} rows, {dc.rejectedRows} failed validation and{" "}
+          {dc.kept.toLocaleString()} are shown, across {dc.states} states and territories. We show every status, including cancelled projects, and nothing is hidden by default:{" "}
           {Object.entries(dc.byStatus)
             .map(([s, n]) => `${STATUS_LABELS[s as DataCenterStatus].toLowerCase()} ${n}`)
             .join(", ")}
@@ -138,8 +146,8 @@ export default function MethodologyPage() {
               Creative Commons Attribution 4.0 International (CC BY 4.0)
             </a>
             . Compute Atlas compiled the base survey; SueDataCenters.org added joins, corrections and additional
-            records. This site changed the data only by filtering it to Northern Virginia and nearby areas and
-            converting it to a smaller file.
+            records. This site changed the data only by converting it to smaller files: one with
+            every site&apos;s map point, and one per state with the full records.
           </p>
         </div>
       </Section>

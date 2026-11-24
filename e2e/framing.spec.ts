@@ -58,12 +58,11 @@ test("a search frames the home and its nearest site in the visible map", async (
         ...HOME,
         countyFips: "51107",
         countyName: "Loudoun County",
-        inCoverage: true,
       },
     }),
   );
   await page.goto("/");
-  await page.getByLabel("Northern Virginia address").fill("1 Harrison St SE, Leesburg, VA");
+  await page.getByLabel("US street address").fill("1 Harrison St SE, Leesburg, VA");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByText("to the nearest data center", { exact: true })).toBeVisible();
   await expectFramed(page);

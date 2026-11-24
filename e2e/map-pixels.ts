@@ -1,12 +1,13 @@
 import { expect, type Page } from "@playwright/test";
 import { DISTANCE_BAND_COLORS, PIN_COLOR } from "@/lib/domain";
+// Exact dots are the solid accent. Approximate dots at country zoom are that color at 0.6 over the positron land.
 import { PARCELS_ENABLED } from "@/lib/features";
 
 type Rgb = [number, number, number];
 const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
 // Parcels are drawn at 0.85 opacity over the near-white Positron base map.
 const overBasemap = ([r, g, b]: Rgb): Rgb => [r, g, b].map((c) => Math.round(c * 0.85 + 245 * 0.15)) as Rgb;
-const MARKER_COLORS = [hex(PIN_COLOR)];
+const MARKER_COLORS = [hex(PIN_COLOR), hex("#EA957C")];
 const PARCEL_COLORS = DISTANCE_BAND_COLORS.map((c) => overBasemap(hex(c)));
 
 /**
@@ -34,7 +35,7 @@ export async function mapPixelCounts(page: Page): Promise<{ markers: number; par
       let markers = 0;
       let parcels = 0;
       for (let i = 0; i < px.length; i += 4) {
-        if (near(i, markerColors, 12)) markers++;
+        if (near(i, markerColors, 24)) markers++;
         else if (near(i, parcelColors, 30)) parcels++;
       }
       return { markers, parcels };
@@ -43,10 +44,53 @@ export async function mapPixelCounts(page: Page): Promise<{ markers: number; par
   );
 }
 
-// A fully drawn map has thousands of each; an empty one has almost none.
+type MapContainer = HTMLElement & {
+  maplibreMap?: {
+    fitBounds: (bounds: [[number, number], [number, number]], options: { padding: number; animate: boolean }) => void;
+    once: (event: "idle", cb: () => void) => void;
+  };
+};
+
+/** The sampled homes exist only in Northern Virginia, so parcel checks frame that area. */
+export async function showParcelArea(page: Page) {
+  const sel = '[aria-label="Map of data centers"]';
+  await expect.poll(() => page.evaluate((s) => Boolean(document.querySelector<MapContainer>(s)?.maplibreMap), sel)).toBe(true);
+  await page.evaluate(async (s) => {
+    const map = document.querySelector<MapContainer>(s)!.maplibreMap!;
+    const idle = new Promise<void>((resolve) => map.once("idle", resolve));
+    map.fitBounds(
+      [
+        [-77.96, 38.47],
+        [-77.04, 39.33],
+      ],
+      { padding: 24, animate: false },
+    );
+    await idle;
+  }, sel);
+}
+
+// A fully drawn national map is a field of small dots; the homes are a Northern Virginia layer.
+// The dots are a couple of pixels, so a color count is a poor signal. The rendered sites are the signal.
 export async function expectPopulatedMap(page: Page) {
-  await expect.poll(async () => (await mapPixelCounts(page)).markers, { timeout: 20_000 }).toBeGreaterThan(500);
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(() => {
+          const map = document.querySelector<HTMLElement & { maplibreMap?: { queryRenderedFeatures: (o: object) => { properties: { id: string } }[] } }>(
+            '[aria-label="Map of data centers"]',
+          )?.maplibreMap;
+          if (!map?.queryRenderedFeatures) return 0;
+          return new Set(map.queryRenderedFeatures({ layers: ["data-centers"] }).map((f) => f.properties.id)).size;
+        }),
+      { timeout: 20_000 },
+    )
+    .toBeGreaterThan(100);
   if (PARCELS_ENABLED) await expect.poll(async () => (await mapPixelCounts(page)).parcels, { timeout: 20_000 }).toBeGreaterThan(2000);
+}
+
+export async function expectParcelArea(page: Page) {
+  await showParcelArea(page);
+  await expectPopulatedMap(page);
 }
 
 /** Waits until two consecutive counts match, so a fly or fade has finished. */

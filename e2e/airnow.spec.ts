@@ -20,14 +20,14 @@ test.beforeEach(async ({ page, isMobile }) => {
 
 async function search(page: Page, aqi: object, requests: string[] = []) {
   await page.route("**/api/geocode**", (route) =>
-    route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", inCoverage: true, ...HOME } }),
+    route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", ...HOME } }),
   );
   await page.route("**/api/aqi**", (route) => {
     requests.push(route.request().url());
     return route.fulfill({ json: aqi });
   });
   await page.goto("/");
-  await page.getByLabel("Northern Virginia address").fill("1 Test St");
+  await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByText("to the nearest data center", { exact: true })).toBeVisible();
   const monitor = page.getByTestId("nearest-monitor");
@@ -83,11 +83,11 @@ for (const [name, body] of Object.entries({
 
 test("falls back to the AQS monitor when the route fails outright", async ({ page }) => {
   await page.route("**/api/geocode**", (route) =>
-    route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", inCoverage: true, ...HOME } }),
+    route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", ...HOME } }),
   );
   await page.route("**/api/aqi**", (route) => route.abort());
   await page.goto("/");
-  await page.getByLabel("Northern Virginia address").fill("1 Test St");
+  await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByTestId("nearest-monitor").getByRole("button", { name: /^Air quality nearby/ })).toHaveText(
     "Air quality nearby PM2.5 2025 avg 6.8 µg/m³ · 1.3 mi",
@@ -118,7 +118,7 @@ async function searchAt(page: Page, home: typeof PHOENIX) {
     route.fulfill({ json: { status: "ok", address: "1 TEST ST, PHOENIX, AZ", inCoverage: true, ...home } }),
   );
   await page.goto("/");
-  await page.getByLabel("Northern Virginia address").fill("1 Test St");
+  await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
   const monitor = page.getByTestId("nearest-monitor");
   return { monitor, row: monitor.getByRole("button", { name: /^Air quality nearby/ }) };

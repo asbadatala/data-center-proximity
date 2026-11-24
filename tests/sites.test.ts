@@ -1,0 +1,113 @@
+import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { describe, expect, it } from "vitest";
+import dataCenters from "../data/data-centers.json";
+import type { DataCenter, SitePin } from "../lib/domain";
+import { detailsByState, parsePins, parseSiteDetail, pinsGeoJson, stateDetailUrl } from "../lib/sites";
+
+const dcs = dataCenters as DataCenter[];
+const committedPins = () => JSON.parse(readFileSync("public/data/sites.geojson", "utf8"));
+const detailFile = (state: string) => JSON.parse(readFileSync(`public${stateDetailUrl(state)}`, "utf8"));
+
+describe("the committed national registry", () => {
+  it("covers the country, not one region", () => {
+    expect(dcs.length).toBeGreaterThan(2000);
+    expect(new Set(dcs.map((d) => d.state)).size).toBeGreaterThanOrEqual(50);
+  });
+
+  it("ships pins small enough to load on a phone, about 100 KB compressed", () => {
+    const raw = readFileSync("public/data/sites.geojson");
+    expect(gzipSync(raw, { level: 9 }).length).toBeLessThan(130_000);
+  });
+
+  it("pins every site, and each opens to the record it came from", () => {
+    const pins = parsePins(committedPins());
+    expect(pins.map((p) => p.id)).toEqual(dcs.map((d) => d.id));
+    const byId = new Map(dcs.map((d) => [d.id, d]));
+    const files = new Map<string, unknown>();
+    for (const pin of pins) {
+      if (!files.has(pin.state)) files.set(pin.state, detailFile(pin.state));
+      expect(parseSiteDetail(files.get(pin.state), pin)).toEqual(byId.get(pin.id));
+    }
+  });
+});
+
+describe("pinsGeoJson", () => {
+  const site = dcs.find((d) => d.reception === null)!;
+
+  it("keeps only what the map needs, rounded to about a metre", () => {
+    const [f] = pinsGeoJson([{ ...site, lat: 32.123456789, lon: -99.987654321 }]).features;
+    expect(f.geometry.coordinates).toEqual([-99.98765, 32.12346]);
+    expect(Object.keys(f.properties).sort()).toEqual(["id", "name", "precision", "state", "status"]);
+  });
+
+  it("round-trips through parsePins", () => {
+    const sites = dcs.slice(0, 50);
+    expect(parsePins(pinsGeoJson(sites))).toEqual(
+      sites.map(({ id, name, status, precision, state, reception, lat, lon }) => ({
+        id,
+        name,
+        status,
+        precision,
+        state,
+        reception,
+        lat: Math.round(lat * 1e5) / 1e5,
+        lon: Math.round(lon * 1e5) / 1e5,
+      })),
+    );
+  });
+});
+
+describe("parsePins", () => {
+  const valid = () => pinsGeoJson(dcs.slice(0, 3));
+
+  it("rejects anything that isn't a pins collection", () => {
+    expect(() => parsePins(null)).toThrow(/not a FeatureCollection/);
+    expect(() => parsePins({ type: "Feature" })).toThrow(/not a FeatureCollection/);
+  });
+
+  it.each([
+    ["an unknown status", (p: Record<string, unknown>) => (p.status = "rumored")],
+    ["an unknown precision", (p: Record<string, unknown>) => (p.precision = "zip")],
+    ["a state that isn't a code", (p: Record<string, unknown>) => (p.state = "../secrets")],
+    ["an empty id", (p: Record<string, unknown>) => (p.id = "")],
+    ["an unknown reception", (p: Record<string, unknown>) => (p.reception = "lukewarm")],
+  ])("rejects the whole file for one pin with %s", (_, damage) => {
+    const fc = valid();
+    damage(fc.features[1].properties as Record<string, unknown>);
+    expect(() => parsePins(fc)).toThrow(/feature 1 is malformed/);
+  });
+
+  it("rejects impossible coordinates", () => {
+    const fc = valid();
+    fc.features[2].geometry.coordinates = [-99, 91];
+    expect(() => parsePins(fc)).toThrow(/feature 2 is malformed/);
+  });
+});
+
+describe("parseSiteDetail", () => {
+  const [pin] = parsePins(pinsGeoJson(dcs.slice(0, 1))) as [SitePin];
+  const file = () => detailsByState(dcs).get(pin.state)!;
+
+  it("returns the record for the pin", () => {
+    expect(parseSiteDetail(file(), pin).id).toBe(pin.id);
+  });
+
+  it("rejects a file without the pin's site, or with a malformed record", () => {
+    expect(() => parseSiteDetail({}, pin)).toThrow(/no valid record/);
+    expect(() => parseSiteDetail({ [pin.id]: { ...file()[pin.id], id: "someone-else" } }, pin)).toThrow(/no valid record/);
+    expect(() => parseSiteDetail({ [pin.id]: { ...file()[pin.id], capacityMw: "big" } }, pin)).toThrow(/no valid record/);
+  });
+});
+
+describe("detailsByState", () => {
+  it("files every site under its own state exactly once", () => {
+    const byState = detailsByState(dcs);
+    let total = 0;
+    for (const [state, sites] of byState) {
+      for (const d of Object.values(sites)) expect(d.state).toBe(state);
+      total += Object.keys(sites).length;
+    }
+    expect(total).toBe(dcs.length);
+  });
+});

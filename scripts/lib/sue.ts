@@ -1,5 +1,6 @@
 import { parse } from "csv-parse/sync";
 import {
+  COORDINATE_PRECISIONS,
   DATA_CENTER_STATUSES,
   RECEPTIONS,
   type CoordinatePrecision,
@@ -7,6 +8,7 @@ import {
   type DataCenterStatus,
   type Reception,
 } from "../../lib/domain";
+import { STATE_CODE } from "../../lib/sites";
 
 export const SUE_CSV_URL = "https://suedatacenters.org/data-centers.csv";
 
@@ -14,17 +16,7 @@ export type Rejection = { line: number; id: string; reason: string };
 
 type Bbox = { minLat: number; maxLat: number; minLon: number; maxLon: number };
 
-// The five covered jurisdictions span roughly 38.47..39.33 N and
-// 77.04..77.96 W. Sites are kept if they fall within about 10 miles of that
-// box, so a home near a county line still sees a closer site across it.
-export const DATA_CENTER_BBOX: Bbox = {
-  minLat: 38.32,
-  maxLat: 39.48,
-  minLon: -78.15,
-  maxLon: -76.85,
-};
-
-const REQUIRED_COLUMNS = ["id", "name", "status", "latitude", "longitude", "state"];
+const REQUIRED_COLUMNS = ["id", "name", "status", "latitude", "longitude", "state", "coordinate_precision"];
 
 function parseNumber(raw: string | undefined): number | null {
   if (raw === undefined || raw.trim() === "") return null;
@@ -38,6 +30,10 @@ function isStatus(v: string): v is DataCenterStatus {
 
 function isReception(v: string): v is Reception {
   return (RECEPTIONS as readonly string[]).includes(v);
+}
+
+function isPrecision(v: string): v is CoordinatePrecision {
+  return (COORDINATE_PRECISIONS as readonly string[]).includes(v);
 }
 
 export function parseSueCsv(text: string): { rows: DataCenter[]; rejected: Rejection[] } {
@@ -81,10 +77,13 @@ export function parseSueCsv(text: string): { rows: DataCenter[]; rejected: Rejec
     if (lat === null || lon === null) return reject("missing coordinates");
     if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return reject("coordinates out of range");
 
+    const precision = (r.coordinate_precision ?? "").trim();
+    if (!isPrecision(precision)) return reject(`unknown coordinate_precision "${precision}"`);
+
+    const state = (r.state ?? "").trim();
+    if (!STATE_CODE.test(state)) return reject(`state "${state}" is not a two-letter code`);
+
     const receptionRaw = (r.community_reception ?? "").trim();
-    const precisionRaw = (r.coordinate_precision ?? "").trim();
-    const precision: CoordinatePrecision =
-      precisionRaw === "exact" || precisionRaw === "approximate" ? precisionRaw : "unknown";
 
     rows.push({
       id,
@@ -95,7 +94,7 @@ export function parseSueCsv(text: string): { rows: DataCenter[]; rejected: Rejec
       facilityType,
       city: (r.city ?? "").trim(),
       county: (r.county ?? "").trim(),
-      state: (r.state ?? "").trim(),
+      state,
       lat,
       lon,
       precision,
@@ -110,6 +109,6 @@ export function parseSueCsv(text: string): { rows: DataCenter[]; rejected: Rejec
   return { rows, rejected };
 }
 
-export function withinBbox(dc: { lat: number; lon: number }, box: Bbox = DATA_CENTER_BBOX): boolean {
+export function withinBbox(dc: { lat: number; lon: number }, box: Bbox): boolean {
   return dc.lat >= box.minLat && dc.lat <= box.maxLat && dc.lon >= box.minLon && dc.lon <= box.maxLon;
 }

@@ -18,7 +18,7 @@ async function geocodeAs(page: Page, places: Record<string, typeof ASHBURN>) {
     const place = places[address];
     if (!place) return route.fulfill({ json: { status: "no_match" } });
     return route.fulfill({
-      json: { status: "ok", ...place, countyFips: "51107", countyName: "Loudoun County", inCoverage: true },
+      json: { status: "ok", ...place, countyFips: "51107", countyName: "Loudoun County" },
     });
   });
   return asked;
@@ -27,12 +27,12 @@ async function geocodeAs(page: Page, places: Record<string, typeof ASHBURN>) {
 const result = (page: Page) => page.getByRole("region", { name: "Search result" });
 const answer = (page: Page) => page.getByText("to the nearest data center", { exact: true });
 const intro = (page: Page) => page.getByRole("region", { name: "Getting started" });
-const input = (page: Page) => page.getByLabel("Northern Virginia address");
+const input = (page: Page) => page.getByLabel("US street address");
 
 test("with nothing searched, the first screen says what the app does and offers three examples", async ({ page }) => {
   await page.goto("/");
   await expect(intro(page)).toBeVisible();
-  await expect(intro(page)).toContainText("See how far a Northern Virginia home is from the nearest data center");
+  await expect(intro(page)).toContainText("See how far any US address is from the nearest data centers");
   await expect(intro(page).getByRole("list").getByRole("button")).toHaveCount(3);
   await expect(page).toHaveURL(/\/$/);
 });

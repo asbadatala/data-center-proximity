@@ -1,9 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PARCELS_ENABLED } from "@/lib/features";
-import { expectPopulatedMap, mapPixelCounts } from "./map-pixels";
+import { expectPopulatedMap } from "./map-pixels";
 
 async function openMethodology(page: Page) {
-  await page.getByRole("button", { name: "About this map" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("link", { name: "Methodology and sources" }).click();
   await expect(page.getByRole("heading", { name: "Methodology and sources" })).toBeVisible();
 }
@@ -21,27 +20,43 @@ test("map is populated again after visiting the methodology page", async ({ page
   await expectPopulatedMap(page);
 });
 
+const camera = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => {
+    const map = document.querySelector<HTMLElement & { maplibreMap?: { getZoom: () => number; getCenter: () => { lng: number; lat: number } } }>(
+      '[aria-label="Map of data centers"]',
+    )?.maplibreMap;
+    if (!map) return null;
+    const c = map.getCenter();
+    return { zoom: map.getZoom(), lng: c.lng, lat: c.lat };
+  });
+
 test("map keeps its view after visiting the methodology page", async ({ page }) => {
   await page.goto("/");
   await expectPopulatedMap(page);
-  await page.getByRole("button", { name: "Zoom in" }).click();
-  await page.getByRole("button", { name: "Zoom in" }).click();
-  let zoomed = await mapPixelCounts(page);
+  const zoomIn = page.locator(".maplibregl-ctrl-zoom-in");
+  await zoomIn.click();
+  await zoomIn.click();
+  let zoomed = await camera(page);
   await expect
     .poll(async () => {
       const prev = zoomed;
-      zoomed = await mapPixelCounts(page);
-      return zoomed.markers === prev.markers && zoomed.parcels === prev.parcels;
+      zoomed = await camera(page);
+      return zoomed !== null && prev !== null && zoomed.zoom === prev.zoom && zoomed.lng === prev.lng && zoomed.lat === prev.lat;
     })
     .toBe(true);
 
   await openMethodology(page);
   await page.goBack();
-  // The full-region view draws several times as many marker and parcel pixels as this zoomed one.
   await expect
     .poll(async () => {
-      const { markers, parcels } = await mapPixelCounts(page);
-      return Math.abs(markers - zoomed.markers) / zoomed.markers < 0.1 && (!PARCELS_ENABLED || Math.abs(parcels - zoomed.parcels) / zoomed.parcels < 0.1);
+      const back = await camera(page);
+      return (
+        back !== null &&
+        zoomed !== null &&
+        Math.abs(back.zoom - zoomed.zoom) < 0.01 &&
+        Math.abs(back.lng - zoomed.lng) < 1e-6 &&
+        Math.abs(back.lat - zoomed.lat) < 1e-6
+      );
     }, { timeout: 20_000 })
     .toBe(true);
 });

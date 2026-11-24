@@ -5,9 +5,27 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** The pin for a site: its own, or the one it shares with other sites at the same point. */
 export const pinFor = (page: Page, id: string) => page.locator(`[data-pin~="${id}"]`);
 
-/** Opens a site's details from the keyboard, the way a screen reader or keyboard user would. */
-export async function openSite(page: Page, site: { id: string; name: string }) {
+type MapContainer = HTMLElement & { maplibreMap?: import("maplibre-gl").Map };
+
+/**
+ * Moves the map to a site and waits for its button. The country view has no button per site; a tap there is a
+ * padding box on the canvas, so keyboard and hover checks zoom in first.
+ */
+export async function showSite(page: Page, site: { id: string; lat: number; lon: number }, zoom = 14) {
+  const map = '[aria-label="Map of data centers"]';
+  await expect.poll(() => page.evaluate((sel) => Boolean(document.querySelector<MapContainer>(sel)?.maplibreMap), map)).toBe(true);
+  await page.evaluate(
+    ({ sel, lat, lon, zoom }) => document.querySelector<MapContainer>(sel)!.maplibreMap!.jumpTo({ center: [lon, lat], zoom }),
+    { sel: map, lat: site.lat, lon: site.lon, zoom },
+  );
   const pin = pinFor(page, site.id);
+  await expect(pin).toBeAttached();
+  return pin;
+}
+
+/** Opens a site's details from the keyboard, the way a screen reader or keyboard user would. */
+export async function openSite(page: Page, site: { id: string; name: string; lat: number; lon: number }) {
+  const pin = await showSite(page, site);
   await pin.focus();
   await page.keyboard.press("Enter");
   if ((await pin.getAttribute("data-pin"))!.includes(" ")) {
@@ -20,12 +38,12 @@ export async function openSite(page: Page, site: { id: string; name: string }) {
 
 export async function mockGeocode(page: Page, home: { lat: number; lon: number }, address = "1 HARRISON ST SE, LEESBURG, VA, 20175") {
   await page.route("**/api/geocode**", (route) =>
-    route.fulfill({ json: { status: "ok", address, ...home, countyFips: "51107", countyName: "Loudoun County", inCoverage: true } }),
+    route.fulfill({ json: { status: "ok", address, ...home, countyFips: "51107", countyName: "Loudoun County" } }),
   );
 }
 
 export async function search(page: Page, text = "1 Harrison St SE, Leesburg, VA") {
-  await page.getByLabel("Northern Virginia address").fill(text);
+  await page.getByLabel("US street address").fill(text);
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByText("to the nearest data center", { exact: true })).toBeVisible();
 }

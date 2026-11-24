@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { preload } from "react-dom";
 import ProximityApp from "@/components/ProximityApp";
-import dataCenters from "@/data/data-centers.json";
-import type { DataCenter } from "@/lib/domain";
 import { ADDRESS_PARAM, cleanAddress } from "@/lib/share";
+import { PINS_URL } from "@/lib/sites";
 
 const DESCRIPTION = "Straight-line distance from this address to the nearest data center, with air permits and air quality nearby.";
 
@@ -31,9 +31,11 @@ async function DeferredMetadata() {
 }
 
 export default function Home() {
+  // The map's sites are a static file the app fetches; start it with the HTML instead of after the scripts run.
+  preload(PINS_URL, { as: "fetch", crossOrigin: "anonymous" });
   return (
     <>
-      <ProximityApp dataCenters={dataCenters as DataCenter[]} />
+      <ProximityApp />
       <Suspense>
         <DeferredMetadata />
       </Suspense>

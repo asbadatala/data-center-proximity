@@ -1,5 +1,6 @@
 import {
   DISTANCE_BAND_COUNT,
+  DISTANCE_BAND_EDGES_MI,
   HOUSING_TYPES,
   JURISDICTIONS,
   type DistanceBandIndex,
@@ -31,17 +32,38 @@ export function parseParcelDataset(value: unknown): ParcelDataset {
   return v as ParcelDataset;
 }
 
+type Located = { lat: number; lon: number };
+
+// A little over the miles in a degree of latitude, so the box below errs on the side of keeping a site.
+const MILES_PER_DEGREE = 68;
+const LAST_EDGE_MI = DISTANCE_BAND_EDGES_MI[DISTANCE_BAND_EDGES_MI.length - 1];
+
+/**
+ * Sites farther than the last band edge from every parcel can't change a band, and the registry is national.
+ * With none in reach, every parcel lands in the open-ended band, as it would anyway.
+ */
+function sitesNear(points: readonly ParcelPoint[], sites: readonly Located[]): readonly Located[] {
+  if (!points.length) return sites;
+  let [west, south, east, north] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [lon, lat] of points) {
+    west = Math.min(west, lon);
+    east = Math.max(east, lon);
+    south = Math.min(south, lat);
+    north = Math.max(north, lat);
+  }
+  const dLat = LAST_EDGE_MI / MILES_PER_DEGREE;
+  const dLon = dLat / Math.cos((Math.max(Math.abs(south), Math.abs(north)) * Math.PI) / 180);
+  return sites.filter((s) => s.lat >= south - dLat && s.lat <= north + dLat && s.lon >= west - dLon && s.lon <= east + dLon);
+}
+
 /** Assigns each parcel of one housing type to the distance band of its nearest site. */
-export function bandParcels(
-  points: readonly ParcelPoint[],
-  housing: HousingType,
-  sites: readonly { lat: number; lon: number }[],
-): BandedParcel[] {
+export function bandParcels(points: readonly ParcelPoint[], housing: HousingType, sites: readonly Located[]): BandedParcel[] {
   const typeIdx = HOUSING_TYPES.indexOf(housing);
+  const near = sitesNear(points, sites);
   const out: BandedParcel[] = [];
   for (const [lon, lat, , t] of points) {
     if (t !== typeIdx) continue;
-    out.push({ lon, lat, band: distanceBand(nearestMiles(lat, lon, sites)) });
+    out.push({ lon, lat, band: distanceBand(nearestMiles(lat, lon, near)) });
   }
   return out;
 }

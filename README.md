@@ -1,10 +1,10 @@
 # data-center-proximity
 
-How far is a Northern Virginia home from the nearest data center? This app answers that with a straight-line (haversine) distance from a home to each data center's center point.
+How far is a U.S. home from the nearest data center? This app answers that with a straight-line (haversine) distance from an address to each data center's map point, for all 2,500-odd sites in the SueDataCenters.org registry across the 50 states, D.C. and the territories.
 
-Coverage: Loudoun County, Fairfax County (including Tysons), Prince William County, the City of Manassas and the City of Manassas Park.
+Most registry sites (84%) are placed only at the center of their city or county, so a distance to one of them is shown with "≈" and the reason. Northern Virginia (Loudoun County, Fairfax County including Tysons, Prince William County, the City of Manassas and the City of Manassas Park) has deeper data: sampled homes colored by distance band, air permits, EPA compliance and impaired streams. Sites with that detail carry a "Deep data" badge.
 
-Search an address to see the nearest data centers, browse sites by status, and see a sample of homes colored by distance band, split into homes to buy and apartments to rent. `/methodology` explains the method, sources, CC BY 4.0 attribution and known approximations.
+Search an address to see the nearest data center and the four after it, and browse sites by status on the map. `/methodology` explains the method, sources, CC BY 4.0 attribution and known approximations.
 
 ## Running
 
@@ -28,7 +28,9 @@ Link previews use `next/og`: `/og/site` is the site's image, rendered once at bu
 
 `npm run data` rebuilds the static dataset from public sources:
 
-- `data/data-centers.json`: data centers from the SueDataCenters.org US Data Center Registry (CC BY 4.0), limited to sites in or within about 10 miles of the covered area.
+- `data/data-centers.json`: every site in the SueDataCenters.org US Data Center Registry (CC BY 4.0), validated. The pipeline reads it; the browser doesn't.
+- `public/data/sites.geojson`: the slim national pins file the map loads first (id, name, status, location precision, state and community reception), about 100 KB compressed.
+- `public/data/sites/XX.json`: each state's full records keyed by site id, fetched when a site in that state is opened.
 - `public/data/parcels.json`: a sample of a few thousand residential parcel centroids from each jurisdiction's public GIS service, split into owner-occupied types and multifamily rentals by county land-use codes.
 - `data/manifest.json`: sources, row counts, rejected rows and sampling stats.
 
@@ -65,7 +67,7 @@ The workflow reads the repository secret `DATA_GOV_API_KEY` for `public/data/str
 `npm run data:refresh` (`scripts/refresh-data.ts`):
 
 - refetches the live sources (Sue registry CSV, DEQ permit table, ECHO, AQS annual file, ATTAINS) and rebuilds the registry, air permits and compliance, monitors and impaired streams. Permit PDFs, OCR text and geocodes are reused from `.cache/` when their URL was already downloaded, so a run only fetches new or revised permits. The parcel sample is not touched.
-- fails, with the reason in the job summary and no PR, when a regenerated file breaks the schema checks, a source came back empty, or a size drops past its bound (sites -10%, DEQ permits -10%, permit PDFs read -10%, sites matched to a permit -15%, ECHO -10%, monitors and stream segments -25%, or over a quarter of sites changing status). The bounds are in `scripts/lib/refresh.ts`. The `skip_sanity_gates` input skips the bounds, never the schema checks.
+- fails, with the reason in the job summary and no PR, when a regenerated file breaks the schema checks, a source came back empty, or a size drops past its bound (sites -10%, DEQ permits -10%, permit PDFs read -10%, sites matched to a permit -15%, ECHO -10%, monitors and stream segments -25%, or over a quarter of sites changing status), or the registry stops being national (under 2,000 sites or 50 states and territories). The bounds are in `scripts/lib/refresh.ts`. The `skip_sanity_gates` input skips the bounds, never the schema checks.
 - restores the committed files when the only difference is the date the sources were fetched, so unchanged sources give no diff and no PR. Otherwise every "as of" date in the app comes from the actual fetch dates of that run.
 - writes `.cache/refresh/report.md`, the PR description: as-of dates, before and after counts, sites added, removed and with a new status, permit matches gained, lost and revised, and ECHO compliance changes.
 

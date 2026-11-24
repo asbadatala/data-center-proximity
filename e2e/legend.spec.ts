@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { DISTANCE_BAND_LABELS } from "@/lib/domain";
 import { PARCELS_ENABLED } from "@/lib/features";
-import { expectPopulatedMap, stableMapPixelCounts } from "./map-pixels";
+import { expectParcelArea, expectPopulatedMap, stableMapPixelCounts } from "./map-pixels";
 
 test("toggling a legend band hides and shows those homes on the map", async ({ page }) => {
   test.skip(!PARCELS_ENABLED, "The parcels layer is off");
   await page.goto("/");
-  await expectPopulatedMap(page);
+  await expectParcelArea(page);
   const legend = page.getByRole("group", { name: /by distance to the nearest data center/ });
   const bandButtons = DISTANCE_BAND_LABELS.map((label) => legend.getByRole("button", { name: new RegExp(`^${label}, `) }));
   await expect(bandButtons[0]).toBeVisible();

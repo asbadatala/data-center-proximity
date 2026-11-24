@@ -6,10 +6,10 @@ import {
   DATA_CENTER_STATUSES,
   DISTANCE_BAND_COUNT,
   isDisputed,
-  type DataCenter,
   type DataCenterStatus,
   type HousingType,
   type ParcelPoint,
+  type SitePin,
 } from "@/lib/domain";
 import { lookupAddress, type GeocodeResult } from "@/lib/geocode";
 import { FIT_MAX_ZOOM, type Covered } from "@/lib/camera";
@@ -18,6 +18,7 @@ import { PARCELS_ENABLED } from "@/lib/features";
 import { locationResult } from "@/lib/locate";
 import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands";
 import { addressFromSearch, shareHref } from "@/lib/share";
+import { loadPins } from "@/lib/sites";
 import AppMenu from "./AppMenu";
 import DataCenterDetail from "./DataCenterDetail";
 import FiltersMenu from "./FiltersMenu";
@@ -39,7 +40,9 @@ const PARCELS_URL = "/data/parcels.json";
 const ALL_BANDS = Array.from({ length: DISTANCE_BAND_COUNT }, (_, i) => i);
 const NOTHING_COVERED: Covered = { top: 0, bottom: 0, left: 0 };
 
-export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[] }) {
+export default function ProximityApp() {
+  const [dataCenters, setDataCenters] = useState<SitePin[] | null>(null);
+  const [sitesError, setSitesError] = useState(false);
   const [statuses, setStatuses] = useState<Set<DataCenterStatus>>(() => new Set(DATA_CENTER_STATUSES));
   const [disputedOnly, setDisputedOnly] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -61,23 +64,25 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
   const columnRef = useRef<HTMLDivElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
 
-  const visible = useMemo(
-    () => dataCenters.filter((d) => statuses.has(d.status) && (!disputedOnly || isDisputed(d.reception))),
-    [dataCenters, statuses, disputedOnly],
+  const shown = useCallback(
+    (d: SitePin) => statuses.has(d.status) && (!disputedOnly || isDisputed(d.reception)),
+    [statuses, disputedOnly],
   );
+  const visible = useMemo(() => dataCenters?.filter(shown) ?? [], [dataCenters, shown]);
 
   const counts = useMemo(() => {
     const c = Object.fromEntries(DATA_CENTER_STATUSES.map((s) => [s, 0])) as Record<DataCenterStatus, number>;
-    for (const d of dataCenters) c[d.status]++;
+    for (const d of dataCenters ?? []) c[d.status]++;
     return c;
   }, [dataCenters]);
-  const disputedCount = useMemo(() => dataCenters.filter((d) => isDisputed(d.reception)).length, [dataCenters]);
+  const disputedCount = useMemo(() => (dataCenters ?? []).filter((d) => isDisputed(d.reception)).length, [dataCenters]);
 
-  const home = useMemo(
-    () => (geocode?.status === "ok" && geocode.inCoverage ? { lat: geocode.lat, lon: geocode.lon } : null),
-    [geocode],
+  const home = useMemo(() => (geocode?.status === "ok" ? { lat: geocode.lat, lon: geocode.lon } : null), [geocode]);
+  // Null until the sites have loaded, so a result never says "no sites" while they are on their way.
+  const ranked = useMemo(
+    () => (home && dataCenters ? nearest(home.lat, home.lon, visible, visible.length) : null),
+    [home, dataCenters, visible],
   );
-  const ranked = useMemo(() => (home ? nearest(home.lat, home.lon, visible, visible.length) : []), [home, visible]);
   const bandedParcels = useMemo(
     () => (parcelPoints ? bandParcels(parcelPoints, housing, visible) : []),
     [parcelPoints, housing, visible],
@@ -85,15 +90,26 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
   const bandCounts = useMemo(() => (parcelPoints ? countByBand(bandedParcels) : null), [parcelPoints, bandedParcels]);
   const visibleBands = useMemo(() => ALL_BANDS.filter((b) => bands.has(b)), [bands]);
   const housingOption = HOUSING_OPTIONS.find((o) => o.value === housing)!;
-  const opened = openId ? (dataCenters.find((d) => d.id === openId) ?? null) : null;
+  const opened = openId ? (dataCenters?.find((d) => d.id === openId) ?? null) : null;
   const milesFromHome = useCallback(
-    (site: DataCenter) => (home ? haversineMiles(home.lat, home.lon, site.lat, site.lon) : null),
+    (site: SitePin) => (home ? haversineMiles(home.lat, home.lon, site.lat, site.lon) : null),
     [home],
   );
   const renderPreview = useCallback(
-    (sites: DataCenter[]) => <PinPreview sites={sites} milesFrom={milesFromHome} onOpen={setOpenId} />,
+    (sites: SitePin[]) => <PinPreview sites={sites} milesFrom={milesFromHome} onOpen={setOpenId} />,
     [milesFromHome],
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    loadPins().then(
+      (pins) => !cancelled && setDataCenters(pins),
+      () => !cancelled && setSitesError(true),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!PARCELS_ENABLED) return;
@@ -158,11 +174,14 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
 
   function onSearchResult(result: GeocodeResult) {
     setGeocode(result);
-    if (result.status === "ok" && result.inCoverage) {
-      const closest = nearest(result.lat, result.lon, visible, 1)[0];
-      const home = { lat: result.lat, lon: result.lon };
+    if (result.status !== "ok") return;
+    const home = { lat: result.lat, lon: result.lon };
+    const frame = (pins: SitePin[]) => {
+      const closest = nearest(home.lat, home.lon, pins.filter(shown), 1)[0];
       setFocus({ points: closest ? [home, closest.site] : [home], maxZoom: closest ? FIT_MAX_ZOOM : 12, key: Date.now() });
-    }
+    };
+    // A shared link can be searched before the sites arrive; frame the pair once they do.
+    loadPins().then(frame, () => frame([]));
   }
 
   /** Each result gets its own history entry, so Back returns to the one before it. */
@@ -232,9 +251,9 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
           onResult={show}
           onLocate={(lat, lon) => {
             setAddress("");
-            show(locationResult(lat, lon, parcelPoints));
+            show(locationResult(lat, lon));
           }}
-          start={<AppMenu siteCount={dataCenters.length} />}
+          start={<AppMenu siteCount={dataCenters?.length ?? null} />}
           end={
             <FiltersMenu
               selected={statuses}
@@ -274,6 +293,14 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
             <ResultCard result={geocode} ranked={ranked} onOpen={setOpenId} onDismiss={() => show(null)} />
           )}
         </div>
+        {sitesError && (
+          <p
+            role="alert"
+            className="pointer-events-auto rounded-2xl bg-amber-50 p-3 text-sm text-amber-900 shadow-md dark:bg-amber-950 dark:text-amber-100"
+          >
+            Couldn&apos;t load the data centers. Check your connection and reload the page.
+          </p>
+        )}
         {parcelError && (
           <p
             role="alert"
@@ -292,7 +319,7 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
         focus={focus}
         covered={covered}
         home={home}
-        nearestSite={ranked[0]?.site ?? null}
+        nearestSite={ranked?.[0]?.site ?? null}
         parcels={bandedParcels}
         visibleBands={visibleBands}
         showStreams={showStreams}
@@ -307,13 +334,13 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
         <div
           ref={legendRef}
           data-map-overlay
-          className="absolute right-[68px] bottom-3 left-3 z-10 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-black/5 backdrop-blur md:right-auto md:bottom-6 md:left-4 md:w-100 dark:bg-neutral-900/90 dark:ring-white/10"
+          className="absolute right-[68px] bottom-14 left-3 z-10 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-black/5 backdrop-blur md:right-auto md:bottom-14 md:left-4 md:w-100 dark:bg-neutral-900/90 dark:ring-white/10"
         >
           <StreamsNote on={showStreams} error={streamsError} />
         </div>
       )}
 
-      {opened && <DataCenterDetail dc={opened} milesFromHome={milesFromHome(opened)} onClose={() => setOpenId(null)} />}
+      {opened && <DataCenterDetail site={opened} milesFromHome={milesFromHome(opened)} onClose={() => setOpenId(null)} />}
     </main>
   );
 }

@@ -1,11 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { DISTANCE_BAND_COLORS, PIN_COLOR } from "../lib/domain";
+import { PIN_COLOR } from "../lib/domain";
 
-/** sRGB hex to CIELAB (D65), where a distance of about 2 is just noticeable. */
+// The impaired-stream line, from MapView's STREAM_COLORS.light.
+const STREAM_TEAL = "#0d9488";
+
+/** Relative luminance, then the WCAG contrast ratio. */
+function contrast(hex: string, other: string): number {
+  const lum = (h: string) => {
+    const n = parseInt(h.slice(1), 16);
+    const channel = (c: number) => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    const r = channel(n >> 16);
+    const g = channel((n >> 8) & 255);
+    const b = channel(n & 255);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [hi, lo] = [lum(hex), lum(other)].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** sRGB hex to CIELAB (D65). A distance of about 2 is just noticeable. */
 function lab(hex: string): number[] {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((c) => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
   const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : (t * 24389) / 27 / 116 + 16 / 116);
   const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
@@ -14,12 +35,20 @@ function lab(hex: string): number[] {
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
 }
 
+// OpenFreeMap positron background, and the dark style's background.
+const LIGHT_LAND = "#f2f3f0";
+const DARK_LAND = "#0c0c0c";
+
 describe("data center pin", () => {
-  it("keeps the pin color well apart from every distance band color", () => {
+  it("clears 3:1 against both base-map land colors", () => {
+    expect(contrast(PIN_COLOR, LIGHT_LAND)).toBeGreaterThanOrEqual(3);
+    expect(contrast(PIN_COLOR, DARK_LAND)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("stays far from the impaired-stream teal", () => {
     const pin = lab(PIN_COLOR);
-    for (const band of DISTANCE_BAND_COLORS) {
-      const deltaE = Math.hypot(...lab(band).map((c, i) => c - pin[i]));
-      expect(deltaE, band).toBeGreaterThan(40);
-    }
+    const stream = lab(STREAM_TEAL);
+    const deltaE = Math.hypot(...stream.map((c, i) => c - pin[i]));
+    expect(deltaE).toBeGreaterThan(40);
   });
 });

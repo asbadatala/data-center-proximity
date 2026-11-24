@@ -9,8 +9,9 @@ describe("normalizeAddress", () => {
     });
   });
 
-  it("assumes Virginia when there is no state or ZIP", () => {
-    expect(normalizeAddress("1 Harrison St SE, Leesburg")).toEqual({ ok: true, address: "1 Harrison St SE, Leesburg, VA" });
+  it("no longer assumes Virginia: an address without a state is sent as typed", () => {
+    expect(normalizeAddress("1 Harrison St SE, Leesburg")).toEqual({ ok: true, address: "1 Harrison St SE, Leesburg" });
+    expect(normalizeAddress("555 Walnut St, Abilene, TX 79601")).toEqual({ ok: true, address: "555 Walnut St, Abilene, TX 79601" });
   });
 
   it("leaves addresses with a ZIP or another state alone", () => {
@@ -41,7 +42,7 @@ const match = (geoid: string, name: string) => ({
 });
 
 describe("parseCensusResponse", () => {
-  it("returns coordinates and marks covered counties", () => {
+  it("returns coordinates and the county", () => {
     expect(parseCensusResponse(match("51059", "Fairfax County"))).toEqual({
       status: "ok",
       address: "12000 GOVERNMENT CENTER PKWY, FAIRFAX, VA, 22035",
@@ -49,14 +50,11 @@ describe("parseCensusResponse", () => {
       lon: -77.357578,
       countyFips: "51059",
       countyName: "Fairfax County",
-      inCoverage: true,
     });
   });
 
-  it("flags addresses outside the five covered jurisdictions", () => {
-    // City of Fairfax is surrounded by Fairfax County but is its own jurisdiction.
-    expect(parseCensusResponse(match("51600", "Fairfax city"))).toMatchObject({ status: "ok", inCoverage: false });
-    expect(parseCensusResponse(match("51013", "Arlington County"))).toMatchObject({ inCoverage: false });
+  it("accepts a match in any county: there is no coverage area any more", () => {
+    expect(parseCensusResponse(match("48441", "Taylor County"))).toMatchObject({ status: "ok", countyName: "Taylor County" });
   });
 
   it("reports no match when the geocoder finds nothing", () => {

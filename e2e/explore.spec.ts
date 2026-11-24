@@ -4,7 +4,7 @@ import type { DataCenter } from "@/lib/domain";
 import { STATUS_LABELS } from "@/lib/domain";
 import { formatMiles } from "@/lib/format";
 import { nearest } from "@/lib/geo";
-import { mockGeocode, openSite, pinFor, search } from "./sites";
+import { mockGeocode, openSite, pinFor, search, showSite } from "./sites";
 
 const sites = dataCenters as DataCenter[];
 const HOME = { lat: 39.1135, lon: -77.564 };
@@ -76,7 +76,7 @@ test("the open site's pin is ringed on the map until its details close", async (
   const ringed = () =>
     page.evaluate(() => {
       const map = (document.querySelector(".maplibregl-map") as HTMLElement & { maplibreMap: import("maplibre-gl").Map }).maplibreMap;
-      return map.queryRenderedFeatures({ layers: ["data-center-rings"] }).filter((f) => f.properties.selected).map((f) => f.properties.id);
+      return [...new Set(map.queryRenderedFeatures({ layers: ["data-center-rings"] }).map((f) => f.properties.id))];
     });
   const dialog = await openSite(page, site);
   await expect.poll(ringed).toEqual([site.id]);
@@ -87,7 +87,7 @@ test("the open site's pin is ringed on the map until its details close", async (
 
 test("a point shared by two sites lists both in its preview", async ({ page }) => {
   const [a, b] = sites.filter((d) => d.lat === 38.53 && d.lon === -77.8);
-  const pin = pinFor(page, a.id);
+  const pin = await showSite(page, a);
   await expect(pin).toHaveAttribute("aria-label", new RegExp(`^2 data centers: `));
   await pin.focus();
   await page.keyboard.press("Enter");
@@ -108,17 +108,32 @@ test("the detail closes from its close button and from the backdrop", async ({ p
   await expect(dialog).toHaveCount(0);
 });
 
-test("the methodology stays one tap away from the menu", async ({ page }) => {
-  await page.getByRole("button", { name: "About this map" }).click();
-  await expect(page.getByRole("link", { name: "Methodology and sources" })).toBeVisible();
+test("settings holds the theme, the explainer and the sources", async ({ page }) => {
+  await expect(page.locator(".maplibregl-ctrl-attrib")).toHaveCount(0);
+  const sheet = page.locator("[popover][aria-label='Settings']");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(sheet.getByRole("radio", { name: "System" })).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: "How far is this home from a data center?" })).toBeVisible();
+  await expect(sheet.getByText("Those sites are hollow dots.")).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "SueDataCenters.org" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "OpenFreeMap" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "OpenMapTiles" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "OpenStreetMap contributors" })).toBeVisible();
+  await expect(sheet.getByText("EPA AirNow")).toBeVisible();
+  await expect(sheet.getByText("Air Quality System")).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "ATTAINS" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Methodology and sources" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("link", { name: "Methodology and sources" })).toBeHidden();
+  await expect(sheet.getByRole("link", { name: "Methodology and sources" })).toBeHidden();
+
+  await page.getByRole("button", { name: "© OpenStreetMap · Sue registry" }).click();
+  await expect(sheet.getByRole("heading", { name: "Sources and credits" })).toBeInViewport();
 });
 
 test("every pin uses one icon, and status shows only as plain text in the details", async ({ page }) => {
   const site = sites.find((d) => d.name === "Aligned IAD-03")!;
   await page.goto("/");
-  await expect(pinFor(page, site.id)).toBeAttached();
+  await showSite(page, site);
   const layers = await page.evaluate(() => {
     const map = (document.querySelector(".maplibregl-map") as HTMLElement & { maplibreMap: import("maplibre-gl").Map }).maplibreMap;
     return map
@@ -127,8 +142,9 @@ test("every pin uses one icon, and status shows only as plain text in the detail
       .map((l) => ({ id: l.id, type: l.type, icon: l.type === "symbol" ? map.getLayoutProperty(l.id, "icon-image") : null, filter: map.getFilter(l.id) }));
   });
   expect(layers.map((l) => l.id)).toEqual(["data-center-rings", "data-centers"]);
-  expect(layers.find((l) => l.id === "data-centers")).toMatchObject({ type: "symbol", icon: "pin" });
-  expect(layers.find((l) => l.id === "data-center-rings")!.filter).toEqual(["get", "selected"]);
+  expect(layers.find((l) => l.id === "data-centers")).toMatchObject({ type: "circle", icon: null });
+  expect(layers.find((l) => l.id === "data-centers")!.filter ?? null).toBeNull();
+  expect(layers.find((l) => l.id === "data-center-rings")!.filter).toEqual(["==", ["get", "id"], ""]);
   const dialog = await openSite(page, site);
   await expect(dialog.getByText(STATUS_LABELS[site.status]).first()).toBeVisible();
   await expect(dialog.locator("img")).toHaveCount(0);

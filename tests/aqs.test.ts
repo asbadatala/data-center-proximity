@@ -3,6 +3,7 @@ import path from "node:path";
 import { deflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { nearestMonitors, readMonitorsDataset, type AirMonitor } from "../lib/environment";
+import { EARTH_RADIUS_MILES, haversineMiles } from "../lib/geo";
 import { parseAnnualMonitors, parseCsvLine, unzipFirst } from "../scripts/lib/aqs";
 
 // Rows from EPA's 2025 annual concentration by monitor file: Broad Run High School, Lee District
@@ -120,6 +121,25 @@ describe("nearestMonitors", () => {
 
   it("is empty with no monitors", () => {
     expect(nearestMonitors(...HOME, [])).toEqual([]);
+  });
+
+  it("drops a monitor more than 50 miles away, and says nothing when every monitor is", () => {
+    const deg = (miles: number) => (miles / EARTH_RADIUS_MILES) * (180 / Math.PI);
+    const inside = monitor("inside", HOME[0] + deg(49), both);
+    const outside = monitor("outside", HOME[0] + deg(51), both);
+    expect(haversineMiles(HOME[0], HOME[1], inside.lat, inside.lon)).toBeLessThanOrEqual(50);
+    expect(haversineMiles(HOME[0], HOME[1], outside.lat, outside.lon)).toBeGreaterThan(50);
+    expect(nearestMonitors(...HOME, [outside, inside]).map((l) => l.monitor.id)).toEqual(["inside"]);
+    expect(nearestMonitors(...HOME, [outside])).toEqual([]);
+  });
+
+  it("does not fill in a pollutant from a monitor beyond 50 miles", () => {
+    const deg = (miles: number) => (miles / EARTH_RADIUS_MILES) * (180 / Math.PI);
+    const lines = nearestMonitors(...HOME, [
+      monitor("no2", HOME[0] + deg(2), { no2: both.no2 }),
+      monitor("pm", HOME[0] + deg(80), { pm25: both.pm25 }),
+    ]);
+    expect(lines.map((l) => l.monitor.id)).toEqual(["no2"]);
   });
 });
 

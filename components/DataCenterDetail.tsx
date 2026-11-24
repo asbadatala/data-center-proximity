@@ -1,19 +1,42 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { DataCenter } from "@/lib/domain";
+import { precisionNote, type DataCenter, type SitePin } from "@/lib/domain";
 import { formatMiles, placeName } from "@/lib/format";
-import AirPermitLine from "./AirPermitLine";
+import AirPermitLine, { DeepDataBadge } from "./AirPermitLine";
 import EnvironmentalContext from "./EnvironmentalContext";
 import StatusBadge from "./StatusBadge";
+import { useSiteDetail } from "./use-site-detail";
 
-type Props = { dc: DataCenter; milesFromHome: number | null; onClose: () => void };
+type Props = { site: SitePin; milesFromHome: number | null; onClose: () => void };
+
+const term = "text-neutral-500 dark:text-neutral-400";
+
+/** The registry record's fields, from the state's detail file. */
+function RecordFields({ dc }: { dc: DataCenter }) {
+  return (
+    <>
+      <dt className={term}>Operator</dt>
+      <dd>{dc.operator || "Not stated in source"}</dd>
+      <dt className={term}>Location</dt>
+      <dd>{placeName(dc) || "Not stated in source"}</dd>
+      {dc.capacityMw !== null && (
+        <>
+          <dt className={term}>Capacity</dt>
+          <dd>{dc.capacityMw.toLocaleString()} MW</dd>
+        </>
+      )}
+    </>
+  );
+}
 
 // How far the phone sheet must be dragged down before letting go closes it.
 const DISMISS_PX = 120;
 
 /** All of a site's details: a centered modal from md up, a full-height bottom sheet below that. */
-export default function DataCenterDetail({ dc, milesFromHome, onClose }: Props) {
+export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: Props) {
+  const detail = useSiteDetail(dc);
+  const record = detail.status === "ok" ? detail.dc : null;
   const ref = useRef<HTMLDialogElement>(null);
   const hiding = useRef(false);
   const dragStart = useRef<number | null>(null);
@@ -67,8 +90,9 @@ export default function DataCenterDetail({ dc, milesFromHome, onClose }: Props) 
             <h2 id="dc-name" className="text-xl leading-snug font-semibold text-balance md:text-2xl">
               {dc.name}
             </h2>
-            <div className="mt-1.5">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <StatusBadge dc={dc} />
+              <DeepDataBadge id={dc.id} />
             </div>
             <AirPermitLine dc={dc} className="mt-0.5 block text-sm text-neutral-600 dark:text-neutral-300" />
           </div>
@@ -91,32 +115,29 @@ export default function DataCenterDetail({ dc, milesFromHome, onClose }: Props) 
             <span className="block text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
               {formatMiles(milesFromHome)}
             </span>
-            in a straight line from the address you searched.
+            in a straight line from the address you searched
+            {dc.precision === "exact" ? "." : ", to an approximate map point."}
           </p>
         )}
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm">
-          <dt className="text-neutral-500 dark:text-neutral-400">Operator</dt>
-          <dd>{dc.operator || "Not stated in source"}</dd>
-          <dt className="text-neutral-500 dark:text-neutral-400">Location</dt>
-          <dd>{placeName(dc) || "Not stated in source"}</dd>
-          {dc.capacityMw !== null && (
+          {record ? (
+            <RecordFields dc={record} />
+          ) : (
             <>
-              <dt className="text-neutral-500 dark:text-neutral-400">Capacity</dt>
-              <dd>{dc.capacityMw.toLocaleString()} MW</dd>
+              <dt className={term}>Details</dt>
+              <dd role="status">
+                {detail.status === "error" ? "Couldn't load this site's details. Check your connection and try again." : "Loading…"}
+              </dd>
             </>
           )}
-          <dt className="text-neutral-500 dark:text-neutral-400">Map point</dt>
-          <dd>
-            {dc.precision === "exact"
-              ? "Site location"
-              : "Approximate (a city or county center), so distances to this site can be off by miles"}
-          </dd>
-          <dt className="text-neutral-500 dark:text-neutral-400">Source</dt>
+          <dt className={term}>Map point</dt>
+          <dd>{precisionNote(dc.precision) ? `${precisionNote(dc.precision)}, so distances to this site can be off by miles` : "Site location"}</dd>
+          <dt className={term}>Source</dt>
           <dd className="space-y-1">
-            {dc.profileUrl ? (
+            {record?.profileUrl ? (
               <a
-                href={dc.profileUrl}
+                href={record.profileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center text-blue-700 underline dark:text-blue-300"
@@ -128,9 +149,9 @@ export default function DataCenterDetail({ dc, milesFromHome, onClose }: Props) 
             )}
             <span className="block text-neutral-500 dark:text-neutral-400">
               {[
-                dc.sourceConfidence && `Confidence: ${dc.sourceConfidence}`,
-                dc.sourceCount !== null && `${dc.sourceCount} cited source${dc.sourceCount === 1 ? "" : "s"}`,
-                dc.recordUpdated && `updated ${dc.recordUpdated}`,
+                record?.sourceConfidence && `Confidence: ${record.sourceConfidence}`,
+                record && record.sourceCount !== null && `${record.sourceCount} cited source${record.sourceCount === 1 ? "" : "s"}`,
+                record?.recordUpdated && `updated ${record.recordUpdated}`,
               ]
                 .filter(Boolean)
                 .join(", ")}

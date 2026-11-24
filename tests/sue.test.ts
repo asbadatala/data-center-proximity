@@ -91,10 +91,26 @@ describe("parseSueCsv", () => {
     ]);
   });
 
-  it("treats unknown reception and precision values as not stated", () => {
-    const { rows } = parseSueCsv(csv(row({ community_reception: "lukewarm", coordinate_precision: "" })));
+  it("treats an unknown reception as not stated", () => {
+    const { rows } = parseSueCsv(csv(row({ community_reception: "lukewarm" })));
     expect(rows[0].reception).toBeNull();
-    expect(rows[0].precision).toBe("unknown");
+  });
+
+  it("keeps every precision the registry uses, and rejects one it doesn't", () => {
+    const precisions = ["exact", "address", "approximate", "representative_multi_site"];
+    const { rows } = parseSueCsv(csv(...precisions.map((p) => row({ id: p, coordinate_precision: p }))));
+    expect(rows.map((r) => r.precision)).toEqual(precisions);
+    const { rows: none, rejected } = parseSueCsv(csv(row({ coordinate_precision: "" }), row({ id: "b", coordinate_precision: "zip" })));
+    expect(none).toEqual([]);
+    expect(rejected.map((r) => r.reason)).toEqual(['unknown coordinate_precision ""', 'unknown coordinate_precision "zip"']);
+  });
+
+  it("keeps sites anywhere in the country, and rejects a state that isn't a two-letter code", () => {
+    const { rows, rejected } = parseSueCsv(
+      csv(row({ id: "tx", state: "TX", latitude: "32.5", longitude: "-99.78" }), row({ id: "gu", state: "GU", latitude: "13.47", longitude: "144.75" }), row({ id: "x", state: "Texas" })),
+    );
+    expect(rows.map((r) => r.id)).toEqual(["tx", "gu"]);
+    expect(rejected.map((r) => r.reason)).toEqual(['state "Texas" is not a two-letter code']);
   });
 
   it("logs short rows instead of throwing", () => {
@@ -109,9 +125,9 @@ describe("parseSueCsv", () => {
 });
 
 describe("withinBbox", () => {
-  it("keeps NoVA sites and drops distant ones", () => {
-    expect(withinBbox({ lat: 39.0136, lon: -77.4706 })).toBe(true); // Ashburn
-    expect(withinBbox({ lat: 38.7509, lon: -77.4753 })).toBe(true); // Manassas
-    expect(withinBbox({ lat: 37.199, lon: -77.363 })).toBe(false); // Petersburg
+  it("keeps points inside the box and drops the rest", () => {
+    const box = { minLat: 38.4, maxLat: 39.4, minLon: -78.0, maxLon: -77.0 };
+    expect(withinBbox({ lat: 39.0136, lon: -77.4706 }, box)).toBe(true); // Ashburn
+    expect(withinBbox({ lat: 37.199, lon: -77.363 }, box)).toBe(false); // Petersburg
   });
 });

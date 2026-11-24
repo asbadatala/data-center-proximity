@@ -33,7 +33,8 @@ test.describe("inside coverage", () => {
     await expect(panel.getByText(closest.site.name).first()).toBeVisible();
     expect(requests.filter((u) => u.includes("/api/geocode"))).toEqual([]);
     expect(requests.filter((u) => /39\.11|77\.56/.test(u))).toEqual([]);
-    await expect(page.getByText(/Approximate location/)).toHaveCount(0);
+    // A precise fix. A site whose own map point is approximate is a different note, and still shown.
+    await expect(page.getByText(/Approximate location \(±/)).toHaveCount(0);
   });
 });
 
@@ -103,13 +104,16 @@ test.describe("precise fix unavailable", () => {
   });
 });
 
-test.describe("outside coverage", () => {
+test.describe("outside Northern Virginia", () => {
   test.use({ geolocation: WASHINGTON_DC, permissions: ["geolocation"] });
 
-  test("explains that the location is outside the covered area", async ({ page }) => {
-    test.skip(!PARCELS_ENABLED, "Without the parcels layer, locations are not checked for coverage");
+  test("still shows the nearest site, anywhere in the country", async ({ page }) => {
     await useMyLocation(page);
-    await expect(page.getByText(/Your location is outside the area this tool covers/)).toBeVisible();
+    const [closest] = nearest(WASHINGTON_DC.latitude, WASHINGTON_DC.longitude, dataCenters as DataCenter[], 1);
+    const panel = page.getByRole("region", { name: "Search result" });
+    await expect(panel.getByText("Your location", { exact: true })).toBeVisible();
+    await expect(panel.getByText(closest.site.name).first()).toBeVisible();
+    await expect(page.getByText(/outside the area this tool covers/)).toHaveCount(0);
   });
 
   test("answers anywhere when the parcels layer is off", async ({ page }) => {

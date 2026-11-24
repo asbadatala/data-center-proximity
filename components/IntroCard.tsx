@@ -8,7 +8,7 @@ export default function IntroCard({ onPick, onHide }: { onPick: (example: Exampl
   return (
     <section aria-label="Getting started" className={`${card} relative p-1.5`}>
       <p className="px-3 pt-2 pr-12 pb-1 text-sm text-balance text-neutral-700 dark:text-neutral-200">
-        See how far a Northern Virginia home is from the nearest data center. Try an example or search your own.
+        See how far any US address is from the nearest data centers. Try an example or search your own.
       </p>
       <ul className="divide-y divide-neutral-100 dark:divide-neutral-800">
         {EXAMPLE_ADDRESSES.map((example) => (

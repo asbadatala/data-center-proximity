@@ -1,6 +1,8 @@
 /**
  * Builds the static dataset the app ships with:
- *   data/data-centers.json     data centers from the Sue registry near NoVA
+ *   data/data-centers.json     every US data center in the Sue registry
+ *   public/data/sites.geojson  the same sites, slimmed to what the map and search need
+ *   public/data/sites/XX.json  each state's full records, keyed by site id, loaded when a site is opened
  *   public/data/parcels.json   sampled residential parcel centroids
  *   data/manifest.json         sources, counts and rejected rows
  *
@@ -10,9 +12,10 @@
  * Pass --refresh-sources to refetch live sources while keeping immutable downloads (see fetch-cache.ts).
  * Run with: npm run data
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
+  COORDINATE_PRECISIONS,
   DATA_CENTER_STATUSES,
   DISTANCE_BAND_COUNT,
   HOUSING_TYPES,
@@ -26,7 +29,9 @@ import {
 import { distanceBand, nearestMiles } from "../lib/geo";
 import { cachedArcgis, cachedGet } from "./lib/fetch-cache";
 import { classifiers, evenSample, polygonCentroid, sqlIn } from "./lib/parcels";
-import { DATA_CENTER_BBOX, SUE_CSV_URL, parseSueCsv, withinBbox } from "./lib/sue";
+import { detailsByState, pinsGeoJson } from "../lib/sites";
+import { DETAIL_DIR, PINS_FILE } from "./lib/refresh";
+import { SUE_CSV_URL, parseSueCsv, withinBbox } from "./lib/sue";
 
 type ParcelSource = {
   jurisdiction: JurisdictionId;
@@ -229,14 +234,15 @@ async function main() {
   });
   const { rows, rejected } = parseSueCsv(sue.body);
   if (rows.length === 0) throw new Error("Sue CSV: no usable rows");
-  const dataCenters: DataCenter[] = rows.filter((r) => withinBbox(r)).sort((a, b) => a.id.localeCompare(b.id));
-  if (dataCenters.length === 0) throw new Error("Sue CSV: no data centers in the covered area");
+  const dataCenters: DataCenter[] = rows.sort((a, b) => a.id.localeCompare(b.id));
   const byStatus = Object.fromEntries(
     DATA_CENTER_STATUSES.map((s) => [s, dataCenters.filter((d) => d.status === s).length]),
   );
-  log.push(
-    `Sue CSV: ${rows.length + rejected.length} rows, ${rejected.length} rejected, ${dataCenters.length} within the NoVA area`,
+  const byPrecision = Object.fromEntries(
+    COORDINATE_PRECISIONS.map((p) => [p, dataCenters.filter((d) => d.precision === p).length]),
   );
+  const states = new Set(dataCenters.map((d) => d.state)).size;
+  log.push(`Sue CSV: ${rows.length + rejected.length} rows, ${rejected.length} rejected, ${dataCenters.length} sites in ${states} states and territories`);
   for (const r of rejected) log.push(`  rejected line ${r.line} (${r.id || "no id"}): ${r.reason}`);
 
   const root = process.cwd();
@@ -251,9 +257,21 @@ async function main() {
     sourceRows: rows.length + rejected.length,
     rejectedRows: rejected.length,
     rejected: rejected.slice(0, 50),
-    areaBbox: DATA_CENTER_BBOX,
     kept: dataCenters.length,
+    states,
     byStatus,
+    byPrecision,
+  };
+
+  const writeRegistry = async () => {
+    await writeFile(path.join(root, "data", "data-centers.json"), JSON.stringify(dataCenters, null, 1) + "\n");
+    await writeFile(path.join(root, PINS_FILE), JSON.stringify(pinsGeoJson(dataCenters)));
+    const detailDir = path.join(root, DETAIL_DIR);
+    await rm(detailDir, { recursive: true, force: true });
+    await mkdir(detailDir, { recursive: true });
+    for (const [state, sites] of detailsByState(dataCenters)) {
+      await writeFile(path.join(detailDir, `${state}.json`), JSON.stringify(sites));
+    }
   };
 
   // Distances, using every status, for the summary only. The app recomputes
@@ -272,7 +290,7 @@ async function main() {
   await mkdir(path.join(root, "public", "data"), { recursive: true });
 
   if (registryOnly) {
-    await writeFile(path.join(root, "data", "data-centers.json"), JSON.stringify(dataCenters, null, 1) + "\n");
+    await writeRegistry();
     const manifestFile = path.join(root, "data", "manifest.json");
     const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
     const parcels = JSON.parse(await readFile(path.join(root, "public", "data", "parcels.json"), "utf8")) as ParcelDataset;
@@ -315,7 +333,7 @@ async function main() {
     },
   };
 
-  await writeFile(path.join(root, "data", "data-centers.json"), JSON.stringify(dataCenters, null, 1) + "\n");
+  await writeRegistry();
   await writeFile(path.join(root, "public", "data", "parcels.json"), JSON.stringify(parcels));
   await writeFile(path.join(root, "data", "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 

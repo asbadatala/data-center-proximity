@@ -36,7 +36,8 @@
 }
 
 .maplibregl-popup {
-  z-index: 2;
+  /* Above the legend (z-10), under the search column (z-20), so a tall preview stays tappable. */
+  z-index: 15;
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.4;
@@ -79,24 +80,6 @@
   }
 }
 
-.maplibregl-ctrl-attrib.maplibregl-compact {
-  min-height: 40px;
-  padding-right: 44px;
-  border-radius: 22px;
-}
-
-.maplibregl-ctrl-attrib.maplibregl-compact-show {
-  padding: 12px 48px 12px 14px;
-}
-
-.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
 html,
 body {
   background: #ffffff;
@@ -114,8 +97,7 @@ html.dark body {
   color: #ededed;
 }
 
-.dark .maplibregl-ctrl-group,
-.dark .maplibregl-ctrl-attrib.maplibregl-compact {
+.dark .maplibregl-ctrl-group {
   background: #262626;
   color: #ededed;
 }
@@ -124,13 +106,8 @@ html.dark body {
   border-top-color: #404040;
 }
 
-.dark .maplibregl-ctrl button .maplibregl-ctrl-icon,
-.dark .maplibregl-ctrl-attrib-button {
+.dark .maplibregl-ctrl button .maplibregl-ctrl-icon {
   filter: invert(1);
-}
-
-.dark .maplibregl-ctrl-attrib a {
-  color: #d4d4d4;
 }
 
 .dark .maplibregl-popup-content {

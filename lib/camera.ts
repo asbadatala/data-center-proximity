@@ -5,6 +5,15 @@ export type Covered = { top: number; bottom: number; left: number };
 
 export const FIT_MAX_ZOOM = 14;
 
+/**
+ * The first view: the lower 48, where all but about 40 of the registry's sites are. Alaska, Hawaii and the
+ * territories are a pan away, and a search there frames itself.
+ */
+export const US_BOUNDS: [[number, number], [number, number]] = [
+  [-124.8, 24.4],
+  [-66.9, 49.4],
+];
+
 // Space for marker radii, plus the zoom and credit column along the right edge and a marker's radius beside it.
 const MARGIN = 32;
 const CONTROLS_RIGHT = 72;

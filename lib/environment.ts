@@ -181,13 +181,17 @@ export const POLLUTANTS: Record<Pollutant, { label: string; unit: string; standa
 
 const POLLUTANT_KEYS = Object.keys(POLLUTANTS) as Pollutant[];
 
+/** An annual monitor farther than this is not "nearby" for a searched address. */
+export const MONITOR_NEARBY_MILES = 50;
+
 /**
  * The nearest monitor with any reading, with all its readings, then the nearest monitor for
- * each pollutant that one doesn't measure.
+ * each pollutant that one doesn't measure. Monitors beyond {@link MONITOR_NEARBY_MILES} are left out.
  */
 export function nearestMonitors(lat: number, lon: number, monitors: AirMonitor[]) {
   const ranked = monitors
     .map((monitor) => ({ monitor, miles: haversineMiles(lat, lon, monitor.lat, monitor.lon) }))
+    .filter((r) => r.miles <= MONITOR_NEARBY_MILES)
     .sort((a, b) => a.miles - b.miles);
   const first = ranked.find((r) => POLLUTANT_KEYS.some((p) => r.monitor.readings[p]));
   if (!first) return [];

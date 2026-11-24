@@ -15,8 +15,10 @@ export const STATUS_LABELS: Record<DataCenterStatus, string> = {
   cancelled: "Cancelled or withdrawn",
 };
 
-// Every data center pin uses this one neutral, so only homes carry color; status shows only in text.
-export const PIN_COLOR = "#202124";
+// Every data center marker uses this one orange-red, on either base map. It is 3.3:1 against the
+// OpenFreeMap positron land (#f2f3f0), which clears the 3:1 bar for a non-text mark, and it sits far
+// from the teal impaired-stream line. Status shows only in text.
+export const PIN_COLOR = "#E4572E";
 
 // Community reception is a separate column in the source. "Contested",
 // "opposed" and "litigation" are reception values, not statuses.
@@ -35,7 +37,20 @@ export function isDisputed(reception: Reception | null): boolean {
   return reception === "contested" || reception === "opposed" || reception === "litigation";
 }
 
-export type CoordinatePrecision = "exact" | "approximate" | "unknown";
+/** The registry's `coordinate_precision` values. Only "exact" is a site's own location. */
+export const COORDINATE_PRECISIONS = ["exact", "address", "approximate", "representative_multi_site"] as const;
+export type CoordinatePrecision = (typeof COORDINATE_PRECISIONS)[number];
+
+const PRECISION_NOTES: Record<Exclude<CoordinatePrecision, "exact">, string> = {
+  approximate: "Approximate location: listed at city/county level",
+  address: "Approximate location: placed from a street address",
+  representative_multi_site: "Approximate location: one point stands for several sites",
+};
+
+/** Why a distance to this site is approximate, or null when the site's map point is its own location. */
+export function precisionNote(precision: CoordinatePrecision): string | null {
+  return precision === "exact" ? null : PRECISION_NOTES[precision];
+}
 
 export type DataCenter = {
   id: string;
@@ -56,6 +71,9 @@ export type DataCenter = {
   recordUpdated: string;
   profileUrl: string;
 };
+
+/** What the map and search need for every site; the rest of a DataCenter loads per state when a site is opened. */
+export type SitePin = Pick<DataCenter, "id" | "name" | "status" | "reception" | "state" | "precision" | "lat" | "lon">;
 
 // Upper edges of the distance bands, in miles. Anything past the last edge
 // falls in an open-ended "over 5 mi" band.
@@ -90,9 +108,7 @@ export const JURISDICTIONS = [
 ] as const;
 export type JurisdictionId = (typeof JURISDICTIONS)[number]["id"];
 
-export const COVERAGE_FIPS: ReadonlySet<string> = new Set(JURISDICTIONS.map((j) => j.fips));
-
-// [[west, south], [east, north]] around the covered jurisdictions.
+// [[west, south], [east, north]] around the five Northern Virginia jurisdictions that have homes, permits and monitors.
 export const COVERAGE_BOUNDS: [[number, number], [number, number]] = [
   [-77.96, 38.47],
   [-77.04, 39.33],

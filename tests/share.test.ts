@@ -2,14 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { GeocodeResult } from "../lib/geocode";
 import { addressFromSearch, shareHref } from "../lib/share";
 
-const found = (address: string, inCoverage = true): GeocodeResult => ({
+const found = (address: string): GeocodeResult => ({
   status: "ok",
   address,
   lat: 39.04,
   lon: -77.48,
   countyFips: "51107",
   countyName: "Loudoun County",
-  inCoverage,
 });
 
 describe("shareHref", () => {
@@ -25,8 +24,8 @@ describe("shareHref", () => {
     expect(shareHref(found(""))).toBe("/");
   });
 
-  it("also links an address outside the covered area, which restores to the same notice", () => {
-    expect(shareHref(found("1600 PENNSYLVANIA AVE NW, WASHINGTON, DC, 20500", false))).toContain("q=1600+Pennsylvania+Ave+NW");
+  it("links an address anywhere in the country", () => {
+    expect(shareHref(found("1600 PENNSYLVANIA AVE NW, WASHINGTON, DC, 20500"))).toContain("q=1600+Pennsylvania+Ave+NW");
   });
 });
 

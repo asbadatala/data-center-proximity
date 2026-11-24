@@ -1,5 +1,3 @@
-import { COVERAGE_FIPS } from "./domain";
-
 export type GeocodeResult =
   | {
       status: "ok";
@@ -8,7 +6,6 @@ export type GeocodeResult =
       lon: number;
       countyFips: string | null;
       countyName: string | null;
-      inCoverage: boolean;
     }
   | { status: "no_match" }
   | { status: "invalid"; message: string }
@@ -18,16 +15,11 @@ export const CENSUS_GEOCODER_URL = "https://geocoding.geo.census.gov/geocoder/ge
 
 export function normalizeAddress(raw: string): { ok: true; address: string } | { ok: false; message: string } {
   const address = raw.replace(/\s+/g, " ").trim();
-  if (address.length < 5) return { ok: false, message: "Enter a street address, for example 1 Main St, Leesburg, VA." };
+  if (address.length < 5) return { ok: false, message: "Enter a street address with a city and state, for example 1 Main St, Leesburg, VA." };
   if (address.length > 200) return { ok: false, message: "That address is too long." };
   if (/[\u0000-\u001f<>]/.test(address)) return { ok: false, message: "That address has characters we can't use." };
   if (!/[a-z]/i.test(address)) return { ok: false, message: "Enter a street address with a street name." };
-
-  // Without a state or ZIP the Census geocoder rarely matches, and this tool is
-  // for Virginia, so assume VA when neither is given.
-  const hasZip = /\b\d{5}(-\d{4})?\b/.test(address);
-  const hasState = /,\s*[a-z]{2}\b\.?\s*$/i.test(address) || /\bvirginia\b/i.test(address);
-  return { ok: true, address: hasZip || hasState ? address : `${address}, VA` };
+  return { ok: true, address };
 }
 
 export function censusUrl(address: string): string {
@@ -58,15 +50,13 @@ export function parseCensusResponse(json: unknown): GeocodeResult {
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { status: "no_match" };
 
   const county = m.geographies?.Counties?.[0];
-  const countyFips = county?.GEOID ?? null;
   return {
     status: "ok",
     address: m.matchedAddress ?? "",
     lat,
     lon,
-    countyFips,
+    countyFips: county?.GEOID ?? null,
     countyName: county?.NAME ?? null,
-    inCoverage: countyFips !== null && COVERAGE_FIPS.has(countyFips),
   };
 }
 

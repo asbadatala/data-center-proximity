@@ -80,11 +80,11 @@ function clip(text: string, max: number) {
 function Site({ siteCount }: { siteCount: number }) {
   return (
     <Frame highlight={null}>
-      <Label>Northern Virginia</Label>
+      <Label>United States</Label>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.02, letterSpacing: -2 }}>How far is your home from a data center?</div>
         <div style={{ fontSize: 30, lineHeight: 1.35, color: MUTED, marginTop: 28, maxWidth: 560 }}>
-          {`Straight-line distance to the nearest of ${siteCount} sites, with air permits and air quality nearby.`}
+          {`Straight-line distance to the nearest of ${siteCount.toLocaleString("en-US")} sites across the country.`}
         </div>
       </div>
       <Wordmark />
@@ -103,34 +103,23 @@ function Result({ headline }: { headline: Extract<OgHeadline, { kind: "nearest" 
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "baseline" }}>
+          {headline.site.precision !== "exact" && <div style={{ fontSize: 96, color: MUTED, marginRight: 12 }}>≈</div>}
           <div style={{ fontSize: 168, letterSpacing: -6, lineHeight: 1 }}>{value}</div>
           <div style={{ fontSize: 52, marginLeft: 16, color: MUTED }}>{unit}</div>
         </div>
         <div style={{ fontSize: 32, color: MUTED }}>to the nearest data center</div>
         <div style={{ fontSize: 38, lineHeight: 1.15, marginTop: 26 }}>{clip(headline.site.name, 56)}</div>
-        <div style={{ fontSize: 28, color: MUTED, marginTop: 10 }}>{STATUS_LABELS[headline.site.status]}</div>
+        <div style={{ fontSize: 28, color: MUTED, marginTop: 10 }}>
+          {STATUS_LABELS[headline.site.status] + (headline.site.precision === "exact" ? "" : " · approximate location")}
+        </div>
         <div style={{ fontSize: 28, marginTop: 6 }}>{headline.within}</div>
       </div>
     </Frame>
   );
 }
 
-function Outside({ address }: { address: string }) {
-  return (
-    <Frame highlight={null}>
-      <Label>Northern Virginia</Label>
-      <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontSize: 40, fontWeight: 700, lineHeight: 1.2 }}>{clip(address, 64)}</div>
-        <div style={{ fontSize: 48, fontWeight: 700, lineHeight: 1.1, marginTop: 24 }}>Outside the area this tool covers</div>
-        <div style={{ fontSize: 28, color: MUTED, marginTop: 20 }}>Loudoun, Fairfax, Prince William, Manassas and Manassas Park.</div>
-      </div>
-      <Wordmark />
-    </Frame>
-  );
-}
-
 export function ogImage(headline: OgHeadline, siteCount: number, headers?: Record<string, string>) {
   const element =
-    headline.kind === "nearest" ? <Result headline={headline} /> : headline.kind === "outside" ? <Outside address={headline.address} /> : <Site siteCount={siteCount} />;
+    headline.kind === "nearest" ? <Result headline={headline} /> : <Site siteCount={siteCount} />;
   return new ImageResponse(element, { ...OG_SIZE, headers });
 }

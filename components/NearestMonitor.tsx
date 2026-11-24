@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 import { aqiRequestUrl, formatObserved, pollutantLabel, readAqiResponse, type AqiReading } from "@/lib/airnow";
-import { ENVIRONMENT_NOTE, nearestMonitors, POLLUTANTS, readMonitorsDataset, type AirMonitorsDataset } from "@/lib/environment";
+import { ENVIRONMENT_NOTE, MONITOR_NEARBY_MILES, nearestMonitors, POLLUTANTS, readMonitorsDataset, type AirMonitorsDataset } from "@/lib/environment";
 import { formatMiles } from "@/lib/format";
 
 const MONITORS_URL = "/data/air-monitors.json";
@@ -64,7 +64,20 @@ export default function NearestMonitor({ lat, lon, live: allowLive = true }: { l
   const airMonitors = useMonitors();
   const lines = useMemo(() => (airMonitors ? nearestMonitors(lat, lon, airMonitors.monitors) : []), [airMonitors, lat, lon]);
   const first = lines[0];
-  if (!live && !first) return null;
+  if (!live && !first) {
+    if (!airMonitors) return null;
+    return (
+      <div
+        className="border-t border-neutral-100 text-xs leading-snug text-neutral-500 dark:border-neutral-800 dark:text-neutral-400"
+        data-testid="nearest-monitor"
+      >
+        <p className="flex min-h-11 items-center gap-x-2">
+          <span className="shrink-0 font-medium text-neutral-700 dark:text-neutral-200">Air quality nearby</span>
+          <span>No monitor within {MONITOR_NEARBY_MILES} miles</span>
+        </p>
+      </div>
+    );
+  }
   const year = airMonitors?.year;
   const sources = [live && "EPA AirNow (current AQI)", first && `EPA Air Quality System, ${year} annual means`]
     .filter(Boolean)

@@ -61,7 +61,7 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
       >
         {start}
         <label htmlFor="address" className="sr-only">
-          Northern Virginia address
+          US street address
         </label>
         <input
           id="address"

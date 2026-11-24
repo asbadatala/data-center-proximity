@@ -52,6 +52,6 @@ describe("GET /api/geocode", () => {
     const res = await call("1 Harrison St SE, Leesburg, VA");
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toContain("s-maxage");
-    expect(await res.json()).toMatchObject({ status: "ok", inCoverage: true, countyName: "Loudoun County" });
+    expect(await res.json()).toMatchObject({ status: "ok", countyName: "Loudoun County" });
   });
 });

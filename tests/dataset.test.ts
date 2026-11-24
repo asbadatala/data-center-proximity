@@ -16,8 +16,8 @@ describe("committed data center dataset", () => {
     }
   });
 
-  it("includes sites from each county that hosts data centers, plus cancelled ones", () => {
-    const counties = new Set(dcs.map((d) => d.county.replace(/ County$/, "")));
+  it("still includes sites from each Northern Virginia county that hosts data centers, plus cancelled ones", () => {
+    const counties = new Set(dcs.filter((d) => d.state === "VA").map((d) => d.county.replace(/ County$/, "")));
     for (const c of ["Loudoun", "Fairfax", "Prince William"]) expect(counties).toContain(c);
     expect(dcs.some((d) => d.status === "cancelled")).toBe(true);
   });

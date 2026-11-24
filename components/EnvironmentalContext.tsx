@@ -70,7 +70,7 @@ function AirFacility({ record }: { record: AirRecord }) {
   );
 }
 
-export default function EnvironmentalContext({ dc }: { dc: DataCenter }) {
+export default function EnvironmentalContext({ dc }: { dc: Pick<DataCenter, "id" | "status"> }) {
   const records = airPermits.sites[dc.id];
   return (
     <section aria-labelledby="env-heading" className="space-y-3 border-t border-neutral-200 pt-4 text-sm dark:border-neutral-800">
@@ -78,7 +78,7 @@ export default function EnvironmentalContext({ dc }: { dc: DataCenter }) {
         Environmental context
       </h3>
       {records === undefined ? (
-        <p>Air permits are checked only for sites in {coverageList}.</p>
+        <p>Air permits and EPA compliance records are checked only for sites in Northern Virginia: {coverageList}.</p>
       ) : records.length === 0 ? (
         <p>{airPermitDetail(airPermitStatus(dc.status, records))}</p>
       ) : (

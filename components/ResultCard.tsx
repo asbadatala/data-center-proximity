@@ -1,20 +1,50 @@
-import { JURISDICTIONS, type DataCenter } from "@/lib/domain";
+import { STATUS_LABELS, type SitePin } from "@/lib/domain";
 import { formatAddress, formatMiles, withinSummary } from "@/lib/format";
 import type { GeocodeResult } from "@/lib/geocode";
 import { LOCATION_LABEL } from "@/lib/locate";
-import AirPermitLine from "./AirPermitLine";
+import AirPermitLine, { DeepDataBadge } from "./AirPermitLine";
 import NearestMonitor from "./NearestMonitor";
+import PrecisionNote from "./PrecisionNote";
 import StatusBadge from "./StatusBadge";
 
 type Props = {
   result: GeocodeResult;
-  /** Every site shown on the map, closest first. */
-  ranked: { site: DataCenter; miles: number }[];
+  /** Every site shown on the map, closest first; null while the sites load. */
+  ranked: { site: SitePin; miles: number }[] | null;
   onOpen: (id: string) => void;
   onDismiss: () => void;
 };
 
-const coverageList = JURISDICTIONS.map((j) => j.name).join(", ").replace(/, ([^,]*)$/, " and $1");
+// The nearest site is the answer; the next few show whether it stands alone.
+const NEXT_COUNT = 4;
+
+const isApproximate = (site: SitePin) => site.precision !== "exact";
+
+/** Marks a distance to a site whose map point isn't its own location. */
+function Approx() {
+  return (
+    <span className="mr-0.5 font-normal text-neutral-500 dark:text-neutral-400">
+      <span aria-hidden>≈</span>
+      <span className="sr-only">about </span>
+    </span>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="size-5 shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    >
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
+}
 
 const card =
   "pointer-events-auto relative rounded-3xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.1),0_10px_30px_-8px_rgba(0,0,0,0.25)] ring-1 ring-black/5 dark:bg-neutral-900 dark:ring-white/10";
@@ -62,20 +92,17 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
       </Notice>
     );
   }
-  if (!result.inCoverage) {
-    const subject = result.address === LOCATION_LABEL ? "Your location is " : "This address is ";
+  if (!ranked) {
     return (
-      <Notice tone="warn" onDismiss={onDismiss}>
-        <p className="font-medium">{formatAddress(result.address)}</p>
-        <p className="mt-1">
-          {result.countyName ? `This address is in ${result.countyName}, ` : subject}
-          outside the area this tool covers. It covers {coverageList}.
-        </p>
-      </Notice>
+      <section aria-label="Search result" aria-busy className={`${card} px-4 py-3.5 pr-12 text-sm`}>
+        <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">{formatAddress(result.address)}</p>
+        <p className="mt-1">Finding the nearest data centers…</p>
+        <Dismiss onDismiss={onDismiss} />
+      </section>
     );
   }
 
-  const first = ranked[0];
+  const [first, ...rest] = ranked;
   if (!first) {
     return (
       <Notice tone="warn" onDismiss={onDismiss}>
@@ -84,6 +111,7 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
     );
   }
   const [value, unit] = formatMiles(first.miles).split(" ");
+  const next = rest.slice(0, NEXT_COUNT);
   return (
     <section aria-labelledby="result-heading" className={`${card} p-1.5`}>
       <h2 id="result-heading" className="truncate px-3 pt-1.5 pr-12 text-xs text-neutral-500 dark:text-neutral-400">
@@ -97,39 +125,57 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-3xl font-semibold tracking-tight tabular-nums">
-              {value} <span className="text-lg font-normal tracking-normal text-neutral-500 dark:text-neutral-400">{unit}</span>
+              {isApproximate(first.site) && <Approx />}
+              <span>
+                {value} <span className="text-lg font-normal tracking-normal text-neutral-500 dark:text-neutral-400">{unit}</span>
+              </span>
             </span>
             <span className="text-sm text-neutral-500 dark:text-neutral-400">to the nearest data center</span>
           </span>
-          <span className="mt-1 block truncate font-medium">{first.site.name}</span>
+          <span className="mt-1 flex items-center gap-2">
+            <span className="min-w-0 truncate font-medium">{first.site.name}</span>
+            <DeepDataBadge id={first.site.id} />
+          </span>
           <span className="block">
             <StatusBadge dc={first.site} />
           </span>
           <AirPermitLine dc={first.site} className="block truncate text-sm text-neutral-600 dark:text-neutral-300" />
         </span>
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          className="size-5 shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <path d="M9 6l6 6-6 6" />
-        </svg>
+        <Chevron />
       </button>
-      <div className="space-y-1.5 px-3 pt-0.5 pb-2">
+      <div className="space-y-1.5 px-3 pt-0.5 pb-1">
+        <PrecisionNote precision={first.site.precision} />
         <p className="text-sm text-neutral-600 dark:text-neutral-300">{withinSummary(ranked.map((r) => r.miles))}</p>
-        {first.site.precision !== "exact" && (
-          <p className="flex items-start gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-            <svg aria-hidden viewBox="0 0 16 16" className="mt-px size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <circle cx="8" cy="8" r="6.5" />
-              <path d="M8 7.25v4M8 4.75v.01" strokeLinecap="round" />
-            </svg>
-            This site&apos;s location is approximate, so the distance may be off by miles.
-          </p>
-        )}
+      </div>
+      {next.length > 0 && (
+        <div className="border-t border-neutral-100 pt-1 dark:border-neutral-800">
+          <h3 className="px-3 pt-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">Next closest</h3>
+          <ol>
+            {next.map(({ site, miles }) => (
+              <li key={site.id}>
+                <button
+                  type="button"
+                  onClick={() => onOpen(site.id)}
+                  className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-1 text-left transition-colors hover:bg-neutral-100 motion-reduce:transition-none dark:hover:bg-neutral-800"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{site.name}</span>
+                    <span className="block truncate text-xs text-neutral-500 dark:text-neutral-400">
+                      {STATUS_LABELS[site.status]}
+                      {isApproximate(site) && " · Approximate location"}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-sm text-neutral-700 tabular-nums dark:text-neutral-200">
+                    {isApproximate(site) && <Approx />}
+                    {formatMiles(miles)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      <div className="px-3 pb-1">
         <NearestMonitor lat={result.lat} lon={result.lon} live={result.address !== LOCATION_LABEL} />
       </div>
       <Dismiss onDismiss={onDismiss} />
