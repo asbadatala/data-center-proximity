@@ -15,6 +15,7 @@ import type {
   AirRecord,
   ImpairedStreamsSource,
 } from "../../lib/environment";
+import type { StreamAssessments } from "../../lib/stream-assessments";
 import { DATA_CENTER_BBOX } from "./sue";
 
 /** Every file the refresh regenerates, relative to the repo root. Parcels are not refreshed. */
@@ -25,6 +26,7 @@ export const REFRESH_FILES = {
   airMonitors: "data/air-monitors.json",
   streamsSource: "data/impaired-streams-source.json",
   streams: "public/data/impaired-streams.geojson",
+  streamAssessments: "public/data/stream-assessments.json",
   review: "data/review/air-permit-matches.md",
 } as const;
 
@@ -48,6 +50,7 @@ export type Snapshot = {
   airMonitors: AirMonitorsDataset;
   streamsSource: ImpairedStreamsSource;
   streams: Streams;
+  streamAssessments: StreamAssessments;
   review: string;
 };
 
@@ -216,6 +219,20 @@ export function schemaProblems(s: Snapshot, today = new Date().toISOString().sli
     if (s.streams?.type !== "FeatureCollection" || !Array.isArray(s.streams.features)) p.add("impaired-streams.geojson", "not a FeatureCollection");
     else if (s.streams.features.length !== src.segments)
       p.add("impaired-streams.geojson", `has ${s.streams.features.length} features but the source file says ${src.segments}`);
+  }
+
+  // Stream assessments (newest cycle, from the ATTAINS REST API)
+  const sa = s.streamAssessments;
+  if (!isObject(sa) || !isObject(sa.units) || typeof sa.org !== "string") p.add("stream-assessments.json", "missing or malformed");
+  else {
+    notFuture("stream-assessments.json asOf", sa.asOf);
+    for (const [id, u] of Object.entries(sa.units)) {
+      const where = `stream-assessments.json ${id}`;
+      if (!isCount(u?.latest?.cycle) || !["approved", "awaiting"].includes(u.latest.status)) p.add(where, "newest cycle is missing or malformed");
+      else if (u.latest.status === "approved" && u.approved !== undefined) p.add(where, "an approved newest cycle has a separate approved cycle");
+      else if (u.latest.status === "awaiting" && u.approved !== null && u.approved?.status !== "approved")
+        p.add(where, "the approved cycle is neither null nor approved");
+    }
   }
   return p.list;
 }
@@ -401,8 +418,11 @@ function deltas(prev: Snapshot, next: Snapshot): Delta[] {
     ["Air monitors", prev.airMonitors.monitors.length, next.airMonitors.monitors.length],
     ["Air monitor year", prev.airMonitors.year, next.airMonitors.year],
     ["Impaired stream segments", prev.streamsSource.segments, next.streamsSource.segments],
+    ["Streams with a newest cycle awaiting EPA approval", awaiting(prev.streamAssessments), awaiting(next.streamAssessments)],
   ];
 }
+
+const awaiting = (a: StreamAssessments) => Object.values(a.units).filter((u) => u.latest.status === "awaiting").length;
 
 export function renderReport(prev: Snapshot, next: Snapshot, diff: Diff, notes: string[] = []): string {
   const lines: string[] = [];
@@ -426,6 +446,7 @@ export function renderReport(prev: Snapshot, next: Snapshot, diff: Diff, notes: 
     `| EPA ECHO compliance | ${a.echo.retrieved} | echodata.epa.gov |`,
     `| EPA air monitors (AQS, ${next.airMonitors.year}) | ${next.airMonitors.asOf} | aqs.epa.gov annual file |`,
     `| EPA ATTAINS impaired streams | ${next.streamsSource.asOf} | gispub.epa.gov |`,
+    `| EPA ATTAINS newest stream assessments | ${next.streamAssessments.asOf} | api.epa.gov |`,
     "",
     "## Totals",
     "",

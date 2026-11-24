@@ -63,6 +63,7 @@ async function loadSnapshot(dir: string): Promise<Snapshot> {
     airMonitors: await json(REFRESH_FILES.airMonitors),
     streamsSource: await json(REFRESH_FILES.streamsSource),
     streams: await json(REFRESH_FILES.streams),
+    streamAssessments: await json(REFRESH_FILES.streamAssessments),
     review: await read(REFRESH_FILES.review),
   };
 }

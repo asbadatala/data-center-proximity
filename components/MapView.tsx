@@ -22,6 +22,8 @@ import { boundsOf, fitPadding, type Covered } from "@/lib/camera";
 import type { StreamProperties } from "@/lib/environment";
 import { milesToLines } from "@/lib/geo";
 import type { BandedParcel } from "@/lib/parcel-bands";
+import type { StreamAssessment, StreamAssessments } from "@/lib/stream-assessments";
+import StreamDetail from "./StreamDetail";
 import { streamPopupContent } from "./stream-popup";
 
 const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
@@ -36,6 +38,7 @@ const PIN = ".dc-pin";
 const PREVIEW = ".dc-preview";
 const POPUP_HALF_WIDTH = 160;
 const STREAMS_URL = "/data/impaired-streams.geojson";
+const ASSESSMENTS_URL = "/data/stream-assessments.json";
 export const STREAM_COLORS = { light: "#0d9488", dark: "#2dd4bf" };
 // Pins are drawn this many pixels across at full size, and shrink to PIN_MIN_SCALE when zoomed out.
 const PIN_PX = 22;
@@ -68,6 +71,18 @@ function loadStreams(): Promise<Streams> {
   streamsRequest.catch(() => (streamsRequest = null));
   return streamsRequest;
 }
+
+let assessmentsRequest: Promise<StreamAssessments | null> | null = null;
+
+/** The newest assessment of each stream. The popup falls back to the map service's data without it, so a failure is not an error. */
+function loadAssessments(): Promise<StreamAssessments | null> {
+  assessmentsRequest ??= fetch(ASSESSMENTS_URL)
+    .then((res) => (res.ok ? (res.json() as Promise<StreamAssessments>) : null))
+    .catch(() => null);
+  return assessmentsRequest;
+}
+
+type StreamOpen = { props: StreamProperties; miles: number | null; assessment: StreamAssessment; org: string; asOf: string };
 
 type LatLon = { lat: number; lon: number };
 /** Points to frame together, zooming in no further than `maxZoom`. */
@@ -206,6 +221,8 @@ export default function MapView({
   const homeRef = useRef(home);
   const coveredRef = useRef(covered);
   const streamsRef = useRef<Streams | null>(null);
+  const assessmentsRef = useRef<StreamAssessments | null>(null);
+  const [streamDetail, setStreamDetail] = useState<StreamOpen | null>(null);
   const popupRef = useRef<MapLibrePopup | null>(null);
   const pinsRef = useRef(new Map<string, DataCenter[]>());
   const focusPreviewRef = useRef(false);
@@ -417,7 +434,16 @@ export default function MapView({
           const line = streamsRef.current?.features.find((f) => f.properties.id === props.id);
           const h = homeRef.current;
           const miles = h && line ? milesToLines(h.lat, h.lon, line.geometry.coordinates) : null;
-          const popup = new Popup({ maxWidth: "280px" }).setDOMContent(streamPopupContent(props, miles));
+          const all = assessmentsRef.current;
+          const assessment = all?.units[props.id] ?? null;
+          const popup = new Popup({ maxWidth: "280px" }).setDOMContent(
+            streamPopupContent(
+              props,
+              miles,
+              assessment,
+              () => all && assessment && setStreamDetail({ props, miles, assessment, org: all.org, asOf: all.asOf }),
+            ),
+          );
           openPopup(map!, popup, [e.lngLat.lng, e.lngLat.lat], coveredRef.current);
           popupRef.current = popup;
           panIntoFrame(map!, popup, coveredRef.current);
@@ -519,6 +545,7 @@ export default function MapView({
       return;
     }
     let cancelled = false;
+    loadAssessments().then((a) => (assessmentsRef.current = a));
     loadStreams()
       .then((streams) => {
         if (cancelled || map !== mapRef.current) return;
@@ -570,6 +597,17 @@ export default function MapView({
     <>
       <div ref={container} className="h-full w-full" aria-label="Map of data centers" role="region" />
       {shownPreview && createPortal(renderPreview(shownPreview.sites), previewNode)}
+      {streamDetail && (
+        <StreamDetail
+          id={streamDetail.props.id}
+          name={streamDetail.props.name}
+          org={streamDetail.org}
+          asOf={streamDetail.asOf}
+          assessment={streamDetail.assessment}
+          milesFromHome={streamDetail.miles}
+          onClose={() => setStreamDetail(null)}
+        />
+      )}
     </>
   );
 }

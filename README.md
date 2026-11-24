@@ -38,6 +38,7 @@ Link previews use `next/og`: `/og/site` is the site's image, rendered once at bu
 - `data/review/air-permit-matches.md`: every match and non-match with its reason, matches flagged for manual review (not shown in the app), and why each permit PDF could not be read, for checking the matching by hand.
 - `data/air-monitors.json`: annual PM2.5 and NO2 means at EPA regulatory monitors in and around the area, from EPA's public annual summary file for the latest full year (the AQS API needs a key; the file doesn't).
 - `public/data/impaired-streams.geojson` and `data/impaired-streams-source.json`: Virginia's Category 4 and 5 (impaired) stream segments in the area from EPA ATTAINS, via its public map service (the ATTAINS API needs a key), simplified and capped at 300 KB. The app fetches this file only when the "Impaired streams" layer is turned on.
+- `public/data/stream-assessments.json`: for those same streams, Virginia's newest assessment cycle and the newest EPA-approved cycle from the ATTAINS REST API (`api.epa.gov/attains`), which carries a cycle before EPA approves it. It is keyed by assessment unit id and shows in the stream popup and its "Read more" dialog; a stream missing from it keeps the map service popup. It needs a free [api.data.gov key](https://api.data.gov/signup/) in `DATA_GOV_API_KEY`, sent as a header and never logged or cached. Without the key (or if the API can't be read) the build leaves the committed file as it is. Requests are batched (25 streams, about 1.2 s apart). Capped at 600 KB. The committed file currently covers only two streams, recorded with the demo key; the monthly refresh fills in the rest once the secret exists.
 
 Scanned permit PDFs whose text layer is unusable are read by OCR when `pdftoppm` (poppler-utils) and `tesseract` (tesseract-ocr) are installed; without them the build logs that OCR was skipped and those permits stay unread. Each permit's cover-page addresses are geocoded with the free Census geocoder, one request at a time, and cached with the other downloads.
 
@@ -58,6 +59,8 @@ The "Air quality nearby" row on a search result shows EPA AirNow's current AQI w
 ## Monthly refresh
 
 `.github/workflows/monthly-data-refresh.yml` keeps the data from going stale. On the 1st of each month (or by hand, from the Actions tab: "Run workflow") it runs `npm run data:refresh`, then the unit tests and the type check, and opens a PR with the regenerated files. It never pushes to the base branch and never merges; merging deploys to production, so a person approves each refresh.
+
+The workflow reads the repository secret `DATA_GOV_API_KEY` for `public/data/stream-assessments.json`. Without it, that file is kept as committed and the rest of the refresh still runs.
 
 `npm run data:refresh` (`scripts/refresh-data.ts`):
 

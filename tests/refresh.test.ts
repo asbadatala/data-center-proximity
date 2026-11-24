@@ -21,6 +21,7 @@ const load = (): Snapshot => ({
   airMonitors: JSON.parse(read(REFRESH_FILES.airMonitors)),
   streamsSource: JSON.parse(read(REFRESH_FILES.streamsSource)),
   streams: JSON.parse(read(REFRESH_FILES.streams)),
+  streamAssessments: JSON.parse(read(REFRESH_FILES.streamAssessments)),
   review: read(REFRESH_FILES.review),
 });
 
@@ -53,6 +54,21 @@ describe("schema checks", () => {
     const problems = schemaProblems(s).join("\n");
     expect(problems).toMatch(/ECHO returned no air facilities/);
     expect(problems).toMatch(/DEQ permit table had no permits/);
+  });
+
+  it("fail on a stream assessment that is neither approved nor awaiting", () => {
+    const s = fresh();
+    const [id, unit] = Object.entries(s.streamAssessments.units)[0];
+    (unit.latest as { status: string }).status = "pending";
+    expect(schemaProblems(s).join("\n")).toMatch(new RegExp(`stream-assessments\\.json ${id}: newest cycle is missing or malformed`));
+  });
+
+  it("fail on an approved newest cycle that also names an approved cycle", () => {
+    const s = fresh();
+    const unit = Object.values(s.streamAssessments.units).find((u) => u.latest.status === "awaiting")!;
+    const approved = unit.approved!;
+    (unit as { latest: unknown; approved: unknown }).latest = approved;
+    expect(schemaProblems(s).join("\n")).toMatch(/an approved newest cycle has a separate approved cycle/);
   });
 
   it("fail on empty monitors and an empty streams file", () => {
@@ -214,6 +230,10 @@ describe("idempotence", () => {
       r.echo!.formalActions += 1;
     }],
     ["a changed monitor reading", (s: Snapshot) => void (s.airMonitors.monitors[0].readings.pm25 = { mean: 99, complete: true })],
+    ["a stream's cycle becoming EPA-approved", (s: Snapshot) => {
+      const u = Object.values(s.streamAssessments.units).find((u) => u.latest.status === "awaiting")!;
+      u.latest = { ...u.latest, status: "approved" };
+    }],
     ["a changed review report", (s: Snapshot) => void (s.review += "\n| new row |\n")],
   ])("sees %s as a real change", (_, change) => {
     const next = fresh();

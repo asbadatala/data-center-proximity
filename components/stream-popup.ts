@@ -1,5 +1,6 @@
 import { IMPAIRED_CATEGORIES, type StreamProperties } from "@/lib/environment";
 import { formatMiles } from "@/lib/format";
+import { headline, type StreamAssessment } from "@/lib/stream-assessments";
 
 function el(tag: string, className: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -8,24 +9,50 @@ function el(tag: string, className: string, text?: string): HTMLElement {
   return node;
 }
 
-/** The map popup for a tapped impaired stream. Built as DOM because MapLibre owns the popup. */
-export function streamPopupContent(p: StreamProperties, milesFromHome: number | null): HTMLElement {
+const MUTED = "text-xs text-neutral-500 dark:text-neutral-400";
+
+/**
+ * The map popup for a tapped impaired stream. Built as DOM because MapLibre owns the popup.
+ * With the newest assessment it is a short summary and a "Read more" button; without it, the map service's data.
+ */
+export function streamPopupContent(
+  p: StreamProperties,
+  milesFromHome: number | null,
+  assessment: StreamAssessment | null = null,
+  onReadMore: () => void = () => {},
+): HTMLElement {
   const root = el("div", "space-y-1 text-sm leading-snug text-neutral-900 dark:text-neutral-100");
   root.dataset.testid = "stream-popup";
   root.append(el("p", "font-semibold", p.name));
+  if (assessment) {
+    root.append(el("p", "", headline(assessment.latest)));
+    if (assessment.latest.status === "awaiting") {
+      root.append(
+        el(
+          "p",
+          "inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100",
+          "Awaiting EPA approval",
+        ),
+      );
+    }
+    if (milesFromHome !== null) root.append(el("p", MUTED, `${formatMiles(milesFromHome)} from the address you searched.`));
+    const button = el(
+      "button",
+      "mt-1 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-neutral-900 px-4 text-sm font-medium text-white hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300",
+      "Read more",
+    );
+    button.setAttribute("type", "button");
+    button.addEventListener("click", onReadMore);
+    root.append(button);
+    return root;
+  }
   root.append(el("p", "", `Causes: ${p.causes}.`));
   const meaning = IMPAIRED_CATEGORIES[p.category];
-  root.append(
-    el(
-      "p",
-      "text-xs text-neutral-500 dark:text-neutral-400",
-      `EPA category ${p.category}${meaning ? `: ${meaning}` : ""}. Virginia's ${p.cycle} assessment.`,
-    ),
-  );
+  root.append(el("p", MUTED, `EPA category ${p.category}${meaning ? `: ${meaning}` : ""}. Virginia's ${p.cycle} assessment.`));
   if (milesFromHome !== null) root.append(el("p", "text-xs", `${formatMiles(milesFromHome)} from the address you searched.`));
   const link = el("a", "inline-flex min-h-11 items-center text-blue-700 underline dark:text-blue-300", "EPA waterbody report");
   Object.assign(link, { href: p.url, target: "_blank", rel: "noopener noreferrer" });
   root.append(link);
-  root.append(el("p", "text-xs text-neutral-500 dark:text-neutral-400", "Source: EPA ATTAINS."));
+  root.append(el("p", MUTED, "Source: EPA ATTAINS."));
   return root;
 }

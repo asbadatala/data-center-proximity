@@ -374,8 +374,7 @@ export default function MethodologyPage() {
           <a href={streamsSource.url} className={linkClass}>
             ATTAINS assessment map service
           </a>
-          , downloaded {formatDate(streamsSource.asOf)}, because the ATTAINS API needs a key. Lakes and reservoirs
-          aren&apos;t included. Lines are simplified to about 50 meters, so they can sit slightly off the mapped stream.
+          , downloaded {formatDate(streamsSource.asOf)}. Lakes and reservoirs aren&apos;t included. Lines are simplified to about 50 meters, so they can sit slightly off the mapped stream.
           EPA data is in the public domain.
         </p>
         <p>
@@ -384,6 +383,18 @@ export default function MethodologyPage() {
           address. The map service only publishes these cause groups; each stream&apos;s EPA waterbody report, linked
           from the popup, names the specific causes and their likely sources. Category 4A means a cleanup plan (TMDL)
           is approved, and category 5 means one is still needed.
+        </p>
+        <p>
+          Virginia sends EPA a new assessment every two years, and EPA takes months to approve it. For streams with
+          newer data, the popup shows Virginia&apos;s newest assessment with an &ldquo;Awaiting EPA approval&rdquo;
+          tag when EPA hasn&apos;t approved it yet. &ldquo;Read more&rdquo; sets it beside the newest EPA-approved
+          assessment, marks the uses whose status changed, and lists the causes with the year each was first listed,
+          the cleanup plan, the likely sources and the assessment dates. This comes from the{" "}
+          <a href="https://www.epa.gov/waterdata/attains" className={linkClass}>
+            ATTAINS web services
+          </a>
+          . A cleanup plan is named only when ATTAINS lists one for the stream; otherwise the detail says none is
+          recorded yet. A newest assessment can still change before EPA approves it.
         </p>
       </Section>
 

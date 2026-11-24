@@ -63,6 +63,8 @@ test("impaired streams are off by default and load only when turned on", async (
 });
 
 test("tapping a stream shows its name and causes, and turning the layer off hides it", async ({ page }) => {
+  // This is the popup for a stream without a newest assessment.
+  await page.route("**/data/stream-assessments.json", (route) => route.fulfill({ status: 404 }));
   await page.goto("/");
   await page.getByRole("button", { name: "Hide intro" }).click();
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
