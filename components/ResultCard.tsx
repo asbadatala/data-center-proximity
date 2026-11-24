@@ -2,6 +2,7 @@ import { JURISDICTIONS, type DataCenter } from "@/lib/domain";
 import { formatAddress, formatMiles, withinSummary } from "@/lib/format";
 import type { GeocodeResult } from "@/lib/geocode";
 import { LOCATION_LABEL } from "@/lib/locate";
+import AirPermitLine from "./AirPermitLine";
 import NearestMonitor from "./NearestMonitor";
 import StatusBadge from "./StatusBadge";
 
@@ -104,6 +105,7 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
           <span className="block">
             <StatusBadge dc={first.site} />
           </span>
+          <AirPermitLine dc={first.site} className="block truncate text-sm text-neutral-600 dark:text-neutral-300" />
         </span>
         <svg
           aria-hidden

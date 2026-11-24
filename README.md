@@ -18,6 +18,12 @@ No API keys are required: addresses go through `/api/geocode` to the free U.S. C
 
 Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
+## Sharing a result
+
+Each searched address has its own URL, `/?q=20686+Tally+Ho+Ct%2C+Ashburn%2C+VA+20147`. Opening it (or reloading, or pressing Back) geocodes the address again and shows the same result; each result is a history entry and an address that isn't found leaves the URL at `/`. A device location is never put in a URL.
+
+Link previews use `next/og`: `/og/site` is the site's image, rendered once at build time, and `/og/result?q=` draws a result's address, nearest data center and distance. The result route geocodes `q` itself (4 second timeout, falling back to the site image) rather than trusting numbers in the URL, and the CDN keeps each image for a day. `metadataBase` comes from `VERCEL_PROJECT_PRODUCTION_URL` in production and `VERCEL_URL` on previews (`lib/site.ts`); result pages are `noindex`.
+
 ## Data
 
 `npm run data` rebuilds the static dataset from public sources:

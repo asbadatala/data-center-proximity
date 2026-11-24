@@ -69,3 +69,13 @@ export function parseCensusResponse(json: unknown): GeocodeResult {
     inCoverage: countyFips !== null && COVERAGE_FIPS.has(countyFips),
   };
 }
+
+/** Looks an address up through our own geocoding route. Never throws: a network failure is an "unavailable" result. */
+export async function lookupAddress(address: string): Promise<GeocodeResult> {
+  try {
+    const res = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
+    return (await res.json()) as GeocodeResult;
+  } catch {
+    return { status: "unavailable", message: "Couldn't reach the search service. Check your connection and try again." };
+  }
+}

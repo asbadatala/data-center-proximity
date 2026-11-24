@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
+import { siteUrl } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 const geistSans = Geist({
@@ -9,10 +10,23 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+const TITLE = "Data Center Proximity: Northern Virginia home search";
+const DESCRIPTION =
+  "How far is a Northern Virginia home from the nearest data center? Straight-line distances for Loudoun, Fairfax, Prince William, Manassas and Manassas Park.";
+const PREVIEW_ALT = "How far is your home from a data center? Rings of colored homes around a black data center pin.";
+
 export const metadata: Metadata = {
-  title: "Data Center Proximity: Northern Virginia home search",
-  description:
-    "How far is a Northern Virginia home from the nearest data center? Straight-line distances for Loudoun, Fairfax, Prince William, Manassas and Manassas Park.",
+  metadataBase: siteUrl(),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "Data Center Proximity",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [{ url: "/og/site", width: 1200, height: 630, alt: PREVIEW_ALT }],
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [{ url: "/og/site", alt: PREVIEW_ALT }] },
 };
 
 export const viewport: Viewport = {

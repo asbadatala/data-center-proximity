@@ -5,6 +5,11 @@ import type { GeocodeResult } from "@/lib/geocode";
 import { approximateNote, isMac, locateDevice, locationBlocker, locationErrorMessage } from "@/lib/locate";
 
 type Props = {
+  address: string;
+  onAddressChange: (address: string) => void;
+  onSubmit: () => void;
+  /** An address search is running. */
+  loading: boolean;
   onResult: (result: GeocodeResult) => void;
   onLocate: (lat: number, lon: number) => void;
   /** Buttons at the start and end of the bar. */
@@ -16,26 +21,16 @@ export const iconButton =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60 motion-reduce:transition-none dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-50";
 
 /** A floating search bar: address, Search and Use my location, plus whatever the caller puts at either end. */
-export default function SearchForm({ onResult, onLocate, start, end }: Props) {
-  const [address, setAddress] = useState("");
-  const [loading, setLoading] = useState(false);
+export default function SearchForm({ address, onAddressChange, onSubmit, loading, onResult, onLocate, start, end }: Props) {
   const [locating, setLocating] = useState(false);
   const locatingRef = useRef(false);
   const [note, setNote] = useState<string | null>(null);
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
     if (loading) return;
-    setLoading(true);
     setNote(null);
-    try {
-      const res = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
-      onResult((await res.json()) as GeocodeResult);
-    } catch {
-      onResult({ status: "unavailable", message: "Couldn't reach the search service. Check your connection and try again." });
-    } finally {
-      setLoading(false);
-    }
+    onSubmit();
   }
 
   async function locate() {
@@ -76,7 +71,7 @@ export default function SearchForm({ onResult, onLocate, start, end }: Props) {
           autoComplete="street-address"
           placeholder="Search an address"
           value={address}
-          onChange={(e) => setAddress(e.target.value)}
+          onChange={(e) => onAddressChange(e.target.value)}
           className="h-11 min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
         />
         <button type="submit" disabled={loading} aria-label={loading ? "Searching…" : "Search"} className={iconButton}>

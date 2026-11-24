@@ -1,9 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { formatMw, generatorSentence, noPermitMessage } from "../lib/environment";
-import { DATA_CENTER_STATUSES } from "../lib/domain";
+import airPermitsJson from "../data/air-permits.json";
+import dataCenters from "../data/data-centers.json";
+import {
+  airPermitDetail,
+  airPermitLine,
+  airPermitStatus,
+  formatMw,
+  generatorSentence,
+  type AirPermitsDataset,
+  type AirRecord,
+} from "../lib/environment";
+import { DATA_CENTER_STATUSES, type DataCenter } from "../lib/domain";
 import { formatDate } from "../lib/format";
 
 const none = { count: 0, kw: 0 };
+const airPermits = airPermitsJson as AirPermitsDataset;
 
 describe("generatorSentence", () => {
   it("describes what the permit allows, not what is emitted", () => {
@@ -36,25 +47,60 @@ describe("generatorSentence", () => {
   });
 });
 
-describe("noPermitMessage", () => {
-  it("says plainly that no permit was found, and why that is expected for a site that isn't built", () => {
-    expect(noPermitMessage("proposed")).toEqual({
-      headline: "No air permit found; this site is proposed.",
-      detail: "Air permits come later, so none is expected yet.",
-    });
-    expect(noPermitMessage("cancelled").headline).toBe("No air permit found; this project was cancelled or withdrawn.");
-    expect(noPermitMessage("permitted").headline).toMatch(/approved but not yet built/);
-    expect(noPermitMessage("under_construction").headline).toMatch(/still under construction/);
+describe("airPermitStatus", () => {
+  const record = (confidence: "exact" | "likely", registration: string | null) =>
+    ({ confidence, reason: "", permit: registration ? { registration } : null, echo: null }) as AirRecord;
+
+  it("is not_checked outside the covered jurisdictions, and has no line", () => {
+    const status = airPermitStatus("operational", undefined);
+    expect(status).toEqual({ kind: "not_checked" });
+    expect(airPermitLine(status)).toBeNull();
   });
 
-  it("never says an operating site has no permit, only that none was matched", () => {
-    const { headline, detail } = noPermitMessage("operational");
-    expect(headline).toBe("No air permit matched to this site, although it is operating.");
-    expect(detail).toMatch(/may exist under another name/);
+  it("is matched when any record exists, exact if any record is", () => {
+    expect(airPermitStatus("operational", [record("likely", "74169-2"), record("exact", "74247-1")])).toEqual({
+      kind: "matched",
+      confidence: "exact",
+      registrations: ["74169-2", "74247-1"],
+    });
+    expect(airPermitLine(airPermitStatus("operational", [record("exact", "74247-1")]))).toBe("Virginia air permit 74247-1");
+    expect(airPermitLine(airPermitStatus("operational", [record("likely", "74169-2")]))).toBe(
+      "Possible Virginia air permit match, 74169-2",
+    );
+    expect(airPermitLine(airPermitStatus("operational", [record("exact", null)]))).toBe("EPA air facility matched, no Virginia permit");
+  });
+
+  it("calls an unmatched site that isn't built planned, and says why none is expected", () => {
+    expect(airPermitStatus("proposed", [])).toEqual({ kind: "not_built", stage: "proposed" });
+    expect(airPermitLine(airPermitStatus("proposed", []))).toBe("Planned, no air permit filed yet");
+    expect(airPermitLine(airPermitStatus("permitted", []))).toBe("Planned, no air permit filed yet");
+    expect(airPermitLine(airPermitStatus("under_construction", []))).toBe("No air permit filed yet");
+    expect(airPermitLine(airPermitStatus("cancelled", []))).toBe("No air permit on file");
+    expect(airPermitDetail(airPermitStatus("proposed", []))).toBe("Air permits come later, so none is expected yet.");
+  });
+
+  it("never says an operating site has no permit, only that none was found under this operator", () => {
+    const status = airPermitStatus("operational", []);
+    expect(status).toEqual({ kind: "operating_unmatched" });
+    expect(airPermitLine(status)).toBe("No public air permit found under this operator");
+    expect(airPermitDetail(status)).toMatch(/may exist under another name/);
+    expect(airPermitDetail(status)).not.toMatch(/none is expected/);
+  });
+
+  it("gives every unmatched site in the real data a line, and splits them into planned and operating", () => {
+    const sites = dataCenters as DataCenter[];
+    const unmatched = sites.filter((d) => airPermits.sites[d.id]?.length === 0);
+    const kinds = unmatched.map((d) => airPermitStatus(d.status, airPermits.sites[d.id]).kind);
+    expect(kinds.filter((k) => k === "not_built").length).toBeGreaterThan(0);
+    expect(kinds.filter((k) => k === "operating_unmatched").length).toBeGreaterThan(0);
+    for (const d of unmatched) expect(airPermitLine(airPermitStatus(d.status, airPermits.sites[d.id]))).toMatch(/no (public )?air permit/i);
+    for (const d of sites.filter((d) => !(d.id in airPermits.sites))) {
+      expect(airPermitLine(airPermitStatus(d.status, airPermits.sites[d.id]))).toBeNull();
+    }
   });
 
   it("covers every status", () => {
-    for (const status of DATA_CENTER_STATUSES) expect(noPermitMessage(status).headline).toMatch(/^No air permit/);
+    for (const status of DATA_CENTER_STATUSES) expect(airPermitLine(airPermitStatus(status, []))).toMatch(/^(Planned|No air permit|No public)/);
   });
 });
 

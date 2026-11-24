@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
   DATA_CENTER_STATUSES,
   DISTANCE_BAND_COUNT,
@@ -11,15 +11,17 @@ import {
   type HousingType,
   type ParcelPoint,
 } from "@/lib/domain";
-import type { GeocodeResult } from "@/lib/geocode";
+import { lookupAddress, type GeocodeResult } from "@/lib/geocode";
 import { FIT_MAX_ZOOM, type Covered } from "@/lib/camera";
 import { haversineMiles, nearest } from "@/lib/geo";
 import { locationResult } from "@/lib/locate";
 import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands";
+import { addressFromSearch, shareHref } from "@/lib/share";
 import AppMenu from "./AppMenu";
 import DataCenterDetail from "./DataCenterDetail";
 import FiltersMenu from "./FiltersMenu";
 import DistanceLegend from "./DistanceLegend";
+import IntroCard from "./IntroCard";
 import HousingToggle, { HOUSING_OPTIONS } from "./HousingToggle";
 import type { MapFocus } from "./MapView";
 import PinPreview from "./PinPreview";
@@ -41,6 +43,12 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
   const [disputedOnly, setDisputedOnly] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [geocode, setGeocode] = useState<GeocodeResult | null>(null);
+  const [address, setAddress] = useState("");
+  const [searching, setSearching] = useState(false);
+  // Until the address in the URL has been read there is nothing to say about a search, so the intro waits.
+  const [urlRead, setUrlRead] = useState(false);
+  const [introHidden, setIntroHidden] = useState(false);
+  const searchSeq = useRef(0);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [covered, setCovered] = useState<Covered>(NOTHING_COVERED);
   const [parcelPoints, setParcelPoints] = useState<ParcelPoint[] | null>(null);
@@ -155,6 +163,52 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
     }
   }
 
+  /** Each result gets its own history entry, so Back returns to the one before it. */
+  function pushUrl(result: GeocodeResult | null) {
+    const href = shareHref(result);
+    if (href !== `${location.pathname}${location.search}`) history.pushState(null, "", href);
+  }
+
+  /** Looks an address up and shows what it finds, unless a newer search or a cleared result got there first. */
+  async function lookup(raw: string, { push }: { push: boolean }) {
+    const seq = ++searchSeq.current;
+    setSearching(true);
+    const result = await lookupAddress(raw);
+    if (seq !== searchSeq.current) return;
+    setSearching(false);
+    onSearchResult(result);
+    if (push) pushUrl(result);
+  }
+
+  /** Shows a result that didn't come from a lookup (a device location, an error, or nothing). */
+  function show(result: GeocodeResult | null) {
+    searchSeq.current++;
+    setSearching(false);
+    if (result) onSearchResult(result);
+    else setGeocode(null);
+    pushUrl(result);
+  }
+
+  // The URL is the result's address: opening a link, reloading or going Back runs the same search again.
+  const syncFromUrl = useEffectEvent(async () => {
+    setUrlRead(true);
+    const q = addressFromSearch(location.search);
+    if (!q) {
+      searchSeq.current++;
+      setSearching(false);
+      setGeocode(null);
+      return;
+    }
+    setAddress(q);
+    await lookup(q, { push: false });
+  });
+  useEffect(() => {
+    queueMicrotask(() => void syncFromUrl());
+    const onPopState = () => void syncFromUrl();
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   const onStreamsError = useCallback(() => {
     setShowStreams(false);
     setStreamsError(true);
@@ -169,8 +223,15 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
         className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-col gap-2 md:top-4 md:right-auto md:left-4 md:w-[400px]"
       >
         <SearchForm
-          onResult={onSearchResult}
-          onLocate={(lat, lon) => onSearchResult(locationResult(lat, lon, parcelPoints))}
+          address={address}
+          onAddressChange={setAddress}
+          onSubmit={() => void lookup(address, { push: true })}
+          loading={searching}
+          onResult={show}
+          onLocate={(lat, lon) => {
+            setAddress("");
+            show(locationResult(lat, lon, parcelPoints));
+          }}
           start={<AppMenu siteCount={dataCenters.length} />}
           end={
             <FiltersMenu
@@ -198,8 +259,17 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
           />
         </div>
         <div role="region" aria-label="Search result" className="contents">
+          {!geocode && urlRead && !searching && !introHidden && (
+            <IntroCard
+              onHide={() => setIntroHidden(true)}
+              onPick={(example) => {
+                setAddress(example.address);
+                void lookup(example.address, { push: true });
+              }}
+            />
+          )}
           {geocode && (
-            <ResultCard result={geocode} ranked={ranked} onOpen={setOpenId} onDismiss={() => setGeocode(null)} />
+            <ResultCard result={geocode} ranked={ranked} onOpen={setOpenId} onDismiss={() => show(null)} />
           )}
         </div>
         {parcelError && (

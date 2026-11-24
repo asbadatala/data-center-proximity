@@ -2,8 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import airPermits from "@/data/air-permits.json";
 import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
-import { ENVIRONMENT_NOTE, noPermitMessage, type AirPermitsDataset } from "@/lib/environment";
-import { openSite as openDetail } from "./sites";
+import { airPermitDetail, airPermitLine, airPermitStatus, ENVIRONMENT_NOTE, type AirPermitsDataset } from "@/lib/environment";
+import { nearest } from "@/lib/geo";
+import { mockGeocode, openSite as openDetail, search } from "./sites";
 
 const sites = dataCenters as DataCenter[];
 const records = (airPermits as AirPermitsDataset).sites;
@@ -61,14 +62,36 @@ test("a permit tied to a building by its code is only a possible match when the 
 });
 
 for (const status of ["proposed", "cancelled", "permitted", "under_construction", "operational"] as const) {
-  test(`a covered ${status} site with no permit says so plainly`, async ({ page }) => {
+  test(`a covered ${status} site with no permit says so in one line, up top`, async ({ page }) => {
     const site = unmatched(status);
-    const { headline, detail } = noPermitMessage(status);
+    const permitStatus = airPermitStatus(site.status, records[site.id]);
     const section = await openSite(page, site.name);
-    await expect(section.getByText(headline, { exact: true })).toBeVisible();
-    await expect(section.getByText(detail, { exact: true })).toBeVisible();
+    const dialog = page.getByRole("dialog", { name: site.name });
+    await expect(dialog.getByTestId("air-permit-line")).toHaveText(airPermitLine(permitStatus)!);
+    await expect(dialog.getByTestId("air-permit-line")).toBeInViewport();
+    await expect(section.getByText(airPermitDetail(permitStatus)!, { exact: true })).toBeVisible();
     await expect(section.getByRole("link", { name: "Permit PDF" })).toHaveCount(0);
     await expect(section.getByText(/Air permits from Virginia DEQ, as of/)).toBeVisible();
+  });
+}
+
+test("the status line names the permit for a matched site", async ({ page }) => {
+  await openSite(page, "Aligned IAD-03");
+  await expect(page.getByRole("dialog").getByTestId("air-permit-line")).toHaveText("Virginia air permit 74247-1");
+});
+
+for (const status of ["proposed", "operational"] as const) {
+  test(`the answer card carries a ${status} unmatched site's status line`, async ({ page }) => {
+    const site = unmatched(status);
+    const closest = nearest(site.lat, site.lon, sites, 1)[0].site;
+    await mockGeocode(page, { lat: site.lat, lon: site.lon });
+    await page.goto("/");
+    await search(page);
+    const card = page.getByRole("region", { name: "Search result" });
+    await expect(card).toContainText(closest.name);
+    await expect(card.getByTestId("air-permit-line")).toHaveText(
+      airPermitLine(airPermitStatus(closest.status, records[closest.id]))!,
+    );
   });
 }
 
@@ -82,4 +105,5 @@ test("a site outside the covered jurisdictions isn't called unpermitted", async 
   const section = await openSite(page, OUT_OF_SCOPE.name);
   await expect(section.getByText(/^Air permits are checked only for sites in Loudoun County/)).toBeVisible();
   await expect(section.getByText(/No air permit/)).toHaveCount(0);
+  await expect(page.getByRole("dialog").getByTestId("air-permit-line")).toHaveCount(0);
 });

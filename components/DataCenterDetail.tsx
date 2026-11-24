@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { DataCenter } from "@/lib/domain";
 import { formatMiles, placeName } from "@/lib/format";
+import AirPermitLine from "./AirPermitLine";
 import EnvironmentalContext from "./EnvironmentalContext";
 import StatusBadge from "./StatusBadge";
 
@@ -69,6 +70,7 @@ export default function DataCenterDetail({ dc, milesFromHome, onClose }: Props) 
             <div className="mt-1.5">
               <StatusBadge dc={dc} />
             </div>
+            <AirPermitLine dc={dc} className="mt-0.5 block text-sm text-neutral-600 dark:text-neutral-300" />
           </div>
           <button
             type="button"

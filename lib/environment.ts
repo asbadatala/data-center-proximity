@@ -76,38 +76,66 @@ export function generatorSentence(g: GeneratorSummary): string | null {
   return `Permitted to run ${list}.`;
 }
 
-/**
- * What to say about a covered site with no air permit match, by how far along the site is. Not finding
- * a permit never claims none exists: only a site that isn't built yet can say one isn't expected.
- */
-export function noPermitMessage(status: DataCenterStatus): { headline: string; detail: string } {
-  switch (status) {
-    case "proposed":
+export type NotBuiltStage = Exclude<DataCenterStatus, "operational">;
+
+/** Where a site stands against Virginia's air permit list. Not finding a permit never claims none exists. */
+export type AirPermitStatus =
+  | { kind: "matched"; confidence: Confidence; registrations: string[] }
+  | { kind: "not_built"; stage: NotBuiltStage }
+  | { kind: "operating_unmatched" }
+  | { kind: "not_checked" };
+
+/** `records` is the site's entry in the air permits dataset: undefined outside the covered jurisdictions. */
+export function airPermitStatus(site: DataCenterStatus, records: readonly AirRecord[] | undefined): AirPermitStatus {
+  if (records === undefined) return { kind: "not_checked" };
+  if (records.length > 0) {
+    return {
+      kind: "matched",
+      confidence: records.some((r) => r.confidence === "exact") ? "exact" : "likely",
+      registrations: [...new Set(records.flatMap((r) => (r.permit ? [r.permit.registration] : [])))],
+    };
+  }
+  return site === "operational" ? { kind: "operating_unmatched" } : { kind: "not_built", stage: site };
+}
+
+const NOT_BUILT_LINES: Record<NotBuiltStage, string> = {
+  proposed: "Planned, no air permit filed yet",
+  permitted: "Planned, no air permit filed yet",
+  under_construction: "No air permit filed yet",
+  cancelled: "No air permit on file",
+};
+
+/** The one-line status shown with a site; null when permits aren't checked for it. */
+export function airPermitLine(status: AirPermitStatus): string | null {
+  switch (status.kind) {
+    case "matched": {
+      if (!status.registrations.length) return "EPA air facility matched, no Virginia permit";
+      const list = status.registrations.join(", ");
+      return status.confidence === "exact" ? `Virginia air permit ${list}` : `Possible Virginia air permit match, ${list}`;
+    }
+    case "not_built":
+      return NOT_BUILT_LINES[status.stage];
+    case "operating_unmatched":
+      return "No public air permit found under this operator";
+    case "not_checked":
+      return null;
+  }
+}
+
+/** Why there is no permit to show, for the site's Environmental context. Null when there is one, or none was checked. */
+export function airPermitDetail(status: AirPermitStatus): string | null {
+  switch (status.kind) {
+    case "not_built":
       return {
-        headline: "No air permit found; this site is proposed.",
-        detail: "Air permits come later, so none is expected yet.",
-      };
-    case "cancelled":
-      return {
-        headline: "No air permit found; this project was cancelled or withdrawn.",
-        detail: "Virginia's list of data center air permits has no entry for it.",
-      };
-    case "permitted":
-      return {
-        headline: "No air permit found; this site is approved but not yet built.",
-        detail: "Its backup generators may not be permitted yet.",
-      };
-    case "under_construction":
-      return {
-        headline: "No air permit found; this site is still under construction.",
-        detail: "A permit may not be issued yet, or may be filed under another name.",
-      };
-    case "operational":
-      return {
-        headline: "No air permit matched to this site, although it is operating.",
-        detail:
-          "A permit may exist under another name or outside Virginia's list of data center air permits. We only show a permit when we can tie it to this site.",
-      };
+        proposed: "Air permits come later, so none is expected yet.",
+        permitted: "Its backup generators may not be permitted yet.",
+        under_construction: "A permit may not be issued yet, or may be filed under another name.",
+        cancelled: "Virginia's list of data center air permits has no entry for it.",
+      }[status.stage];
+    case "operating_unmatched":
+      return "A permit may exist under another name or outside Virginia's list of data center air permits. We only show a permit when we can tie it to this site.";
+    default:
+      return null;
   }
 }
 
