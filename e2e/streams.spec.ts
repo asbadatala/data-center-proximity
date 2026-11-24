@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { closeMapLayers, openMapLayers } from "./layers-menu";
 import { GEORGIA, MAP, TEXAS, find, mockStreamApi, showStream, tapStream, waterbody, type MapContainer } from "./stream-mocks";
 
 // Houston, Texas: a bayou the map service lists with low oxygen and bacteria.
@@ -33,6 +34,7 @@ const popupCovered = (page: Page) =>
 test("impaired streams are off by default, and zoomed out they ask for a closer look instead of loading", async ({ page }) => {
   const tiles = await mockStreamApi(page);
   await page.goto("/");
+  await openMapLayers(page);
   const toggle = page.getByRole("checkbox", { name: "Impaired streams" });
   await expect(toggle).not.toBeChecked();
   await expect(page.locator(MAP)).toBeVisible();
@@ -50,7 +52,9 @@ test("impaired streams are off by default, and zoomed out they ask for a closer 
 test("zooming in anywhere in the country loads that area's tiles, one request per z12 tile", async ({ page }) => {
   const tiles = await mockStreamApi(page);
   await page.goto("/");
+  await openMapLayers(page);
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await closeMapLayers(page);
   const hint = page.getByRole("status").filter({ hasText: "Zoom in to see streams" });
   await expect(hint).toBeVisible();
 
@@ -73,7 +77,9 @@ test("tapping a Texas stream shows its name and causes, and turning the layer of
   // EPA's assessment lookup has nothing, so this is the popup built from the tile alone.
   await mockStreamApi(page, { waterbody: waterbody.unavailable });
   await page.goto("/");
+  await openMapLayers(page);
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await closeMapLayers(page);
   await expect.poll(() => streamsVisible(page)).toBe(true);
 
   const { x, y } = await showStream(page, BAYOU);
@@ -92,6 +98,7 @@ test("tapping a Texas stream shows its name and causes, and turning the layer of
   await expect(popup.getByRole("button", { name: "Read more" })).toHaveCount(0);
   await expect.poll(() => popupCovered(page)).toEqual([]);
 
+  await openMapLayers(page);
   await page.getByRole("checkbox", { name: "Impaired streams" }).uncheck();
   await expect.poll(() => streamsVisible(page)).toBe(false);
   await expect(popup).toHaveCount(0);
@@ -101,7 +108,9 @@ test("without the newest assessment, Read more shows the EPA-approved one alone"
   // What /api/waterbody answers with no DATA_GOV_API_KEY: the map service's approved cycle.
   await mockStreamApi(page, { waterbody: waterbody.mapService });
   await page.goto("/");
+  await openMapLayers(page);
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await closeMapLayers(page);
   await tapStream(page, BAYOU);
 
   const popup = page.getByTestId("stream-popup");
@@ -126,13 +135,17 @@ test("when EPA's map service is down the layer says so, then recovers the next t
   let down = true;
   const tiles = await mockStreamApi(page, { streamsDown: () => down });
   await page.goto("/");
+  await openMapLayers(page);
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await closeMapLayers(page);
   await expect.poll(() => streamsVisible(page)).toBe(true);
   await flyTo(page, HOUSTON_LON, HOUSTON_LAT, 13);
   const note = page.getByRole("status").filter({ hasText: "Streams unavailable right now" });
   await expect(note).toBeVisible();
   expect(tiles.length).toBeGreaterThan(0);
+  await openMapLayers(page);
   await expect(page.getByRole("checkbox", { name: "Impaired streams" })).toBeChecked();
+  await closeMapLayers(page);
 
   down = false;
   await flyTo(page, HOUSTON_LON + 0.001, HOUSTON_LAT, 13);
@@ -146,7 +159,9 @@ test("the layer comes back, in the dark color, when the map is rebuilt for the d
   await page.emulateMedia({ colorScheme: "light" });
   await mockStreamApi(page);
   await page.goto("/");
+  await openMapLayers(page);
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await closeMapLayers(page);
   await showStream(page, BAYOU);
 
   await page.emulateMedia({ colorScheme: "dark" });

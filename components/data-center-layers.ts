@@ -40,31 +40,34 @@ export function pinRadiusPaint(selectedId: string | null): ExpressionSpecificati
 
 // Below this zoom a 1.5px ring is smaller than the dot, so approximate sites are a solid mark instead.
 const RING_ZOOM = 5.01;
+// Imagery has no consistent light background, so hollow dots and white edges need a dark fill and edge.
+const INK = "#1c1917";
 
-/** Exact dots stay filled. Approximate dots are filled only while a ring would not read. */
-function pinFill(): ExpressionSpecification {
-  return ["step", ["zoom"], PIN_COLOR, RING_ZOOM, ["case", exact, PIN_COLOR, "#ffffff"]] as unknown as ExpressionSpecification;
+function pinFill(satellite: boolean): ExpressionSpecification {
+  const hollow = satellite ? INK : "#ffffff";
+  return ["step", ["zoom"], PIN_COLOR, RING_ZOOM, ["case", exact, PIN_COLOR, hollow]] as unknown as ExpressionSpecification;
 }
 
-/** Exact dots are solid. Approximate dots are lighter until the ring takes over. */
-function pinOpacity(): ExpressionSpecification {
-  return ["step", ["zoom"], ["case", exact, 1, 0.6], RING_ZOOM, 1] as unknown as ExpressionSpecification;
+function pinOpacity(satellite: boolean): ExpressionSpecification {
+  const faint = satellite ? 1 : 0.6;
+  return ["step", ["zoom"], ["case", exact, 1, faint], RING_ZOOM, 1] as unknown as ExpressionSpecification;
 }
 
-/** The exact site keeps its thin white edge. The approximate site's edge becomes the colored ring. */
-function pinStrokeColor(): ExpressionSpecification {
-  return ["step", ["zoom"], "#ffffff", RING_ZOOM, ["case", exact, "#ffffff", PIN_COLOR]] as unknown as ExpressionSpecification;
+function pinStrokeColor(satellite: boolean): ExpressionSpecification {
+  const edge = satellite ? INK : "#ffffff";
+  return ["step", ["zoom"], edge, RING_ZOOM, ["case", exact, edge, PIN_COLOR]] as unknown as ExpressionSpecification;
 }
 
-/** White stroke stays on the old 0.5-to-1.5px curve. The approximate ring is 1.5px once it can be seen. */
-function pinStrokeWidth(): ExpressionSpecification {
-  const white = (zoom: number) => 0.5 + ((zoom - 3) / 9) * 1;
-  const width = (zoom: number) => ["case", exact, white(zoom), zoom < RING_ZOOM ? 0.5 : 1.5];
+function pinStrokeWidth(satellite: boolean): ExpressionSpecification {
+  const edge = (zoom: number) => (satellite ? 1.25 : 0.5) + ((zoom - 3) / 9) * (satellite ? 1.25 : 1);
+  const thin = satellite ? 1.25 : 0.5;
+  const ring = satellite ? 2 : 1.5;
+  const width = (zoom: number) => ["case", exact, edge(zoom), zoom < RING_ZOOM ? thin : ring];
   return ["interpolate", ["linear"], ["zoom"], 3, width(3), 5, width(5), 6, width(6), 12, width(12)] as unknown as ExpressionSpecification;
 }
 
 /** Every site is its own dot at every zoom. Bottom to top: the open site's halo, then the dots. */
-export function addDataCenterLayers(map: MapLibreMap) {
+export function addDataCenterLayers(map: MapLibreMap, satellite: boolean) {
   map.addSource(SOURCE, {
     type: "geojson",
     data: siteFeatures([]),
@@ -88,10 +91,10 @@ export function addDataCenterLayers(map: MapLibreMap) {
     source: SOURCE,
     paint: {
       "circle-radius": pinRadiusPaint(null),
-      "circle-color": pinFill(),
-      "circle-opacity": pinOpacity(),
-      "circle-stroke-width": pinStrokeWidth(),
-      "circle-stroke-color": pinStrokeColor(),
+      "circle-color": pinFill(satellite),
+      "circle-opacity": pinOpacity(satellite),
+      "circle-stroke-width": pinStrokeWidth(satellite),
+      "circle-stroke-color": pinStrokeColor(satellite),
     },
   });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   DATA_CENTER_STATUSES,
   DISTANCE_BAND_COUNT,
@@ -16,12 +16,14 @@ import { FIT_MAX_ZOOM, US_BOUNDS, type Covered } from "@/lib/camera";
 import { haversineMiles, nearest } from "@/lib/geo";
 import { PARCELS_ENABLED } from "@/lib/features";
 import { locationResult } from "@/lib/locate";
+import { DEFAULT_MAP_LAYERS, readMapLayers, subscribeMapLayers, writeMapLayers, type MapLayers } from "@/lib/map-layers";
 import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands";
 import { addressFromSearch, shareHref } from "@/lib/share";
 import { resultFromSuggestion, type SuggestBias } from "@/lib/suggest";
 import { loadPins } from "@/lib/sites";
 import AppMenu from "./AppMenu";
 import DataCenterDetail from "./DataCenterDetail";
+import LayersMenu from "./LayersMenu";
 import FiltersMenu from "./FiltersMenu";
 import DistanceLegend from "./DistanceLegend";
 import HousingToggle, { HOUSING_OPTIONS } from "./HousingToggle";
@@ -29,7 +31,6 @@ import type { MapFocus } from "./MapView";
 import PinPreview from "./PinPreview";
 import ResultCard from "./ResultCard";
 import SearchForm from "./SearchForm";
-import StreamsToggle, { StreamsNote } from "./StreamsToggle";
 
 const MapView = dynamic(() => import("./MapView"), {
   ssr: false,
@@ -58,9 +59,9 @@ export default function ProximityApp() {
   const [parcelError, setParcelError] = useState<string | null>(null);
   const [housing, setHousing] = useState<HousingType>("owner");
   const [bands, setBands] = useState<Set<number>>(() => new Set(ALL_BANDS));
+  const layers = useSyncExternalStore(subscribeMapLayers, readMapLayers, () => DEFAULT_MAP_LAYERS);
   const [mapCenter, setMapCenter] = useState<SuggestBias>(INITIAL_CENTER);
   const [deviceBias, setDeviceBias] = useState<SuggestBias | null>(null);
-  const [showStreams, setShowStreams] = useState(false);
   const columnRef = useRef<HTMLDivElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
 
@@ -257,6 +258,10 @@ export default function ProximityApp() {
     );
   }, []);
 
+  function setLayers(patch: Partial<MapLayers>) {
+    writeMapLayers({ ...readMapLayers(), ...patch });
+  }
+
   return (
     <main className="relative h-dvh w-full overflow-hidden">
       <h1 className="sr-only">How far is this home from a data center?</h1>
@@ -277,7 +282,7 @@ export default function ProximityApp() {
             setAddress("");
             show(locationResult(lat, lon));
           }}
-          start={<AppMenu siteCount={dataCenters?.length ?? null} />}
+          start={<AppMenu siteCount={dataCenters?.length ?? null} basemap={layers.basemap} />}
           end={
             <FiltersMenu
               selected={statuses}
@@ -293,10 +298,11 @@ export default function ProximityApp() {
             />
           }
         />
-        <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
-          {PARCELS_ENABLED && <HousingToggle housing={housing} onChange={setHousing} />}
-          <StreamsToggle on={showStreams} onChange={setShowStreams} />
-        </div>
+        {PARCELS_ENABLED && (
+          <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
+            <HousingToggle housing={housing} onChange={setHousing} />
+          </div>
+        )}
         <div role="region" aria-label="Search result" className="contents">
           {geocode && (
             <ResultCard result={geocode} ranked={ranked} onOpen={setOpenId} onDismiss={() => show(null)} />
@@ -331,22 +337,14 @@ export default function ProximityApp() {
         nearestSite={ranked?.[0]?.site ?? null}
         parcels={bandedParcels}
         visibleBands={visibleBands}
-        showStreams={showStreams}
+        basemap={layers.basemap}
+        showSites={layers.sites}
+        showStreams={layers.streams}
         onCenter={onCenter}
       />
+      <LayersMenu layers={layers} onChange={setLayers} />
       {PARCELS_ENABLED && !parcelError && (
-        <DistanceLegend ref={legendRef} bands={bands} counts={bandCounts} noun={housingOption.noun} onToggle={toggleBand}>
-          {showStreams && <StreamsNote />}
-        </DistanceLegend>
-      )}
-      {!PARCELS_ENABLED && showStreams && (
-        <div
-          ref={legendRef}
-          data-map-overlay
-          className="absolute right-[68px] bottom-14 left-3 z-10 rounded-2xl bg-white p-3 shadow-lg ring-1 ring-black/5 md:right-auto md:bottom-14 md:left-4 md:w-100 dark:bg-neutral-900 dark:ring-white/10"
-        >
-          <StreamsNote />
-        </div>
+        <DistanceLegend ref={legendRef} bands={bands} counts={bandCounts} noun={housingOption.noun} onToggle={toggleBand} />
       )}
 
       {opened && <DataCenterDetail site={opened} milesFromHome={milesFromHome(opened)} onClose={() => setOpenId(null)} />}

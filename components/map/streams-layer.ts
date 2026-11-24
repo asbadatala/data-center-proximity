@@ -23,6 +23,8 @@ export type StreamOpen = { props: StreamProperties; miles: number | null; assess
 
 type Options = {
   dark: boolean;
+  /** Brighter line so the streams stay visible over imagery. */
+  satellite?: boolean;
   /** The maplibre-gl module, which MapView loads on demand. */
   Popup: typeof Popup;
   /** A tap the map already handled, such as one on a data center dot. The stream popup closes. */
@@ -88,7 +90,7 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
       minzoom: MIN_STREAMS_ZOOM,
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
-        "line-color": opts.dark ? STREAM_COLORS.dark : STREAM_COLORS.light,
+        "line-color": opts.satellite ? "#5eead4" : opts.dark ? STREAM_COLORS.dark : STREAM_COLORS.light,
         "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 14, 4],
       },
     },

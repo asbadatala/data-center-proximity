@@ -13,6 +13,7 @@ import type {
 import { DISTANCE_BAND_COLORS, STATUS_LABELS, type SitePin } from "@/lib/domain";
 import { PARCELS_ENABLED } from "@/lib/features";
 import { boundsOf, fitPadding, US_BOUNDS, type Covered } from "@/lib/camera";
+import { SATELLITE_ATTRIBUTION, SATELLITE_TILES, type MapBasemap } from "@/lib/map-layers";
 import type { BandedParcel } from "@/lib/parcel-bands";
 import { addDataCenterLayers, LAYERS, pinHit, pinRadiusPaint, renderedPins, ringFilter, SOURCE, siteFeatures } from "./data-center-layers";
 import StreamDetail from "./StreamDetail";
@@ -20,6 +21,19 @@ import { registerStreamsLayer, type StreamOpen } from "./map/streams-layer";
 
 const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const DARK_STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
+const SATELLITE_STYLE = {
+  version: 8 as const,
+  sources: {
+    satellite: {
+      type: "raster" as const,
+      tiles: [SATELLITE_TILES],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: SATELLITE_ATTRIBUTION,
+    },
+  },
+  layers: [{ id: "satellite", type: "raster" as const, source: "satellite" }],
+};
 const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 // Past this many on-screen points, dots stay on the canvas and taps use a padding box. A button per site would cover the country.
 const BUTTON_CAP = 80;
@@ -47,6 +61,8 @@ type Props = {
   nearestSite: LatLon | null;
   parcels: BandedParcel[];
   visibleBands: readonly number[];
+  basemap: MapBasemap;
+  showSites: boolean;
   showStreams: boolean;
   /** The map's center, so address suggestions prefer places on screen. */
   onCenter?: (center: { lat: number; lon: number }) => void;
@@ -142,6 +158,8 @@ export default function MapView({
   nearestSite,
   parcels,
   visibleBands,
+  basemap,
+  showSites,
   showStreams,
   onCenter,
 }: Props) {
@@ -163,9 +181,14 @@ export default function MapView({
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewNode] = useState(() => document.createElement("div"));
   const [ready, setReady] = useState(false);
+  const [sitesShown, setSitesShown] = useState(showSites);
+  if (sitesShown !== showSites) {
+    setSitesShown(showSites);
+    if (!showSites) setPreview(null);
+  }
   const dark = useSyncExternalStore(subscribeToColorScheme, () => document.documentElement.classList.contains("dark"), () => false);
   // Open details replace the preview, and a filter change can remove the previewed pin.
-  const shownPreview = preview && !selectedId && dataCenters.some((d) => d.id === preview.sites[0].id) ? preview : null;
+  const shownPreview = showSites && preview && !selectedId && dataCenters.some((d) => d.id === preview.sites[0].id) ? preview : null;
 
   useEffect(() => {
     onOpenRef.current = onOpen;
@@ -276,7 +299,7 @@ export default function MapView({
       setWorkerUrl(WORKER_URL);
       map = new Map({
         container: container.current,
-        style: dark ? DARK_STYLE_URL : LIGHT_STYLE_URL,
+        style: basemap === "satellite" ? SATELLITE_STYLE : dark ? DARK_STYLE_URL : LIGHT_STYLE_URL,
         bounds: US_BOUNDS,
         attributionControl: false,
       });
@@ -308,7 +331,7 @@ export default function MapView({
             },
           });
         }
-        addDataCenterLayers(map);
+        addDataCenterLayers(map, basemap === "satellite");
         map.addSource("home", { type: "geojson", data: homeFeatures(null, null) });
         map.addLayer(
           {
@@ -365,7 +388,7 @@ export default function MapView({
       mapRef.current = null;
       setReady(false);
     };
-  }, [dark]);
+  }, [dark, basemap]);
 
   // Buttons go only over the dots in a sparse view, for hover, focus and the keyboard. A country full of dots
   // is tapped through the map's padding box instead, so a phone never builds a button per site.
@@ -375,12 +398,16 @@ export default function MapView({
     if (!ready || !map || !lib) return;
     byIdRef.current = new Map(dataCenters.map((d) => [d.id, d]));
     (map.getSource(SOURCE) as GeoJSONSource).setData(siteFeatures(dataCenters));
+    const visibility = showSites ? "visible" : "none";
+    for (const id of [LAYERS.pins, LAYERS.rings]) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visibility);
+    }
     const sync = () => {
       const pins = renderedPins(map, byIdRef.current);
       const markers = markersRef.current;
       const wanted = new Map<string, () => MapLibreMarker>();
       const groups = new Map<string, SitePin[]>();
-      if (pins.length <= BUTTON_CAP) {
+      if (showSites && pins.length <= BUTTON_CAP) {
         for (const sites of pins) {
           const key = sites.map((s) => s.id).join(" ");
           groups.set(key, sites);
@@ -402,6 +429,7 @@ export default function MapView({
       for (const [key, make] of wanted) if (!markers.has(key)) markers.set(key, make().addTo(map));
       pinsRef.current = groups;
     };
+    if (!showSites) sync();
     map.on("idle", sync);
     // Liberty keeps loading tiles after the camera stops, so idle can lag a search. The buttons follow the camera,
     // including the frame after it stops, when the dots have been drawn at the new zoom.
@@ -420,7 +448,7 @@ export default function MapView({
       map.off("moveend", onMoveEnd);
       map.off("data", onSource);
     };
-  }, [ready, dataCenters]);
+  }, [ready, dataCenters, showSites]);
 
   useEffect(() => {
     if (!ready) return;
@@ -476,6 +504,7 @@ export default function MapView({
     if (!ready || !map || !lib || !showStreams) return;
     return registerStreamsLayer(map, {
       dark,
+      satellite: basemap === "satellite",
       Popup: lib.Popup,
       claimsClick: (e) => pinHit(map, byIdRef.current, e.point) !== null,
       home: () => homeRef.current,
@@ -485,7 +514,7 @@ export default function MapView({
       },
       onDetail: setStreamDetail,
     });
-  }, [ready, showStreams, dark]);
+  }, [ready, showStreams, dark, basemap]);
 
   useEffect(() => {
     if (!ready || !focus) return;

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { closeMapLayers, openMapLayers } from "./layers-menu";
 import { VIRGINIA, find, mockStreamApi, tapStream, waterbody } from "./stream-mocks";
 
 // South Fork Broad Run: Virginia's 2026 assessment (awaiting EPA approval) beside its EPA-approved 2024 one.
@@ -9,7 +10,9 @@ test.beforeEach(async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
   await mockStreamApi(page);
   await page.goto("/");
+  await openMapLayers(page);
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await closeMapLayers(page);
 });
 
 test("the popup stays short: name, headline, approval tag and a Read more button", async ({ page }) => {
