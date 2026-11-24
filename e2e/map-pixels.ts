@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { DISTANCE_BAND_COLORS, PIN_COLOR } from "@/lib/domain";
+import { PARCELS_ENABLED } from "@/lib/features";
 
 type Rgb = [number, number, number];
 const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
@@ -45,7 +46,7 @@ export async function mapPixelCounts(page: Page): Promise<{ markers: number; par
 // A fully drawn map has thousands of each; an empty one has almost none.
 export async function expectPopulatedMap(page: Page) {
   await expect.poll(async () => (await mapPixelCounts(page)).markers, { timeout: 20_000 }).toBeGreaterThan(500);
-  await expect.poll(async () => (await mapPixelCounts(page)).parcels, { timeout: 20_000 }).toBeGreaterThan(2000);
+  if (PARCELS_ENABLED) await expect.poll(async () => (await mapPixelCounts(page)).parcels, { timeout: 20_000 }).toBeGreaterThan(2000);
 }
 
 /** Waits until two consecutive counts match, so a fly or fade has finished. */

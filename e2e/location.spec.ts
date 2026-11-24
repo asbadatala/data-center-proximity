@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
+import { PARCELS_ENABLED } from "@/lib/features";
 import { formatMiles } from "@/lib/format";
 import { nearest } from "@/lib/geo";
 
@@ -106,8 +107,18 @@ test.describe("outside coverage", () => {
   test.use({ geolocation: WASHINGTON_DC, permissions: ["geolocation"] });
 
   test("explains that the location is outside the covered area", async ({ page }) => {
+    test.skip(!PARCELS_ENABLED, "Without the parcels layer, locations are not checked for coverage");
     await useMyLocation(page);
     await expect(page.getByText(/Your location is outside the area this tool covers/)).toBeVisible();
+  });
+
+  test("answers anywhere when the parcels layer is off", async ({ page }) => {
+    test.skip(PARCELS_ENABLED, "The parcels layer is on");
+    await useMyLocation(page);
+    const [closest] = nearest(WASHINGTON_DC.latitude, WASHINGTON_DC.longitude, dataCenters as DataCenter[], 1);
+    const panel = page.getByRole("region", { name: "Search result" });
+    await expect(panel.getByText(formatMiles(closest.miles), { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/outside the area this tool covers/)).toHaveCount(0);
   });
 });
 

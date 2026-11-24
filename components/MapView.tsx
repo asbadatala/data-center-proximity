@@ -18,6 +18,7 @@ import {
   STATUS_LABELS,
   type DataCenter,
 } from "@/lib/domain";
+import { PARCELS_ENABLED } from "@/lib/features";
 import { boundsOf, fitPadding, type Covered } from "@/lib/camera";
 import type { StreamProperties } from "@/lib/environment";
 import { milesToLines } from "@/lib/geo";
@@ -357,17 +358,19 @@ export default function MapView({
       map.on("load", () => {
         if (!map) return;
         if (narrow) map.getContainer().querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
-        map.addSource("parcels", { type: "geojson", data: parcelFeatures([]) });
-        map.addLayer({
-          id: "parcels",
-          type: "circle",
-          source: "parcels",
-          paint: {
-            "circle-color": bandColorExpression,
-            "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2.5, 14, 5],
-            "circle-opacity": 0.85,
-          },
-        });
+        if (PARCELS_ENABLED) {
+          map.addSource("parcels", { type: "geojson", data: parcelFeatures([]) });
+          map.addLayer({
+            id: "parcels",
+            type: "circle",
+            source: "parcels",
+            paint: {
+              "circle-color": bandColorExpression,
+              "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2.5, 14, 5],
+              "circle-opacity": 0.85,
+            },
+          });
+        }
         map.addImage("pin", pin.image, { pixelRatio: pin.pixelRatio });
         map.addSource("data-centers", { type: "geojson", data: dataCenterFeatures([], null) });
         // Under the pins: a solid blue ring around the open site.
@@ -522,12 +525,12 @@ export default function MapView({
   }, [ready, shownPreview, previewNode]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !PARCELS_ENABLED) return;
     (mapRef.current?.getSource("parcels") as GeoJSONSource | undefined)?.setData(parcelFeatures(parcels));
   }, [ready, parcels]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !PARCELS_ENABLED) return;
     mapRef.current?.setFilter("parcels", ["in", ["get", "band"], ["literal", [...visibleBands]]]);
   }, [ready, visibleBands]);
 
@@ -563,7 +566,7 @@ export default function MapView({
                 "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 14, 4],
               },
             },
-            "parcels",
+            PARCELS_ENABLED ? "parcels" : "data-center-rings",
           );
           map.on("mouseenter", "streams", () => (map.getCanvas().style.cursor = "pointer"));
           map.on("mouseleave", "streams", () => (map.getCanvas().style.cursor = ""));

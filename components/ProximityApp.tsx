@@ -14,6 +14,7 @@ import {
 import { lookupAddress, type GeocodeResult } from "@/lib/geocode";
 import { FIT_MAX_ZOOM, type Covered } from "@/lib/camera";
 import { haversineMiles, nearest } from "@/lib/geo";
+import { PARCELS_ENABLED } from "@/lib/features";
 import { locationResult } from "@/lib/locate";
 import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands";
 import { addressFromSearch, shareHref } from "@/lib/share";
@@ -95,6 +96,7 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
   );
 
   useEffect(() => {
+    if (!PARCELS_ENABLED) return;
     let cancelled = false;
     fetch(PARCELS_URL)
       .then((res) => {
@@ -249,7 +251,7 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
           }
         />
         <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
-          <HousingToggle housing={housing} onChange={setHousing} />
+          {PARCELS_ENABLED && <HousingToggle housing={housing} onChange={setHousing} />}
           <StreamsToggle
             on={showStreams}
             onChange={(on) => {
@@ -296,10 +298,19 @@ export default function ProximityApp({ dataCenters }: { dataCenters: DataCenter[
         showStreams={showStreams}
         onStreamsError={onStreamsError}
       />
-      {!parcelError && (
+      {PARCELS_ENABLED && !parcelError && (
         <DistanceLegend ref={legendRef} bands={bands} counts={bandCounts} noun={housingOption.noun} onToggle={toggleBand}>
           {(showStreams || streamsError) && <StreamsNote on={showStreams} error={streamsError} />}
         </DistanceLegend>
+      )}
+      {!PARCELS_ENABLED && (showStreams || streamsError) && (
+        <div
+          ref={legendRef}
+          data-map-overlay
+          className="absolute right-[68px] bottom-3 left-3 z-10 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-black/5 backdrop-blur md:right-auto md:bottom-6 md:left-4 md:w-100 dark:bg-neutral-900/90 dark:ring-white/10"
+        >
+          <StreamsNote on={showStreams} error={streamsError} />
+        </div>
       )}
 
       {opened && <DataCenterDetail dc={opened} milesFromHome={milesFromHome(opened)} onClose={() => setOpenId(null)} />}

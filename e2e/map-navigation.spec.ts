@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PARCELS_ENABLED } from "@/lib/features";
 import { expectPopulatedMap, mapPixelCounts } from "./map-pixels";
 
 async function openMethodology(page: Page) {
@@ -40,7 +41,7 @@ test("map keeps its view after visiting the methodology page", async ({ page }) 
   await expect
     .poll(async () => {
       const { markers, parcels } = await mapPixelCounts(page);
-      return Math.abs(markers - zoomed.markers) / zoomed.markers < 0.1 && Math.abs(parcels - zoomed.parcels) / zoomed.parcels < 0.1;
+      return Math.abs(markers - zoomed.markers) / zoomed.markers < 0.1 && (!PARCELS_ENABLED || Math.abs(parcels - zoomed.parcels) / zoomed.parcels < 0.1);
     }, { timeout: 20_000 })
     .toBe(true);
 });

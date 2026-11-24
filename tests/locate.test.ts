@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PARCELS_ENABLED } from "../lib/features";
 import parcels from "../public/data/parcels.json";
 import type { ParcelPoint } from "../lib/domain";
 import {
@@ -38,7 +39,14 @@ const homes = parcels.points as ParcelPoint[];
 const LEESBURG = [39.1135, -77.564] as const;
 const WASHINGTON_DC = [38.9072, -77.0369] as const;
 
-describe("locationResult", () => {
+describe.skipIf(PARCELS_ENABLED)("locationResult without the parcels layer", () => {
+  it("counts every location as covered, whether or not homes are loaded", () => {
+    expect(locationResult(40.71, -74.0, null)).toMatchObject({ status: "ok", address: LOCATION_LABEL, inCoverage: true });
+    expect(locationResult(...WASHINGTON_DC, homes)).toMatchObject({ inCoverage: true });
+  });
+});
+
+describe.skipIf(!PARCELS_ENABLED)("locationResult", () => {
   it("labels the point as the user's location and keeps the coordinates", () => {
     expect(locationResult(...LEESBURG, homes)).toEqual({
       status: "ok",
