@@ -1,0 +1,290 @@
+ic
+i ON
+y |e Bl
+Neat. Loa
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+www.deq.virginia.gov
+Stefanie K. Taillon Michael S. Rolband, PE, PWD, PWS Emeritus
+Acting Secretary of Natural and Historic Resources Director
+March 14, 2025
+Mr. Jim Zografos
+Vice President, Portfolio Management Group
+Digital Realty
+10 Post Office Square, Suite 500
+Boston, MA 02109
+Location: Loudoun County
+Registration No.: 73670
+Dear Mr. Zografos:
+Attached is a renewal Title V permit to operate your facility pursuant to 9VACS5 Chapter 80 Article |
+of the Virginia Regulations for the Control and Abatement of Air Pollution. The attached permit will
+be in effect beginning March 14, 2025.
+In the course of evaluating the application and arriving at a final decision to issue this permit, the
+Department of Environmental Quality (DEQ) deemed the application complete on December 13, 2024
+and solicited written public comments by placing a newspaper advertisement in the Washington Times
+Newspaper on January 27, 2025. The thirty-day required comment period, provided for in 9VAC5-80-
+270 expired on February 26, 2025.
+This permit contains legally enforceable conditions. Failure to comply may result in a Notice of
+Violation and/or civil charges. Please read all permit conditions carefully.
+This permit approval to operate shall not relieve Digital Realty Trust of the responsibility to comply
+with all other local, state, and federal permit regulations.
+The Board's Regulations as contained in Title 9 of the Virginia Administrative Code 5-170-200
+provide that you may request a formal hearing from this case decision by filing a petition with the
+DEQ within 30 days after this case decision notice was mailed or delivered to you. Please consult the
+relevant regulations for additional requirements for such requests.
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have 30 days from the date you
+actually received this permit or the date on which it was mailed to you, whichever occurred first,
+within which to initiate an appeal of this decision by filing a Notice of Appeal with:
+
+Mr. Jim Zografos
+March 14, 2025
+Page 2
+Director
+Department of Environmental Quality
+P. O. Box 1105
+Richmond, VA 23218
+If this permit was delivered to you by mail, three days are added to the thirty-day period in which to
+file an appeal. Please refer to Part Two A of the Rules of the Supreme Court of Virginia for
+information on the required content of the Notice of Appeal and for additional requirements governing
+appeals from decisions of administrative agencies.
+If you have any questions concerning this permit, please contact Olajumoke Kayode at (571) 866-6491
+or olajumoke.kayode@deq. virginia.gov.
+Sincerely,
+Be
+Wilkinson
+Rega6nal Air Permit Manager
+rthern Regional Office
+Virginia Department of Environmental Quality
+13901 Crown Court
+Woodbridge, VA 22193
+(703) 583-3800
+JAW/OFK/73670-TV (2025-03-14)
+Attachment: Permit
+ce: Jonathan Buford, Regional Manager, Northern Virginia, Digital Realty Trust (via email)
+Susan Stewart, Senior Project Manager, ATC Group Services LLC. (via email)
+Yongtian (Tom) He, PhD, U.S. EPA, Region III (electronic file submission)
+Maya Whitaker, DEQ Office of Air Permit Programs (electronic file submission)
+David Hartshorn, DEQ NRO Air Compliance Manager (electronic file submission)
+
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+www.deq.virginia.gov
+Stefanie K. Taillon Michael S. Rolband, PE, PWD, PWS Emeritus
+Acting Secretary of Natural and Historic Resources Director
+Federal Operating Permit
+Article 1
+
+This permit is based upon the requirements of Title V of the Federal Clean Air Act and Chapter
+80, Article 1, of the Commonwealth of Virginia Regulations for the Control and Abatement of
+Air Pollution. Until such time as this permit is reopened and revised, modified, revoked,
+terminated or expires, the permittee is authorized to operate in accordance with the terms and
+conditions contained herein. This permit is issued under the authority of Title 10.1, Chapter 13,
+§10.1-1322 of the Air Pollution Control Law of Virginia. This permit is issued consistent with
+the Administrative Process Act, and 9VACS5-80-50 through 9VAC5-80-300, of the State Air
+Pollution Control Board Regulations for the Control and Abatement of Air Pollution of the
+Commonwealth of Virginia.
+Authorization to operate a Stationary Source of Air Pollution as described in this permit is
+hereby granted to:
+
+Permittee Name: Digital Realty Trust
+
+Facility Name: Digital Loudoun Parkway Center N LLC
+
+Facility Location: 43940 Digital Loudoun Plaza
+
+Ashburn, Virginia 20147
+
+Registration Number: 73670
+
+Permit Number: NRO-73670
+This permit includes the following programs:
+Federally Enforceable Requirements - Clean Air Act
+March 14, 2025 March 13, 2030
+Effective Date Expiration Date
+
+March 14, 2024
+
+Justin 2 Wilkinson Signature Date
+Regional Air Permit Manager
+Table of Contents, page |
+Permit Conditions, pages 15 through 34
+
+Digital Loudoun Parkway Center N LLC
+
+Permit Registration Number: NRO-73670
+
+March 14, 2025
+
+Page lof 37 Pages
+
+Table of Contents
+
+FACILITY INFORMATION......cscsscscssssessscsccacscsscssssacscsacsacsccecsacsasecsecsacsccacsacsaceccacsasecsessassocscsacsasesceseas 2
+EMISSION UNITS .....sssscssssssscsccsccscsscsscssssssccsssssccsccsscsscsscssecsscssnssccscssscsecsssssessscsssssacsssssscsscsssssesssssees O
+FUEL BURNING EQUIPMENT REQUIREMENTS — (ALL DIESEL ENGINE GENERATOR SETS)........ 15
+LIMITATIONS.......ccscesessesesscsecseesesscsescsscsecsesecsessesscsecsecsesacsecsesacsecsecseescsecseesssecstesssessesssesesesseesesees LS
+MONITORING .....cceccesesssesccescessesceseesecseecsecsecesesscssesseeseceecsecsecsesesecsesseesscsessssssssssesessssstesseseese LD
+RECORDKEEPING...0..csccscessesssesseseeseesecseeseeseesseesecssesaecaecesesessecsaseseeeeesecsesessssessseessesssssssasetesesess LO)
+COMPLIANCE REQUIREMENTS......:sccsscessessesseeseesseeeesecsececesesseeseeseceeeeseesecsesesesseesssessesssssseseesseess DL
+NSPS SUBPART III] — STANDARDS OF PERFORMANCE FOR STATIONARY COMPRESSION IGNITION
+INTERNAL COMBUSTION ENGINES ......ccsssssesesssesseeeeeseeseceeceseeeeeseeseceeeeseesecsessseseesssessessssseseesseses DL
+MACT SUBPART ZZZZ — NATIONAL EMISSION STANDARDS FOR HAZARDOUS AIR POLLUTANTS
+FOR STATIONARY RECIPROCATING INTERNAL COMBUSTION ENGINES ........cssseseessessesseeseeseeseeess 22
+FACILITY WIDE CONDITIONS .......csccsscessesseseeseesseeeesecsececesesseesseeseceeeseesecesesesseessesesssesstsstessesss 23
+INSIGNIFICANT EMISSION UNITS .....csssssssssssscsccsccsecsscsscsssssscssasssscsccsscsscsssssscsscsssssecsscssscscssssssssees 24
+PERMIT SHIELD & INAPPLICABLE REQUIREMENTS .....scssssssssssscsccsscssccscssscsscssesseccscssscscsscsssesees 25
+GENERAL CONDITIONS ......cssssscssssscssssssssccsesssscsccsccsscsscsssssscssnsscssccsccsscssssssssscssssseccssssssscsssssessses LO
+
+Digital Loudoun Parkway Center N LLC
+Permit Registration Number: NRO-73670
+March 14, 2025
+Page 2 of 37 Pages
+Facility Information
+Permittee
+Digital Realty Trust
+10 Post Office Square, Suite 500
+Boston, MA 02109
+Responsible Official
+Mr. Jim Zografos
+Vice President, Portfolio Management Group
+Facility
+Digital Loudoun Parkway Center N LLC.
+43940 Digital Loudoun Plaza
+Ashburn, VA 20147
+Contact Person
+Mr. Jonathan Buford
+Regional Manager, Northern Virginia, Digital Realty
+(703) 885-3665
+County-Plant Identification Number: 107-00890
+Facility Description: NAICS 541513 - Data processing facilities (i.e. clients’ facilities)
+management and operation services.
+Digital Loudoun Parkway Center N LLC is a data center that provides data hosting services for
+multiple clients. The affected emissions units are several diesel engine generator sets (gen-sets)
+that provide electrical power to the data hosting equipment in the event of inadequate power
+being available via the connection to the electric utility grid to maintain normal operation.
+Nitrogen oxides (NOx), carbon monoxide (CO), volatile organic compounds (VOC), sulfur
+dioxide, and particulate matter (PM) are emitted from the fuel burning equipment. This facility,
+located in a nonattainment area for ozone is designated as a Title V major source of NOx, and an
+area source for hazardous air pollutants. The facility is currently permitted under a minor New
+Source Review (mNSR) Permit issued on October 4, 2017.
+
+Digital Loudoun Parkway Center N LLC.
+Permit Number: NRO-73670
+March 14, 2025
+Page 3 of 37 Pages
+Emission Units
+Process Equipment to be operated consists of:
+Pollution Control
+Emission oe . nae Size/Rated Device (PCD Pollutant Applicable
+Unit ID Stack ID Emission Unit Description Capacity* Description PCD ID Controlled Permit Date
+*
+I lh
+(2008)
+(2008)
+A110-EG3 A110-R Cummins 2000DQKAB
+ae ee ee
+(2008)
+(2009)
+A120-EG3 A120-R Cummins 2000DQKAB
+a a
+A130-EGI! | A130-B Cummins 2000DQKAB 2,000 ekw, October 4,
+(2009)
+(2008)
+(2009)
+(2009)
+(2009)
+
+Digital Loudoun Parkway Center N LLC.
+Permit Number: NRO-73670
+March 14, 2025
+Page 4 of 37 Pages
+Pollution Control
+Emission wo : woe Size/Rated Device (PCD) Pollutant Applicable
+Unit ID Stack ID Emission Unit Description Capacity* Description PCD ID Controlled Permit Date
+*
+A Base EG : 275 ekW,
+(2009) 2017
+Output
+(2007)
+(2007)
+(2007)
+(2009)
+(2009)
+B120-EG3 B120-R Cummins 2000DQKAB
+utput, each
+(2007)
+(2007)
+(2007)
+(2007)
+B140-EG2 B140-D Cummins 2000DQKAB
+(2007)
+(2007)
+
+Digital Loudoun Parkway Center N LLC.
+Permit Number: NRO-73670
+March 14, 2025
+Page 5 of 37 Pages
+Pollution Control
+Emission oe . nae Size/Rated Device (PCD) Pollutant Applicable
+Unit ID Stack ID Emission Unit Description Capacity* Description PCD ID Controlled Permit Date
+*
+. 500 ekW
+B Base EG Cummins 500DFEK October 4,
+utput
+GIP Stoughton Building D
+D110-EG1 ID110-B Cummins 2000DQKAB
+(2008)
+D110-EG2 ID110-R Cummins 2000DQKAB
+(2008)
+D120-EG1 ID120-B Cummins 2000DQKAB
+(2007)
+D120-EG2 ID120-D Cummins 2000DQKAB
+(2007)
+: 2,000 ekW,
+D120-EG3 ID120-R COO) (2,919 bhp), None N/A N/A gergber 4,
+D130-B 1D130-A Cummins 2000DQKAB Output, each
+(2013)
+D130-D ID130-B Cummins 2000DQKAB
+(2013)
+D130-R ID130-C Cummins 2000DQKAB
+(2013)
+D140-B ID130-D Cummins 2000DQKAB
+(2013)
+. 350 ekW.
+D Base EG Cummins 350DFEG > October 4,
+
+Digital Loudoun Parkway Center N LLC.
+Permit Number: NRO-73670
+March 14, 2025
+Page 6 of 37 Pages
+Pollution Control
+Emission oe . nae Size/Rated Device (PCD) Pollutant Applicable
+Unit ID Stack ID Emission Unit Description Capacity* Description PCD ID Controlled Permit Date
+*
+F130-EG1 F130-B Cummins Model
+2000DQKAB
+(2010)
+F130 EG2 F130/140-R Cummins Model
+2000DQKAB
+(2010)
+F140-EG1 IF 140-B Cummins Model
+2000DQKAB
+(2011)
+F150-EG1 F150-B Cummins Model
+2000DQKAB
+(2008)
+F150-EG2 F150-D Cummins Model 2,000 ekW, October 4
+2000DQKAB (2,919 bhp), | None N/A N/A 017 ,
+(2009) Output, each
+F150-EG3 F150-R Cummins Model
+2000DQKAB
+(2008)
+F160-EG1 IF 160-B Cummins Model
+2000DQKAB
+(2011)
+F160-EG2 IF 160-D Cummins Model
+2000DQKAB
+(2011)
+F160-EG3 IF 160/170-R Cummins Model
+2000DQKAB
+(2010)

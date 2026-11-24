@@ -1,0 +1,147 @@
+name: Monthly data refresh
+
+# Rebuilds the offline dataset from its live sources and opens a PR with the result and a summary of what
+# changed. It never pushes to the base branch and never merges: merging deploys to production, so a person
+# approves every refresh. No secrets are needed; every source is a public download. See scripts/refresh-data.ts.
+
+on:
+  schedule:
+    # 05:17 UTC on the 1st of each month.
+    - cron: "17 5 1 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run the pipeline, tests and checks, but don't push a branch or open a PR"
+        type: boolean
+        default: false
+      skip_sanity_gates:
+        description: "Skip the size-drop bounds (schema checks still run). Only when a drop is real."
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: monthly-data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # Scanned permit PDFs not yet in data/ocr are read by OCR. Without these tools the build skips them and the permit-PDF bound fails.
+      - name: Install OCR tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr
+
+      - run: npm ci
+
+      # Permit PDFs, OCR text and geocodes never change for a given URL, so a run only downloads new permits.
+      - name: Restore download cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache
+          key: data-downloads-${{ github.run_id }}
+          restore-keys: data-downloads-
+
+      - name: Refresh data
+        id: refresh
+        run: npm run data:refresh -- ${{ github.event_name == 'workflow_dispatch' && inputs.skip_sanity_gates && '--skip-sanity-gates' || '' }}
+
+      - name: Unit tests
+        if: steps.refresh.outputs.changed == 'true'
+        run: npm test
+
+      - name: Type check
+        if: steps.refresh.outputs.changed == 'true'
+        run: npm run typecheck
+
+      - name: Save download cache
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v6
+        with:
+          path: .cache
+          key: data-downloads-${{ github.run_id }}
+
+      - name: Keep the report, log and any rejected build
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: data-refresh
+          path: |
+            .cache/refresh/report.md
+            .cache/refresh/failure.md
+            .cache/refresh/pipeline.log
+            .cache/refresh/rejected
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Open or update the PR
+        if: steps.refresh.outputs.changed == 'true' && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          month=$(date -u +%Y-%m)
+          branch="data-refresh/$month"
+          files="data public/data/impaired-streams.geojson"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add -- $files
+          git commit -m "Monthly data refresh $(date -u +%F)"
+
+          # The same refresh already pushed for this month: leave the open PR as it is.
+          if git fetch origin "$branch" 2>/dev/null && git diff --quiet FETCH_HEAD HEAD -- $files; then
+            echo "Branch $branch already has this data; nothing to do."
+            exit 0
+          fi
+          git push --force origin "$branch"
+
+          body=$(mktemp)
+          {
+            cat .cache/refresh/report.md
+            echo
+            echo "---"
+            echo "Opened by [workflow run ${GITHUB_RUN_ID}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}). Merging deploys to production."
+          } > "$body"
+
+          number=$(gh pr list --head "$branch" --base "$BASE" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$body"
+          else
+            gh pr create --base "$BASE" --head "$branch" --title "Monthly data refresh ($month)" --body-file "$body"
+            number=$(gh pr list --head "$branch" --base "$BASE" --state open --json number --jq '.[0].number')
+          fi
+
+          # An unmerged refresh from an earlier month is out of date now.
+          gh pr list --base "$BASE" --state open --json number,headRefName \
+            --jq ".[] | select(.headRefName | startswith(\"data-refresh/\")) | select(.number != $number) | .number" |
+            while read -r old; do
+              gh pr close "$old" --delete-branch --comment "Superseded by #$number."
+            done
+
+      - name: Say what happened
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo
+            if [ "${{ steps.refresh.outputs.changed }}" = "true" ]; then
+              if [ "$DRY_RUN" = "true" ]; then echo "Dry run: changes found, no PR opened."; else echo "Changes found: see the PR."; fi
+            elif [ "${{ steps.refresh.outcome }}" = "success" ]; then
+              echo "No changes: no PR opened."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

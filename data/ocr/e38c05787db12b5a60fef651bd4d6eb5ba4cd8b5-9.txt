@@ -1,0 +1,392 @@
+Poe,
+Boge 8 .
+Bw ne. Ped a
+<u NRO-095-09
+COMMONWEALTH of VIRGINIA
+DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE .
+. L. Preston Bryant, Jr. 13901 Crown Court, Woodbridge, Virginia 22193-1453 David K. Paylor
+Secretary of Natural Resources (703) 583-3800 Fax (703) 583-3821 Director
+www.deq. virginia.gov Thomas A. Faha
+Regional Director
+April 28, 2009
+Mr. Detlev Geuss
+Director, Facility Operations
+Equinix ;
+21711 Filigree Court
+Ashburn, Virginia 20147
+Registration No.: 73199
+Dear Mr. Geuss:
+
+Attached is a permit to modify and operate seven diesel engine-driven generator
+sets in Building DC3, located at 44470 Chilum Place, Ashburn, Loudoun County, in
+accordance with the provisions of the Commonwealth of Virginia Regulations for the
+Control and Abatement of Air Pollution (Regulations). The permit modification allows
+
+. the equipment to be used for alternate power generation (peak shaving) as well as for
+emergency power generation. Other permit changes reflect the facility name and
+ownership change and that only seven of the 31 diesel engine-driven generators in the
+previous permit were installed. Also, the federal New Source Performance Standards
+(NSPS), subpart Kb has been modified and is no longer applicable to your diesel fuel
+storage tanks. This amended permit supersedes your permit dated June 29, 2001.
+
+This permit contains legally enforceable conditions. Failure to comply may result
+in a Notice of Violation and/or civil charges. Please read all permit conditions carefully.
+
+In the course of evaluating the application and arriving at a final decision to
+approve the project, the Department of Environmental Quality (DEQ) deemed the
+application complete on January 19, 2009.
+
+This permit approval to modify and operate shall not relieve Equnix of the
+responsibility to comply with all other local, state, and federal permit regulations.
+
+Code: Prine | uizéleodl a |
+Scannot t |_|
+
+Mr. Detlev Geuss e
+Equnix
+April 28, 2009
+Page 2 .
+The Board’s Regulations contained in Title 9 of the Virginia Administrative Code
+(VAC) 5-170-200 provide that you may request a formal hearing from this case decision
+by filing a petition with the Board within thirty days after this case decision notice was
+mailed or delivered to you. 9 VAC 5-170-200 also provides that you may request direct
+consideration of the decision by the Board if the Director of the DEQ made the decision.
+Please consult the relevant regulations for additional requirements for such requests.
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have thirty days
+from the date you actually received this permit or the date on which it was mailed to
+you, whichever occurred first, within which to initiate an appeal of this decision by filing
+a Notice of Appeal with:
+David K. Paylor, Director ;
+Department of Environmental Quality ;
+P. O. Box 1105
+Richmond, VA 23218
+If this permit was delivered to you by mail, three days are added to the thirty-day period
+in which to file an appeal. Please refer to Part Two A of the Rules of the Supreme Court
+of Virginia for information on the required content of the Notice of Appeal and for
+additional requirements governing appeals from decisions of administrative agencies.
+If you have any questions concerning this permit, please contact the regional
+office at 703.583.3800.
+Sincerely,
+Terry H. Darton
+Regional Air Permit Manager
+TAF/THD/AK/09095mnsr.doc
+Attachments: Permit
+Appendix A — (example Tables 1 and 2)
+Source Testing Report Format ;
+cc: Director, OAPP (electronic file submission)
+Regional Air Compliance Manager (electronic file submission)
+
+ghoagkes
+€ oR 4
+bs a
+ieee gf
+Se NRO-095-09
+COMMONWEALTH of VIRGINIA
+DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE
+: L. Preston Bryant, Jr. 13901 Crown Court, Woodbridge. Virginia 22193-1453 David K. Paylor
+Secretary of Natural Resources (703) 583-3800 Fax (703) 583-3821 Director
+www.deq.virginia.gov Thomas A. Faha
+Regional Director
+STATIONARY SOURCE PERMIT TO MODIFY AND OPERATE
+This permit supersedes your permit dated June 29, 2001.
+In compliance with the Federal Clean Air Act and the Commonwealth of Virginia
+Regulations for the Control and Abatement of Air Pollution,
+Equinix ,
+; 21711 Filigree Court
+: Ashburn, Virginia 20147
+Registration No.: 73199
+is authorized to modify and operate
+Seven diesel engine-driven generators
+(engine-generator sets)
+located at
+Equinix, Building DC3
+44470 Chilum Place
+Ashburn (Loudoun County), Virginia 20147
+in accordance with the Conditions of this permit.
+Approved on: April 28, 2009.
+Q.OG
+Thomas A. Faha,
+Regional Director
+Permit consists of 16 pages.
+Permit Conditions 1 to 29.
+
+@ Equinix
+Registration Number: 73199
+April 28, 2009
+Page 2
+INTRODUCTION
+This permit approval is based on the permit application dated December 22, 2008, with
+the signed document certification form submitted on January 13, 2009. Any changes in
+the permit application specifications or any existing facilities which alter the impact of
+the facility on air quality may require a permit. Failure to obtain such a permit prior to
+construction may result in enforcement action. ‘ ;
+Words or terms used in this permit shall have meanings as provided in 9 VAC 5-80-
+1110 (definitions) and 9 VAC 5-10-20 of the State Air Pollution Control Board’s (Board)
+Regulations for the Control and Abatement of Air Pollution (Regulations). The
+regulatory reference or authority for each condition is listed in parentheses () after each
+condition. ;
+Annual requirements to fulfill legal obligations to maintain current stationary source
+emissions data will necessitate a prompt response by the permittee to requests by the
+Department of Environmental Quality (DEQ) or the Board for information to include, as
+appropriate: process and production data; changes in control equipment; and operating
+schedules. Such requests for information from the DEQ will either be in writing or by
+personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714
+of the Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of
+the Code of Virginia, and 9 VAC 5-170-60 of the State Air Pollution Control Board ;
+Regulations. Information provided to federal officials is subject to appropriate federal
+law and regulations governing confidentiality of such information.
+PROCESS REQUIREMENTS
+1. Equipment List — Equipment at this facility consists of the following:
+Equipment Constructed
+Add-On
+Reference Equipment Description Cepacity Control Federal
+. P Technology Requirements
+GEN B1-A | Caterpillar model 3516B | 2000 kilowatts Closed Loop
+engine, SR-4B generator | (kW), and SCR
+2876 brake
+horsepower
+bhp
+
+e @ Equinix
+Registration Number: 73199
+April 28, 2009
+‘ Page 3
+wre eee ee | eee ||
+engine, SR-4B generator | 2876 bhp SCR
+Ce ee gece eee | eee
+engine, SR-4B generator | 2876 bhp SCR
+eR ee gee eee | eee |
+engine, SR-4B generator | 2876 bhp SCR
+Se |e gerse ae | se |
+engine, SR-4B generator | 2876 bhp SCR
+aid
+engine, SR-4B generator | 2876 bhp SCR
+eee ecm eee | ae |
+engine, SR-4B generator | 2876 bhp SCR
+a
+No. Description Capaci Citation Date
+TANK1 Diesel fuel storage tank | 25,000 gallons | 9 VAC 5-80-1320 | NSPS
+B.8; and 40 CFR | amended on
+60.110b-(b 10/15/2003
+TANK2 Diesel fuel storage tank | 25,000 gallons | 9 VAC 5-80-1320 | NSPS
+; B.8; and 40 CFR | amended on
+; 60.110b (b 10/15/2003
+Specifications included in the permit under this Condition are for informational purposes
+only and do not form enforceable terms or conditions of the permit unless the :
+specifications are needed to form the basis for one or more of the other terms or
+conditions in the permit.
+(9 VAC 80-1180 D 3) .
+2. Emission Controls - Emissions from the engine-generator sets (Ref. # GEN B1-A,
+B, C, R, D, E, L) shall be controlled by the following: ;
+a. Nitrogen oxides (as NO2) emissions from each engine-generator set shall be
+controlled by closed loop Selective Catalytic Reduction (SCR). Engine exhaust
+gas shall be treated with urea solution when the engine is operating at or above
+twenty percent load and the catalyst bed exhaust temperature of 570°F is
+achieved, except for periods of start-up, shutdown, or malfunction. In the event
+that engine exhaust gas temperature exceeds 896°F, urea solution injection shall
+be discontinued and any operations above that level will be considered a
+malfunction. ;
+
+e Equinix
+Registration Number: 73199
+April 28, 2009
+Page 4
+, b. Sulfur Dioxide (SO2) emissions from the engine-generator sets (Ref. # GEN B1-
+A, B, C, R, D, &, L) shall be controlled by the use of low sulfur diesel fuel oil with
+a sulfur content not to exceed 0.05% by weight.
+
+c. Combustion and visible emissions from the diesel engine-generator sets (Ref. #
+GEN B1-A, B, C, R, D, E, L) shall be controlled by the use of good operating
+practices and performing maintenance in accordance with the manufacturer
+recommendations. In addition, the permittee may only change those settings
+that are permitted by the manufacturer and do not degrade the air emissions
+from the engines.
+
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+3. Monitoring —
+
+, a. Engine Operating Hours: Each engine-generator set shall be equipped with a
+non-resettable hour meter which measures the duration of time that each engine
+is operated.
+
+b. SCR Catalyst Bed Exhaust Temperature: The SCR system on each engine-
+generator set shall be equipped with a device to monitor and record the SCR
+catalyst bed exhaust temperature. Catalyst bed exhaust temperature shall be
+recorded at least once every fifteen minutes while the engine is operating.
+
+c. NOx Concentration Level: The SCR system shall be equipped with a device to
+
+. continuously measure and record the nitrogen oxides (NOx) concentration level
+(in ppm) measured after the SCR catalyst. The NOx concentration level shall be
+recorded at least once every fifteen minutes while the engine is operating. The
+concentration level shall be used by the facility as a SCR operating parameter,
+not as a means to demonstrate compliance. .
+
+d. Generator Load: Each generator shall be equipped with a device to monitor and
+record the generator kilowatt output, at least once every fifteen minutes during
+engine-generator set operation.
+
+Each monitoring device shall be installed, maintained, calibrated and operated in
+
+accordance with approved procedures which shall include, as a minimum, the ;
+
+manufacturer's written requirements or recommendations.
+
+Each monitoring device shall be provided with adequate access for inspection and
+
+shall be in operation when the engines are operating.
+
+(9 VAC 5-80-1180 D, 9 VAC 5-50-20 C, and 9 VAC 5-50-260)
+
+4. Monitoring Device Observation - To ensure good performance, the monitoring
+devices, used to continuously measure the information required in Condition 3, shall
+
+e e Equinix
+Registration Number: 73199
+April 28, 2009
+Page 5
+be observed by the permittee before and after engine operation, during each test
+firing, and at a minimum frequency of once per day in which the engine-generator
+set is called into service.
+(9 VAC 5-80-1180)
+OPERATING LIMITATIONS
+5. Operating Scenarios for Diesel Engine Generator Sets -
+
+a. Emergency / Critical Power Generation:
+
+i. Emergency: The engine-generator sets may be operated in situations where
+immediate action on the part of the facility is needed due to a failure or loss of
+electrical power service resulting from a failure of the primary power provider
+and the failure or loss of power service is beyond the reasonable control of the
+facility. Operation under these circumstances shall be allowed for the period
+of time the primary electrical power provider service is unavailable. Once
+primary electrical power provider service is available the engine-generator
+set(s) may be operated in accordance with Critical Power Generation as
+defined below.
+
+ii. Critical Power Generation: The engine-generator sets may be operated in
+situations where immediate action on the part of the facility is needed due to a
+loss or anticipated loss of acceptable electrical power service from the
+primary provider and the loss or anticipated loss of power service is beyond
+
+; the reasonable control of the facility. Operation under these circumstances
+shall be allowed until such time as acceptable power provider service is
+restored or the loss of acceptable power provider service is no longer
+reasonably anticipated.
+
+b. Alternate Power Generation: Except as specified in subsection 5.c below, an
+engine-generator set may be operated voluntarily for the purposes of peak-
+shaving, demand response, or as part of an interruptible power supply
+arrangement with a power provider, other market participant, or system operator
+if the engine is equipped with a selective catalytic reduction system (SCR) that
+achieves the manufacturer's guaranteed maximum emission reductions based on
+fuel type. Operations, as outlined in this subsection, shail be allowed when the
+engine-generator set is operating at a load level necessary to sustain urea
+injection.
+
+c. The engine-generator sets may be operated for periodic maintenance, testing,
+and operational training.
+
+: ; @ Equinix
+Registration Number: 73199
+
+April 28, 2009
+
+Page 6
+
+Total emissions for any twelve month period, calculated as the sum of all emissions .
+
+from operations under scenarios 5.a. through 5.c above, shall not exceed the limits
+
+stated in Condition 10.
+
+(9 VAC 5-80-1180 D and 9 VAC 5-50-260)
+
+6. Operation of the engine-generator Set - The permittee must operate and maintain
+each engine-generator set and control device according to the manufacturer's
+written instructions or procedures developed by the permittee that are approved by
+the engine manufacturer. In addition, the permittee may only change those settings
+that are permitted by the manufacturer and do not degrade on air emissions.
+
+(9 VAC 5-80-1180 and 9 VAC 5-50-260) :
+
+7. Fuel Specification - The approved fuel for the engine-generator sets (Ref. # GEN
+B1-A, B, C, R, D, E, L) is diesel fuel oil and shall meet the specifications below:
+DIESEL FUEL OIL:
+
+a. Does not exceed the American Society for Testing and Materials (ASTM)
+specification, D975, for grade low sulfur 2-D or grade 2-D $500; or,
+
+b. Has a maximum sulfur content not to exceed 0.05% by weight (500 ppm), and
+either a minimum cetane number of forty or maximum aromatic content of thirty-
+five volume percent.
+
+Exceedance of these specifications may be considered credible evidence of the
+
+exceedance of emission limits. A change in the fuel type or the fuel sulfur content
+
+may require a permit to modify and operate.
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+
+8. Fuel Certification - The permittee shall obtain a certification from the fuel supplier
+with each shipment of diesel fuel oil. Each fuel supplier certification shall include the
+following:
+
+a. The name of the fuel supplier; and
+
+b. The date on which the diesel fuel oil was received; and
+
+c. The quantity of diesel fuel oil delivered in the shipment; and
+
+d. A statement that the diesel fuel oil conforms to the requirements of the Condition
+7 - Fuel Specification; or
+
+e. Alternatively, the permittee shall obtain approval from the Regional Air
+Compliance Manager of the DEQ’s Northern Regional Office (NRO), at the
+address in Condition 18, if other documentation will be used to certify the diesel
+fuel oil type.
+
+e e Equinix
+. Registration Number: 73199
+April 28, 2009
+Page 7
+Fuel sampling and analysis, independent of that used for certification, as may be
+periodically required or conducted by the DEQ, may be used to determine
+compliance with the fuel specifications stipulated in Condition 7. Exceedance of
+these specifications may be considered credible evidence of the exceedance of
+emission limits.
+(9 VAC 5-80-1180)
+
+EMISSION LIMITS
+
+9. Emission Limits: Engine-generator sets - Hourly emissions from the operation of
+each engine-generator set (Ref. # GEN B1-A, B, C, R, D, E, L) shall not exceed the
+limits specified below:
+
+Nitrogen Oxides (as NOz2) 41.16 lbs/hr [without SCR operational]
+1.70Ibs/hr [with SCR operational]
+
+Carbon Monoxide (CO) 4.01 Ibs/hr .
+Volatile Organic Compounds (VOC) 4.10 Ibs/hr
+
+_ Sulfur Dioxide (SO2) 1.16 Ibs/hr
+Particulate Matter (PM1o) 0.91 Ibs/hr
+The hourly NOx emissions are derived from manufacturer's data (without SCR) and
+stack test data (with SCR) approved by DEQ, at maximum design capacity of the
+diesel engines. Compliance with the hourly emission limits may be based on testing,
+if required by DEQ.
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+
+10. Annual Engine-Generator Emission Limits - Total emissions from all engine-
+generator sets (Ref. # GEN B1-A, B, C, R, D, E, L) shall not exceed the limits
+specified below:
+
+Nitrogen Oxides (as NO2) 14.62 tons/yr
+Carbon Monoxide (CO) 8.42 tons/yr
+Volatile Organic Compounds (VOC) 2.31 tons/yr
+Sulfur Dioxide (SOz2) 1.91 tons/yr
+Particulate Matter (PM10) 2.44 tons/yr : .

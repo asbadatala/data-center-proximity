@@ -1,0 +1,406 @@
+MEE
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE
+13901 Crown Court, Woodbridge, Virginia 22193
+(703)583-3800 FAX (703) 583-3821
+www.deq.virginia.gov
+Matthew J. Strickler David K. Paylor
+Secretary of Natural Resources Director
+(804) 698-4000
+Thomas A. Faha
+Regional Director
+October 30, 2019
+Mr. Victor Semah
+Chief Legal Officer
+Cyxtera Communications, LLC
+45901 Nokes Boulevard
+Sterling, VA 20166
+Location: Loudoun County
+Registration No.: 73160
+Dear Mr. Semah:
+
+Attached is a permit to construct and operate a project to install one (1) emergency
+diesel engine generator set at Cyxtera’s data center facility located at 21110 Ridgetop Circle,
+45901 and 45845 Nokes Boulevard, Sterling, Virginia (Loudoun County) in accordance with the
+provisions of the Virginia State Air Pollution Control Board Regulations for the Control and
+Abatement of Air Pollution. This permit supersedes your permit dated January 30, 2014.
+
+In the course of evaluating the application and arriving at a final decision to approve the
+project, the Department of Environmental Quality (DEQ) deemed the application complete on
+October 25, 2019
+
+This permit contains legally enforceable conditions. Failure to comply may result in a
+Notice of Violation and/or civil charges. Please read all permit conditions carefully.
+
+This permit approval to construct and operate shall not relieve Cyxtera Communications,
+LLC of the responsibility to comply with all other local, state, and federal permit regulations.
+
+The proposed and existing diesel engine gen-sets at the facility may be subject to the
+requirements of 40 CFR Part 60, New Source Performance Standards (NSPS) Subpart III —
+Standards of Performance for Stationary Compression Ignition Internal Combustion Engines
+and 40 CFR Part 63, National Emission Standards for Hazardous Air Pollutants (MACT)
+
+Subpart 2222 — National Emissions Standards for Hazardous Air Pollutants for Stationary
+
+Mr. Victor Semah
+
+October 30, 2019
+
+Page 2
+
+Reciprocating internal Combustion Engines. \n summary, the units may be required to comply
+with certain federal emission standards and operating limitations. The DEQ advises you to
+review the referenced MACT and NSPS to ensure compliance with applicable emission and
+operational limitations. As the owner/operator, you are also responsible for any monitoring,
+notification, reporting and recordkeeping requirements of the MACT and NSPS. Notifications
+shall only be sent to EPA, Region Ill.
+
+To review any federal rules referenced in the above paragraph or in the attached permit,
+the US Government Publishing Office maintains the text of these rules at www.ecfr.gov, Title 40,
+Part 60 and 63.
+
+The Board's Regulations as contained in Title 9 of the Virginia Administrative Code 5-
+170-200 provide that you may request a formal hearing from this case decision by filing a
+petition with the Board within thirty days after this case decision notice was mailed or delivered
+to you. Please consult the relevant regulations for additional requirements for such requests.
+
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have thirty days from the
+date you actually received this permit or the date on which it was mailed to you, whichever
+occurred first, within which to initiate an appeal of this decision by filing a Notice of Appeal with:
+
+David K. Paylor, Director
+Department of Environmental Quality
+P. O. Box 1105
+
+Richmond, VA 23218
+
+If this permit was delivered to you by mail, three days are added to the thirty-day period
+in which to file an appeal. Please refer to Part Two A of the Rules of the Supreme Court of
+Virginia for information on the required content of the Notice of Appeal and for additional
+requirements governing appeals from decisions of administrative agencies.
+
+If you have any questions concerning this permit, please contact Mr. K. Dean Gossett at
+(703) 583-3926 or via e-mail at kevin.gossett@deq. virginia.gov.
+incérely,
+Justi A. Wilkinson :
+gional Air Permit Manager
+TAF/JAW/KDG/ (2019-10-30) 73160 mNSR Permit
+Attachment: Permit
+ce: Regional Air Compliance Manager (electronic file submission)
+
+gr RY ny
+Wieiargs, 47
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE
+13901 Crown Court, Woodbridge, Virginia 22193
+(703)583-3800 FAX (703) 583-3821
+www.deq. virginia.gov
+Matthew J. Strickler David K. Paylor
+Secretary of Natural Resources Director
+(804) 698-4000
+Thomas A. Faha
+Regional Director
+STATIONARY SOURCE PERMIT TO CONSTRUCT AND OPERATE
+This permit document supersedes the permit document dated January 30, 2014.
+In compliance with the Federal Clean Air Act and the Commonwealth of Virginia
+Regulations for the Control and Abatement of Air Pollution,
+Cyxtera Communications, LLC
+1919 Park Avenue
+Weehawken, NJ 07086
+Registration No.: 73160
+County-Plant No.: 107-01042
+is authorized to construct and operate
+emergency diesel engine generator sets (gen-sets)
+located at
+21110 Ridgetop Circle, Sterling, Virginia 20166
+45901 Nokes Boulevard, Sterling, Virginia 20166
+45845 Nokes Boulevard, Sterling, Virginia 20166
+(Loudoun County)
+in accordance with the Conditions of this permit.
+Approved on: October 30, 2019
+Thomas A. Faha
+Regional Director
+Permit consists of 16 pages.
+Permit Conditions 1 to 34.
+
+Cyxtera Communications, LLC
+Registration Number: 73160
+October 30, 2019
+Page 2
+INTRODUCTION
+This permit approval is based on and combines permit terms and conditions in accordance with
+9 VAC 5-80-1255 from the following permit approvals and the respective permit applications:
+nae Application
+Permit Program: Application Anon, Additional
+Approval/Amendment Date Signature Date Date Information
+Received Date
+Minor NSR: October 5, 2000 | August 14, 2000 a
+Minor NSR (Sig. Amend.):
+February 10, 2004 August 27, 2003 October 27, 2003
+Minor NSR: June 21,2007 | June 1, 2011 | June 4, 2011
+Minor NSR: January 19,2012 | October 3, 2011 | o- | November 8, 2011
+. . December 6, 2013
+Minor NSR: January 30, 2014 | November 5, 2013 Fo December 17, 2013
+‘ : October 18, 2019
+Minor NSR: October 30, 2019 July 3, 2019 Poo October 25, 2019
+Any changes in the permit application specifications or any existing facilities, which alter the
+impact of the facility on air quality, may require a permit. Failure to obtain such a permit prior to
+construction may result in enforcement action. in addition, this facility may be subject to
+additional applicable requirements not listed in this permit.
+Words or terms used in this permit shall have meanings as provided in 9 VAC 5-10-20 of the
+State Air Pollution Control Board Regulations for the Control and Abatement of Air Pollution.
+The regulatory reference or authority for each condition is listed in parentheses () after each
+condition and the most recent effective date (if different from the date of this combined permit)
+for a term or condition is listed in parentheses () after each condition.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the DEQ or the Board
+for information to include, as appropriate: process and production data; changes in control
+equipment; and operating schedules. Such requests for information from the DEQ will either be
+in writing or by personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by applicable
+provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the Code of
+Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of Virginia, and
+9 VAC 5-170-60 of the State Air Pollution Control Board Regulations. Information provided to
+federal officials is subject to appropriate federal law and regulations governing confidentiality of
+such information.
+
+Cyxiera Communications, LLC
+Registration Number: 73160
+October 30, 2019
+Page 3
+EQUIPMENT LIST
+Equipment to be Constructed:
+Reference . a . Delegated Federal
+Equipment Description Rated Capacity
+DC28&3- One (1) Caterpillar diesel engine 2500 kW
+EG13 generator set, Model # 3516-C (3634 bhp)
+Equipment Previously Permitted:
+Delegated . A
+Reference No. Equipment Description Rated Capacity Federal Original Permit
+Requirements
+DC4-EG10 Two (2) Cummins diesel 2000 kW
+thru engine generator sets, (2919 bhp), vanvary 90.
+DC4-EG11 Model # DQKAB each
+DC4-EG 7 Three (3) Cummins diesel
+thru engine generator sets, Ey A ww ) . a 19,
+DC4-EG9 Model # DQKAB P
+DC4-EG 1 Six (6) Cummins diesel
+\ 2000 kw
+Thru engine generator sets,
+DC4-EG6 Model # DQKAB (2919 bhp ) see | July 27, 2007
+DC2&3-EG1 | Five (5) Caterpillar diesel
+Thru engine generator sets, a A ' ° hp) aed 5,
+DC2&3-EG5 Model # 3512-B P
+One (1) Caterpillar diesel 4250 kW
+DC28&3-EG6 engine generator set, (2206 bhp) None June 20, 2007
+Model # 3512-C P
+DC28&3-EG7 Six (6) Caterpillar diesel
+Thru engine generator set, Gare op) N/A mand 5,
+DC28&3-EG12 Model # 3516-B P
+Equipment Exempt from Permitting:
+Equipment Description Rated Capacity | Exemption Citation Exemption
+DC283-AST6 | AST fordiesel fuel oil | 2,000 gallons | 9 VAC 580-1105 | Jung 20, 2007
+ane Six (6) AST for 2,000 gallons, | 9 VAC 5-80-1105
+Thru diesel fuel oil each B8 July 27, 2007
+‘ DC4-AST6 :
+DC4-AST7 | AST fordiesel fuel oil | 25,000 gallons | 9 VAC ae 105 | suly 27, 2007
+
+Cyxtera Communications, LLC
+Registration Number: 73160
+October 30, 2019
+Page 4
+Equipment Exempt from Permitting (cont.):
+Equipment Description Rated Capacity | Exemption Citation Exemption
+pee asts Three (3) AST 2,000 gallons, | 9 VAC 5-80-1105 | January 19,
+DC4-AST10 for diesel fuel oil each B.8 2012
+DC4-AST11 | AST for diesel fuel oil | 25,000 gallons | 9 VAC 5-80-1105 | January 19,
+poeasn2 Two (2) AST 2,000 gallons, | 9 VAC 5-80-1105 | January 30,
+DC4-AST13 for diesel fuel oil each B.8 2014
+DC28&3- , : 9 VAC 5-80-1105 October 30,
+AST13 AST for diesel fuel oil 5,400 gallons 2019
+Specifications included in the above tables are for informational purposes only and do not
+form enforceable terms or conditions of the permit.
+PROCESS REQUIRMENTS
+1. Emission Controls - Emissions from each emergency diesel engine generator set shall be
+controlled by the following:
+
+a. Nitrogen Oxides (as NO2) emissions from each emergency diesel engine generator set
+(DC4-EG1 thru DC4-EG11, DC2&3-EG6 and DC2&3-EG13) shall be controlled by good
+engine design to include direct diesel injection, engine control module, turbocharger and
+charge air cooler.
+
+b. Sulfur Dioxide (SO2) emissions from each emergency diesel engine generator set (DC4-
+
+EG1 thru DC4-EG11 and DC2&3-EG1 thru DC2&3-EG13) shall be controlled by the use
+of ultra low sulfur diesel fuel with a sulfur content not to exceed 0.0015%.
+
+c. Carbon Monoxide (CO) emissions from each emergency diesel engine generator set
+(DC4-EG1 thru DC4-EG11, DC2&3-EG6 and DC2&3-EG13) shall be controlled by good
+combustion practices.
+
+d. Volatile Organic Compounds (VOC) emissions from each emergency diesel engine
+generator set (DC4-EG1 thru DC4-EG11, DC2&3-EG6 and DC2&3-EG 13) shall be
+controlled by good combustion practices.
+
+e. Visible emissions from each emergency diesel engine generator set (DC4-EG1 thru
+DC4-EG11, DC2&3-EG6 and DC2&3-EG13) shall be controlled by good operating
+practices.
+
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+
+Cyxtera Communications, LLC
+Registration Number: 73160
+October 30, 2019
+
+Page 5
+
+2. Monitoring Device - Each emergency diesel engine generator set (DC4-EG1 thru DC4-
+EG11, DC2&3-EG6 and DC28&3-EG13) shall be equipped with a non-resettable device to
+continuously measure and record engine operating hours. Each monitoring device shall
+record the data at a frequency of not less than once every fifteen (15) minutes during the
+operation of an engine. Each monitoring device shall be installed, maintained, and operated
+in accordance with approved procedures which shall include, as a minimum, the
+manufacturer's written requirements or recommendations. The monitoring devices shall be
+provided with adequate access for inspection and shall be in operation when the engines
+are operating.
+
+(9 VAC 5-80-1180 D)
+
+3. Monitoring Device Observation - To ensure good performance, the engine monitoring
+device used to continuously measure operating hours shall be observed by the permittee
+during each test run and at a frequency of not less than once per day during days in which
+the emergency diesel engine generator sets (DC4-EG1 thru DC4-EG11, DC2&3-EG6 and
+DC2&3-EG13) are called into service. Refer to Condition 24 for record keeping
+requirements to demonstrate compliance with this condition.
+
+(9 VAC 5-80-1180 D)
+
+OPERATING LIMITATIONS
+
+4. Operation of the Emergency Diesel Engine Generator Sets - The permittee shall operate
+and maintain each emergency diesel engine generator set included in the Equipment List
+section of this permit and control device according to the manufacturer's written instructions
+or procedures developed by the permittee that are approved by the engine manufacturer. In
+addition, the permittee may only change those settings that are permitted by the
+manufacturer and does not increase air emissions.
+
+(9 VAC 5-80-1180)
+
+5. Emergency Power Generation - The emergency diesel engine generator sets included in
+the Equipment List section of this permit shall only be operated in the following modes:
+
+a. Insituations that arises from sudden and reasonably unforeseeable events where the
+primary energy or power source is disrupted or disconnected due to conditions beyond
+the control of an owner or operator of a facility including:
+
+i. A failure of the electrical grid;
+
+ii. On-site disaster that results in a loss of power,
+
+iii. Public service emergencies such as flood, fire, natural disaster, or severe weather
+conditions.
+
+b. An Independent System Operator (ISO) declared emergency, where an ISO emergency
+is any of the following:
+
+Cyxtera Communications, LLC
+Registration Number: 73160
+October 30, 2019
+Page 6
+i. An abnormal system condition requiring manual or automatic action to maintain
+system frequency, to prevent loss of firm load, equipment damage, or tripping of
+system elements that could adversely affect the reliability of an electric system or the
+safety of persons or property;
+ii, Capacity deficiency or capacity excess conditions;
+ii, A fuel shortage requiring departure from normal operating procedures in order to
+minimize the use of such scarce fuel;
+iv. Abnormal natural events or man-made threats that would require conservative
+operations to posture the system in a more reliable state; or
+v. An abnormal event external to the ISO service territory that may require ISO action.
+
+c. For scheduled and non-scheduled maintenance, testing, and operational training.
+
+d. For the integration operational period which is the period of time beginning with the first
+time the affected unit is started on-site and ending when the affected unit is fully
+integrated with the source’s electrical system.
+
+(9 VAC 5-80-1180)
+
+6. Hours of Operation - The five (5) emergency diesel engine generator sets (DC4-EG7 thru
+DC4-EG11) shall not operate more than 1,000 hours per year combined, but individually not
+more than 500 hours per year, calculated monthly as the sum of each consecutive 12-month
+period. Compliance for each consecutive 12-month period shall be demonstrated monthly
+by adding the total for the most recently completed calendar month to the individual monthly
+totals for the preceding 11 months.
+
+(9 VAC 5-80-1180)
+
+7. Hours of Operation - The six (6) emergency diesel engine generator sets (DC4-EG1 thru
+DC4-EG6) shall not operate more than 1,200 hours per year combined, but individually not
+more than 500 hours per year, calculated monthly as the sum of each consecutive 12-month
+period. Compliance for each consecutive 12-month period shall be demonstrated monthly
+by adding the total for the most recently completed calendar month to the individual monthly
+totals for the preceding 11 months.
+
+(9 VAC 5-80-1180)
+
+8. Hours of Operation - The six (6) emergency diesel engine generator sets (DC2&3-EG7
+thru DC2&3-EG12) shall not operate more than 1,200 hours per year combined, but
+individually not more than 500 hours per year, calculated monthly as the sum of each
+consecutive 12-month period. Compliance for each consecutive 12-month period shall be
+demonstrated monthly by adding the total for the most recently completed calendar month to
+
+the individual monthly totals for the preceding 11 months.
+(9 VAC 5-80-1180)
+
+Cyxtera Communications, LLC
+Registration Number: 73160
+October 30, 2019
+
+Page 7
+
+9. Hours of Operation - The five (5) emergency diesel engine generator sets (DC2&3-EG1
+thru DC2&3-EG5) shall not operate more than 1,000 hours per year combined, but
+individually not more than 500 hours per year, calculated monthly as the sum of each
+consecutive 12-month period. Compliance for each consecutive 12-month period shall be
+demonstrated monthly by adding the total for the most recently completed calendar month to
+the individual monthly totals for the preceding 11 months.
+
+(9 VAC 5-80-1180)
+
+10. Hours of Operation - The emergency diesel engine generator set (DC2&3-EG6) shail not
+operate more than 200 hours per year, calculated monthly as the sum of each consecutive
+12-month period. Compliance for each consecutive 12-month period shall be demonstrated
+monthly by adding the total for the most recently completed calendar month to the individual
+monthly totals for the preceding 11 months.
+
+(9 VAC 5-80-1180)
+
+11. Hours of Operation - The emergency diesel engine generator set (DC2&3-EG13) shall not
+operate more than 200 hours per year, calculated monthly as the sum of each consecutive
+12-month period. Compliance for each consecutive 12-month period shall be demonstrated
+monthly by adding the total for the most recently completed calendar month to the individual
+monthly totals for the preceding 11 months.
+
+(9 VAC 5-80-1180)
+
+12. Fuel - The approved fuel for the emergency diesel engine generator sets included in the
+Equipment List section of this permit is ultra low sulfur diesel fuel. The diesel fue! shall meet
+the American Society for Testing and Materials (ASTM) D975 specification for $15 diesel
+fuel oil with a maximum sulfur content per shipment of 0.0015 %. A change in the fuel may
+require a new or amended permit.
+
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+13. Fuel Certification - The permittee shall obtain a certification from the fuel supplier with each
+shipment of diesel fuel oil. Each fuel supplier certification shall include the following:
+a. The name of the fuel supplier;
+b. The date on which the diesel fuel was received;
+c. The quantity of diesel fuel delivered in the shipment;
+d. A statement that the diesel fuel
+i. complies with the ASTM specifications for Grade No. 1-D $15 or Grade No. 2-D $15
+(also known as ultra low sulfur diesel (ULSD)); or
+ii. has a sulfur content per shipment not to exceed 0.0015% by weight (15 ppm) and
+either a minimum cetane number of forty or maximum aromatic content of thirty-five
+percent by volume.

@@ -1,0 +1,383 @@
+SEES,
+Cre
+“ Me nial il
+Wietsay’
+pod
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+www.deq.virginia.gov
+David L. Bulova Michael S. Rolband, PE, PWD, PWS Emeritus
+Secretary of Natural and Historic Resources Director
+April 18, 2026
+
+Mr. Jeremiah Mitchell
+Senior Manager, Data Center Operations
+Iron Mountain Information Management, LLC
+11680 Hayden Road
+Manassas, VA 20109
+
+Location: Prince William County
+
+Registration No.: 74112
+
+Dear Mr. Mitchell:
+Attached is a permit approval to construct and operate emissions units at a data center in
+accordance with the provisions of the Virginia State Air Pollution Control Board Regulations for
+the Control and Abatement of Air Pollution. This combined permit document supersedes your
+permit document dated October 16, 2024.
+In the course of evaluating the application and arriving at a final decision to approve the project,
+the Department of Environmental Quality (DEQ) deemed the application complete on April 9,
+2026.
+This permit contains legally enforceable conditions. Failure to comply may result in a Notice of
+Violation and/or civil charges. Please read all permit conditions carefully.
+This permit approval to construct and operate shall not relieve Iron Mountain Information
+Management, LLC of the responsibility to comply with all other local, state, and federal permit
+regulations.
+The proposed diesel fired emergency engine generator sets (engine gen-sets) may be subject to
+40 CFR 63, Maximum Achievable Control Technology, (MACT) Subpart ZZZZ and 40 CFR 60,
+New Source Performance Standard (NSPS), Subpart III. Virginia has not accepted delegation
+of these rules. In summary, the units may be required to comply with certain federal emission
+standards and operating limitations. The Department of Environmental Quality (DEQ) advises
+you to review the referenced MACT and NSPS to ensure compliance with applicable emission
+and operational limitations. As the owner/operator you may be also responsible for any
+monitoring, notification, reporting and recordkeeping requirements of the MACT and NSPS.
+Notifications shall only be sent to EPA, Region III.
+
+Mr. Jeremiah Mitchell
+April 18, 2026
+Page 2
+To review any federal rules referenced in the above paragraph or in the attached permit, the US
+Government Publishing Office maintains the text of these rules at www.ecfr.gov, Title 40, Part
+60 and 63.
+The Board's Regulations as contained in Title 9 of the Virginia Administrative Code 5-170-200
+provide that you may request a formal hearing from this case decision by filing a petition with
+the Board within 30 days after this case decision notice was mailed or delivered to you. Please
+consult the relevant regulations for additional requirements for such requests.
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have 30 days from the date you
+actually received this permit or the date on which it was mailed to you, whichever occurred first,
+within which to initiate an appeal of this decision by filing a Notice of Appeal with:
+Michael S. Rolband, Director
+Department of Environmental Quality
+P. O. Box 1105
+Richmond, VA 23218
+If this permit was delivered to you by mail, three days are added to the thirty-day period in which
+to file an appeal. Please refer to Part Two A of the Rules of the Supreme Court of Virginia for
+information on the required content of the Notice of Appeal and for additional requirements
+governing appeals from decisions of administrative agencies.
+If you have any questions concerning this permit, please contact Ms. Cameron Stewart at (571)
+866-6093 or cameron.stewart@deq.virginia.gov.
+Sincerely,
+in AS mson, Regional Air Permit Manager
+VirginiaMepartment of Environmental Quality
+justinAvilkinson@deq.virginia.gov
+Northern Regional Office
+13901 Crown Court, Woodbridge, VA 22193
+(703) 583-3800
+JAW/CLS/74112 mNSR (2026-04-18)
+Attachment: Permit
+
+LE
+ff te %
+6 etl o 8
+Wee”
+Se
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+www.deq.virginia.gov
+David L. Bulova Michael S. Rolband, PE, PWD, PWS Emeritus
+Secretary of Natural and Historic Resources Director
+STATIONARY SOURCE PERMIT TO CONSTRUCT AND OPERATE
+This permit document supersedes your permit document dated October 16, 2024.
+In compliance with the Federal Clean Air Act and the Commonwealth of Virginia
+Regulations for the Control and Abatement of Air Pollution,
+Iron Mountain Information Management, LLC
+1101 Enterprise Drive
+Royersford, PA 19468
+Registration No.: 74112
+is authorized to construct and operate
+emergency diesel engine gen-sets
+located at
+Iron Mountain Information Management, LLC
+VAI 11680 Hayden Road, Manassas, VA 20109
+VA2 11660 Hayden Road, Manassas, VA 20109
+VA3 11640 Hayden Road, Manassas, VA 20109
+VA6 7745 Wellington Road, Manassas, VA 20109
+VA7 8330 Bethlehem Road, Manassas, VA 20109
+VA8/9 TBD Wellington Road, Manassas, VA 20109
+VA10 11451 Hayden Rd, Manassas, VA 20109
+in accordance with the Conditions of this permit document.
+Approved on April 18, 2026:
+ushitAAwitkinson
+Regiopél Air Permit Manager
+Permit consists of 26 pages.
+Permit Conditions | to 30.
+Attachments: Attachment A — Source Testing Report Format
+
+Iron Mountain Information Management, LLC
+Registration Number: 74112
+April 18, 2026
+Page 4
+INTRODUCTION
+This permit document is based on, and combines permit terms and conditions in accordance with
+9VAC5-80-1255 from, the following permit approvals and the respective permit applications:
+Permit Program: Application/Letter Application Supplemental
+Approval/Amendment Date Signature Date Information Date
+Minor NSR:
+December 22, 2016 August 17, 2016 September 23, 2016
+. . February 18, 2019
+Minor NSR: June 3, 2019 January 25, 2019 March 4, 2019
+Minor NSR Significant
+Amendment: March 4, 2022 December 15, 2021 February 14, 2022
+October 16, 2023
+October 18, 2023
+December 13, 2023
+Minor NSR: September 12, 2023 May 17, 2024
+October 16, 2024 January 19, 2024 May 24, 2024
+May 29, 2024
+July 11, 2024
+September 27, 2024
+May 9, 2025
+. . September 3, 2025
+an NS ; April 10, 2025 November 24, 2025
+preees February 16, 2026
+April 9, 2026
+Any changes in the permit application specifications or any existing facilities which alter the
+impact of the facility on air quality may require a permit. Failure to obtain such a permit prior
+to construction may result in enforcement action. In addition, this facility may be subject to
+additional applicable requirements not listed in this permit.
+Words or terms used in this permit shall have meanings as provided in 9VACS5-10-20 of the
+State Air Pollution Control Board Regulations for the Control and Abatement of Air Pollution.
+The regulatory reference or authority for each condition is listed in parentheses () after each
+condition and the most recent effective date (if different from the date of this combined permit)
+for a term or condition is listed in parentheses () after each condition. The enabling permit
+program, or permit programs is provided below each permit condition in the regulatory
+authority parenthetical as follows: 9VACS5-80-850 for Article 5, 9VACS5-80-1180 for Article 6,
+9VAC5-80-1985 for Article 8, and 9VAC5-80-2050 for Article 9. The most recent effective
+date for a term or condition is listed in brackets [ ]. When identical conditions for one or more
+emission units are combined, the effective date listed in this permit does not alter the prior
+effective date(s) for any such conditions as issued in a previous permit action. In accordance
+
+Iron Mountain Information Management, LLC
+Registration Number: 74112
+April 18, 2026
+Page 5
+with 9VAC5-80-1120 F, any condition not marked as state-only enforceable (SOE) is state and
+federally enforceable.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the DEQ or the Board
+for information to include, as appropriate: process and production data; changes in control
+equipment; and operating schedules. Such requests for information from the DEQ will either
+be in writing or by personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the
+Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of
+Virginia, and 9VACS5-170-60 of the State Air Pollution Control Board Regulations. Information
+provided to federal officials is subject to appropriate federal law and regulations governing
+confidentiality of such information.
+Equipment List — Equipment at this facility consists of:
+Equipment to be Constructed:
+Equipment ., |Referenced Federal} Original Permit
+SSIS) Description ENS ACNE I) Requirements Date
+Fifteen (15) Cummins
+C3000 D6e (Model 4,309 bhp
+71 through 85 QSK95-G9) 3,000 ekW None April 18, 2026
+emergency diesel (each unit)
+engine gen-sets
+One (1) MTU
+16V2000 DS1000
+LS-6 (Model 1,839 bhp .
+16V2000G86S) 1,000 ekW None April 18, 2026
+emergency diesel
+engine gen-set
+One (1) Cummins
+275DQDAB (Model
+ES-10 QSL9-G7 NR3) 418 bhp None April 18, 2026
+: 275 ekW
+emergency diesel
+engine gen-set
+
+Iron Mountain Information Management, LLC
+Registration Number: 74112
+April 18, 2026
+Page 6
+Previously Permitted Equipment:
+Equipment ., |Referenced Federal] Original Permit
+ab NCO) Description Rated Capacity Requirements Date
+Twenty-one (21) MTU
+20V4000 DS3000 4,678 bhp
+(Model ,
+1 through 21 20V4000G83L) ‘cach on) None June 3, 2019
+emergency diesel
+engine gen-sets
+to toe tee Eight (8) Caterpillar | 3,634 bhp December 22, 2016
+4C7 an d ARI *| 3516C emergency 2,500 ekW None (amended June 3,
+, diesel engine gen-sets (each unit) 2019)
+One (1) Caterpillar C9 398 bh: December 22, 2016
+4H emergency diesel 150 KW None (amended June 3,
+engine gen-set ° 2019)
+22 through 45 cay four ae ¢ | 4423 bhp
+and ae ency diesel 3,000 ekW None October 16, 2024
+51 through 70 ‘gency (each unit)
+engine gen-sets
+Five (5) MTU
+20V4000 DS3000 4,678 bhp
+(Model ,
+46 through 50 20V4000G83L) ‘each on) None October 16, 2024
+emergency diesel
+engine gen-sets
+Twenty-nine (29) 4,423 bhp
+Caterpillar C175-16 ‘each on)
+emergency diesel
+86 through 114 engine geneseis or None October 16, 2024
+Cummins C3000 D6e
+4,309 bhp
+(Model QSK95-G9) 3,000 ekW
+emergency diesel (cach unit)
+engine gen-sets
+One (1) MTU
+LS-2 12V1600 DS600 896 bhp
+emergency diesel 667 ekW None October 16, 2024
+engine gen-set
+
+Iron Mountain Information Management, LLC
+Registration Number: 74112
+April 18, 2026
+Page 7
+Equipment ., {Referenced Federal] Original Permit
+GENO Description ECVE) Requirements Date
+Two (2) Caterpillar 2,206 bhp
+LS-3 and LS-7| 3512C emergency 1,500 ekW None October 16, 2024
+diesel engine gen-sets (each unit)
+LS-8 C32 Smorsencre vicsel 1,483 bhp None October 16, 2024
+: 1,000 ekW ,
+engine gen-set
+One (1) Caterpillar
+4C8 3516C emergency 3,634 bhp None October 16, 2024
+: : 2,500 ekW
+diesel engine gen-set
+Specifications included in the above tables are for informational purposes only and do not
+form enforceable terms or conditions of the permit.
+PROCESS REQUIREMENTS
+1. Emission Controls — Emissions from the emergency diesel engine gen-sets shall be
+
+controlled by the following:
+
+a. Nitrogen oxides (NOx) emissions from each emergency diesel engine gen-set (Ref.
+Nos. | through 21, 4C1 through 4C7, 4H, and 4R1) shall be controlled by electronic
+fuel injection, turbocharged engines, and aftercoolers. The permittee shall maintain
+documentation that demonstrates the control devices have been installed on each
+emergency diesel engine gen-set.
+
+b. Nitrogen oxides (NOx) emissions from the emergency diesel engine-gen-sets (Ref.
+Nos. 22 through 114, LS-2, LS-3, LS-6, LS-7, LS-8, LS-10, and 4C8) shall be
+controlled by engine design.
+
+c. Visible emissions, particulate matter emissions (PMio and PM25), carbon monoxide
+(CO) emissions, volatile organic compound (VOC) emissions, and nitrogen oxide
+(NOx) emissions from the emergency diesel engine gen-sets (Ref. Nos. | through 114,
+4C1 through 4C8, 4H, 4R1, LS-2, LS-3, LS-6, LS-7, LS-8, and LS-10) shall be
+controlled by the use of good operating practices and performing appropriate
+maintenance in accordance with the manufacturer recommendations. In addition, the
+permittee may only change those settings that are permitted by the manufacturer and
+does not increase air emissions.
+
+(9VACS5-80-1180 and 9VAC5-50-260) [4/18/2026]
+
+2. Monitoring Devices — Each emergency diesel engine gen-set (Ref. Nos. 1 through 114,
+4C1 through 4C8, 4H, 4R1, LS-2, LS-3, LS-6, LS-7, LS-8, and LS-10) shall be equipped
+with a non-resettable hour metering device to monitor the operating hours. The non-
+
+Iron Mountain Information Management, LLC
+Registration Number: 74112
+April 18, 2026
+Page 8
+resettable hour meter used to continuously measure the hours of operation for each engine
+gen-set shall be observed by the owner with a frequency of not less than once each day the
+emergency diesel engine gen-set is operated. The owner shall keep a log of these
+observations.
+Each monitoring device shall be installed, maintained, calibrated (as appropriate), and
+operated in accordance with approved procedures which shall include, as a minimum, the
+manufacturer's written requirements or recommendations.
+Each monitoring device shall be provided with adequate access for inspection and shall be
+in operation when the emergency diesel engine gen-sets are operating.
+(9VACS5-80-1180 D) [4/18/2026]
+
+OPERATING/EMISSION LIMITATIONS
+
+3. Operation of the Emergency Diesel Engine Gen-Sets — The permittee shall operate and
+maintain each emergency diesel engine gen-set (Ref. Nos. | through 114, 4C1 through 4C8,
+4H, 4R1, LS-2, LS-3, LS-6, LS-7, LS-8, and LS-10) and control device according to the
+manufacturer’s written instructions, or procedures developed by the permittee that are
+approved by the engine manufacturer. In addition, the permittee may only change those
+settings that are permitted by the manufacturer and do not increase air emissions.
+(9VACS5-80-1180) [4/18/2026]
+
+4. Operating Limitations (Ozone Season) — No emergency diesel engine gen-set (Ref. Nos.
+
+1 through 114, 4C1 through 4C8, 4H, 4R1, LS-2, LS-3, LS-6, LS-7, LS-8, and LS-10) shall
+be operated for scheduled maintenance checks and readiness testing (Scheduled MCRT),
+stack testing, or operation training (that involves fuel combustion) between the hours of 7
+AM to 5 PM any day during May | through September 30. The permittee may petition the
+Regional Air Compliance Manager of DEQ’s Northern Regional Office (NRO), for
+exceptions to this requirement, with approvals made on a case-by-case basis.
+(9VACS5-80-1180) [4/18/2026]
+
+5. Operating Limitations (Ozone Season) — Integration Operational Period — During the
+integration operational period of each emergency diesel engine gen-set (Ref. Nos. 1 through
+114, 4C1 through 4C8, 4H, 4R1, LS-2, LS-3, LS-6, LS-7, LS-8, and LS-10), any operation
+of the unit (that involves fuel combustion) between the hours of 7 AM to 5 PM any day
+during the ozone season of May | through September 30 shall only occur if the forecast Air
+Quality Index (AQJ) for ozone as published on the AirNow website (http://airnow.gov) for
+Northern Virginia for that day is <100. In the event that AirNow-EnviroFlash
+(www.enviroflash.info) issues an Air Alert for Metropolitan Washington, D.C. for a day
+which the forecasted AQI for ozone was 100, operation of each unit (which involves fuel
+combustion) shall be minimized to the maximum extent practical.
+
+(9VACS5-80-1180) [4/18/2026]
+
+Iron Mountain Information Management, LLC
+Registration Number: 74112
+April 18, 2026
+Page 9
+6. Emergency Power Generation — The emergency diesel engine gen-sets (Ref. Nos. |
+through 114, 4C1 through 4C8, 4H, 4R1, LS-2, LS-3, LS-6, LS-7, LS-8, and LS-10) shall
+only be operated in the following modes:
+
+a. In situations that arise from sudden and reasonably unforeseeable events where the
+primary energy or power source is disrupted or disconnected due to conditions beyond
+the control of an owner or operator of a facility including:
+
+i. A failure of the electrical grid;
+
+ii. On-site disaster or equipment failure; or
+
+iii. Public service emergencies such as flood, fire, natural disaster, or severe weather
+conditions.
+
+b. For participation in an ISO-declared emergency, where an ISO emergency is:
+
+i. Anabnormal system condition requiring manual or automatic action to maintain
+system frequency, to prevent loss of firm load, equipment damage, or tripping of
+system elements that could adversely affect the reliability of an electric system or
+the safety of persons or property;
+
+ii. Capacity deficiency or capacity excess conditions;
+
+iii. A fuel shortage requiring departure from normal operating procedures in order to
+minimize the use of such scarce fuel;
+
+iv. Abnormal natural events or man-made threats that would require conservative
+operations to posture the system in a more reliable state; or
+
+v. Anabnormal event external to the ISO service territory that may require ISO
+action.
+
+c. For scheduled maintenance checks and readiness testing (Scheduled MCRT).
+
+d. For unscheduled maintenance, testing, and operational training.
+
+e. For the integration operational period, which is the period of time beginning with the
+first time the affected unit is started on-site and ending when the affected unit is fully
+integrated with the source’s electrical system.
+
+(9VACS5-80-1180) [4/18/2026]

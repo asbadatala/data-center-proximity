@@ -1,0 +1,397 @@
+ae
+eed
+ge NRO-024-13
+. COMMONWEALTH of VIRGINIA |
+. : David K. Payl
+seo eet Netocl Ressuces DEPARTMENT OF ENVIRONMENTAL QUALITY Director
+NORTHERN REGIONAL OFFICE
+13901 Crown Court, Woodbridge, Virginia 22193-1453 eas Nene
+(703) 583-3800 Fax (703) 583-3821 9
+L www.deq. virginia.gov
+January 31, 2013
+Mr. Billie Haggard
+Senior Vice President, Eastern Region General Manager ,
+CoreSite Real Estate 12100 Sunrise Valley Dr, LLC
+12100 Sunrise Valley Dr
+Reston, Virginia 20191
+Registration No.:72296
+Dear Mr. Haggard:
+
+Attached is a permit to modify and operate a computer network operations facility
+located at 12100 Sunrise Valley Drive, in Reston, Virginia. This permit is issued in accordance
+with the provisions of the Commonwealth of Virginia State Air Pollution Control Board's (Board)
+Regulations for the Control and Abatement of Air Pollution (Regulations). This permit
+supersedes your permit dated November 23, 2011. This permit contains legally enforceable
+conditions. Please read all permit conditions carefully as failure to comply may result in
+appropriate enforcement and/or civil penalties.
+
+In the course of evaluating the application and arriving at a final decision, the .
+Department of Environmental Quality (DEQ) deemed the application complete on November 13,
+2012. ;
+
+This permit approval to modify and operate shall not relieve CoreSite Real Estate 12100
+Sunrise Valley Dr, LLC of the responsibility to comply with all other local, state, and federal
+permit regulations. Please note that all permitted engine-generator sets on site (Ref. No. 1
+through 4 and EG-13 through EG-15, and EG-16 through EG-28) are affected emission units
+under 40 CFR 63, National Emission Standards for Hazardous Air Pollutants for Source
+Categories (MACT) Subpart ZZZZ and the proposed engine-generator sets (Ref. No. EG-13
+through EG-15 and EG-16 through EG-28) are affected facilities under 40 CFR 60, New Source
+Performance Standard (NSPS) Subpart II!I. Each unit is required to comply with certain federal
+emission standards and operating limitations over the useful life of the unit. The DEQ advises
+you, as the owner/operator of the units, to review the NSPS and MACT to ensure compliance
+with applicable emission standards, operational limitations, and the monitoring, notification,
+reporting and recordkeeping requirements. Applicable notifications shall be sent to EPA,
+
+Region Ill. Both the NSPS and MACT can be found at www.ecfr.gov.
+The Board's Regulations as contained in Title 9 of the Virginia Administrative Code
+a (VAC) 5-170-200 provide that you may request a formal hearing from this case decision by filing
+[Ga PMR ori 236! AA
+Seennsd f
+oeinnane seretuansstianmemumenand
+i]
+
+Mr. Billie Haggard
+January 31, 2013 @ @
+Page 2
+:
+a petition with the Board within thirty days after this case decision notice was mailed or
+delivered to you. 9 VAC 5-170-200 also provides that you may request direct consideration of
+the decision by the Board if the Director of the DEQ made the decision. Please consult the
+relevant regulations for additional requirements for such requests.
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have thirty days from the
+date you actually received this permit or the date on which it was mailed to you, whichever
+occurred first, within which to initiate an appeal of this decision by filing a Notice of Appeal with: .
+David K. Paylor, Director
+Department of Environmental Quality
+P. O. Box 1105
+Richmond, VA 23218
+If this permit was delivered to you by mail, three days are added to the thirty-day period in which |
+to file an appeal. Please refer to Part Two A of the Rules of the Supreme Court of Virginia for |
+information on the required content of the Notice of Appeal and for additional requirements |
+governing appeals from decisions of administrative agencies. |
+If you have any questions concerning this permit, please contact the regional office at
+703.583.3858. :
+Sincerely,
+James B. LaFratta
+Regional Air Permit Manager
+TAF/JBL/TMV/13-024-mnsr |
+Attachments: Permit
+Source Testing Report Format |
+‘ cc: Manager/Inspector, Air Compliance
+File
+5 .
+
+ee
+See NRO-024-13
+COMMONWEALTH of VIRGINIA
+DEPARTMENT OF ENVIRONMENTAL QUALITY ;
+NORTHERN REGIONAL OFFICE
+Douglas W. Domenech 13901 Crown Court, Woodbridge, Virginia 22193-1453 David K. Paylor |
+Secretary of Natural Resources (703) 583-3800 Fax (703) 583-3821 Director
+www.deq. virginia. gov : ‘Thomas A. Faha
+Regional Director
+STATIONARY SOURCE PERMIT TO MODIFY AND OPERATE
+This permit includes designated equipment subject to New Source Performance
+Standards (NSPS) and National Emission Standards for Hazardous Air Pollutants for
+Source Categories (MACT)
+This permit supersedes your permit dated November 23, 2011.
+In compliance with the Federal Clean Air Act and the Commonwealth of Virginia
+Regulations for the Control and Abatement of Air Pollution,
+CoreSite Real Estate 12100 Sunrise Valley Dr, LLC
+12100 Sunrise Valley Dr. ;
+Reston, VA
+Registration No.: 72296
+is authorized to modify and operate
+a computer network operations facility
+. located at
+12100 Sunrise Valley Drive
+Reston, Fairfax County, VA 20191
+in accordance with the Conditions of this permit. |
+. |
+Approved as amended on: January 31, 2013
+Thomas A. Faha,
+Regional Director
+Permit consists of 14 pages.
+Permit Conditions 1 to 31. ,
+Feagoni faa) TZ
+Se s anced ee cnemer en re
+. [se ” oe
+
+@ CoreSite Real Estaggy7700 Sunrise Valley Dr, LLC
+Registration Number 72296
+January 31, 2013
+Page 2
+INTRODUCTION ; ,
+This permit approval is based on the permit application submitted by CoreSite Real Estate
+12100 Sunrise Valley Drive, LLC (“CoreSite’) dated September 7, 2012 and a revised ;
+application dated October 23, 2012. Any changes in the permit application specifications or any
+existing facilities which alter the impact of the facility on air quality may require a permit. Failure
+to obtain such a permit prior to construction may result in enforcement action.
+Words or terms used in this permit shall have meanings as provided in 9 VAC 5-80-1110 .
+(definitions) and 9 VAC 5-10-20 of the State Air Pollution Control Board’s (Board) Regulations |
+for the Control and Abatement of Air Pollution (Regulations). The regulatory reference or
+authority for each condition is listed in parentheses () after each condition.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the Department of
+Environmental Quality (DEQ) or the Board for information to include, as appropriate: process :
+and production data; changes in control equipment; and operating schedules. Such requests
+for information from the DEQ will either be in writing or by persona! contact.
+The availability of information submitted to the DEQ or the Board will be governed by applicable
+provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the Code of |
+Virginia, § 10.1-1314 (addressing information provided to thé Board) of the Code of Virginia, and
+9 VAC 5-170-60 of the State Air Pollution Control Board Regulations. Information provided to |
+federal officials is subject to appropriate federal law and regulations governing confidentiality of |
+such information. |
+. PROCESS REQUIREMENTS . |
+1. Equipment List — /
+, Equipment to be constructed: |
+Reference Equipment Description | Rated Capacity Federal
+9. Requirements |
+: EG-16 Five (5) Caterpillar diesel 2,000 kW. 9 VAC 5-50-410
+thru fired engine generator sets, (2937 bhp) and |
+EG-20 Model # 3516C each 9 VAC 5-60-100 |
+EG-21 Eight (8) Caterpillar diesel 2,500 kWe 9 VAC 5-50-410
+thru fired engine generator sets, (3634 bhp) and
+EG-28 Model # 3516C-HD each 9 VAC 5-60-100
+
+@ CoreSite Real Estaggy 2100 Sunrise Valley Dr, LLC
+Registration Number 72296
+January 31, 2013
+Page 3
+Equipment permitted prior to this permit:
+: Reference : gs Rated
+Equipment Description : Federal
+No. . Capacity Requirements
+Four (4) Caterpillar diesel-
+4, 2, 3, and 4 | fired engine generator sets, 7200 Ne 9 VAC 5-60-1400
+Model # 3516
+EG-13 Three (3) Caterpillar diesel 2,000 kWe 9 VAC 5-50-410
+thru fired engine generator sets, (2937 bhp) and
+EG-15 Model # 3516C each 9 VAC 5-60-100 |
+Equipment exempt from air permitting: |
+Equipment Description Rated Capacity Exemption Citation
+gand1o | 'wo(@) natural gas-fired | > 4 milion Btuhr each | 9 VAC 5-80-1105 B.1.
+Two (2) natural gas-fired an.
+
+11 and 12 water heaters 0.25 million Btu/hr each 9 VAC 5-80-1105 B.1.
+Specifications included in the permit under this Condition are for informational purposes only |
+and do not form enforceable terms or conditions of the permit unless the specifications are
+needed to form the basis for one or more of the other terms or conditions in the permit. ;
+
+(9 VAC 80-1180 D 3)
+
+2. Emission Controls - Emissions from the engine-generator sets (Ref. No. EG-13 through
+
+EG-28) shall be controlled by the following: ;
+
+a. Nitrogen oxides (as NO;) emissions from the engine-generator sets shall be controlled
+by electronic fuel injection, turbocharger, and after cooler.
+
+b. Sulfur Dioxide (SO2) emissions from the engine-generator sets shall be controlled by the
+use of low sulfur diesel fuel oil with a sulfur content not to exceed 0.0015% by weight (15
+ppm).
+
+c. Proper combustion for and visible emissions from the engine-generator sets shall be
+controlled by the use of good operating practices and performing appropriate
+maintenance in accordance with the manufacturer’s recommendations.
+
+(9 VAC 5-80-1180 and 9 VAC 5-50-260) |
+
+3. Monitoring Devices - Each engine-generator set (Ref. No. 1 through 4 and EG-13 through
+
+EG-28) shall be equipped with a non-resettable hour meter which measures the duration of —_ -
+
+time that an engine is operated. Each monitoring device shall be provided with adequate
+access for inspection and shall be in operation when the engines are operating. The non-
+resettable hour meter used to continuously measure the hours of operation for each engine-
+generator set shall be observed by the permittee with a frequency of not less than once
+
+@ CoreSite Real a je Sunrise Vatley Dr, LLC
+Registration Number 72296
+January 31, 2013
+Page 4
+each day the engine-generator set is operated. The permittee shall maintain a log of these
+observations.
+(9 VAC 5-80-1180 D and 9 VAC 5-50-20 C)
+OPERATING LIMITATIONS .
+4. Emergency Power Generation — The engine-generator sets (Ref. No. 1 through 4 and EG-
+13 through EG-28 shali only be operated in the following modes:
+a. In situations that arise from sudden and reasonably unforeseeable events where the
+
+primary energy or power source is disrupted or disconnected due to conditions beyond
+
+the control of an owner or operator of a facility including: |
+
+i. A failure of the electrical grid;
+
+ii. On-site disaster or equipment failure; or
+
+iii, Public service emergencies such as flood, fire, natural disaster, or severe weather
+conditions.
+
+b. For participation in an ISO-declared emergency, where an ISO emergency is:
+
+i. An abnormal system condition requiring manual or automatic action to maintain
+system frequency, to prevent loss of firm load, equipment damage, or tripping of |
+system elements that could adversely affect the reliability of an electric system or the
+safety of persons or property;
+
+|
+
+ii. Capacity deficiency or capacity excess conditions; |
+
+iii, A fuel shortage requiring departure from normal operating procedures in order to
+minimize the use of such scarce fuel;
+
+iv. Abnormal natural events or man-made threats that would require conservative
+operations to posture the system in a more reliable state; or
+
+c. For periodic maintenance, testing, and operational training..
+
+When changing from Emergency Power Generation to Non-Emergency (Alternate) Power
+Generation, the permittee shall submit appropriate documentation to the Department of
+Environmental Quality (DEQ), and receive DEQ approval for the change in the method of
+operation of the engine-generator set to ensure that the facility remains in compliance with
+the appropriate permitting requirements.
+
+Total emissions for any twelve month period, calculated as the sum of all emissions from
+operations under scenarios 4.a. through 4.c above, shall not exceed the annual emission
+limits stated in Condition 10.
+
+(9 VAC 5-80-1180 D) :
+
+e@ CoreSite Real sige Sunrise Valley Dr, LLC
+Registration Number 72296
+January 31, 2013
+Page 5
+5. Operation of the engine-generator Set - The permittee shall operate and maintain each
+engine-generator set (Ref. No. 1 through 4 and. EG-13 through EG-28) according to the
+manufacturer's written instructions or procedures developed by the permittee that are
+approved by the engine manufacturer. In addition, the permittee may only change those
+settings that are permitted by the manufacturer and do not increase air emissions.
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+6. Operating Hours — !n addition to the annual emission limits specified in Condition 10, each
+engine-generator set (Ref. No. 1 through 4 and EG-13 through EG-28) shall not operate
+more than 500 hours per year, calculated monthly as the sum of each consecutive 12 month
+period. Compliance for the consecutive 12 month period shall be demonstrated monthly by
+adding the total for the most recently completed calendar month to the individual monthly
+totals for the preceding 11 months. ;
+(9 VAC 5-80-1180)
+7. Fuel Specifications - The approved fuels for the equipment on site are specified below: |
+a. The approved fuel for the engine-generator sets (Ref. No. 1 through 4 and EG-13 |
+through EG-28) is: |
+DIESEL FUEL OIL:
+i. Does not exceed the American Society for Testing and Materials (ASTM) :
+specification, D975, for grade ultra low sulfur 2-D or grade 2-D $15, or,
+li, Has amaximum sulfur content not to exceed 0.0015% by weight (15 ppm), and
+either a minimum cetane number of forty or maximum aromatic content of thirty-five
+volume percent.
+b. The approved fuel for the boilers and hot water heaters (Ref. No. 9-12) is natural gas.
+A change in the fuel type or the fuel sulfur content may require a permit to modify and
+operate.
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+8. Fuel Certification - The permittee shal! obtain a certification from the fuel supplier with each
+shipment of diesel fuel oil. Each fuel supplier certification shall include the following:
+a. The name of the fuel supplier;
+b. The date on which the diesel fuel oil was received:
+c. The quantity of diesel fuel oil delivered in the shipment;
+d. The sulfur content of the diesel fuel oil; and
+e. A statement that the diesel fuel oil conforms to the requirements of the Condition 7 - Fuel
+Specification; or
+
+CoreSite Real Estajg.12100 Sunrise Valley Dr, LLC
+@ Registration Number 72296
+January 31, 2013
+Page 6
+f. Alternatively, the permittee shall obtain approval from the Regional Air Compliance
+Manager of the DEQ’s Northern Regional Office (NRO) if other documentation will be
+used to certify the diesel fuel oif type.
+Fuel sampling and analysis, independent of that used for certification, as may be periodically
+required or conducted by the DEQ, may be used to determine compliance with the fuel
+specifications stipulated in Condition 7.
+(9 VAC 5-170-160 and 9 VAC 5-80-1180)
+EMISSION LIMITS ;
+9. Emission Limits: Engine-generator sets - Hourly emissions from the operation of each
+engine-generator set shall not exceed the limits specified below: |
+|
+: Ref. No. 1-4 EG-13 thru EG-20* EG-21 thru EG-28* |
+Nitrogen Oxides (as NO2) 63.0 Ibs/hr 38.8 Ibs/hr 48.02 Ibs/hr ,
+Carbon Monoxide (CO) 5.60 Ibs/hr 3.95 lbs/hr 6.01 Ibs/hr
+Sulfur Dioxide (SO2) 4.30 Ibs/hr 0.04 Ibs/hr 0.05 Ibs/hr
+Volatile Organic 1.10 Ibs/hr = 1.13 Ibs/hr 1.20 Ibs/hr
+Compounds (VOC)
+* NO, — Upon DEQ verification of the initial performance test, the facility has the option of
+using a lower emission rate (average of three one-hour test runs x 120%) by undergoing a
+permit amendment to incorporate the new lower rate.
+The hourly emissions are derived from manufacturer's data and DEQ approved data at
+maximum or other design capacity of the diesel engines. Compliance with the hourly
+emission limit may be based on testing, if required by DEQ.
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+40. Annual Emission Limits - Total emissions from the facility shall not exceed the limits
+. specified below: |
+Nitrogen Oxides (as NO) 49.4 tons/yr |
+Carbon Monoxide (CO) 7.7 tons/yr |
+Volatile Organic Compounds (VOC) 1.6 tons/yr |
+Sulfur Dioxide (SOz) 2.1 tons/yr
+These emissions are derived from the estimated overall emission contribution from
+operating limits. Exceedance of the operating limits may be considered credible evidence of
+
+Coresite Keal tstalg.i121UU Sunrise Valley Dr, LLC
+e@ 6 Registration Number 72296
+January 31, 2013
+Page 7
+the exceedance of emission limits. Compliance with these emission limits shall be
+determined by calculation methods as stated in Condition 11.
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+
+11. Annual Emission Calculation - Subsequent to the issuance of this permit, the nitrogen
+
+dioxide annual emissions shall be calculated in the following way:
+NO, emissions (tons/year) =
+
+((Total hours of operation of the engine-generator sets (Ref. No. 1 through 4)/year) x
+
+(3.15 x 107 ton/hr)}+ [(million cubic feet, 10° f°, of natural gas burned by the boilers
+
+and hot water heaters / year) x (0.05 ton NOx / 10° ft*)} + [(Total hours of operation of
+
+the engine-generator sets (Ref. No. EG-13 through EG-20)/year) x (1.94 x 10?
+
+ton/hr) + [(Total hours of operation of the engine-generator sets (Ref. No. EG-21
+
+through EG-28)/year) x (2.40 x 107 ton/hr)]
+The annual NO, emissions shail be calculated monthly as the sum of the most recent twelve |
+months. Refer to.Condition 19 for record keeping requirements to demonstrate compliance |
+with this condition. |
+(9 VAC 5-80-1180) |
+
+12. Visible Emission Limit - Visible emissions from each engine generator set (Ref. No. 1
+
+. through 4) and boiler shall not exceed twenty percent opacity except during one six-minute
+period in any one hour in which visible emissions shall not exceed thirty percent opacity as
+determined by EPA Method 9 (reference 40 CFR Part 60, Appendix A). This condition — -
+applies at all times except during startup, shutdown, and malfunction.
+
+(9 VAC 5-50-80 and 9 VAC 5-50-260)
+
+13. Visible Emission Limit - Visible emissions from the engine-generator sets (Ref. No. EG-13
+through EG-28) shall not exceed five percent opacity except during one six-minute period in
+any one hour in which visible emissions shall not exceed ten percent opacity as determined
+by the EPA Method 9 (reference 40 CFR 60, Appendix A). This condition applies at all
+times except during startup, shutdown, and maifunction.
+
+During start-up and shut-down times, visible emissions from the generators (Ref. No. EG-13
+through EG-28) shall not exceed ten percent except during one six-minute period in any one
+hour in which visible emissions shall not exceed twenty percent opacity as determined by
+the EPA Methad 9 (reference 40 CFR 60, Appendix A).
+
+(9 VAC 5-80-1180, 9 VAC 5-50-260 and 9 VAC 5-50-80) ,
+
+INITIAL COMPLIANCE DETERMINATION .
+
+14. Testing Verification Meeting - The permittee shall arrange to meet with the Regional Air
+Compliance Manager of the DEQ’s NRO to discuss the stack testing required by Condition
+15. The meeting shall take place prior to the submittal of the final stack test protocol and is
+required in order for the protocol to be accepted.
+
+(9 VAC 5-80-1180)

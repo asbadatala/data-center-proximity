@@ -37,7 +37,20 @@ Scanned permit PDFs whose text layer is unusable are read by OCR when `pdftoppm`
 
 DEQ's website refuses automated downloads, so when the live page fails the build reads the Internet Archive's copy of the permit table and of each permit PDF, and records which one it used.
 
-Raw downloads are cached in `.cache/raw/` and OCR text in `.cache/ocr/` (gitignored), so reruns don't refetch. Pass `--refresh` to refetch: `npm run data -- --refresh`. With the same raw downloads the output is identical. The browser never calls these sources; the app only reads the generated files.
+Raw downloads are cached in `.cache/raw/` (gitignored), so reruns don't refetch. OCR text is kept in `data/ocr/`, named by the PDF's hash: tesseract versions read a scan differently, so a scan is OCR'd once and every later build, on any machine, reuses the text. Pass `--refresh` to refetch: `npm run data -- --refresh`. With the same raw downloads the output is identical. The browser never calls these sources; the app only reads the generated files.
+
+## Monthly refresh
+
+`.github/workflows/monthly-data-refresh.yml` keeps the data from going stale. On the 1st of each month (or by hand, from the Actions tab: "Run workflow") it runs `npm run data:refresh`, then the unit tests and the type check, and opens a PR with the regenerated files. It never pushes to the base branch and never merges; merging deploys to production, so a person approves each refresh.
+
+`npm run data:refresh` (`scripts/refresh-data.ts`):
+
+- refetches the live sources (Sue registry CSV, DEQ permit table, ECHO, AQS annual file, ATTAINS) and rebuilds the registry, air permits and compliance, monitors and impaired streams. Permit PDFs, OCR text and geocodes are reused from `.cache/` when their URL was already downloaded, so a run only fetches new or revised permits. The parcel sample is not touched.
+- fails, with the reason in the job summary and no PR, when a regenerated file breaks the schema checks, a source came back empty, or a size drops past its bound (sites -10%, DEQ permits -10%, permit PDFs read -10%, sites matched to a permit -15%, ECHO -10%, monitors and stream segments -25%, or over a quarter of sites changing status). The bounds are in `scripts/lib/refresh.ts`. The `skip_sanity_gates` input skips the bounds, never the schema checks.
+- restores the committed files when the only difference is the date the sources were fetched, so unchanged sources give no diff and no PR. Otherwise every "as of" date in the app comes from the actual fetch dates of that run.
+- writes `.cache/refresh/report.md`, the PR description: as-of dates, before and after counts, sites added, removed and with a new status, permit matches gained, lost and revised, and ECHO compliance changes.
+
+The workflow needs no secrets. In Settings > Actions > General, "Allow GitHub Actions to create and approve pull requests" must be on. Each source is fetched with a minimum gap between requests (`minIntervalMs` in `scripts/lib/fetch-cache.ts`) and honors `Retry-After`. DEQ's site refuses automated downloads, so the DEQ table and PDFs come from the Internet Archive, and their as-of date is the capture date; the PR warns when the newest capture is over 60 days old.
 
 ## Tests
 

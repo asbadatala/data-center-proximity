@@ -1,0 +1,375 @@
+fr
+heck
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE
+13901 Crown Court, Woodbridge, Virginia 22193
+(703)583-3800 FAX (703) 583-3821
+www.deq.virginia.gov
+Matthew J. Strickler David K. Paylor
+Secretary of Natural Resources Director
+(804) 698-4000
+Thomas A. Faha
+Regional Director
+March 19, 2020
+Mr. Cory Levengood
+Sr. Environmental Manager
+Amazon Data Services, Inc.
+13200 Woodland Park Rd.
+Herndon, VA 20171
+Location: Loudoun County
+Registration No.: 74181
+Dear Mr. Levengood:
+Attached is a permit to construct and operate emergency diesel engine generator sets
+(gen-sets) at Amazon Data Services, Inc.’s computer data center facility (AD-146 and IAD-147)
+in accordance with the provisions of the Virginia State Air Pollution Control Board Regulations
+for the Control and Abatement of Air Pollution.
+In the course of evaluating the application and arriving at a final decision to approve the
+project, the Department of Environmental Quality (DEQ) deemed the application complete on
+January 22, 2020.
+This permit contains legally enforceable conditions. Failure to comply may result in a
+Notice of Violation and/or civil charges. Please read all permit conditions carefully.
+This permit approval to construct and operate shall not relieve Amazon Data Services,
+Inc. of the responsibility to comply with all other local, state, and federal permit regulations.
+
+The proposed emergency diesel engine gen-sets may be subject to the requirements of 40
+CFR Part 60, New Source Performance Standards (NSPS) Subpart III] — Standards of
+Performance for Stationary Compression Ignition Internal Combustion Engines and 40 CFR Part
+63, National Emission Standards for Hazardous Air Pollutants (MACT) Subpart ZZZZ —
+National Emissions Standards for Hazardous Air Pollutants Jor Stationary Reciprocating
+Internal Combustion Engines. In summary, the units may be required to comply with certain
+federal emission standards and operating limitations. The DEQ advises you to review the
+
+Amazon Data Services, Inc.
+Registration Number: 74181
+March 19, 2020
+Page 2
+referenced MACT and NSPS to ensure compliance with applicable emission and operational
+limitations. As the owner/operator, you are also responsible for any monitoring, notification,
+reporting and recordkeeping requirements of the MACT and NSPS. Notifications shall only be
+sent to EPA, Region III.
+
+To review any federal rules referenced in the above paragraph or in the attached permit, the
+US Government Publishing Office maintains the text of these rules at www.ecfr.gov, Title 40, Part
+60 and 63.
+
+The Board's Regulations as contained in Title 9 of the Virginia Administrative Code 5-
+170-200 provide that you may request a formal hearing from this case decision by filing a
+petition with the Board within 30 days after this case decision notice was mailed or delivered to
+you. Please consult the relevant regulations for additional requirements for such requests.
+
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have 30 days from the
+date you actually received this permit or the date on which it was mailed to you, whichever
+occurred first, within which to initiate an appeal of this decision by filing a Notice of Appeal
+with:
+
+David K. Paylor, Director
+Department of Environmental Quality
+P. O. Box 1105
+
+Richmond, VA 23218
+
+If this permit was delivered to you by mail, three days are added to the thirty-day period
+
+in which to file an appeal. Please refer to Part Two A of the Rules of the Supreme Court of
+Virginia for information on the required content of the Notice of Appeal and for additional
+requirements governing appeals from decisions of administrative agencies.
+If you have any questions concerning this permit, please contact Ms. Cameron Stewart at
+
+(703) 583-3946 or via e-mail at cameron.stewart@deq.virginia.gov.
+
+Sincerely.
+
+TL
+
+Justin A. Wilkinson
+
+Regional Air Permit Manager
+TAF/JAW/CLS/74181 mNSR (2020-03-19)
+Attachment: Permit
+ce: Regional Air Compliance Manager (electronic file submission)
+
+GE,
+4 wie. _#
+2 wa »., Ae
+‘oe
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE
+13901 Crown Court, Woodbridge, Virginia 22193
+(703)583-3800 FAX (703) 583-3821
+www.deq.virginia.gov
+Matthew J. Strickler David K. Paylor
+Secretary of Natural Resources Director
+(804) 698-4000
+Thomas A. Faha
+Regional Director
+STATIONARY SOURCE PERMIT TO CONSTRUCT AND OPERATE
+In compliance with the Federal Clean Air Act and the Commonwealth of Virginia
+Regulations for the Control and Abatement of Air Pollution,
+Amazon Data Services, Inc.
+13200 Woodland Park Road
+Herndon, VA 20171
+Registration No.: 74181
+is authorized to construct and operate
+emergency diesel engine generator sets (gen-scts)
+located at
+IAD-146 and IAD-147 Data Centers
+22370 & 22420 Kipper Drive
+Sterling, VA 20166
+(Loudoun County)
+in accordance with the Conditions of this permit.
+Approved on: March 19, 2020
+OAC
+Thomas A. Faha
+Regional Director
+Permit consists of 19 pages (w/o the attachment).
+Permit Conditions 1 to 33.
+Attachment A — Source Testing Report Format (1 page)
+
+Amazon Data Services, Inc.
+Registration Number: 74181
+March 19, 2020
+Page 2
+INTRODUCTION
+This permit approval is based on the permit application dated July 22, 2019, and additional
+information received on November 6, 2019, November 26, 2019, December 16, 2019, and
+January 22, 2020.
+Any changes in the permit application specifications or any existing facilities, which alter the
+impact of the facility on air quality, may require a permit. Failure to obtain such a permit prior
+to construction may result in enforcement action. In addition, this facility may be subject to
+additional applicable requirements not listed in this permit.
+Words or terms used in this permit shall have meanings as provided in 9 VAC 5-10-20 of the
+State Air Pollution Control Board Regulations for the Control and Abatement of Air Pollution.
+The regulatory reference or authority for each condition is listed in parentheses () after each
+condition.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the DEQ or the Board for
+information to include, as appropriate: process and production data; changes in control
+equipment; and operating schedules. Such requests for information from the DEQ will be either
+in writing or by personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the
+Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of
+Virginia, and 9 VAC 5-170-60 of the State Air Pollution Control Board Regulations.
+Information provided to federal officials is subject to appropriate federal law and regulations
+governing confidentiality of such information.
+
+Amazon Data Services, Inc.
+Registration Number: 74181
+March 19, 2020
+Page 3
+Equipment List — Equipment at this facility subject to permit requirements of 9 VAC 5-80-1100
+et. seq. consists of:
+Standby Delegated Original
+Reference No. Equipment Description Rated Federal maces
+i A Permit Date
+Capaci Requirements
+Forty-four (44) Caterpillar | 3,633 bhp
+1 through 44 3516C-HD emergency 2,500 ekW None March 19, 2020
+diesel engine gen-sets (each unit
+ee eed de
+Reference No. Equipment Description Rated Federal 5
+A Permit Date
+Capacit Requirements
+Two (2) Caterpillar 3516C | 2,937 bhp
+T1 and T2 emergency diesel engine | 2,000 ekW None March 19, 2020
+gen-sets (each unit
+The specifications included in the table above are for informational purposes only and do not
+form enforceable terms or conditions of the permit.
+PROCESS REQUIREMENTS
+1. Emission Controls — Emissions from the emergency diesel engine-gen-sets shall be
+
+controlled by the following:
+
+a. Nitrogen oxides (NO,) emissions from each emergency diesel engine gen-set (Ref. Nos. 1
+through 44, T1 and T2) shall be controlled by electronic fuel injection, turbocharged
+engines, and after coolers. The permittee shall maintain documentation that demonstrates
+the control devices have been installed on each emergency diesel engine gen-set.
+
+b. Carbon monoxide (CO) emissions, particulate matter (PMio/PM2 5) emissions, volatile
+organic compounds (VOC) emissions, nitrogen oxide (NO,) emissions (as NO), and
+visible emissions from the emergency diesel engine gen-sets (Ref. Nos. 1 through 44, T1
+and T2) shall be controlled by the use of good operating practices and performing
+maintenance in accordance with the manufacturer recommendations. In addition, the
+
+permittee may only change those settings that are permitted by the manufacturer and do
+not degrade the air emissions from the emergency diesel engine gen-sets.
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+
+Amazon Data Services, Inc.
+Registration Number: 74181
+March 19, 2020
+Page 4
+2. Monitoring
+
+a. Fuel Flow: Each emergency diesel engine gen-set (Ref. Nos. 1 through 44, T1 and T2)
+shall be equipped with a device to continuously measure and record individual fuel
+consumption (in gallons) for each engine gen-set.
+
+b. Engine Operating Hours: Each emergency diesel engine gen-set (Ref. Nos. 1 through 44,
+TI and T2) shall be equipped with a non-resettable hour meter which measures the
+duration of time that each engine gen-set is operated.
+
+Each monitoring device (as required in a. and b. above) shall be observed by the permittee
+
+with a frequency of not less than once each day the emergency diesel engine gen-set is
+operated. The permittee shall keep a log of these observations.
+Each monitoring device shall be installed, maintained, calibrated (as appropriate), and
+operated in accordance with approved procedures which shall include, as a minimum, the
+manufacturer's written requirements or recommendations. The details of the monitoring
+device calibrations are to be arranged with the Regional Air Compliance Manager of the
+DEQ’s Northern Regional Office (NRO).
+Each monitoring device shall be provided with adequate access for inspection and shall be in
+operation when the engine gen-sets are operating.
+(9 VAC 5-80-1180 D)
+OPERATING/EMISSION LIMITATIONS
+SSAA EMISSION LIMITATIONS
+3. Operation of the Engine Gen-Sets — The permittee shall operate and maintain each
+emergency diesel engine gen-set (Ref. Nos. 1 through 44, T1 and T2) and control device
+according to the manufacturer’s written instructions or procedures developed by the
+permittee that are approved by the engine manufacturer. In addition, the permittee may only
+change those settings that are permitted by the manufacturer and does not increase air
+emissions.
+(9 VAC 5-80-1180)
+
+4. Operating Limitations (Ozone Season) — No emergency diesel engine gen-set (Ref. Nos. 1
+through 44, T1 and T2) shall be operated for scheduled maintenance, non-scheduled
+maintenance, testing, or operation training (that involves fuel combustion) between the hours
+of 7 a.m. to 5 p.m. any day during May 1 through September 30.
+
+(9 VAC 5-80-1180)
+
+5. Operating Limitations (Ozone Season) — Integrational Operational Period — During the
+integration operational period of each emergency diesel engine gen-set (Ref. Nos. 1 through
+44, T1 and T2), any operation of the unit (that involves fuel combustion) between the hours
+of 7 a.m. to 5 p.m. any day during the ozone season of May 1 through September 30 shall
+
+only occur if the forecast Air Quality index (AQJ) for ozone as published on the AirNow
+
+Amazon Data Services, Inc.
+Registration Number: 74181
+March 19, 2020
+Page 5
+website (https://airnow.gov) for Northern Virginia for that day is less than or equal to 100.
+In the event that AirNow-EnviroF lash (www.enviroflash.info) issues an Air Alert for
+Metropolitan Washington, D.C. for a day which the forecasted AQI for ozone was less than
+or equal to 100, operation of each unit (which involves fuel combustion) shall be minimized
+to the maximum extent practical.
+(9 VAC 5-80-1180)
+6. Emergency Power Generation — The emergency diesel engine gen-sets (Ref. Nos. 1
+through 44, T1 and T2) shall only be operated in the following modes:
+a. In situations that arises from sudden and reasonably unforeseeable events where the
+primary energy or power source is disrupted or disconnected due to conditions beyond
+the control of an owner or operator of a facility including:
+
+i. A failure of the electrical grid;
+
+ii. On-site disaster or equipment failure; or
+
+tii. Public service emergencies such as flood, fire, natural disaster, or severe weather
+conditions.
+
+b. For participation in an ISO-declared emergency, where an ISO emergency is:
+
+i. An abnormal system condition requiring manual or automatic action to maintain
+system frequency, to prevent loss of firm load, equipment damage, or tripping of
+system elements that could adversely affect the reliability of an electric system or the
+safety of persons or property;
+
+ii. Capacity deficiency or capacity excess conditions;
+
+ii. A fuel shortage requiring departure from normal operating procedures in order to
+minimize the use of such scarce fuel;
+
+iv. Abnormal natural events or man-made threats that would require conservative
+operations to posture the system in a more reliable state; or
+
+v. An abnormal event external to the ISO service territory that may require ISO action.
+c. For scheduled maintenance.
+d. For non-scheduled maintenance, testing and operational training.
+
+Amazon Data Services, Inc,
+Registration Number: 74181
+March 19, 2020
+Page 6
+e. For the integration operational period, which is the period of time beginning with the first
+time the affected units is started on-site and ending when the affected unit is fully
+integrated with the sources electrical system.
+(9 VAC 5-80-1180)
+7. Operating Hours — Each individual emergency diesel engine gen-set (Ref. Nos. 1 through
+44) shall not operate more than 26 hours per year for scheduled maintenance,
+Each individual emergency diesel engine gen-set (Ref. Nos. 1 through 44, T1 and T2) shall
+not operate more than 500 hours per year for all purposes (as provided in Condition 6)
+combined.
+The annual limits for hours of operation shall be calculated monthly as the sum of each
+consecutive 12-month period. Compliance for the consecutive 12-month period shall be
+demonstrated monthly by adding the total for the most recently completed calendar month to
+the individual monthly totals for the preceding 11 months.
+(9 VAC 5-80-1180)
+8. Fuel Specification — The approved fuel for the emergency diesel engine gen-sets (Ref. Nos.
+1 through 44, T1 and T2) is ultra-low sulfur diesel fuel oil, and shall meet the specifications
+below:
+ULTRA LOW SULFUR DIESEL FUEL OIL:
+a. Does not exceed the American Society for Testing and Materials (ASTM) specification,
+D975, for grade ultra-low sulfur 2-D or grade 2-D S15, or,
+b. Has a maximum sulfur content not to exceed 0.0015% by weight (15 ppm), and either a
+minimum cetane number of 40 or maximum aromatic content of 35 volume percent.
+Exceedance of these specifications may be considered credible evidence of an exceedance of
+emission limits. A change in the fuel type or the fuel sulfur content may require a permit to
+modify and operate.
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+9. Fuel Certification — The permittee shall obtain a certification from the fuel supplier with
+each shipment of diesel fuel. Each fuel supplier certification shall include the following:
+a. The name of the fuel supplier:
+b. The date on which the diesel fuel was received;
+c. The quantity of diesel fuel delivered in the shipment; and
+
+Amazon Data Services, Inc.
+Registration Number: 74181
+March 19, 2020
+Page 7
+d. A statement that the diesel fuel:
+i. complies with the ASTM specifications for Grade No. 1-D $15 or Grade No. 2-D $15
+(also known as ultra-low sulfur diesel (U LSD)); or
+ii. has a sulfur content per shipment not to exceed 0.0015% by weight (15 ppm) and
+either a minimum cetane number of forty or maximum aromatic content of thirty-five
+percent by volume.
+Alternatively, the permittee must obtain approval from DEQ-NRO’s Regional Air
+Compliance Manager, if other documentation will be used to certify the diesel fuel type.
+Fuel sampling and analysis, independent of that used for certification, as may be periodically
+required or conducted by DEQ may be used to determine compliance with the fuel
+specifications stipulated in Condition 8. Exceedance of these specifications may be
+considered credible evidence of the exceedance of emission limits.
+
+(9 VAC 5-80-1180)
+
+10. Diesel Fuel Throughput Limit — Stationary Units — The forty-four (44) emergency diesel
+engine gen-sets (Ref. Nos. 1 through 44) combined shall:
+
+a. Consume no more than 675,141 gallons of diesel fuel oil per year, calculated daily as the
+sum of each consecutive 365-day period (all uses);
+
+b. Consume no more than 198,484 gallons of diesel fuel oil per year, calculated daily as the
+sum of each consecutive 365-day period (scheduled maintenance). Scheduled
+maintenance fuel throughput limit does not include the integration operational period,
+manufacturer recall updates, and repairs.
+
+Compliance for the consecutive 365-day period shall be demonstrated daily by adding the
+
+total for the most recently completed calendar day to the individual daily totals for the
+
+preceding 364 days.
+
+(9 VAC 5-80-1180)
+
+11. Diesel Fuel Throughput Limit — Transitory Units — The two (2) emergency diesel engine
+gen-sets (Ref. Nos. T1 and T2) combined shall consume no more than 20,511 gallons of
+
+diesel fuel oil per year, calculated daily as the sum of each consecutive 365-day period (all
+
+uses).
+
+Compliance for the consecutive 365-day period shall be demonstrated daily by adding the
+total for the most recently completed calendar day to the individual daily totals for the
+preceding 364 days.
+
+(9 VAC 5-80-1180)

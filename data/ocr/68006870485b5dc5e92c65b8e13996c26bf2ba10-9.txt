@@ -1,0 +1,372 @@
+SEES,
+wig.
+ie we ad of
+ee
+Se
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+www.deq.virginia.gov
+David L. Bulova Michael S. Rolband, PE, PWD, PWS Emeritus
+Secretary of Natural and Historic Resources Director
+June 24, 2026
+Mr. Jim Zografos
+Sr Director, Portfolio Management Group
+Digital Realty
+10 Post Office Square, Suite 500
+Boston, MA 02109
+Location: Prince William County and City of Manassas
+Registration No.: 74262
+Dear Mr. Zografos:
+Attached is a permit to construct and operate engine generator-sets (gen-sets) at a data center in
+accordance with the provisions of the Virginia State Air Pollution Control Board Regulations for
+the Control and Abatement of Air Pollution. This permit document supersedes your permit
+document dated August 29, 2025.
+In the course of evaluating the application and arriving at a final decision to approve the project,
+the Department of Environmental Quality (DEQ) deemed the application complete on June 18,
+2026.
+This permit contains legally enforceable conditions. Failure to comply may result in a Notice of
+Violation and/or civil charges. Please read all permit conditions carefully.
+This permit approval does not relieve Digital Realty of the responsibility to comply with all other
+local, state and federal permit regulations. This permit does not evaluate, approve, or imply
+approval of any other permits or authorizations under the authority of the Virginia Department of
+Environmental Quality (DEQ). Issuance of this permit does not create, obligate, assure, or justify
+any financially backed expectation that additional permits from other DEQ programs will be
+issued. All future permit applications will be reviewed independently in accordance with the
+Code of Virginia, applicable regulations, and DEQ policies.
+The proposed diesel fired engine generator sets (engine gen-sets) may be subject to 40 CFR 63,
+Maximum Achievable Control Technology, (MACT) Subpart ZZZZ and 40 CFR 60, New
+Source Performance Standard (NSPS), Subpart II]. Virginia has not accepted delegation of
+these rules. In summary, the units may be required to comply with certain federal emission
+standards and operating limitations. The Department of Environmental Quality (DEQ) advises
+
+Mr. Jim Zografos
+June 24, 2026
+Page 2
+you to review the referenced MACT and NSPS to ensure compliance with applicable emission
+and operational limitations. As the owner/operator you may be also responsible for any
+monitoring, notification, reporting and recordkeeping requirements of the MACT and NSPS.
+Notifications shall only be sent to EPA, Region III.
+To review any federal rules referenced in the above paragraph or in the attached permit, the US
+Government Publishing Office maintains the text of these rules at www.ecfr.gov, Title 40, Part
+60 and 63.
+The Board’s Regulations as contained in Title 9 of the Virginia Administrative Code 5-170-200
+provide that you may request a formal hearing from this case decision by filing a petition with
+the Board within 30 days after this case decision notice was mailed or delivered to you. Please
+consult the relevant regulations for additional requirements for such requests.
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have 30 days from the date you
+actually received this permit or the date on which it was mailed to you, whichever occurred first,
+within which to initiate an appeal of this decision by filing a Notice of Appeal with:
+Michael S. Rolband, Director
+Department of Environmental Quality
+P. O. Box 1105
+Richmond, VA 23218
+If this permit was delivered to you by mail, three days are added to the thirty-day period in which
+to file an appeal. Please refer to Part Two A of the Rules of the Supreme Court of Virginia for
+information on the required content of the Notice of Appeal and for additional requirements
+governing appeals from decisions of administrative agencies.
+If you have any questions concerning this permit, please contact Ms. Katie DeVoss at (571) 866-
+6090 or katie.devoss@deq.virginia.gov.
+Sincerely,
+‘ustin A; Ze Manager
+Virgina Department of Environmental Quality
+justih. wilkinson@deq.virginia.gov
+Northern Regional Office
+13901 Crown Court, Woodbridge, VA 22193
+(703) 583-3800
+JAW/KD/74262 mNSR (2026-06-24)
+Attachment: Permit
+
+LE
+ff te %
+is Ve nial eg B
+‘ew
+pod
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+www.deq.virginia.gov
+David L. Bulova Michael S. Rolband, PE, PWD, PWS Emeritus
+Secretary of Natural and Historic Resources Director
+STATIONARY SOURCE PERMIT TO CONSTRUCT AND OPERATE
+This permit document supersedes the permit document dated September 20, 2024.
+In compliance with the Federal Clean Air Act and the Commonwealth of Virginia
+Regulations for the Control and Abatement of Air Pollution,
+Digital Realty
+43940 Digital Loudoun Plaza, Suite 203
+Ashburn, Virginia 20147
+Registration No.: 74262
+is authorized to construct and operate
+emergency and non-emergency engine gen-sets
+located at
+9905 Godwin Dr and 10050 and 10051 Brickyard Way
+Manassas, Virginia 20110
+(Prince William County and City of Manassas)
+in accordance with the Conditions of this permit.
+Approved on June 24, 2026.
+‘tstin AS witkinson, Regional Air Permit Manager
+Virginid Department of Environmental Quality
+Permit consists of 15 pages.
+Permit Conditions | to 37.
+Attachment: Source Testing Report Format
+
+Digital Realty — Digital Third Second Manassas, LLC & Digital Carver Brickyard, LLC
+Registration Number: 74262
+June 24, 2026
+Page 2
+INTRODUCTION
+This permit approval is based on and combines permit terms and conditions in accordance with
+9VAC5-80-1255 from the following permit approvals and the respective permit applications:
+e mNSR permit amendment dated June 24, 2026, based on the permit application dated
+November 11, 2025, including supplemental information dated December 15, 2025,
+March 6, 2026, March 25, 2026, March 30, 2026, April 14, 2026, May 26, 2026, May
+27, 2026, June 9, 2026, and June 18, 2026.
+e mNSR permit dated August 29, 2025, based on the permit application dated April 25,
+2025, including supplemental information dated June 11, 2025, July 30, 2025, August
+22, 2025, and August 28, 2025.
+e mNSR permit amendment dated September 20, 2024, based on the permit application
+dated June 4, 2024, including supplemental information dated September 19, 2024;
+and
+e mNSR permit dated October 6, 2023, based on the permit application dated April 24,
+2023, including supplemental information dated October 6, 2023.
+Any changes in the permit application specifications or any existing facilities which alter the
+impact of the facility on air quality may require a permit. Failure to obtain such a permit prior to
+construction may result in enforcement action. In addition, this facility may be subject to
+additional applicable requirements not listed in this permit.
+Words or terms used in this permit shall have meanings as provided in 9VACS5-10-10 of the State
+Air Pollution Control Board Regulations for the Control and Abatement of Air Pollution. The
+regulatory reference or authority for each condition is listed in parentheses () after each
+condition. The enabling permit program, or permit programs is provided below each permit
+condition in the regulatory authority parenthetical as follows: 9VAC5-80-850 for Article 5,
+9VAC5-80-1180 for Article 6, 9VACS5-80-1985 for Article 8, and 9VAC5-80-2050 for Article 9.
+The most recent effective date for a term or condition is listed in brackets [ ]. When identical
+conditions for one or more emission units are combined, the effective date listed in this permit
+does not alter the prior effective date(s) for any such conditions as issued in a previous permit
+action. In accordance with 9VACS5-80-1120F, any condition not marked as state-only
+enforceable (SOE) is state and federally enforceable.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the DEQ or the Board for
+information to include, as appropriate: process and production data; changes in control
+equipment; and operating schedules. Such requests for information from the DEQ will either be
+in writing or by personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the
+Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of
+Virginia, and 9VACS5-170-60 of the State Air Pollution Control Board Regulations. Information
+
+Digital Realty — Digital Third Second Manassas, LLC & Digital Carver Brickyard, LLC
+Registration Number: 74262
+June 24, 2026
+Page 3
+provided to federal officials is subject to appropriate federal law and regulations governing
+confidentiality of such information.
+
+Digital Realty — Digital Third Second Manassas, LLC & Digital Carver Brickyard, LLC
+Registration Number: 74262
+June 24, 2026
+Page 4
+Equipment List - Equipment at this facility covered by this permit consists of:
+Equipment Previously Permitted:
+9 Referenced Original
+Building Ref. Nos. Equipment Description "Capacity (each) Adgon Co ped Federal Permit
+pacity By Requirements Date
+. BYPBBI and (2) Caterpillar C18 emergency diesel- 750 ekW August 29,
+Brick Yard BYPBB2 fired engine gen-sets 1,112 bhp None NIA 2025
+Brick Yard | BYEGI through (60) Non-emergency diesel-fired engine 3,000 ekW / 4,265 bhp | Selective Catalytic August 29,
+Building A BYEG60* gen-sets, Cummins C3250D6E with (de-rated from Reduction N/A 3025
+QSK95-G12 engine 3,250 ekW/ 4,657 bhp) (SCR)**
+- a] - > -
+Brick Yard | BYEG61 through (60) Non emergency anes engine #000 ekW, han bhp aren haat / August 29,
+Building B BYEG120* gen-sets, Cummins SOD6E wit! (de-rated from xidation Catalyst N/A 5025
+QSK95-G12 engine 3,250 ekW / 4,657 bhp) (DOC)
+(60) Non-emergency diesel-fired engine | 3,000 ekW, 4,361 bhp
+Brick Yard | BYEGI1 through gen-sets, Cummins C3000D6E with (Cummins) SCRE N/A October 6,
+Building A BYEG60* QSK95-G12 engine and/or Caterpillar 3,000 ekW, 4,393 bhp 2023
+3516E (Caterpillar)
+(60) Non-emergency diesel-fired engine 3,000 ekW, 4,361 bhp
+i - i i Cummins
+Brick Yard BYEG61 through gen-sets, Cummins C3000D6E with ( ) SCRE and DOC N/A October 6,
+Building B BYEG120* QSK95-G12 engine and/or Caterpillar 3,000 ekW, 4,393 bhp 2023
+3516E (Caterpillar)
+. BPEGI through | (22) Caterpillar 3516E non-emergency 3,000 ekW SCR and Catalyzed October 6,
+Brick Plant |“ BPEG22 diesel-fired engine gen-sets 4,393 bh Diesel Particulate N/A 2023
+gine 8 > P Filter (CDPF)+
+. (1) Caterpillar C18 emergency diesel- 750 ekW October 6,
+Brick Plant BPPBBI fired engine gen-set 1,112 bhp None NIA 2023
+Brick Yard (1) Emergency diesel-fired engine gen- 1,000 ekW October 6,
+Building A | PBYPBBIMW set Caterpillar C32 1,474 bhp None NIA 2023
+* Ref. Nos. BYEGI through BYEG120 are part of the same grouping but listed separately due to differences of permit dates and/or control technologies. Only 120 total units
+from these four groupings shall be constructed.
+** Cummins SCR Model Johnson Matthey cSCR3000 (Compact SCR)
++ CAT SCR Model Safety Power, ecoCube with passive/catalyzed DPF (cDPF)
+~ CAT SCR Model Safety Power, ecoCube (Low Profile(LP)) or Cummins SCR Model Johnson Matthey cSCR3000 (Compact SCR)
+Specifications included in the above table are for informational purposes only and do not form enforceable terms or conditions of the
+permit.
+
+Digital Realty — Digital Third Second Manassas, LLC & Digital Carver Brickyard, LLC
+Registration Number: 74262
+
+June 24, 2026
+
+Page 5
+
+PROCESS REQUIREMENTS
+
+1. Emission Controls (SCR) — Nitrogen oxide (NOx) emissions from the non-emergency
+engine gen-sets (Ref. Nos. BPEG1 through BPEG22) shall be controlled by closed loop
+Selective Catalytic Reduction (SCR). Each SCR system shall be equipped with a
+temperature probe to continuously monitor and record the catalyst bed exhaust temperature
+while the engine gen-set is operational. Engine exhaust gas shall be treated with urea,
+except for periods of start-up, shutdown, or malfunction, when the catalyst bed exhaust
+temperature of 575°F is achieved.
+
+The permittee shall operate the engine gen-set and SCR such that the catalyst bed exhaust
+
+temperature does not exceed 1,022°F. The SCR shall be provided with adequate access for
+
+inspection and shall be in operation when the engine gen-sets are operating as stated above.
+
+(9VACS5-80-1180 and 9VAC5-50-260) [9/20/2024]
+
+2. Emission Controls (cDPF) — Emissions from the non-emergency engine gen-sets (Ref.
+Nos. BPEG1 through BPEG22) shall be controlled by a catalyzed Diesel Particulate Filter
+(cDPF):
+
+a. Particulate matter (PMio and PM2:s) emissions shall be controlled by a catalyzed
+Diesel Particulate Filter (cDPF) with a backpressure monitor that notifies the permittee
+when the high backpressure limit of the engine is approached.
+
+b. Carbon monoxide (CO) emissions and volatile organic compounds (VOC) shall be
+controlled by a catalyzed DPF (cDPF). Each cDPF system shall be equipped with a
+temperature probe to continuously monitor and record the catalyst bed exhaust
+temperature while the engine gen-set is operational. Engine exhaust gas shall be
+treated, except for periods of start-up, shutdown, or malfunction, when the catalyst bed
+exhaust temperature of 575°F is achieved.
+
+The cDPF shall be provided with adequate access for inspection and shall be in operation
+
+when the engine gen-set is operating.
+
+(9VACS5-80-1180 and 9VAC5-50-260) [9/20/2024]
+
+3. Emission Controls (SCR) — Nitrogen oxide (NOx) emissions from the non-emergency
+engine gen-sets (Ref. Nos. BYEG1 through BYEG120) shall be controlled by closed loop
+Selective Catalytic Reduction (SCR). Each SCR system shall be equipped with a
+temperature probe to continuously monitor and record the catalyst bed exhaust temperature
+while the engine gen-set is operational. Engine exhaust gas shall be treated with urea,
+except for periods of start-up, shutdown, or malfunction, when the catalyst bed exhaust
+temperature of 575°F is achieved.
+
+Digital Realty — Digital Third Second Manassas, LLC & Digital Carver Brickyard, LLC
+Registration Number: 74262
+
+June 24, 2026
+
+Page 6
+
+The permittee shall operate the Cummins Model C3000D6E/QSK95-G12 and de-rated
+
+Cummins Model C3320D6E/QSK95-G12 engine gen-sets/engines and SCR such that the
+
+catalyst bed exhaust temperature does not exceed 920°F. The permittee shall operate the
+
+Caterpillar Model 3516E engine gen-sets and SCR such that the catalyst bed exhaust
+
+temperature does not exceed 1,022°F.
+
+The SCR shall be provided with adequate access for inspection and shall be in operation
+
+when the engine gen-sets are operating as stated above.
+
+(9VACS5-80-1180 and 9VAC5-50-260) [8/29/2025]
+
+4. Emission Controls (DOC) — Carbon monoxide (CO) and volatile organic compounds
+(VOC) emissions from the non-emergency diesel engine gen-sets constructed at Brick Plant
+Building B (Ref. Nos. BYEG61 through BYEG120) shall be controlled by a diesel
+oxidation catalyst (DOC), if. The DOC shall be provided with adequate access for
+inspection and shall be in operation when the non-emergency diesel engine gen-set is
+operating. The DOC shall be considered to be reducing CO when the unit’s SCR is treating
+engine exhaust gas with urea.
+
+(9VACS5-80-1180 and 9VAC5-50-260) [6/24/2026]
+
+5. Emission Controls — Emissions from the engine-gen-sets shall be controlled by the
+following:
+
+a. Nitrogen oxides (NOx) emissions from each emergency diesel engine gen-set (Ref.
+Nos. BPPBB1, BYPBB1, BYPBB2, and BYPBBIMW) shall be controlled by engine
+design.
+
+b. Carbon monoxide (CO), particulate (PM/PM10/PM2:s), volatile organic compounds
+(VOC), nitrogen oxide (NOx), and visible emissions from the engine gen-sets (Ref.
+Nos. BPEG1 through BPEG22, BPPBB1, BYEG1 through BYEG120, BYPBB1,
+BYPBB2, and BYPBBIMW) shall be controlled by the use of good operating
+practices and performing maintenance in accordance with the manufacturer
+recommendations. In addition, the permittee may only change those settings that are
+permitted by the manufacturer and do not degrade the air emissions from the diesel
+engine gen-sets.
+
+(9VACS5-80-1180 and 9VAC5-50-260) [6/24/2026]
+
+6. Monitoring Devices (SCR, DOC, & cDPF) — The non-emergency engine gen-sets shall be
+equipped with devices to continuously measure and record the following:
+
+a. The SCR for each non-emergency engine gen-set (Ref. Nos. BPEG1! through BPEG22
+and BYEGI through BYEG120) shall be equipped with a device to continuously
+measure and record the SCR catalyst bed exhaust temperature and the urea injection
+rate. The status of the SCR control system shall be recorded continuously when each
+
+Digital Realty — Digital Third Second Manassas, LLC & Digital Carver Brickyard, LLC
+Registration Number: 74262
+June 24, 2026
+Page 7
+engine gen-set is in operation, and correlated to run date, engine operating hours, and
+fuel consumption.
+
+b. The differential pressure drop across the cDPF for each non-emergency engine gen-set
+(Ref. Nos. BPEG1 through BPEG22). The filter shall be observed by the permittee
+with a frequency as recommended by the manufacturer.
+
+c. The cDPF catalyst bed temperature for each non-emergency engine gen-set (Ref. Nos.
+BPEGI through BPEG22) at a minimum frequency of once every fifteen minutes
+during the operation of each engine gen-set. The information shall be correlated to run
+date, engine operating hours, and fuel consumption.
+
+Each monitoring device shall be equipped with a mechanism to detect parameters which
+
+exceed manufacturer’s recommended thresholds and trigger an alarm to operators when the
+
+unit is not operating within the manufacturer's recommended conditions.
+
+Each monitoring device shall be installed, maintained, calibrated and operated in
+
+accordance with approved procedures which shall include, as a minimum, the
+
+manufacturer’s written requirements or recommendations. Each monitoring device shall be
+provided with adequate access for inspection and shall be in operation when the SCR,
+
+DOC, and cDPF are operating.
+
+(9VACS5-80-1180 D) [6/24/2026]
+
+7. Engine Electrical Power Output — The engine gen-sets (Ref. Nos. BYEG1 through
+BYEG120), if installed as a Cummins C3250D6E/QSK95-G12 with a maximum capacity
+of 3,250 ekW, shall be equipped with a controller to limit each unit’s electrical power
+output to no more than 3,000 ekW. The engine gen-set shall also be equipped with a device
+to monitor and record its kilowatt output at a minimum frequency of once every fifteen
+minutes while the unit is operational.
+
+(9VACS5-80-1180 and 9VAC5-50-260) [8/29/2025]
+
+8. Monitoring Devices —
+
+a. Fuel Flow: Each engine gen-set (Ref. Nos. BPEG1! through BPEG22, BPPBB1,
+BYEGI through BYEG120, BYPBB1, BYPBB2, and BYPBBIMW) shall be
+equipped with a device to continuously measure and record individual fuel
+consumption (in gallons) for each engine gen-set.
+
+b. Engine Operating Hours: Each engine gen-set (Ref. Nos. BPEG1 through BPEG22,
+BPPBB1, BYEGI through BYEG120, BYPBB1, BYPBB2, and BYPBBIMW) shall
+be equipped with a non-resettable hour meter which measures the duration of time that
+each engine gen-set is operated.
+
+c. Engine Load/Kilowatt Output: Each engine gen-set (Ref. Nos. BYEG1 through
+BYEG120), if installed as a Cummins C3250D6E/QSK95-G12 with a maximum

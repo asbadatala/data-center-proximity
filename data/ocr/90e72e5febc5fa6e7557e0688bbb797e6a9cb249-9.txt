@@ -1,0 +1,371 @@
+LEE,
+at
+Se
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+www.deq.virginia.gov
+Stefanie K. Taillon Michael S. Rolband, PE, PWD, PWS Emeritus
+Secretary of Natural and Historic Resources Director
+April 30, 2025
+
+Mr. Zach Miller
+Facility Manager
+Hayden Technologies LLC
+1600 Amphitheatre Parkway
+Mountain View, CA 94043
+
+Location: Loudoun County
+
+Registration No.: 74163
+
+Dear Mr. Miller:
+Attached is a minor new source review permit to construct and operate emissions units at
+Hayden Technologies LLC’s data center, in accordance with the provisions of the Virginia State
+Air Pollution Control Board Regulations for the Control and Abatement of Air Pollution. This
+permit document supersedes your permit document dated January 3, 2024.
+In the course of evaluating the application and arriving at a final decision to approve the project,
+the Department of Environmental Quality (DEQ) deemed the application complete on February
+6, 2025.
+This permit contains legally enforceable conditions. Failure to comply may result in a Notice of
+Violation and/or civil charges. Please read all permit conditions carefully.
+This permit approval to construct and operate shall not relieve Hayden Technologies, LLC of the
+responsibility to comply with all other local, state, and federal permit regulations.
+The diesel engines may be subject to the requirements of 40 CFR 60, New Source Performance
+Standards (NSPS) Subpart IIII — Standards of Performance for Stationary Compression Ignition
+Internal Combustion Engines and 40 CFR 63, National Emission Standards for Hazardous Air
+Pollutants (MACT) Subpart ZZZZ — National Emissions Standards for Hazardous Air Pollutants
+for Stationary Reciprocating Internal Combustion Engines. In summary, the units may be
+required to comply with certain federal emission standards and operating limitations. The DEQ
+advises you to review the referenced MACT and NSPS to ensure compliance with applicable
+emission and operation limitations. As the owner/operator you are also responsible for any
+monitoring, notification, reporting, and recordkeeping requirements of the MACT and NSPS.
+Notifications shall only be sent to EPA, Region 3.
+
+Mr. Zach Miller
+April 30, 2025
+Page 2
+To review any federal rules referenced in the above paragraph or in the attached permit, the US
+Government Publishing Office maintains the text of these rules at www.ecfr.gov, Title 40, Part
+60 and 63.
+The Board's Regulations as contained in Title 9 of the Virginia Administrative Code 5-170-200
+provide that you may request a formal hearing from this case decision by filing a petition with
+the Board within 30 days after this case decision notice was mailed or delivered to you. Please
+consult the relevant regulations for additional requirements for such requests.
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have 30 days from the date you
+actually received this permit or the date on which it was mailed to you, whichever occurred first,
+within which to initiate an appeal of this decision by filing a Notice of Appeal with:
+Michael S. Rolband, Director
+Department of Environmental Quality
+P. O. Box 1105
+Richmond, VA 23218
+If this permit was delivered to you by mail, three days are added to the 30 day period in which to
+file an appeal. Please refer to Part Two A of the Rules of the Supreme Court of Virginia for
+information on the required content of the Notice of Appeal and for additional requirements
+governing appeals from decisions of administrative agencies.
+If you have any questions concerning this permit, please contact Ms. Cameron Stewart at (571)
+866-6093 or via email at cameron.stewart@deq. virginia.gov.
+Sincerely,
+ustin A; nson, Regional Air Permit Manager
+VirginigDepartment of Environmental Quality
+justipwilkinson@deq.virginia.gov
+Northern Regional Office
+13901 Crown Court, Woodbridge, VA 22193
+(703) 583-3800
+JAW/CLS/74163 mNSR (2025-04-30)
+Attachment: Permit
+
+{eee
+Se
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+www.deq.virginia.gov
+Stefanie K. Taillon Michael S. Rolband, PE, PWD, PWS Emeritus
+Secretary of Natural and Historic Resources Director
+STATIONARY SOURCE PERMIT TO CONSTRUCT AND OPERATE
+This permit document supersedes your permit document dated January 3, 2024.
+In compliance with the Federal Clean Air Act and the Commonwealth of Virginia
+
+Regulations for the Control and Abatement of Air Pollution,
+
+Hayden Technologies LLC
+
+1600 Amphitheatre Parkway
+
+Mountain View, CA 94043
+
+Registration No.: 74163
+is authorized to construct and operate
+
+emissions units at a data center
+located at
+
+20491 Goose Landing Lane
+
+Leesburg, VA 20175
+
+(Loudoun County)
+in accordance with the Conditions of this permit.
+Approved on: April 30,
+
+~ Wilkinson
+
+Regional Air Permit Manager
+Permit consists of 25 pages (w/o attachment).
+Permit Conditions 1 to 43.
+Attachment A: Source Testing Report Format (1 page)
+
+Hayden Technologies, LLC
+Registration Number: 74163
+April 30, 2025
+Page 2
+INTRODUCTION
+This permit approval is based on the permit applications and supplemental information listed
+below:
+Date Received Date Amendment Date
+September 21, 2018
+| June26,2019 | August 16,2019 |
+March 27, 2020
+May 21, 2020
+June 4, 2020
+June 8, 2020
+June 11, 2020
+July 14, 2020
+July 16, 2020
+July 22, 2020
+July 23, 2020
+July 28, 2020
+August 26, 2020
+September 1, 2020
+February 24, 2020 September 18, 2020 November 13, 2020
+September 25, 2020
+September 28, 2020
+October 6, 2020
+October 7, 2020
+October 8, 2020
+October 19, 2020
+October 21, 2020
+October 29, 2020
+November 3, 2020
+November 4, 2020
+November 9, 2020
+January 29, 2021 April 1, 2021
+Addendum: April 13, April 5, 2021 June 15, 2021
+2021 April 8, 2021
+June 15, 2021
+June 10, 2021 Ontwbers. 2021 December 3, 2021
+November 11, 2021
+|__ October 17,2022, | = | January 6, 2023
+October 5, 2023
+August 30, 2023 December 1, 2023 January 3, 2024
+December 21, 2023
+November 18, 2024
+October 29, 2024 December 16, 2024 April 30, 2025
+February 6, 2025
+
+Hayden Technologies, LLC
+Registration Number: 74163
+April 30, 2025
+Page 3
+Any changes in the permit application specifications or any existing facilities which alter the
+impact of the facility on air quality may require a permit. Failure to obtain such a permit prior to
+construction may result in enforcement action.
+Words or terms used in this permit shall have meanings as provided in 9 VAC 5-80-1110
+(definitions) and 9 VAC 5-10-20 of the State Air Pollution Control Board’s (Board) Regulations
+for the Control and Abatement of Air Pollution (Regulations). The regulatory reference or
+authority for each condition is listed in parentheses () after each condition. The enabling permit
+program, or permit programs, is provided below each permit condition in the regulatory authority
+parenthetical as follows: 9VAC5-80-850 for Article 5, 9VAC5-80-1180 for Article 6, 9VAC5-
+80-1985 for Article 8, and 9VAC5-80-2050 for Article 9. The most recent effective date for a
+term or condition is listed in brackets [ ]. When identical conditions for one or more emission
+units are combined, the effective date listed in this permit does not alter the prior effective
+date(s) for any such conditions as issued in a previous permit action. In accordance with
+9VAC5-80-1120F, any condition not marked as state-only enforceable (SOE) is state and
+federally enforceable.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the Department of
+Environmental Quality (DEQ) or the Board for information to include, as appropriate: process
+and production data; changes in control equipment; and operating schedules. Such requests for
+information from the DEQ will either be in writing or by personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the
+Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of
+Virginia, and 9 VAC 5-170-60 of the Board’s Regulations. Information provided to federal
+officials is subject to appropriate federal law and regulations governing confidentiality of such
+information.
+
+Hayden Technologies, LLC
+Registration Number: 74163
+April 30, 2025
+Page 4
+Equipment List — Equipment at this facility subject to the permit requirements of 9 VAC 5-80-
+1100 et seq. consists of:
+Equipment To Be Constructed:
+Equipment Rated Capacity Pats Piso Original
+Reference No. oe : Control Federal ;
+Description (each unit) : Permit Date
+Technology | Requirements
+One (1)
+Peerless Fire
+Pump
+Model 6AEF17
+FWP2 equipped with 175 bhp None April 30, 2025
+. 131 kw
+Clarke Diesel
+Engine Model
+JU6H-
+UFADMG
+Previously Permitted Equipment:
+Equipment Rated Capacity Pats Piso Original
+Reference No. oe : Control Federal ;
+Description (each unit) : Permit Date
+Technology | Requirements
+One (1) Clarke
+Fire Pump
+Model JU4H-
+FWP1 ° vee th 74 bhp None December 3,
+quipped wi 55 ekw 2021
+John Deere
+Diesel Engine
+Model
+4045TF290C
+Ref. Nos. EG1
+through EG26
+Ninety-four November 13,
+(94) Caterpillar 2018
+Group 1 3S16b 4,043 bhp
+EG1 through EG26 and Emergenc 2,750 ekW None Ref. Nos.
+EG193 through EG260 emergency (each) EG193
+Diesel Engine
+Generator Sets through
+EG260
+November 13,
+2020
+
+Hayden Technologies, LLC
+Registration Number: 74163
+April 30, 2025
+Page 5
+Equipment Rated Capacity Peatsk(Orn Piso! Original
+Reference No. oe . Control Federal ;
+Description (each unit) : Permit Date
+Technology | Requirements
+Ref. Nos.
+EGS53 through
+Twenty-nine EG62
+(29) Cater ilar November 13,
+Group 2 De 2,584 bhp 2018
+EGS53 through EG62 and Emergenc 1,750 ekW None
+EG261 through EG279 emergency (each) Ref. Nos.
+Diesel Engine
+Generator Sets EG261through
+EG279
+November 13,
+2020
+Group 3
+Power Blocks A through Z
+(EG63 through EG192)
+A: EG63 through EG67
+B: EG68 through EG72
+C: EG73 through EG77
+D: EG78 through EG82
+E: EG83 through EG87
+F: EG88 through EG92
+G: EG93 through EG97
+H: EG98 through EG102
+I: EG103 through EG107 “hirty (130)
+J: EG108 through EG112 y . November 13,
+Volvo Penta 937 bhp Selective
+K: EG113 through EG117 . 2020, as
+TWD1673GE 699 mkW Catalytic wes
+L: EG118 through EG122 . None modified
+. Non- (625 ekW) Reduction
+M: EG123 through EG127 Emergenc (each) (SCR) January 3,
+N: EG128 through EG132 Diesel en xe 2024
+O: EG133 through EG137 | Gee
+P: EG138 through EG142
+Q: EG143 through EG147
+R: EG148 through EG152
+S: EG153 through EG157
+T: EG158 through EG162
+U: EG163 through EG167
+V: EG168 through EG172
+W: EG173 through EG177
+X: EG178 through EG182
+Y: EG183 through EG187
+Z: EG188 through EG192
+Twenty (20)
+CT1 through CT20 Cooling 309,600 gph None November 13,
+(each) 2020
+Towers
+
+Hayden Technologies, LLC
+Registration Number: 74163
+April 30, 2025
+Page 6
+Equipment Rated Capacity Peatsk(Orn Piso! Original
+Reference No. oe . Control Federal ;
+Description (each unit) : Permit Date
+Technology | Requirements
+Two (2)
+CT21 and CT22 Cooling 309,600 gph None January 3,
+Towers (each) 2024
+Specifications included in the above tables are for informational purposes only and do not form
+enforceable terms or conditions of the permit.
+
+Hayden Technologies, LLC
+Registration Number: 74163
+April 30, 2025
+
+Page 7
+
+PROCESS REQUIREMENTS
+
+1. Emission Controls — Emissions from the emergency diesel engine gen-sets (Ref. Nos. EG1
+through EG26, EG53 through 62, and EG193 through EG279), the non-emergency diesel
+engine gen-sets (Ref. Nos. EG63 through EG192) and the fire pump diesel engines (Ref.
+Nos. FWP1 and FWP2) shall be controlled by the following:
+
+a. Nitrogen oxides (NOx) emissions for the emergency diesel engine gen-sets (Ref. Nos.
+EG1 through EG26, EGS53 through 62, and EG193 through EG279), the non-
+emergency diesel engine gen-sets (Ref. Nos. EG63 through EG192) shall be controlled
+by electronic fuel injection, turbocharged engine, and charge-air coolers. The
+permittee shall maintain documentation that demonstrates the control
+device/technology have been installed on each emergency diesel engine gen-set and
+non-emergency diesel engine gen-set.
+
+b. Nitrogen oxides (NOx) emissions for the fire pump diesel engines (Ref. Nos. FWP1
+and FWP2) shall be controlled by engine design.
+
+c. Carbon monoxide (CO) emissions, particulate matter (PM1o and PM2s) emissions,
+volatile organic compounds (VOC) emissions, and visible emissions from the
+emergency diesel engine gen-sets (Ref. Nos. EG1 through EG26, EG53 through
+EG62, and EG193 through EG279), the non-emergency diesel engine gen-sets (Ref.
+Nos. EG63 through EG192) and the fire pump diesel engines (Ref. Nos. FWP1 and
+FWP2) shall be controlled by the use of the good operating practices and performing
+appropriate maintenance in accordance with the manufacturer’s recommendations. In
+addition, the permittee may only change those settings that are permitted by the
+manufacturer and does not degrade the air emissions from the emergency diesel
+engine gen-sets, non-emergency diesel engine gen-sets, and fire pump diesel engines.
+
+(9 VAC 5-80-1180 and 9 VAC 5-50-260) [4/30/2025]
+
+2. Emission Controls — Nitrogen oxides (NOx) emissions from each non-emergency diesel
+engine gen-set (Ref. Nos. EG63 through EG192) shall be controlled by closed loop
+Selective Catalytic Reduction (SCR). Each SCR system shall be equipped with monitoring
+devices to continuously monitor the status of the SCR system which include, but are not
+limited to, exhaust gas temperature and NOx emissions measured after the catalyst while
+the non-emergency diesel engine gen-sets are operational. Engine exhaust gas shall be
+treated with DEF except for periods of start-up, shutdown, or malfunction.
+
+Engine exhaust gas from each non-emergency diesel engine gen-set (Ref. Nos. EG63
+
+through EG192) shall be treated with DEF prior to the engine gen-set operating at twenty-
+
+five percent (25%) of the total rated generator capacity in electrical kilowatt output, or 156
+
+ekW. The facility shall demonstrate that the engine exhaust gas is being treated with DEF
+
+prior to the engine gen-set operating at twenty-five percent (25%) of the total rated
+generator capacity in electrical kilowatt output, or 156 ekW in accordance with Condition
+
+29 of this permit.

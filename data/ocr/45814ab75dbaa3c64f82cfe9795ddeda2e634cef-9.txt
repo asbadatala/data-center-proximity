@@ -1,0 +1,358 @@
+fie oo
+: Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE
+13901 Crown Court, Woodbridge, Virginia 22193
+(703)583-3800 FAX (703) 583-3821
+www.deq.virginia.gov
+Matthew J. Strickler David K. Paylor
+Secretary of Natural Resources Director
+(804) 698-4000
+, Thomas A. Faha
+Regional Director
+August 9, 2019
+Mr. Todd J. Genovese /
+Vice President .
+Vadata, Inc.
+13200 Woodland Park Rd.
+Herndon, VA 20171
+Location: Loudoun County
+; Registration No.: 74174
+Dear Mr. Genovese:
+Attached is a permit to construct and operate emergency diesel engine generator sets (gen-sets) at
+Vadata, Inc. IAD-150, IAD-151, and IAD-152 data centers in accordance with the provisions of |
+, the Virginia State Air Pollution Control Board Regulations for the Control and Abatement of Air
+Pollution.
+In the course of evaluating the application and arriving at a final decision to approve the project,
+the Department of Environmental Quality (DEQ) deemed the application complete on June 12,
+2019.
+This permit contains legally enforceable conditions. Failure to comply may result in a Notice of
+Violation and/or civil charges. Please read all permit conditions carefully.
+This permit approval to construct and operate shall not relieve Vadata, Inc. IAD-150, IAD-151
+and IAD-152 of the responsibility to comply with all other local, state, and federal permit ;
+" regulations.
+The proposed emergency diesel engine gen-sets may be subject to 40 CFR 63, Maximum
+Achievable Control Technology (MACT), Subpart ZZZZ and 40 CFR 60, New Source
+Performance Standard (NSPS), Subpart III. Virginia has not accepted delegation of this rule. In
+summary, the unit may be required to comply with certain federal emission standards and
+operating limitations. The Department of Environmental Quality (DEQ) advises you to review
+
+Mr. Todd J: Genovese
+August 9, 2019
+Page 2
+the referenced MACT and NSPS to ensure compliance with applicable emission and operational
+limitations. As the owner/operator you are also responsible for any monitoring, notification,
+reporting and recordkeeping requirements of the MACT and NSPS. Notifications shall only be
+sent to EPA, Region 3.
+To review any federal rules referenced in the above paragraph or in the attached permit, the US
+Government Publishing Office maintains the text of these rules at www.ecfr.gov, Title 40, Part
+60 and 63.
+The Board's Regulations as contained in Title 9 of the Virginia Administrative Code 5-170-200
+provide that you may request a formal hearing from this case decision by filing a petition with
+the Board within 30 days after this case decision notice was mailed or delivered to you. Please
+consult the relevant regulations for additional requirements for such requests.
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have 30 days from the date you
+actually received this permit or the date on which it was mailed to you, whichever occurred first,
+within which to initiate an appeal of this decision by filing a Notice of Appeal with:
+David K. Paylor, Director
+Department of Environmental Quality
+P. O. Box 1105
+Richmond, VA 23218
+If this permit was delivered to you by mail, three days are added to the thirty-day period in which
+to file an appeal. Please refer to Part Two A of the Rules of the Supreme Court of Virginia for
+information on the required content of the Notice of Appeal and for additional requirements
+governing appeals from decisions of administrative agencies.
+If you have any questions concerning this permit, please contact Jon Lutz at (703) 385-3836 or
+via email at timothy.lutz@deq. virginia.gov.
+——gefin Wilkinson
+‘ Regional Air Permit Manager
+TAF/JAW/TJL/74174 mNSR Permit (8/9/2019)
+Attachment: Permit
+ce: Aizhan Dossanova, Vadata, Inc. (electronic file submission)
+Regional Air Compliance Manager (electronic file submission)
+
+¢ ;
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE
+. 13901 Crown Court, Woodbridge, Virginia 22193
+(703)583-3800 FAX (703) 583-3821
+www.deq.virginia.gov
+Matthew J. Strickler David K. Paylor
+Secretary of Natural Resources Director
+(804) 698-4000
+: Thomas A. Faha
+Regional Director
+STATIONARY SOURCE PERMIT TO CONSTRUCT AND OPERATE
+In compliance with the Federal Clean Air Act and the Commonwealth of Virginia
+Regulations for the Control and Abatement of Air Pollution,
+, Vadata, Inc.
+13200 Woodland Park Rd.
+Herndon, Virginia 20171
+: Registration No.: 74174
+is authorized to construct and operate
+emergency diesel engine generator sets (gen-sets)
+located at
+Vadata IAD-150, IAD-151, and IAD-152
+25430, 25420 and 25390 Sutton Bay Plaza
+Chantilly, Virginia 20152
+(Loudoun County)
+in accordance with the Conditions of this permit.
+Approved on: August 9, 2019
+Cora Gi
+Thomas A. Faha ;
+Regional Director
+Permit consists of 19 pages.
+Permit Conditions 1 to 33.
+|
+
+Vadata IAD-150, IAD-151, and IAD-152
+Registration Number: 74174
+August 9, 2019
+Page 4
+INTRODUCTION
+This permit approval is based on the permit application dated March 19, 2019 and supplemental
+information dated April 23, 2019. . :
+Any changes in the permit application specifications or any existing facilities, which alter the
+impact of the facility on air quality, may require a permit. Failure to obtain such a permit prior to
+construction may result in enforcement action. In addition, this facility may be subject to
+additional applicable requirements not listed in this permit.
+Words or terms used in this permit shall have meanings as provided in 9VAC5-80-1110 and
+9VAC5-10-20 of the Commonwealth of Virginia’s State Air Pollution Control Board
+Regulations for the Control and Abatement of Air Pollution. The regulatory reference or
+authority for each condition is listed in parentheses () after each condition.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the Department of
+Environmental Quality (DEQ) or the Board for information to include, as appropriate: process
+and production data; changes in control equipment; and operating schedules. Such requests for
+information from the DEQ will either be in writing or by personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by ~
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the
+Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of
+Virginia, and 9VAC5-170-60 of the State Air Pollution Control Board’s Regulations.
+Information provided to federal officials is subject to appropriate federal law and regulations
+governing confidentiality of such information.
+
+Vadata IAD-150, LAD-151, and IAD-152
+Registration Number: 74174
+August 9, 2019
+Page 5
+Equipment List — Equipment at this facility subject to permit requirements of 9VAC5-80-1100
+et. seq. consists of:
+Equipment to be constructed:
+Standby Delegated Original
+Reference No. Equipment Description Rated Federal Permit
+Capacity Requirements Date
+Sixty Two (62) Caterpillar 3,634 bhp
+1-62 3516C-HD emergency 2,500 ekW None 8/9/2019
+diesel engine gen-sets (each unit)
+i Transitory equipment to be constructed:
+Standby Delegated Original
+Reference No. Equipment Description Rated Federal Permit
+Capacity Requirements Date
+Two (2) Caterpillar 3516C | 2,937 bhp
+T-1 and T-2 emergency diesel engine 2,000 ekW None 8/9/2019
+gen-set (each unit)
+Specifications included in the above tables are for informational purposes only and do not form
+enforceable terms or conditions of the permit.
+
+Vadata IAD-150, LAD-151, and IAD-152
+Registration Number: 74174
+
+August 9, 2019
+
+Page 6
+
+PROCESS REQUIREMENTS ;
+
+1. Emission Controls - Nitrogen oxides (NOx) emissions from each emergency diesel engine
+gen-set included in the Equipment List section of this permit shall be controlled by engine
+design.
+
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+
+2. Emission Controls - Visible emissions, particulate matter (PM1o and PM2s) emissions,
+carbon monoxide (CO) emissions, volatile organic compound (VOC) emissions, and
+nitrogen oxide (NOx) emissions from the emergency diesel engine gen-sets included in the
+Equipment List section of this permit shall be controlled by the use of good operating
+practices and performing appropriate maintenance in accordance with the manufacturer
+recommendations. In addition, the permittee may only change those settings that are
+permitted by the manufacturer and does not increase air emissions.
+
+(9 VAC 5-80-1180 and 9 VAC 5-50-260) .
+
+3. Monitoring Devices - Each emergency diesel engine gen-set included in the Equipment List
+section of this permit shall be equipped with a non-resettable hour meter which measures
+the duration of time that each emergency diesel engine gen-set is operated and a fuel flow
+monitoring device used to continuously measure the fuel throughput for each emergency
+diesel engine gen-set.
+
+The data from each monitoring device shall be recorded by the permittee with a frequency
+of not less than once each day the emergency diesel engine gen-set is operated. The
+permittee shall keep a log of these observations.
+
+Each monitoring device shall be installed, maintained, calibrated (as appropriate), and
+operated in accordance with approved procedures which shall include, as a minimum, the
+manufacturer’s written requirements or recommendations.
+
+(9 VAC 5-80-1180 D)
+
+OPERATING/EMISSION LIMITATIONS
+
+4. Operation of the Engine-Generator Set - The permittee shall operate and maintain each
+emergency diesel engine gen-set included in the Equipment List section of this permit and
+control device according to the manufacturer’s written instructions or procedures developed
+by the permittee that are approved by the engine manufacturer. In addition, the permittee
+may only change those settings that are permitted by the manufacturer and does not
+increase air emissions.
+
+(9 VAC 5-80-1180)
+
+5. Operating Limitations (Ozone Season) - No emergency diesel engine gen-sets included in .
+the Equipment List section of this permit shall be operated for scheduled and non-scheduled
+maintenance, readiness testing, or operation training (that involves fuel combustion)
+
+Vadata IAD-150, IAD-151, and IAD-152
+Registration Number: 74174
+August 9, 2019
+Page 7
+between the hours of 7 AM to 5 PM any day during May 1 through September 30. The
+permittee may petition the Regional Air Compliance Manager, DEQ NRO for exceptions to
+this requirement, with approvals made on a case-by-case basis.
+
+(9 VAC 5-80-1180)
+
+6. Operating Limitations (Ozone Season) — Integration Operational Period - During the
+integration operational period of each emergency diesel engine gen-sets included in the
+Equipment List of the permit, any operation of the unit (that involves fuel combustion)
+between the hours of 7 AM to 5 PM any day during the ozone season of May 1 through
+September 30 shall only occur if the forecast Air Quality Index (AQI) for ozone as
+published on the AirNow website (http://airnow.gov) for Northern Virginia for that day is
+100. In the event that AirNow-EnviroFlash (www.enviroflash.info) issues an Air Alert for
+Ozone for the Metropolitan Washington, D.C. for a day which the forecasted AQI for ozone
+was <100, operation of each unit (which involves fuel combustion) shall be minimized to
+the maximum extent practical.
+
+(9 VAC 5-80-1180)
+
+7. Emergency Power Generation - The emergency diesel engine gen-sets included in the
+Equipment List section of this permit shall only be operated for the following purposes:
+
+a. In situations that arises from sudden and reasonably unforeseeable events where the
+primary energy or power source is disrupted or disconnected due to conditions beyond
+the control of an owner or operator of a facility including:
+
+i. A failure of the electrical grid;
+
+ii. On-site disaster or equipment failure; or
+
+iii. Public service emergencies such as flood, fire, natural disaster, or severe weather
+conditions.
+
+' b. An Independent System Operator (ISO) declared emergency, where an ISO
+emergency is any of the following:
+
+i. An abnormal system condition requiring manual or automatic action to maintain
+system frequency, to prevent loss of firm load, equipment damage, or tripping of
+system elements that could adversely affect the reliability of an electric system or
+the safety of persons or property;
+
+ii. Capacity deficiency or capacity excess conditions;
+
+iii. A fuel shortage requiring departure from normal operating procedures in order to
+minimize the use of such scarce fuel;
+
+Vadata IAD-150, IAD-151, and LAD-152
+Registration Number: 74174
+August 9, 2019
+Page 8
+iv. Abnormal natural events or man-made threats that would require conservative
+operations to posture the system in a more reliable state; or
+v. An abnormal event external to the ISO service territory that may require ISO
+action.
+
+c. For maintenance (scheduled and non-scheduled), testing, and operational training.
+
+d. For the integration operational period, which is the period of time beginning with the
+
+. first time the affected unit is started on-site and ending when the affected unit is fully
+integrated with the sources electrical system.
+
+Total emissions for any annual period calculated as the sum of all emissions from operation
+
+under the scenarios above, shall not exceed the limits stated in Condition 14.
+
+(9 VAC 5-80-1180)
+
+8. Operating Hours - Each individual emergency diesel engine gen-set shall not operate more
+than 100 hours per year for planned non-emergency operation and no more than 500 hours
+per year for all purposes (as provided in Condition 7).
+
+Planned non-emergency operation includes scheduled and non-scheduled maintenance,
+
+readiness testing, and operational training. Planned non-emergency operation cannot be
+
+used for peak shaving or non-emergency demand response, or to generate income for a
+
+facility to an electric grid or otherwise supply power as part of a financial arrangement with
+
+another entity.
+
+The annual limits for hours of operation shall be calculated daily as the sum of each
+
+consecutive 365-day period. Compliance for each consecutive 365-day period shall be
+
+demonstrated daily by adding the total for the most recently completed calendar day to the
+individual daily totals for the preceding 364 days.
+
+(9 VAC 5-80-1180)
+
+9. Diesel Fuel Throughput -
+
+a. The emergency diesel engine gen-sets (Ref. No.: 1 - 62) combined, shall consume no
+more than 678,844 gallons of diesel fuel per year, calculated daily as the sum of each
+consecutive 365 day period.
+
+b. The emergency diesel engine gen-sets (Ref. No.: T1 and T2) combined, shall consume
+no more than 21,100 gallons of diesel fuel per year, calculated daily as the sum of
+each consecutive 365 day period.
+
+c. The emergency diesel engine gen-sets included in the Equipment List section of this |
+permit combined, shall consume no more than 279,682 gallons of diesel fuel per year
+
+Vadata IAD-150, LAD-151, and IAD-152
+Registration Number: 74174 ;
+; August 9, 2019
+; Page 9
+for maintenance checks and readiness testing, calculated daily as the sum of each
+consecutive 365 day period.
+Maintenance checks and readiness testing fuel consumption limits does not include the
+integration operational period, manufacturer recall updates, and repairs.
+Compliance for the consecutive 365 day period shall be demonstrated daily by adding the
+total for the most recently completed calendar day to the individual daily totals for the
+preceding 364 days.
+(9 VAC 5-80-1180)
+10. Fuel Specification - The approved fuel for the emergency diesel engine gen-sets included in
+the Equipment List section of this permit is diesel fuel oil. The diesel fuel oil shall meet the
+: ASTM D975 specification for S15 diesel fuel oil with a maximum sulfur content per
+shipment of 0.0015% (15 ppm). Exceedance of these specifications may be considered
+credible evidence of an exceedance of emission limits.
+. (9 VAC 5-80-1180 and 9 VAC 5-50-260)
+11. Fuel Certification - The permittee shall obtain a certification from the fuel supplier with
+each shipment of diesel fuel. Each fuel supplier certification shall include the following:
+a. The name of the fuel supplier;
+. b. The date on which the diesel fuel was received;
+c. The quantity of diesel fuel delivered in the shipment;
+d. A statement that the diesel fuel complies with the American Society for Testing and
+Materials specifications (ASTM D975) for $15 diesel fuel oil; and
+e. The sulfur content of the diesel fuel.
+Alternatively, the permittee must obtain approval from the Regional Air Compliance
+Manager, DEQ NRO, if other documentation will be used to certify the diesel fuel oil type.
+Fuel sampling and analysis, independent of that used for certification, as may be
+periodically required or conducted by DEQ, may be used to determine compliance with the
+fuel specifications stipulated in Condition 10.
+‘(9 VAC 5-80-1180) |
+EMISSION LIMITS
+12. Emission Limits (Hourly) - Emissions from the operation of each Caterpillar 3516C-HD
+emergency diesel engine gen-set (Ref. Nos.: 1 - 62) shall not exceed the limits specified
+below:

@@ -22,10 +22,12 @@ export async function ocrAvailable(): Promise<boolean> {
  * table sits in the first pages, so later pages are skipped.
  */
 export async function ocrPdf(bytes: Uint8Array, maxPages = 9): Promise<string> {
-  // OCR takes seconds a page, so the text is cached like the downloads (gitignored; --refresh redoes it).
+  // OCR takes seconds a page, and different tesseract versions read a scan differently. The text is kept in
+  // the repo, keyed by the PDF's hash, so a scan is read once and a refresh on another machine reuses it.
+  // --refresh redoes it.
   const cacheFile = path.join(
     process.cwd(),
-    ".cache",
+    "data",
     "ocr",
     `${createHash("sha1").update(bytes).digest("hex")}-${maxPages}.txt`,
   );

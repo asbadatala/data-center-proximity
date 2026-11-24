@@ -101,7 +101,9 @@ async function readPermitPdfs(permits: DeqRow[], archived: boolean) {
       continue;
     }
     try {
-      const { bytes } = await cachedBytes(capture ? archivedUrl(capture) : p.pdfUrl);
+      // A permit PDF's URL carries its document version, so a cached copy is the same document. Key it by that URL
+      // rather than the archive capture's, so a newer capture of an unchanged permit isn't fetched again.
+      const { bytes } = await cachedBytes(capture ? archivedUrl(capture) : p.pdfUrl, { immutable: true, cacheKey: p.pdfUrl });
       let text: string | null = null;
       let parsed: GeneratorParse;
       try {
@@ -166,8 +168,6 @@ async function echoFacilities() {
     const res = await cachedGet(echoCountyUrl(j.fips), (b) => void parseEchoFacilities(b));
     rows.push(...parseEchoFacilities(res.body));
     retrieved = day(res.fetchedAt) > retrieved ? day(res.fetchedAt) : retrieved;
-    // ECHO throttles bursts of requests.
-    await new Promise((r) => setTimeout(r, 1500));
   }
   return { rows, retrieved };
 }

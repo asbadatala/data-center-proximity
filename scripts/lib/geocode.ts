@@ -17,6 +17,6 @@ export function parseCensus(body: string): { lat: number; lon: number; matched: 
 
 /** Street-address coordinates from the free U.S. Census geocoder (the same one the app uses for home searches). */
 export async function geocodeAddress(address: string) {
-  const { body } = await cachedGet(censusUrl(address), (b) => void parseCensus(b));
+  const { body } = await cachedGet(censusUrl(address), (b) => void parseCensus(b), { immutable: true });
   return parseCensus(body);
 }

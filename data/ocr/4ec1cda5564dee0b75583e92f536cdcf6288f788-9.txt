@@ -1,0 +1,415 @@
+fF ie -
+Heit? = A
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE
+13901 Crown Court, Woodbridge, Virginia 22193
+(703) 583-3800 FAX (804) 698-4178
+www.deg.virginia.gov
+Matthew J. Strickler David K. Paylor
+Secretary of Natural and Historic Resources Director
+(804) 698-4000
+Thomas A. Faha
+Regional Director
+July 26, 2021
+Mr. Robert J. Rosenberger
+Executive Vice President Operations
+Mr. Christopher Sweet
+EH&S Director
+Cloud HQ
+21955 Loudoun County Parkway
+Ashburn, Virginia 20147
+Location: Prince William County
+Registration No.: 74107
+Dear Messrs. Rosenberger and Sweet:
+Attached is an administrative amendment to your new source review permit dated August 24,
+2020 to construct and operate a data center in accordance with the provisions of the Virginia
+Regulations for the Control and Abatement of Air Pollution. Permit changes are reflected in the
+equipment list on page 3 and throughout the permit for the ownership name change. This
+amended permit document supersedes your permit document dated August 24, 2020.
+The Department of Environmental Quality (DEQ) deemed the application complete on June 22,
+2021 and has determined that the application meets the requirements of 9 VAC 5-80-1270 A for
+an administrative amendment to a new source review permit.
+This permit contains legally enforceable conditions. Failure to comply may result in a Notice of
+Violation and/or civil charges. Please read all permit conditions carefully.
+This permit approval to construct and operate shall not relieve Abteen Ventures LLC, Bourzou
+Ventures LLC, and Manuchehr Ventures LLC of the responsibility to comply with all other
+local, state, and federal permit regulations.
+
+Messrs. Robert J. Rosenberger and Christopher Sweet
+July 26, 2021
+Page 2
+The proposed emergency diesel engine gen-sets may be subject to the requirements of 40 CFR
+Part 60, New Source Performance Standards (NSPS) Subpart III — Standards of Performance
+for Stationary Compression Ignition Internal Combustion Engines and 40 CFR Part 63, National
+Emission Standards for Hazardous Air Pollutants (MACT) Subpart ZZZZ — National Emissions
+Standards for Hazardous Air Pollutants for Stationary Reciprocating Internal Combustion
+Engines. In summary, the units may be required to comply with certain federal emission
+standards and operating limitations. The DEQ advises you to review the referenced MACT and
+NSPS to ensure compliance with applicable emission and operational limitations. As the
+owner/operator, you are also responsible for any monitoring, notification, reporting and
+recordkeeping requirements of the MACT and NSPS. Notifications shall only be sent to EPA,
+Region III.
+To review any federal rules referenced in the above paragraph or in the attached permit, the US
+Government Publishing Office maintains the text of these rules at www.ecfr.gov, Title 40, Part 60
+and 63.
+The Board's Regulations as contained in Title 9 of the Virginia Administrative Code 5-170-200
+provide that you may request a formal hearing from this case decision by filing a petition with
+the Board within 30 days after this case decision notice was mailed or delivered to you. Please
+consult the relevant regulations for additional requirements for such requests.
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have 30 days from the date you
+actually received this permit or the date on which it was mailed to you, whichever occurred first,
+within which to initiate an appeal of this decision by filing a Notice of Appeal with:
+David K. Paylor, Director
+Department of Environmental Quality
+P. O. Box 1105
+Richmond, VA 23218
+If this permit was delivered to you by mail, three days are added to the thirty-day period in which
+to file an appeal. Please refer to Part Two A of the Rules of the Supreme Court of Virginia for
+information on the required content of the Notice of Appeal and for additional requirements
+governing appeals from decisions of administrative agencies.
+If you have any questions concerning this permit, please contact Ms. Katie DeVoss at (703) 583-
+3861 or via e-mail at katie.devoss@deq. virginia. gov.
+AZ
+in A. Wilkinson ,
+egional Air Permit Manager
+TAF/JAW/KD/74107mNSR(2021-07-26)
+Attachment: Permit
+
+i ie %
+4 weft = A
+ey
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE
+13901 Crown Court, Woodbridge, Virginia 22193
+(703) 583-3800 FAX (804) 698-4178
+www.deg.virginia.gov
+Matthew J. Strickler David K. Paylor
+Secretary of Natural and Historic Resources Director
+(804) 698-4000
+Thomas A. Faha
+Regional Director
+STATIONARY SOURCE PERMIT TO CONSTRUCT AND OPERATE
+This amended permit document supersedes your permit document dated August 24, 2020.
+In compliance with the Federal Clean Air Act and the Commonwealth of Virginia
+Regulations for the Control and Abatement of Air Pollution,
+Abteen Ventures LLC (MCC1)
+Bourzou Ventures LLC (MCC2)
+Manuchehr Ventures LLC (MCC6)
+1212 New York Avenue NW, Suite 1000
+Washington, DC 20005
+Registration No.: 74107
+is authorized to construct and operate
+emergency diesel engine generator sets (gen-sets)
+located at
+MCC1 — 10880 Airman Avenue
+MCC2 — 10100 Harry J. Parrish Boulevard
+MCC6 — 10901 Airman Avenue
+Manassas, VA 20110
+in accordance with the Conditions of this permit.
+Approved on August 24, 2020.
+Amended on: July 26, 2021.
+a
+omas A. Faha
+Regional Director
+Permit consists of 22 pages (w/o the attachment).
+Permit Conditions 1 to 36.
+Attachment: Source Testing Report Format
+
+Abteen Ventures LLC (MCC1), Bourzou Ventures LLC (MCC2), Manuchehr Ventures LLC (MCC6)
+Registration Number: 74107
+August 24, 2020, as amended July 26, 2021
+Page 2
+INTRODUCTION
+This permit approval is based on and combines permit terms and conditions in accordance with 9
+VAC 5-80-1255 from the following permit approvals and the respective permit applications:
+Permit Program: Application Application Additional Information
+Approval/Amendment Date Signature Date Received Date
+Minor NSR: December 8, 2016 June 22, 2016 August 2, 2016
+Minor NSR Significant Amendment: .
+June 14, 2017 April 28, 2017 May 3, 2017
+December 26, 2018
+January 4, 2019
+January 7, 2019
+. oe. January 29, 2019
+Minor NSR Permit: May 3, 2019 December 17, 2018 February 27, 2019
+March 5, 2019
+March 20, 2019
+April 25, 2019
+May 27, 2020
+Minor NSR Permit: August 24, 2020 April 12, 2020 June 3, 2020
+June 24, 2020
+Minor NSR Administrative Amendment:
+July 26, 2021 June 21, 2021 June 22, 2021
+Any changes in the permit application specifications or any existing facilities, which alter the
+impact of the facility on air quality, may require a permit. Failure to obtain such a permit prior
+to construction may result in enforcement action. In addition, this facility may be subject to
+additional applicable requirements not listed in this permit.
+Words or terms used in this permit shall have meanings as provided in 9 VAC 5-10-20 of the
+State Air Pollution Control Board Regulations for the Control and Abatement of Air Pollution.
+The regulatory reference or authority for each condition is listed in parentheses () after each
+condition.
+When identical conditions on approval for an emission unit or units are combined, the effective
+date listed in this permit does not alter the prior effective dates for any such conditions as issued
+in a previous permit approval.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the DEQ or the Board for
+information to include, as appropriate: process and production data; changes in control
+equipment; and operating schedules. Such requests for information from the DEQ will either be
+in writing or by personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the
+Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of
+Virginia, and 9 VAC 5-170-60 of the State Air Pollution Control Board Regulations.
+
+Abteen Ventures LLC (MCC1), Bourzou Ventures LLC (MCC2), Manuchehr Ventures LLC (MCC6)
+Registration Number: 74107
+August 24, 2020, as amended July 26, 2021
+Page 3
+Information provided to federal officials is subject to appropriate federal law and regulations
+governing confidentiality of such information.
+Equipment List — Equipment at this facility subject to permit requirements of 9 VAC 5-80-1100
+et. seq. consists of:
+Equipment to be Constructed at MCC6:
+Reference A ae Bee Bile ied Original Permit
+Equipment Description Capacity Federal
+No. 4 Date
+(Standby) | Requirements
+. . . 3,000 ekw
+66 through Caterpillar model C175-16 diesel engine 4,423 bhp None August 24, 2020
+101 driven emergency gen-sets (36 units) .
+(each unit)
+. . . 1,750 ekW August 24, 2020,
+102 and 103 <ariven emergency geneets (2 une). 2,584 bhp None amended July 26,
+gency 8 (each unit) 2021
+Equipment previously permitted at MCC1:
+Reference P ae Bee Bile ied Original Permit
+Equipment Description Capacity Federal
+No. a Date
+(Standby) | Requirements
+Cummins model QSK50-DQGAF December 8, 2016,
+. . 1,500 ekW
+1S emergency diesel engine gen-set 2-220 bh None amended June 14,
+(1 unit) ’ P 2017
+Cummins model QSK78-DQLF 2,750 ekwW December 8, 2016,
+2 through 29 emergency diesel engine gen-sets 4,060 bhp None amended June 14,
+(28 units) (each unit) 2017
+Equipment previously permitted at MCC2:
+Reference P ae Bee Biche Sa Original Permit
+Equipment Description Capacity Federal
+No. A Date
+(Standby) | Requirements
+30 through Caterpillar model C175-16 emergency 3,000 ekw
+65 8 diesel engine gen-sets 4,423 bhp None May 3, 2019
+(36 units) (each unit)
+The specifications included in the tables above are for informational purposes only and do not
+form enforceable terms or conditions of the permit.
+
+Abteen Ventures LLC (MCC1), Bourzou Ventures LLC (MCC2), Manuchehr Ventures LLC (MCC6)
+Registration Number: 74107
+August 24, 2020, as amended July 26, 2021
+Page 4
+PROCESS REQUIREMENTS
+1. Emission Controls — Emissions from each emergency diesel engine gen-set shall be
+controlled by the following:
+
+a. _ Electronic fuel injection, turbocharged engines, and aftercoolers shall control nitrogen
+oxides (NOx) emissions from the emergency diesel engine gen-sets (Ref. Nos. 1S, 2
+through 103). The permittee shall maintain documentation that demonstrates the
+control devices have been installed on each emergency diesel engine gen-set.
+
+b. Carbon monoxide (CO) emissions, particulate matter (PMio/PM2s) emissions, volatile
+organic compounds (VOC) emissions, nitrogen oxides (NOx) emissions, and visible
+emissions from the emergency diesel engine gen-sets (Ref. Nos. 1S, 2 through 103)
+shall be controlled by the use of good operating practices and performing maintenance
+in accordance with the manufacturer recommendations. In addition, the permittee may
+only change those settings that are permitted by the manufacturer and do not degrade
+the air emissions from the emergency diesel engine gen-sets.
+
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+
+2. Monitoring —
+
+a. Fuel Flow: Each emergency diesel engine gen-set (Ref. Nos. 1S, 2 through 103) shall be
+equipped with a device to continuously measure and record individual fuel consumption
+(in gallons) for each engine gen-set.
+
+b. Engine Operating Hours: Each emergency diesel engine gen-set (Ref. Nos. 1S, 2 through
+103) shall be equipped with a non-resettable hour meter which measures the duration of
+time that each engine gen-set is operated.
+
+Each monitoring device (as required in a. and b. above) shall be observed by the permittee
+
+with a frequency of not less than once each day the emergency diesel engine gen-set is
+
+operated. The permittee shall keep a log of these observations.
+
+Each monitoring device shall be installed, maintained, calibrated (as appropriate), and
+
+operated in accordance with approved procedures which shall include, as a minimum, the
+
+manufacturer's written requirements or recommendations. The details of the monitoring
+device calibrations are to be arranged with the Regional Air Compliance Manager of the
+
+DEQ’s Northern Regional Office (NRO).
+
+Each monitoring device shall be provided with adequate access for inspection and shall be
+
+in operation when the engine gen-sets are operating.
+
+(9 VAC 5-80-1180 D)
+
+Abteen Ventures LLC (MCC1), Bourzou Ventures LLC (MCC2), Manuchehr Ventures LLC (MCC6)
+Registration Number: 74107
+
+August 24, 2020, as amended July 26, 2021
+
+Page 5
+
+OPERATING/EMISSION LIMITATIONS
+
+3. Operation of the Engine Gen-Sets — The permittee shall operate and maintain each
+emergency diesel engine gen-set (Ref. Nos. 1S, 2 through 103) and control device
+according to the manufacturer’s written instructions or procedures developed by the
+permittee that are approved by the engine manufacturer. In addition, the permittee may
+only change those settings that are permitted by the manufacturer and does not increase air
+emissions.
+
+(9 VAC 5-80-1180)
+
+4. Operating Limitations (Ozone Season) — No emergency diesel engine gen-set (Ref. Nos.
+1S, 2 through 103) shall be operated for scheduled maintenance, readiness testing or
+operational training (that involves fuel combustion) between the hours of 7 a.m. to 5 p.m.
+any day during the ozone season of May 1 through September 30. The permittee may
+petition the DEQ’s NRO Air Compliance Manager for exceptions to this requirement, with
+approvals made on a case-by-case basis.
+
+(9 VAC 5-80-1180)
+
+5. Operating Limitations (Ozone Season) Integration Operational Period — During the
+integration operational period of each diesel engine-gen-set (Ref. Nos. 66 through 103), any
+operation of the unit (that involves fuel combustion) between the hours of 7 a.m. to 5 p.m.
+any day during the ozone season of May 1 through September 30 shall only occur if the
+forecast Air Quality index (AQI) for ozone as published on the AirNow website
+(https://airnow.gov) for Northern Virginia for that day is less than or equal to 100. In the
+event that AirNow-EnviroFlash (www.enviroflash.info) issues an Air Alert for Northern
+Virginia for a day which the forecasted AQI for ozone was less than or equal to 100,
+operation of each unit (which involves fuel combustion) shall be minimized to the
+maximum extent practical.
+
+(9 VAC 5-80-1180)
+
+6. Emergency Power Generation — The emergency diesel engine gen-sets (Ref. 1S, 2
+through 103) shall only be operated in the following modes:
+
+a. In situations that arise from sudden and reasonably unforeseeable events where the
+primary energy or power source is disrupted or disconnected due to conditions beyond
+the control of an owner or operator of a facility including:
+
+i. A failure of the electrical grid;
+
+ii. On-site disaster or equipment failure; or
+
+iii. Public service emergencies such as flood, fire, natural disaster, or severe weather
+conditions.
+
+Abteen Ventures LLC (MCC1), Bourzou Ventures LLC (MCC2), Manuchehr Ventures LLC (MCC6)
+Registration Number: 74107
+
+August 24, 2020, as amended July 26, 2021
+
+Page 6
+
+b. For participation in an ISO-declared emergency, where an ISO emergency is:
+
+i. Anabnormal system condition requiring manual or automatic action to maintain
+system frequency, to prevent loss of firm load, equipment damage, or tripping of
+system elements that could adversely affect the reliability of an electric system or
+the safety of persons or property;
+
+ii. Capacity deficiency or capacity excess conditions;
+
+iii. A fuel shortage requiring departure from normal operating procedures in order to
+minimize the use of such scarce fuel;
+
+iv. Abnormal natural events or man-made threats that would require conservative
+operations to posture the system in a more reliable state; or
+
+v. Anabnormal event external to the ISO service territory that may require ISO
+action.
+
+c. For unscheduled maintenance, testing, and operational training.
+
+d. For scheduled maintenance and readiness testing.
+
+e. _ For the integration operational period which is the period of time beginning with the
+first time the affected unit is started on-site and ending when the affected unit is fully
+integrated with the sources electrical system.
+
+Total emissions for any annual period, calculated as the sum of all emissions from
+
+operations under the scenarios above, shall not exceed the limits stated in Conditions 14,
+
+16, and 18 as applicable.
+
+(9 VAC 5-80-1180)
+
+7. Operating Hours — Each individual emergency diesel engine gen-set (Ref. Nos. 1S, 2
+through 103) shall not operate more than 20 hours per year for scheduled maintenance and
+readiness testing, and more than 500 hours per year for all purposes (as provided in
+Condition 6) combined.
+
+The annual limits for hours of operation shall be calculated monthly as the sum of each
+
+consecutive 12-month period. Compliance for each consecutive 12-month period shall be
+
+demonstrated monthly by adding the total for the most recently completed calendar month
+to the individual monthly totals for the preceding 11 months.
+
+(9 VAC 5-80-1180)
+
+Abteen Ventures LLC (MCC1), Bourzou Ventures LLC (MCC2), Manuchehr Ventures LLC (MCC6)
+Registration Number: 74107
+
+August 24, 2020, as amended July 26, 2021
+
+Page 7
+
+8. Fuel Specification — The approved fuel for the emergency diesel engine gen-sets (Ref. 1S,
+2 through 103) is diesel fuel. The diesel fuel shall meet the American Society for Testing
+and Materials (ASTM) D975 specification for Grade No. 1-D S15 or Grade No. 2-D S15
+and have a maximum sulfur content of 15 ppm, per shipment. A change in the fuel may
+require a permit to modify and operate.
+
+(9 VAC 5-80-1180)
+9. Fuel Certification — The permittee shall obtain a certification from the fuel supplier with
+each shipment of diesel fuel. Each fuel supplier certification shall include the following:
+a. The name of the fuel supplier;
+b. The date on which the diesel fuel was received;
+c. The quantity of diesel fuel delivered in the shipment; and
+d. A statement that the diesel fuel:
+i. complies with the ASTM specifications for Grade No. 1-D S15 or Grade No. 2-D
+S15 (also known as ultra-low sulfur diesel (ULSD)); or
+ii. has a sulfur content per shipment not to exceed 0.0015% by weight (15 ppm) and
+either a minimum cetane number of forty or maximum aromatic content of thirty-
+five percent by volume.
+Alternatively, the permittee must obtain approval from the Air Compliance Manager of the
+DEQ’s NRO, if other documentation will be used to certify the diesel fuel type.
+Fuel sampling and analysis, independent of that used for certification, as may be
+periodically required or conducted by DEQ may be used to determine compliance with the
+fuel specifications stipulated in Condition 8. Exceedance of these specifications may be
+considered credible evidence of the exceedance of emission limits.
+(9 VAC 5-80-1180)
+
+10. Diesel Fuel Throughput Limit at MCC1 — The Cummins model QSK50-DQGAF (Ref.
+No. 1S) emergency diesel engine gen-set and the twenty-eight (28) Cummins model
+QSK78-DQLF (Ref. Nos. 2 through 29) emergency diesel engine gen-sets combined shall
+consume no more than 180,638 gallons of diesel fuel oil per year, calculated daily as the
+sum of each consecutive 365-day period (all uses).
+
+Compliance for the consecutive 365-day period shall be demonstrated daily by adding the
+total for the most recently completed calendar day to the individual daily totals for the
+preceding 364 days.
+
+(9 VAC 5-80-1180)

@@ -5,9 +5,12 @@
  *   data/manifest.json         sources, counts and rejected rows
  *
  * Raw downloads are cached in .cache/raw (gitignored). Pass --refresh to refetch.
+ * Pass --datacenters-only to refresh just the registry: the parcel sample is left as committed and the manifest's
+ * parcel statistics are kept, except the distance bands, which are recomputed against the new registry.
+ * Pass --refresh-sources to refetch live sources while keeping immutable downloads (see fetch-cache.ts).
  * Run with: npm run data
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   DATA_CENTER_STATUSES,
@@ -225,7 +228,9 @@ async function main() {
     if (!body.startsWith("id,") && !body.startsWith("\ufeffid,")) throw new Error("not the expected CSV");
   });
   const { rows, rejected } = parseSueCsv(sue.body);
+  if (rows.length === 0) throw new Error("Sue CSV: no usable rows");
   const dataCenters: DataCenter[] = rows.filter((r) => withinBbox(r)).sort((a, b) => a.id.localeCompare(b.id));
+  if (dataCenters.length === 0) throw new Error("Sue CSV: no data centers in the covered area");
   const byStatus = Object.fromEntries(
     DATA_CENTER_STATUSES.map((s) => [s, dataCenters.filter((d) => d.status === s).length]),
   );
@@ -234,8 +239,52 @@ async function main() {
   );
   for (const r of rejected) log.push(`  rejected line ${r.line} (${r.id || "no id"}): ${r.reason}`);
 
-  // Parcels
+  const root = process.cwd();
   const jurisdictions = JURISDICTIONS.map((j) => j.id);
+  const registryOnly = process.argv.includes("--datacenters-only");
+  const registryManifest = {
+    source: "SueDataCenters.org, US Data Center Registry",
+    url: SUE_CSV_URL,
+    page: "https://suedatacenters.org/data-centers/data",
+    license: "CC BY 4.0",
+    fetchedAt: sue.fetchedAt.slice(0, 10),
+    sourceRows: rows.length + rejected.length,
+    rejectedRows: rejected.length,
+    rejected: rejected.slice(0, 50),
+    areaBbox: DATA_CENTER_BBOX,
+    kept: dataCenters.length,
+    byStatus,
+  };
+
+  // Distances, using every status, for the summary only. The app recomputes
+  // them in the browser so status filters apply.
+  const bandCountsFor = (points: ParcelPoint[]) => {
+    const bandCounts = Object.fromEntries(
+      HOUSING_TYPES.map((t) => [t, Array.from({ length: DISTANCE_BAND_COUNT }, () => 0)]),
+    );
+    for (const [lon, lat, , t] of points) {
+      bandCounts[HOUSING_TYPES[t]][distanceBand(nearestMiles(lat, lon, dataCenters))]++;
+    }
+    return bandCounts;
+  };
+
+  await mkdir(path.join(root, "data"), { recursive: true });
+  await mkdir(path.join(root, "public", "data"), { recursive: true });
+
+  if (registryOnly) {
+    await writeFile(path.join(root, "data", "data-centers.json"), JSON.stringify(dataCenters, null, 1) + "\n");
+    const manifestFile = path.join(root, "data", "manifest.json");
+    const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
+    const parcels = JSON.parse(await readFile(path.join(root, "public", "data", "parcels.json"), "utf8")) as ParcelDataset;
+    manifest.dataCenters = registryManifest;
+    manifest.parcels.bandCountsAllStatuses = bandCountsFor(parcels.points);
+    await writeFile(manifestFile, JSON.stringify(manifest, null, 2) + "\n");
+    log.push(`Wrote ${dataCenters.length} data centers; parcels left as committed.`);
+    console.log(log.join("\n"));
+    return;
+  }
+
+  // Parcels
   const points: ParcelPoint[] = [];
   const parcelStats: Record<string, unknown> = {};
   for (const src of PARCEL_SOURCES) {
@@ -243,15 +292,6 @@ async function main() {
     parcelStats[src.jurisdiction] = stats;
     const j = jurisdictions.indexOf(src.jurisdiction);
     for (const p of pts) points.push([p.lon, p.lat, j, HOUSING_TYPES.indexOf(p.type)]);
-  }
-
-  // Distances, using every status, for the summary only. The app recomputes
-  // them in the browser so status filters apply.
-  const bandCounts = Object.fromEntries(
-    HOUSING_TYPES.map((t) => [t, Array.from({ length: DISTANCE_BAND_COUNT }, () => 0)]),
-  );
-  for (const [lon, lat, , t] of points) {
-    bandCounts[HOUSING_TYPES[t]][distanceBand(nearestMiles(lat, lon, dataCenters))]++;
   }
 
   const parcels: ParcelDataset = {
@@ -262,19 +302,7 @@ async function main() {
   };
 
   const manifest = {
-    dataCenters: {
-      source: "SueDataCenters.org, US Data Center Registry",
-      url: SUE_CSV_URL,
-      page: "https://suedatacenters.org/data-centers/data",
-      license: "CC BY 4.0",
-      fetchedAt: sue.fetchedAt.slice(0, 10),
-      sourceRows: rows.length + rejected.length,
-      rejectedRows: rejected.length,
-      rejected: rejected.slice(0, 50),
-      areaBbox: DATA_CENTER_BBOX,
-      kept: dataCenters.length,
-      byStatus,
-    },
+    dataCenters: registryManifest,
     parcels: {
       total: points.length,
       sources: PARCEL_SOURCES.map((s) => ({
@@ -283,13 +311,10 @@ async function main() {
         url: s.portal,
         stats: parcelStats[s.jurisdiction],
       })),
-      bandCountsAllStatuses: bandCounts,
+      bandCountsAllStatuses: bandCountsFor(points),
     },
   };
 
-  const root = process.cwd();
-  await mkdir(path.join(root, "data"), { recursive: true });
-  await mkdir(path.join(root, "public", "data"), { recursive: true });
   await writeFile(path.join(root, "data", "data-centers.json"), JSON.stringify(dataCenters, null, 1) + "\n");
   await writeFile(path.join(root, "public", "data", "parcels.json"), JSON.stringify(parcels));
   await writeFile(path.join(root, "data", "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");

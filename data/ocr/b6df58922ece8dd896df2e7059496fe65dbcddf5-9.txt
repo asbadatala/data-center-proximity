@@ -1,0 +1,409 @@
+a
+Vedios
+Tae? NRO-265-09
+COMMONWEALTH of VIRGINIA
+DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE
+L. Preston Bryant, Jr, 13901 Crown Court, Woodbridge. Virginia 22193-1453
+Secretary of Natural (703) 583-3800 Fax (703) 583-3821 David K. Paylor
+Resources www.deq.virginia.gov Director
+August 28, 2009
+Mr. Al Nielsen
+Vice President, Corporate Services
+AOL, LLC
+7777 Infantry Ridge Road
+Manassas, Virginia 20109
+Registration No.:72368
+Dear Mr. Nielsen:
+Attached is a permit to modify and operate a computer network operations center
+located at 7777 Infantry Ridge Road in Manassas, Virginia. This permit is issued in
+accordance with the provisions of the Commonwealth of Virginia State Air Pollution
+Control Board’s (Board) Regulations for the Control and Abatement of Air Pollution
+(Regulations). This permit supersedes your permit dated December 29, 2003, as
+amended February 27, 2004. This permit contains legally enforceable conditions.
+Failure to comply may result in appropriate enforcement. Please read all permit
+conditions carefully.
+
+In the course of evaluating the application and arriving at a final decision to
+approve the project, the Department of Environmental Quality (DEQ) deemed the
+application complete on June 5, 2009.
+
+This permit approval to modify and operate shall not relieve AOL, LLC of the
+responsibility to comply with all other local, state, and federal permit regulations
+
+The Board's Regulations as contained in Title 9 of the Virginia Administrative
+Code (VAC) 5-170-200 provide that you may request a formal hearing from this case
+decision by filing a petition with the Board within thirty days after this case decision
+notice was mailed or delivered to you. 9 VAC 5-170-200 also provides that you may
+request direct consideration of the decision by the Board if the Director of the DEQ
+
+if einws@[Rpala! EO .
+(Scuntied So epee we et
+eT
+
+Mr. Nielsen
+
+August 28, 2009
+
+Page 2
+
+made the decision. Please consult the relevant regulations for additional requirements
+for such requests.
+
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have thirty days
+from the date you actually received this permit or the date on which it was mailed to
+you, whichever occurred first, within which to initiate an appeal of this decision by filing
+a Notice of Appeal with:
+
+David K. Paylor, Director
+
+Department of Environmental Quality
+
+P. O, Box 1105
+
+Richmond, VA 23218
+If this permit was delivered to you by mail, three days are added to the thirty-day period
+in which to file an appeal. Please refer to Part Two A of the Rules of the Supreme Court
+of Virginia for information on the required content of the Notice of Appeal and for
+additional requirements governing appeals from decisions of administrative agencies.
+
+If you have any questions concerning this permit, please contact the regional
+office at 703.583.3800.
+
+Sincerely,
+Terry H. Darton
+Regional Air Permit Manager
+TAF/THD/EHA/09-265-mnsr
+Attachments: Permit
+ce: Director, OAPP (electronic file submission)
+Manager/Inspector, Air Compliance
+File
+
+oe a
+eae NRO-265-09
+COMMONWEALTH of VIRGINIA
+DEPARTMENT OF ENVIRONMENTAL QUALITY
+NORTHERN REGIONAL OFFICE
+L. Preston Bryant, Jr 13901 Crown Court. Woodbridge, Virginia 22193-1453 David K. Paylor
+Secretary of Natural (703) $83-3800 Fax (703) 583-3821 Director
+Resources www.deq. virginia.gov Thomas A. Faha
+Regional Director
+. STATIONARY SOURCE PERMIT TO MODIFY AND OPERATE
+This permit supersedes your permit dated December 29, 2003,
+as amended February 27, 2004.
+In compliance with the Federal Clean Air Act and the Commonwealth of Virginia
+Regulations for the Control and Abatement of Air Pollution,
+AOL, LLC
+7777 Infantry Ridge Road
+Manassas, Virginia 20109
+Registration No.: 72368
+is authorized to modify and operate
+a computer network operations facility
+located at
+7777 Infantry Ridge Road
+Manassas, Virginia 20109
+in accordance with the Conditions of this permit.
+Approved on: August 28, 2009
+< sats j~
+Thomas A. Faha,
+Regional Director
+Permit consists of 19 pages.
+Permit Conditions 1 to 32.
+
+AOL, LLC
+Registration Number: 72368
+August 28, 2009
+Page 2
+INTRODUCTION
+This permit approval is based on permit applications dated May 4, 2009, October 4,
+2003 and March 26, 1999 and the Consent Order dated May 29, 2009 and
+supplemental information dated June 5, 2009, August 1, 2003, September 12, 2003;
+November 10, 2003 (e-mail); November 24, 2003 (e-mail); and April 16, 2001.
+Additional correspondence regarding this facility includes correspondence dated April 2,
+1999; April 12, 1999; April 16, 1999; June 21, 1999 and July 12, 1999. Any changes in
+the permit application specifications or any existing facilities which alter the impact of
+the facility on air quality may require a permit. Failure to obtain such a permit prior to
+construction may result in enforcement action.
+Words or terms used in this permit shall have meanings as provided in 9 VAC 5-80-
+1110 (definitions) and 9 VAC 5-10-20 of the State Air Pollution Control Board’s (Board)
+Regulations for the Contro! and Abatement of Air Pollution (Regulations). The
+regulatory reference or authority for each condition is listed in parentheses () after each
+condition.
+Annual requirements to fulfill legal obligations to maintain current stationary source
+emissions data will necessitate a prompt response by the permittee to requests by the
+Department of Environmental Quality (DEQ) or the Board for information to include, as
+appropriate: process and production data; changes in control equipment; and operating
+schedules. Such requests for information from the DEQ will either be in writing or by
+personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714
+of the Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of
+the Code of Virginia, and 9 VAC 5-170-60 of the State Air Pollution Control Board
+Regulations. Information provided to federal officials is subject to appropriate federal
+law and regulations governing confidentiality of such information.
+PROCESS REQUIREMENTS
+1. Equipment List -— Equipment at this facility consists of the following:
+Equipment to be modified and operated:
+Reference Equipment Rated Add-On
+N Description Capaci Control Federal
+o. P pacity Technology Requirements
+One (1) CAT 3516B | 2000 ekW | eign rh NOX, NA
+engine-generator set | (2876 bhp) open-loop SCR system
+One (1) CAT 3516B | 2000 ekW | ,Syeulercn VON, NA
+engine-generator set ; (2876 bhp) open-loop SCR system
+
+. AOL, LLC
+Registration Number: 72368
+August 28, 2009
+Page 3
+7 One (1) CAT S516B | 2000 ekW 3516872000 14092 NIA
+engine-generator set | (2876 bhp) open-loop SCR system
+One (1) CAT 35168 | 2000ekW | jeienie CARNE N/A
+engine-generator set | (2876 bhp) open-loop SCR system
+Equipment permitted prior to the date of this permit:
+Reference Equipment Rated Add-On Control Original
+No. Description Capaci Technolog Permit Date
+Steuler CERNOx
+One (1) CAT 3516B | 2000 ekW
+Gere) | cetgezeg. aoe, |ortone
+Steuler CERNOx
+One (1) CAT 3516B | 2000 ekW | 3546/0000 -14092 | 07/15/99
+engine-generator set | (2876 bhp) open-loop SCR system
+Steuler CERNOx
+One (1) CAT 3516B | 2000 ekw
+pos | engine-generator set | (2876 bhp) OSCR een 07/15/99
+Steuler CERNOx
+One (1) CAT 3516B | 2000 ekW .
+oe | engine-generator set | (2876 bhp) one OR 0 07/15/99
+Steuler CERNOx
+One (1) CAT 3516B |; 2000 ekwW
+8 | engine-generator set | (2876 bhp) Oe NCR een 07/15/99
+Steuler CERNOx
+One (1) CAT 3516B {| 2000 ekW
+= engine-generator set | (2876 bhp) oe O7/15/80
+RPUI_ | Three (3) CAT 35168 1933 ok
+rotary power engine- N/A 07/15/99
+RPU3 (1940 bhp
+generator sets. each
+Equipment Exempt from Air Permitting:
+Reference Equipment Rated Exemption Exemption
+No. Description Capaci Citation Date
+Two (2) Teledyne-Larrs,
+Model # PH1670-IN-09- | 1.67 MMBtu/hr 9 VAC 5-80-
+BLR1-BLR2 | k4aC-CM natural gas each 1320.B 07/15/99
+fired boilers
+Four (4) diesel fuel oil
+40,000 gallons 40 CFR
+UST1-UST4 undergrouné storage 60.110b(b) 07/15/99
+
+AOL, LLC
+
+Registration Number: 72368
+August 28, 2009
+
+Page 4
+
+Specifications included in the permit under this Condition are for informational
+
+purposes only and do not form enforceable terms or conditions of the permit unless
+
+the specifications are needed to form the basis for one or more of the other terms or
+conditions in the permit.
+
+(9 VAC 80-1180 D 3)
+
+2. Emission Controls — Emissions from the engine-generator sets (Ref. No. 1-10 and
+
+RPU1-RPU3) shall be controlled by the following;
+
+a. Nitrogen Oxides (as NO2) emissions from the engine-generator sets (Ref. No.
+RPU1-RPU3) shall be controlled by low NOx emission package.
+
+b. Nitrogen Oxides (as NO2) emissions from the engine-generator sets (Ref. No. 1-
+10) shall be controlled by Selective Catalytic Reduction (SCR) control devices
+installed on each engine-generator set. Each SCR system shall be equipped
+with temperature probes to monitor the catalyst bed exhaust temperature at all
+times when an engine-generator set is operating. The SCR urea enabling
+temperature shall be 570°F when using diesel fuel with a sulfur content less than
+or equal to 0.05% (500 parts per million). At such time as the sulfur content of the
+fuel used by a diesel engine falls below 0.005%, the SCR urea enabling
+temperature shall be adjusted to 540°F. At such time as the sulfur content of the
+fuel used by a diesel engine falls below 0.0015% the SCR urea enabling
+temperature shall be adjusted to 500°F or such higher temperature as testing or
+other reliable information (as approved by DEQ) demonstrates is necessary to
+achieve at least ninety percent control of NOx emissions. Engine exhaust gas
+shall be treated with urea solution when the engine is operating at or above a
+twenty-five percent load and the appropriate fuel-based temperature as identified
+above, has been achieved, except for periods of start-up, shutdown, or
+malfunction. In the event that catalyst bed exhaust temperature exceeds 950°F,
+urea injection shall be discontinued and any operations above that level will be
+considered a malfunction. The SCR system contro! device shall be provided with
+adequate access for inspection.
+
+(9 VAC 80-1180 and 9 VAC 5-50-260)
+
+3. Monitoring Devices—
+
+a. Each engine-generator set (Ref. No 1-10 and RPU1- RPU3) shall be equipped
+with a non-resettable hour meter which measures the duration of time that each
+engine is operated.
+
+b. The facility shall be equipped with devices to monitor and record each engine-
+generator kilowatt output at a minimum frequency of once every fifteen minutes.
+
+c. The SCR system on each engine-generator set (Ref. No. 1-10) shall be equipped
+with a device to continuously measure and record the SCR catalyst bed exhaust
+
+AOL, LLC
+Registration Number: 72368
+August 28, 2009
+Page 5
+temperature and urea injection rate. The information shall be recorded at a
+minimum frequency of once every fifteen minutes, and correlated to run date,
+engine-generator kilowatt output, and engine operating hours.
+
+d. The facility shall be equipped with a Veeder-Root System to measure and record
+total fuel usage of the engine-generator sets and RPUs. In the event of a
+Veeder-Root system malfunction or shut-down, the engine-generator sets shall
+be equipped with a device to measure and record fuel consumption of each
+engine-generator set.
+
+e. Each monitoring device shall be installed, maintained, calibrated and operated in
+accordance with approved procedures which shall include, as a minimum, the
+manufacturer's written requirements or recommendations.
+
+f. Each monitoring device shall be provided with adequate access for inspection
+and shall be in operation when the engines are operating. ,
+Refer to Condition 20 for recordkeeping requirements associated with this condition.
+
+(9 VAC 5-80-1180 D, 9 VAC 5-50-20 C, and 9 VAC 5-50-260)
+
+4. Monitoring Device Observations - To ensure proper performance, the monitoring
+devices used to continuously measure catalyst bed exhaust temperature, urea
+injection rate for each SCR systems, and the fuel flow meter shall be observed by
+the permittee before and after engine operations. See Condition 20 for
+recordkeeping associated with this condition.
+
+(9 VAC 5-80-1180D)
+
+5. SCR Performance Monitoring -
+
+a. Within the first twelve months subsequent to commissioning of the new SCR
+units, concurrent with the annual maintenance, and annually thereafter, the
+permittee shall perform a portable analyzer test to determine the nitrogen oxide
+(as NO2) emission concentration for each engine-generator set equipped with
+SCR (Ref. No. 1-10). The annual analyzer test shall be performed with the
+engines operating at twenty-five to fifty percent load. Results of the testing shall
+be maintained on-site in accordance with Condition 20.
+
+b. Immediately prior to conducting the portable analyzer test, the portable analyzer
+shall be calibrated using EPA Protocol 1 gases.
+
+i. Calibrations shall be accurate to within five parts per million (ppm) of the
+sample gas.
+
+AOL, LLC
+Registration Number: 72368
+August 28, 2009
+Page 6
+ii. The permittee shall maintain on-site records of annual calibration testing,
+calibration gas certifications, and any corrective action that may have been
+taken.
+
+c. The details of the performance monitoring are to be arranged with the Regional
+Air Compliance Manager of the DEQ’s Northern Regional Office (NRO) at the
+address listed in Condition 19. The permittee shall submit one copy of the
+performance monitoring protocol to the Regional Air Compliance Manager of the
+DEQ’s NRO and one copy to the Regional Air Permit Manger of the DEQ’s NRO
+and receive approval from DEQ prior to the initial monitoring. The permittee shalt
+maintain a copy of the approved monitoring protocol and results of all
+assessments on-site in accordance with Condition 20.
+
+(9 VAC 5-80-1180)
+
+OPERATING LIMITATIONS
+6. Operating Scenarios for Diesel Engine Generator Sets -
+
+a. Emergency / Critical Power Generation:
+
+i. Emergency: The engine-generator sets may be operated in situations where
+immediate action on the part of the facility is needed due to a failure or loss of
+electrical power service resulting from a failure of the primary power provider
+and the failure or loss of power service is beyond the reasonable control of
+the facility. Operation under these circumstances shall be allowed for the
+period of time the primary electrical power provider service is unavailable.
+Once primary electrical power provider service is available the engine-
+generator sets may be operated in accordance with Critical Power Generation
+as defined below.
+
+ii, 1SO-Declared Emergency: The engine-generator sets may be operated for
+participation in an Independent System Operator's (ISO) Emergency Load
+Response Program (ELRP) during times of an |SO-declared emergency, as
+defined in the ISO’s emergency operations manual. Operations under this
+scenario shall not exceed 60 hours per generator each calendar year.
+
+iii, | Critical Power Generation: The engine-generator sets may be operated in
+situations where immediate action on the part of the facility is needed due to a
+loss or anticipated loss of acceptable electrical power service from the
+primary provider and the loss or anticipated loss of power service is beyond
+the reasonable contro! of the facility. Operation under these circumstances
+shall be allowed until such time as acceptable power provider service is
+restored or the loss of acceptable power provider service is no longer
+reasonably anticipated.
+
+AOL, LLC
+Registration Number: 72368
+August 28, 2009
+Page 7
+b. Alternate Power Generation: Except as specified in subsection 6.c below, an
+engine-generator set may be operated voluntarily for the purposes of peak-
+shaving, demand response, or as part of an interruptible power supply
+
+. arrangement with a power provider, other market participant, or system operator if
+
+the engine is equipped with a selective catalytic reduction system (SCR) that
+achieves the manufacturer's guaranteed maximum emission reductions based on
+fuel type. Operations, as outlined in this subsection, shall be allowed when the
+engine-generator set is operating at a load level necessary to sustain urea
+injection. When initially changing from Emergency Power Generation or Critical
+Power Generation to Alternate Power Generation, the permittee shall submit
+appropriate documentation to the Department of Environmental Quality (DEQ), and
+receive DEQ approval for the change in the method of operation of an engine-
+generator set to ensure that the facility remains in compliance with the appropriate
+permitting requirements.
+
+c. The engine-generator sets may be operated for periodic maintenance, testing,
+and operational training.
+
+Total emissions for any twelve month period, calculated as the sum of all emissions
+
+from operations under scenarios 6.a. through 6.c above, shall not exceed the limits
+
+stated in Condition 12.
+
+(9 VAC 5-80-1180 D and 9 VAC 5-50-260)
+
+7. Operation of the engine-generator Set - The permittee must operate and maintain
+each engine-generator set and control device according to the manufacturer's
+written instructions or procedures developed by the permittee that are approved by
+the engine manufacturer. In addition, the permittee may only change those settings
+that are permitted by the manufacturer and do not degrade air emissions.
+
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)
+
+8. Fuel Specification- The diesel fuel oil delivered subsequent to the issuance of this
+permit shall be diesel fuel oil that meets the specifications below:
+DIESEL FUEL OIL:
+
+a. Does not exceed the American Society for Testing and Materials (ASTM)
+specification, D975, for grade ultra low sulfur 2-D or grade 2-D $15, or,
+
+b. Has a maximum sulfur content not to exceed 0.0015% by weight (15 ppm), and
+either a minimum cetane number of forty or maximum aromatic content of
+thirty-five volume percent.
+
+Exceedance of these specifications may be considered credible evidence of the
+exceedance of emission limits. A change in the fuel type or the fuel sulfur content
+may require a permit to modify and operate.
+
+(9 VAC 5-80-1180 and 9 VAC 5-50-260)

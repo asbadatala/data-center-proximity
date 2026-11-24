@@ -1,0 +1,410 @@
+i.
+QI G/
+oe
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+www.deq.virginia.gov
+David L. Bulova Michael S. Rolband, PE, PWD, PWS Emeritus
+Secretary of Natural and Historic Resources Director
+August 13", 2026
+Mr. Chris Jackson
+Vice President, Data Center Operations Americas
+Yondr JK 2 LLC
+1209 Orange Street
+Wilmington, DE 19801
+Location: Loudoun County
+Registration No.: 74265
+Dear Mr. Jackson:
+Attached is a permit to construct and operate a data center at Yondr JK 2 LLC in accordance
+with the provisions of the Commonwealth of Virginia State Air Pollution Control Board
+(Board’s) Regulations for the Control and Abatement of Air Pollution (Regulations). This
+permit document supersedes and combines the terms and conditions from your permit dated
+October 22, 2024.
+In the course of evaluating the application and arriving at a final decision to approve the project,
+the Department of Environmental Quality (DEQ) deemed the application complete on August
+12", 2026.
+This permit contains legally enforceable conditions. Failure to comply may result in a Notice of
+Violation and/or civil charges. Please read all permit conditions carefully.
+This permit approval to construct and operate shall not relieve Yondr JK 2, LLC of the
+responsibility to comply with all other local, state, and federal permit regulations. This permit
+does not evaluate, approve, or imply approval of any other permits or authorizations under the
+authority of the Virginia Department of Environmental Quality (DEQ). Issuance of this permit
+does not create, obligate, assure, or justify any financially backed expectation that additional
+permits from other DEQ programs will be issued. All future permit applications will be
+reviewed independently in accordance with the Code of Virginia, applicable regulations, and
+DEQ policies.
+The proposed diesel fired emergency engine generator sets (engine gen-sets) may be subject to
+40 CFR 63, Maximum Achievable Control Technology, (MACT) Subpart ZZZZ and 40 CFR 60,
+New Source Performance Standard (NSPS), Subpart III. Virginia has not accepted delegation
+of these rules. In summary, the units may be required to comply with certain federal emission
+
+Mr. Chris Jackson
+August 13", 2026
+Page 2
+standards and operating limitations. The Department of Environmental Quality (DEQ) advises
+you to review the referenced MACT and NSPS to ensure compliance with applicable emission
+and operational limitations. As the owner/operator you may be also responsible for any
+monitoring, notification, reporting and recordkeeping requirements of the MACT and NSPS.
+Notifications shall only be sent to EPA, Region III.
+To review any federal rules referenced in the above paragraph or in the attached permit, the US
+Government Publishing Office maintains the text of these rules at www.ecfr.gov, Title 40, Part
+60 and 63.
+The Board’s Regulations as contained in Title 9 of the Virginia Administrative Code 5-170-200
+provide that you may request a formal hearing from this case decision by filing a petition with
+the Board within 30 days after this case decision notice was mailed or delivered to you. 9VACS-
+170-200 provides that you may request direct consideration of the decision by the Board if the
+Director of DEQ made the decision. Please consult the relevant regulations for additional
+requirements for such requests.
+As provided by Rule 2A:2 of the Supreme Court of Virginia, you have 30 days from the date you
+actually received this permit or the date on which it was mailed to you, whichever occurred first,
+within which to initiate an appeal of this decision by filing a Notice of Appeal with:
+Michael S. Rolband, Director
+Department of Environmental Quality
+P. O. Box 1105
+Richmond, VA 23218
+If this permit was delivered to you by mail, three days are added to the thirty-day period in which
+to file an appeal. Please refer to Part Two A of the Rules of the Supreme Court of Virginia for
+information on the required content of the Notice of Appeal and for additional requirements
+governing appeals from decisions of administrative agencies.
+If you have any questions concerning this permit, please contact Ms. Kaitlin King at (804) 338-
+2430 or kaitlin.king@deq.virginia.gov.
+Sincerely, =
+wee
+Justin ATWilkinson, Regional Air Permit Manager
+Virginjé Department of Environmental Quality
+justi wilkinson@deq.virginia.gov
+Northern Regional Office
+13901 Crown Court, Woodbridge, VA 22193
+(703) 583-3800
+JAW/KMK/74265 mNSR (2026-08-13)
+Attachments: Permit
+
+SIR
+late
+ey
+Commonwealth of Virginia
+VIRGINIA DEPARTMENT OF ENVIRONMENTAL QUALITY
+www.deq.virginia.gov
+David L. Bulova Michael S. Rolband, PE, PWD, PWS Emeritus
+Secretary of Natural and Historic Resources Director
+STATIONARY SOURCE PERMIT TO CONSTRUCT AND OPERATE
+This permit document supersedes the permit document dated October 22, 2024.
+In compliance with the Federal Clean Air Act and the Commonwealth of Virginia
+
+Regulations for the Control and Abatement of Air Pollution,
+
+Yondr JK 2 LLC
+
+1209 Orange Street
+
+Wilmington, DE 19801
+
+Registration No.: 74265
+is authorized to construct and operate
+
+emergency engine gen-sets
+located at
+
+42455 Allegro Lane,
+
+Aldie, Virginia 20105
+
+(Loudoun County)
+in accordance with the Conditions of this permit.
+Approved on August 13", Zn
+
+oil
+ustin AZ inson, Regional Air Permitting Manager
+
+VirginigaDepartment of Environmental Quality
+Permit consists of 22 pages.
+Permit Conditions | to 33.
+
+Yondr JK 2, LLC
+Registration Number: 74265
+August 13", 2026
+Page 2
+INTRODUCTION
+This permit approval is based on and combines permit terms and conditions in accordance with
+9VAC5-80-1255 from the following permit approvals and the respective permit applications:
+e mNSR permit dated August 13", 2026 based on the permit application dated April 15",
+2026, including supplemental information dated May 28", 2026, June 17", 2026, August
+5‘ 2026, and August 12", 2026.
+e mNSR permit dated October 22, 2024, based on the permit application dated June 7,
+2024, including supplemental information dated July 19, 2024 and October 17, 2024; and
+e mNSR permit dated September 28, 2023 based on the permit application dated May 18,
+2023, including supplemental information dated June 15, 2023, July 28, 2023, and
+September 27, 2023.
+Any changes in the permit application specifications or any existing facilities which alter the
+impact of the facility on air quality may require a permit. Failure to obtain such a permit prior to
+construction may result in enforcement action. In addition, this facility may be subject to
+additional applicable requirements not listed in this permit.
+Words or terms used in this permit shall have meanings as provided in 9VAC5-10-10 of the State
+Air Pollution Control Board Regulations for the Control and Abatement of Air Pollution. The
+regulatory reference or authority for each condition is listed in parentheses () after each
+condition. The enabling permit program, or permit programs is provided below each permit
+condition in the regulatory authority parenthetical as follows: 9VAC5-80-850 for Article 5,
+9VAC5-80-1180 for Article 6, 9VAC5-80-1985 for Article 8, and 9VAC5-80-2050 for Article 9.
+The most recent effective date for a term or condition is listed in brackets [ ]. When identical
+conditions for one or more emission units are combined, the effective date listed in this permit
+does not alter the prior effective date(s) for any such conditions as issued in a previous permit
+action. In accordance with 9VAC5-80-1120F, any condition not marked as state-only
+enforceable (SOE) is state and federally enforceable.
+Annual requirements to fulfill legal obligations to maintain current stationary source emissions
+data will necessitate a prompt response by the permittee to requests by the DEQ or the Board for
+information to include, as appropriate: process and production data; changes in control
+equipment; and operating schedules. Such requests for information from the DEQ will either be
+in writing or by personal contact.
+The availability of information submitted to the DEQ or the Board will be governed by
+applicable provisions of the Freedom of Information Act, §§ 2.2-3700 through 2.2-3714 of the
+Code of Virginia, § 10.1-1314 (addressing information provided to the Board) of the Code of
+Virginia, and 9VACS5-170-60 of the State Air Pollution Control Board Regulations. Information
+provided to federal officials is subject to appropriate federal law and regulations governing
+confidentiality of such information.
+
+Yondr JK 2, LLC
+Registration Number: 74265
+August 13", 2026
+Page 3
+Equipment List — Equipment at this facility covered by this permit consists of:
+Equipment to be Constructed:
+. Maximum Add-on Referenced a
+Equipment Rated Original
+Ref. Nos. «ae . Control Federal .
+Description Capacity q Permit Date
+Technology | Requirements
+(each)
+EG-81 (41) MTU Model Selective
+throu h 16V4000G84S 2,250 ekW Catalytic N/A August 13,
+EG- DI emergency diesel 3,357 bhp Reduction 2026
+engine gen-sets (SCR)
+Other Permitted Equipment:
+Maximum
+Ref. Equipment Rated Add-on Lege Original
+hae F Control Federal .
+Nos. Description Capacity 4 Permit Date
+Technology | Requirements
+(each)
+EG-01 (40) MTU Model
+16V4000G84S 2,250 ekW September 28,
+through . N/A N/A
+EG-40 emergency diesel 3,357 bhp 2023
+engine gen-sets
+EG-4] (15) MTU Model
+16V4000G84S 2,250 ekW October 22,
+through . N/A N/A
+EG-55 emergency diesel 3,357 bhp 2024
+engine gen-sets
+EG-56 (25) MTU Model
+16V4000G84S 2,250 ekW October 22,
+through . SCR N/A
+EG-80 emergency diesel 3,357 bhp 2024
+engine gen-sets
+Specifications included in the above tables are for informational purposes only and do not form
+enforceable terms or conditions of the permit.
+
+Yondr JK 2, LLC
+Registration Number: 74265
+August 13", 2026
+
+Page 4
+
+PROCESS REQUIREMENTS
+
+1. Emission Controls — Emissions from the emergency diesel engine-gen-sets shall be
+controlled by the following:
+
+a. Nitrogen oxides (NOx) emissions from each emergency diesel engine gen-set (Ref.
+Nos. EG-01 through EG-121) shall be controlled by engine design.
+
+b. Carbon monoxide (CO), particulate matter (PM/PM10/PMz 5s), volatile organic
+compounds (VOC), nitrogen oxide (NOx) (as NO2), and visible emissions from the
+emergency diesel engine gen-sets (Ref. Nos. EG-01 through EG-121) shall be
+controlled by the use of good operating practices and performing maintenance in
+accordance with the manufacturer recommendations. In addition, the permittee may
+only change those settings that are permitted by the manufacturer and do not degrade
+the air emissions from the emergency diesel engine gen-sets.
+
+(9VACS5-80-1180 and 9VACS5-50-260) [8/13/2026]
+
+2. Emission Controls (SCR) — Nitrogen oxide (NOx) emissions from the emergency diesel
+engine gen-sets (Ref. Nos. EG-56 through EG-121) shall be controlled by closed loop
+Selective Catalytic Reduction (SCR). Each SCR system shall be equipped with a
+temperature probe to continuously monitor the catalyst bed exhaust temperature while the
+engine gen-set is operational. Engine exhaust gas shall be treated with urea when the
+catalyst bed exhaust temperature of 500°F is achieved, except for periods of start-up or
+shutdown.
+
+The permittee shall operate the engine gen-set and SCR such that the catalyst bed exhaust
+
+temperature does not exceed 950°F. The SCR shall be provided with adequate access for
+
+inspection and shall be in operation when the engine gen-sets are operating as stated above.
+
+(9VAC5-80-1180 and 9VACS5-50-260) [8/13/2026]
+
+3. Monitoring Devices (SCR) — Each emergency diesel engine gen-set (Ref. Nos. EG-56
+through EG-121) shall be equipped with devices to continuously measure and record the
+following:
+
+a. The SCR catalyst bed exhaust temperature. The information shall be recorded at a
+minimum frequency of once every fifteen minutes and correlated to run date.
+
+b. |The NOx emissions measured after the SCR catalyst, expressed in ppm. The
+information shall be recorded at a minimum frequency of once every fifteen minutes
+and correlated to run date.
+
+Each monitoring device shall be installed, maintained, calibrated and operated in
+
+accordance with approved procedures which shall include, as a minimum, the
+
+manufacturer’s written requirements or recommendations. Each monitoring device shall be
+
+Yondr JK 2, LLC
+Registration Number: 74265
+August 13", 2026
+Page 5
+provided with adequate access for inspection and shall be in operation when the is
+operating.
+(9VACS5-80-1180 D) [8/13/2026]
+4. Monitoring —
+
+a. Fuel Flow: Each emergency diesel engine gen-set (Ref. Nos. EG-01 through EG-121)
+shall be equipped with a device to continuously measure and record individual fuel
+consumption (in gallons) for each engine gen-set.
+
+b. Engine Operating Hours: Each emergency diesel engine gen-set (Ref. Nos. EG-01
+through EG-121) shall be equipped with a non-resettable hour meter which measures
+the duration of time that each engine gen-set is operated.
+
+Each monitoring device (as required in a. and b. above) shall be observed by the permittee
+
+with a frequency of not less than once each day the emergency diesel engine gen-set is
+
+operated. The permittee shall keep a log of these observations.
+
+Each monitoring device shall be installed, maintained, calibrated (as appropriate), and
+
+operated in accordance with approved procedures which shall include, as a minimum, the
+
+manufacturer’s written requirements or recommendations. The details of the monitoring
+device calibrations are to be arranged with the Regional Air Compliance Manager of the
+
+DEQ’s Northern Regional Office (NRO).
+
+Each monitoring device shall be provided with adequate access for inspection and shall be
+
+in operation when the engine gen-sets are operating.
+
+(9VACS5-80-1180 D) [8/13/2026]
+
+OPERATING/EMISSION LIMITATIONS
+5. Emergency Power Generation — The emergency diesel engine gen-sets (Ref. Nos. EG-01
+through EG-121) shall only be operated in the following modes:
+
+a. In situations that arise from sudden and reasonably unforeseeable events where the
+primary energy or power source is disrupted or disconnected due to conditions beyond
+the control of an owner or operator of a facility including:
+
+i. A failure of the electrical grid;
+
+ii. On-site disaster or equipment failure; or
+
+iii. Public service emergencies such as flood, fire, natural disaster, or severe weather
+conditions.
+
+b. _ For participation in an ISO-declared emergency, where an ISO emergency is:
+
+Yondr JK 2, LLC
+Registration Number: 74265
+August 13", 2026
+Page 6
+i. Anabnormal system condition requiring manual or automatic action to maintain
+system frequency, to prevent loss of firm load, equipment damage, or tripping of
+system elements that could adversely affect the reliability of an electric system or
+the safety of persons or property;
+ii. Capacity deficiency or capacity excess conditions;
+iii. A fuel shortage requiring departure from normal operating procedures in order to
+minimize the use of such scarce fuel;
+iv. Abnormal natural events or man-made threats that would require conservative
+operations to posture the system in a more reliable state; or
+v. Anabnormal event external to the ISO service territory that may require ISO
+action.
+
+c. For scheduled maintenance checks and readiness testing (Scheduled MCRT).
+
+d. For unscheduled maintenance, performance testing, and operator training.
+
+e. For the integration operational period, which is the period of time beginning with the
+first time the affected unit is started on-site and ending when the affected unit is fully
+integrated with the source’s electrical system.
+
+(9VAC5-80-1180) [8/13/2026]
+
+6. Operation of the Engine Gen-Sets — The permittee shall operate and maintain each
+emergency diesel engine gen-set (Ref. Nos. EG-01 through EG-121) and control device
+according to the manufacturer’s written instructions or procedures developed by the
+permittee that are approved by the engine manufacturer. In addition, the permittee may
+only change those settings that are permitted by the manufacturer and do not increase air
+emissions.
+
+(9VAC5-80-1180) [8/13/2026]
+
+7. Operating Limitations (Ozone Season) — No emergency diesel engine gen-set (Ref. Nos.
+EG-01 through EG-121) shall be operated for scheduled maintenance checks and readiness
+testing (Scheduled MCRT), performance testing, or operator training (that involves fuel
+combustion) between the hours of 7 a.m. to 5 p.m. any day during May | through
+September 30. The permittee may request exceptions from the Regional Air Compliance
+Manager of DEQ’s NRO. Exceptions may be approved on a case-by-case basis.
+(9VAC5-80-1180) [8/13/2026]
+
+8. Operating Limitations (Ozone Season) — Integration Operational Period — During the
+integration operational period of each emergency diesel engine gen-set (Ref. Nos. EG-01
+
+Yondr JK 2, LLC
+Registration Number: 74265
+August 13", 2026
+Page 7
+through EG-121), any operation of the unit (that involves fuel combustion) between the
+hours of 7 a.m. to 5 p.m. any day during the ozone season of May 1 through September 30
+shall only occur if the forecast Air Quality Index (AQI) for ozone as published on the
+AirNow website (https://www.airnow.gov/) for Northern Virginia for that day is less than
+or equal to 100. In the event that AirNow-EnviroFlash (www.enviroflash.info) issues an
+Air Alert for Metropolitan Washington, D.C. for a day which the forecasted AQI for ozone
+was less than or equal to 100, operation of each unit (which involves fuel combustion) shall
+be minimized to the maximum extent practical.
+To obtain approval for alternative determinations of the forecasted AQI, the permittee shall
+contact the Regional Air Compliance Manager of DEQ’s NRO.
+The IOP is defined as the period of time beginning with the first time the affected unit is
+started on-site and ending when the affected unit is fully integrated with the source’s
+electrical system.
+(9VAC5-80-1180) [8/13/2026]
+
+9. Operating Hours — Each individual emergency diesel engine gen-set (Ref. Nos. EG-01
+through EG-121) shall not operate more than 30 hours per year for scheduled maintenance
+checks and readiness testing (Scheduled MCRT, as provided in Condition 5.c).
+
+Each individual emergency diesel engine gen-set (Ref. Nos. EG-01 through EG-121) shall
+not operate more than 500 hours per year for all purposes (as provided in Condition 5)
+combined.
+
+The annual limits for hours of operation shall be calculated monthly as the sum of each
+consecutive 12-month period. Compliance for the consecutive 12-month period shall be
+demonstrated monthly by adding the total for the most recently completed calendar month
+to the individual monthly totals for the preceding 11 months.
+
+(9VAC5-80-1180) [8/13/2026]
+
+10. Fuel Specification — The approved fuel for the emergency diesel engine gen-sets (Ref.
+
+Nos. EG-01 through EG-121) is ultra-low sulfur diesel fuel oil, and shall meet the
+
+specifications below:
+
+ULTRA LOW SULFUR DIESEL FUEL OIL:
+
+a. Does not exceed the American Society for Testing and Materials (ASTM)
+specification, D975, for grade ultra-low sulfur 1-D S15 or grade 2-D S15, or
+
+b. Has a maximum sulfur content not to exceed 0.0015% by weight (15 ppm), and either
+a minimum cetane number of 40 or maximum aromatic content of 35 volume percent.
