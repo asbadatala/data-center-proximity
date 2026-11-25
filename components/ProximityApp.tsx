@@ -265,14 +265,12 @@ export default function ProximityApp() {
 
   return (
     <main className="relative h-dvh w-full overflow-hidden">
+      <h1 className="sr-only">{SITE_NAME}</h1>
       <div
         ref={columnRef}
         data-map-overlay
         className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-col gap-2 md:top-4 md:right-auto md:left-4 md:w-[400px]"
       >
-        <h1 className="w-fit rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-neutral-900 shadow-sm ring-1 ring-black/5 dark:bg-neutral-900/95 dark:text-neutral-50 dark:ring-white/10">
-          {SITE_NAME}
-        </h1>
         <SearchForm
           address={address}
           onAddressChange={setAddress}
