@@ -101,7 +101,7 @@ test("the layers button stays clear of search, settings, zoom, and the answer ca
 
   await page.getByLabel("US street address").fill("1 Harrison St SE, Leesburg, VA");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByText("to the nearest data center", { exact: true })).toBeVisible();
+  await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toBeVisible();
   const answer = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
   const withAnswer = await box(page, layers);
   expect(overlaps(withAnswer, await box(page, answer))).toBe(false);

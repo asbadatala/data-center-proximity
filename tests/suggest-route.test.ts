@@ -51,7 +51,7 @@ describe("GET /api/suggest", () => {
     expect(photon.searchParams.get("lat")).toBe("38.95");
     expect(photon.searchParams.get("lon")).toBe("-77.55");
     expect(init.headers["User-Agent"]).toBe(
-      "DataCenterProximity/0.1 (address suggestions; https://data-center-proximity.vercel.app)",
+      "HowClose/0.1 (address suggestions; https://howclose.vercel.app)",
     );
     expect(await res.json()).toEqual({
       suggestions: [

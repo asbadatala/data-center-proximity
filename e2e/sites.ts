@@ -51,5 +51,6 @@ export async function search(page: Page, text = "1 Harrison St SE, Leesburg, VA"
   await silenceSuggestions(page);
   await page.getByLabel("US street address").fill(text);
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByText("to the nearest data center", { exact: true })).toBeVisible();
+  await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toBeVisible();
+  await expect(page.getByText("DTDC", { exact: true })).toBeVisible();
 }

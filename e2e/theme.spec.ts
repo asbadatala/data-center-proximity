@@ -23,6 +23,8 @@ const mapStyleIsDark = (page: Page) =>
     return null;
   });
 const bodyBg = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+// null means the style is still loading. Other map tests allow 20s for that.
+const expectMapDark = (page: Page, dark: boolean) => expect.poll(() => mapStyleIsDark(page), { timeout: 20_000 }).toBe(dark);
 
 async function pick(page: Page, label: "System" | "Light" | "Dark") {
   await page.getByRole("button", { name: "Settings" }).click();
@@ -30,31 +32,41 @@ async function pick(page: Page, label: "System" | "Light" | "Dark") {
   await page.keyboard.press("Escape");
 }
 
-test("System is the default and follows the emulated color scheme, live", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
+test("a first visit stays light when the OS is dark, and System still follows it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   expect(await isDarkPage(page)).toBe(false);
+  await expectMapDark(page, false);
   await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByRole("radio", { name: "System" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Light" })).toBeChecked();
   await page.keyboard.press("Escape");
+  // Nothing is saved, so a later OS change does not restyle the page.
+  await page.emulateMedia({ colorScheme: "light" });
+  expect(await isDarkPage(page)).toBe(false);
   await page.emulateMedia({ colorScheme: "dark" });
+  expect(await isDarkPage(page)).toBe(false);
+
+  await pick(page, "System");
   await expect.poll(() => isDarkPage(page)).toBe(true);
-  await expect.poll(() => mapStyleIsDark(page)).toBe(true);
+  await expectMapDark(page, true);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(() => isDarkPage(page)).toBe(false);
+  await expectMapDark(page, false);
 });
 
 test("picking Dark darkens the page and map, survives a reload, and beats a light OS", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await expect.poll(() => mapStyleIsDark(page)).toBe(false);
+  await expectMapDark(page, false);
   await pick(page, "Dark");
   await expect.poll(() => isDarkPage(page)).toBe(true);
   expect(await bodyBg(page)).toBe("rgb(28, 22, 18)");
-  await expect.poll(() => mapStyleIsDark(page)).toBe(true);
+  await expectMapDark(page, true);
 
   await page.reload();
   expect(await isDarkPage(page)).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("dark");
-  await expect.poll(() => mapStyleIsDark(page)).toBe(true);
+  await expectMapDark(page, true);
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
 });
@@ -64,7 +76,7 @@ test("picking Light beats a dark OS, and System goes back to following it", asyn
   await page.goto("/");
   await pick(page, "Light");
   await expect.poll(() => isDarkPage(page)).toBe(false);
-  await expect.poll(() => mapStyleIsDark(page)).toBe(false);
+  await expectMapDark(page, false);
   await pick(page, "System");
   await expect.poll(() => isDarkPage(page)).toBe(true);
 });

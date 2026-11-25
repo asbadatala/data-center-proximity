@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatAddress, withinSummary } from "../lib/format";
+import { DISTANCE_METRIC, distanceHeadline, formatAddress, withinSummary } from "../lib/format";
+
+describe("distanceHeadline", () => {
+  it("names the distance in plain language and keeps the number neutral", () => {
+    expect(DISTANCE_METRIC).toBe("DTDC");
+    expect(distanceHeadline("1.2 mi")).toBe("Distance to nearest data center: about 1.2 mi");
+    expect(distanceHeadline("0.30 mi")).not.toMatch(/\b(grade|score|safe|risky|good|bad|[A-F])\b/i);
+  });
+});
 
 describe("formatAddress", () => {
   it("turns the geocoder's capitals into a readable address", () => {

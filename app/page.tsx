@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { preload } from "react-dom";
 import ProximityApp from "@/components/ProximityApp";
 import { ADDRESS_PARAM, cleanAddress } from "@/lib/share";
+import { SITE_NAME } from "@/lib/site";
 import { PINS_URL } from "@/lib/sites";
 
 const DESCRIPTION = "Straight-line distance from this address to the nearest data center, with air quality nearby.";
@@ -19,7 +20,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/">): Promis
     title,
     description: DESCRIPTION,
     robots: { index: false },
-    openGraph: { type: "website", siteName: "Data Center Proximity", title, description: DESCRIPTION, images: [image] },
+    openGraph: { type: "website", siteName: SITE_NAME, title, description: DESCRIPTION, images: [image] },
     twitter: { card: "summary_large_image", title, description: DESCRIPTION, images: [{ url: image.url, alt: image.alt }] },
   };
 }

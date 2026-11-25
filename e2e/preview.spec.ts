@@ -6,7 +6,9 @@ test("the home page carries the site's link preview", async ({ page }) => {
   await page.goto("/");
   expect(new URL((await content(page, 'meta[property="og:image"]'))!).pathname).toBe("/og/site");
   expect(await content(page, 'meta[name="twitter:card"]')).toBe("summary_large_image");
-  expect(await content(page, 'meta[property="og:title"]')).toBe("Data Center Proximity: how far is a US home from a data center?");
+  expect(await content(page, 'meta[property="og:title"]')).toBe("How Close: how far is a US home from a data center?");
+  expect(await content(page, 'meta[property="og:site_name"]')).toBe("How Close");
+  expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toBe("https://howclose.vercel.app");
 });
 
 test("a shared result's link preview names its address and points at its own image", async ({ page }) => {

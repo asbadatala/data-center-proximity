@@ -1,5 +1,5 @@
 import { STATUS_LABELS, type SitePin } from "@/lib/domain";
-import { formatAddress, formatMiles, withinSummary } from "@/lib/format";
+import { DISTANCE_METRIC, distanceHeadline, formatAddress, formatMiles, withinSummary } from "@/lib/format";
 import { NO_MATCH_MESSAGE, type GeocodeResult } from "@/lib/geocode";
 import { LOCATION_LABEL } from "@/lib/locate";
 import AirPermitLine, { DeepDataBadge } from "./AirPermitLine";
@@ -109,7 +109,9 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
       </Notice>
     );
   }
-  const [value, unit] = formatMiles(first.miles).split(" ");
+  const milesText = formatMiles(first.miles);
+  const [value, unit] = milesText.split(" ");
+  const lead = distanceHeadline(milesText).slice(0, -milesText.length).trimEnd();
   const next = rest.slice(0, NEXT_COUNT);
   return (
     <section aria-labelledby="result-heading" className={`${card} p-1.5`}>
@@ -123,13 +125,13 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
       >
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-3xl font-semibold tracking-tight tabular-nums">
-              {isApproximate(first.site) && <Approx />}
-              <span>
-                {value} <span className="text-lg font-normal tracking-normal text-neutral-500 dark:text-neutral-400">{unit}</span>
-              </span>
+            <abbr title="Distance to data center" className="text-xs font-semibold tracking-wide text-neutral-500 no-underline dark:text-neutral-400">
+              {DISTANCE_METRIC}
+            </abbr>
+            <span className="text-sm text-neutral-600 dark:text-neutral-300">{lead}</span>
+            <span className="text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
+              {value} <span className="text-lg font-normal tracking-normal text-neutral-500 dark:text-neutral-400">{unit}</span>
             </span>
-            <span className="text-sm text-neutral-500 dark:text-neutral-400">to the nearest data center</span>
           </span>
           <span className="mt-1 flex items-center gap-2">
             <span className="min-w-0 truncate font-medium">{first.site.name}</span>

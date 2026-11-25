@@ -156,7 +156,7 @@ test("when EPA's map service is down the layer says so, then recovers the next t
 test("the layer comes back, in the dark color, when the map is rebuilt for the dark theme", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
   await mockStreamApi(page);
   await page.goto("/");
   await openMapLayers(page);
@@ -164,7 +164,9 @@ test("the layer comes back, in the dark color, when the map is rebuilt for the d
   await closeMapLayers(page);
   await showStream(page, BAYOU);
 
-  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("radio", { name: "Dark" }).check();
+  await page.keyboard.press("Escape");
   await expect
     .poll(() =>
       page.evaluate((sel) => {

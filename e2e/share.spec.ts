@@ -25,7 +25,7 @@ async function geocodeAs(page: Page, places: Record<string, typeof ASHBURN>) {
 }
 
 const result = (page: Page) => page.getByRole("region", { name: "Search result" });
-const answer = (page: Page) => page.getByText("to the nearest data center", { exact: true });
+const answer = (page: Page) => page.getByText("Distance to nearest data center: about", { exact: true });
 const intro = (page: Page) => page.getByRole("region", { name: "Getting started" });
 const input = (page: Page) => page.getByLabel("US street address");
 
@@ -84,7 +84,7 @@ test("a shared link shows the distance headline in view, and the address once", 
   await geocodeAs(page, { [ASHBURN_QUERY]: ASHBURN });
   await page.goto("/?q=20686+Tally+Ho+Ct%2C+Ashburn%2C+VA+20147");
 
-  const headline = result(page).getByText("to the nearest data center", { exact: true });
+  const headline = result(page).getByText("Distance to nearest data center: about", { exact: true });
   await expect(headline).toBeVisible();
   await expect(headline).toBeInViewport();
   // The map keeps moving for a moment, which restarts the 250ms suggestion debounce. Wait that out.

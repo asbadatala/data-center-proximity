@@ -13,7 +13,7 @@ async function search(page: Page, home: { lat: number; lon: number; countyFips: 
   await page.goto("/");
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByText("to the nearest data center", { exact: true })).toBeVisible();
+  await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toBeVisible();
   const monitor = page.getByTestId("nearest-monitor");
   const row = monitor.getByRole("button", { name: /^Air quality nearby/ });
   await expect(row).toHaveAttribute("aria-expanded", "false");

@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 import { DISTANCE_BAND_COLORS, STATUS_LABELS } from "./domain";
+import { distanceHeadline } from "./format";
 import type { OgHeadline } from "./og-headline";
+import { SITE_NAME } from "./site";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -71,7 +73,7 @@ function Frame({ children, highlight }: { children: React.ReactNode; highlight: 
   );
 }
 
-const Wordmark = () => <Label>Data Center Proximity</Label>;
+const Wordmark = () => <Label>{SITE_NAME}</Label>;
 
 function clip(text: string, max: number) {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
@@ -98,7 +100,7 @@ function Result({ headline }: { headline: Extract<OgHeadline, { kind: "nearest" 
   return (
     <Frame highlight={headline.band}>
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <Label>Data Center Proximity</Label>
+        <Label>{SITE_NAME}</Label>
         <div style={{ display: "flex", fontSize: 34, lineHeight: 1.2, marginTop: 22 }}>{address}</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
@@ -107,7 +109,7 @@ function Result({ headline }: { headline: Extract<OgHeadline, { kind: "nearest" 
           <div style={{ fontSize: 168, letterSpacing: -6, lineHeight: 1 }}>{value}</div>
           <div style={{ fontSize: 52, marginLeft: 16, color: MUTED }}>{unit}</div>
         </div>
-        <div style={{ fontSize: 32, color: MUTED }}>to the nearest data center</div>
+        <div style={{ fontSize: 28, color: MUTED, lineHeight: 1.25 }}>{distanceHeadline(headline.milesText)}</div>
         <div style={{ fontSize: 38, lineHeight: 1.15, marginTop: 26 }}>{clip(headline.site.name, 56)}</div>
         <div style={{ fontSize: 28, color: MUTED, marginTop: 10 }}>
           {STATUS_LABELS[headline.site.status] + (headline.site.precision === "exact" ? "" : " · approximate location")}

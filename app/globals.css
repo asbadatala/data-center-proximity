@@ -110,6 +110,7 @@
 
 html,
 body {
+  color-scheme: light;
   background: #fff8f1;
   color: #1c1612;
   overflow-x: hidden;

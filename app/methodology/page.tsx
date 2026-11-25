@@ -13,10 +13,12 @@ import { ATTAINS_LINES_URL } from "@/lib/attains";
 import { formatDate } from "@/lib/format";
 import { STATUS_LABELS, type DataCenterStatus } from "@/lib/domain";
 import { SATELLITE_ATTRIBUTION } from "@/lib/map-layers";
+import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Methodology and sources: Data Center Proximity",
+  title: `Methodology and sources: ${SITE_NAME}`,
   description: "How distances are measured, where the data comes from, and what it can't tell you.",
+  alternates: { canonical: "/methodology" },
 };
 
 const { exact, ...notExact } = manifest.dataCenters.byPrecision;
@@ -50,6 +52,7 @@ export default function MethodologyPage() {
         ← Back to the map
       </Link>
       <header className="space-y-2">
+        <p className="text-sm font-semibold">{SITE_NAME}</p>
         <h1 className="text-2xl font-semibold leading-tight">Methodology and sources</h1>
         <p>How the distances on this site are measured, where each dataset comes from, and what the numbers can&apos;t tell you.</p>
       </header>

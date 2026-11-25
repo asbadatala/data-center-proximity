@@ -33,7 +33,7 @@ test("a search shows the answer under the search bar, which opens the nearest si
   await expect(dialog).toBeHidden();
 
   await result.getByRole("button", { name: "Clear result" }).click();
-  await expect(page.getByText("to the nearest data center", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toHaveCount(0);
 });
 
 test("hovering or tapping a pin previews the site, and Read more opens every detail", async ({ page, isMobile }) => {
@@ -126,7 +126,7 @@ test("settings holds the theme, the explainer and the sources", async ({ page })
   await page.keyboard.press("Escape");
   await expect(sheet.getByRole("link", { name: "Methodology and sources" })).toBeHidden();
 
-  await page.getByRole("button", { name: "© OpenStreetMap · Sue registry" }).click();
+  await page.getByRole("button", { name: "How Close · © OpenStreetMap · Sue registry" }).click();
   await expect(sheet.getByRole("heading", { name: "Sources and credits" })).toBeInViewport();
 });
 

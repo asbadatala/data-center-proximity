@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { THEME_CHOICES, THEME_KEY, isDark, parseChoice, type ThemeChoice } from "@/lib/theme";
+import { DARK_CHROME, LIGHT_CHROME, THEME_CHOICES, THEME_KEY, isDark, parseChoice, type ThemeChoice } from "@/lib/theme";
 
 const LABELS: Record<ThemeChoice, string> = { system: "System", light: "Light", dark: "Dark" };
 const ICONS: Record<ThemeChoice, string> = {
@@ -24,7 +24,7 @@ function read(): ThemeChoice {
   try {
     return parseChoice(localStorage.getItem(THEME_KEY));
   } catch {
-    return "system";
+    return "light";
   }
 }
 
@@ -32,13 +32,15 @@ function choose(choice: ThemeChoice) {
   try {
     localStorage.setItem(THEME_KEY, choice);
   } catch {}
-  document.documentElement.classList.toggle("dark", isDark(choice, window.matchMedia("(prefers-color-scheme: dark)").matches));
+  const dark = isDark(choice, window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark", dark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? DARK_CHROME : LIGHT_CHROME);
   window.dispatchEvent(new Event(CHANGE));
 }
 
 /** System / Light / Dark as a segmented control; the choice is saved on this device. */
 export default function ThemeToggle() {
-  const current = useSyncExternalStore(subscribe, read, () => "system" as const);
+  const current = useSyncExternalStore(subscribe, read, () => "light" as const);
   return (
     <div role="radiogroup" aria-label="Theme" className="flex rounded-full bg-neutral-100 p-0.5 dark:bg-neutral-800">
       {THEME_CHOICES.map((c) => (

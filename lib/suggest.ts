@@ -1,5 +1,6 @@
 import { locationResult } from "./locate";
 import type { GeocodeResult } from "./geocode";
+import { SITE_ORIGIN } from "./site";
 
 export const SUGGEST_MIN_CHARS = 3;
 export const SUGGEST_LIMIT = 5;
@@ -8,7 +9,7 @@ export const SUGGEST_DEBOUNCE_MS = 250;
 export const US_BBOX = "-179.2,17.5,-65.0,71.5";
 
 const PHOTON_API = "https://photon.komoot.io/api";
-const PHOTON_USER_AGENT = "DataCenterProximity/0.1 (address suggestions; https://data-center-proximity.vercel.app)";
+const PHOTON_USER_AGENT = `HowClose/0.1 (address suggestions; ${SITE_ORIGIN})`;
 
 export type SuggestBias = { lat: number; lon: number };
 

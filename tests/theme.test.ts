@@ -5,9 +5,9 @@ describe("parseChoice", () => {
   it("accepts the three choices", () => {
     expect(["system", "light", "dark"].map(parseChoice)).toEqual(["system", "light", "dark"]);
   });
-  it("defaults to system for nothing saved or anything unknown", () => {
-    expect(parseChoice(null)).toBe("system");
-    expect(parseChoice("sepia")).toBe("system");
+  it("defaults to light for nothing saved or anything unknown", () => {
+    expect(parseChoice(null)).toBe("light");
+    expect(parseChoice("sepia")).toBe("light");
   });
 });
 

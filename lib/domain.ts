@@ -90,13 +90,14 @@ export const DISTANCE_BAND_LABELS: readonly string[] = [
   "Over 5 mi",
 ];
 
+// One blue, darker for a shorter distance, so the bands stay distinct. Not a rating: nothing here means good or bad.
 export const DISTANCE_BAND_COLORS: readonly string[] = [
-  "#7f1d1d",
-  "#dc2626",
-  "#f97316",
-  "#facc15",
-  "#84cc16",
-  "#0ea5e9",
+  "#0f2744",
+  "#1a4570",
+  "#2f6294",
+  "#4d82b3",
+  "#78a6cc",
+  "#a9c6df",
 ];
 
 export const JURISDICTIONS = [

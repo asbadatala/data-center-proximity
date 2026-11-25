@@ -1,6 +1,6 @@
-# data-center-proximity
+# How Close
 
-How far is a U.S. home from the nearest data center? This app answers that with a straight-line (haversine) distance from an address to each data center's map point, for all 2,500-odd sites in the SueDataCenters.org registry across the 50 states, D.C. and the territories.
+How far is a U.S. home from the nearest data center? [How Close](https://howclose.vercel.app) answers that with a straight-line (haversine) distance from an address to each data center's map point, for all 2,500-odd sites in the SueDataCenters.org registry across the 50 states, D.C. and the territories.
 
 Most registry sites (84%) are placed only at the center of their city or county, so a distance to one of them is shown with "≈" and the reason. Northern Virginia (Loudoun County, Fairfax County including Tysons, Prince William County, the City of Manassas and the City of Manassas Park) has deeper data: sampled homes colored by distance band, air permits, EPA compliance and impaired streams. Sites with that detail carry a "Deep data" badge.
 

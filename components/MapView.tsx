@@ -104,7 +104,7 @@ function homeFeatures(home: LatLon | null, site: LatLon | null): GeoJSON.Feature
   return { type: "FeatureCollection", features };
 }
 
-// The theme script and toggle keep the "dark" class on <html> in step with the saved choice and the OS.
+// The theme script and toggle keep the "dark" class on <html>. Nothing saved stays light.
 function subscribeToColorScheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });

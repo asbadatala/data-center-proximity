@@ -1,3 +1,11 @@
+/** Short name for the straight-line distance. A tag, not a rating. */
+export const DISTANCE_METRIC = "DTDC";
+
+/** "Distance to nearest data center: about 1.2 mi". The number is only a distance. */
+export function distanceHeadline(milesText: string): string {
+  return `Distance to nearest data center: about ${milesText}`;
+}
+
 export function formatMiles(miles: number): string {
   if (miles < 0.01) return "0 mi";
   if (miles < 1) return `${miles.toFixed(2)} mi`;

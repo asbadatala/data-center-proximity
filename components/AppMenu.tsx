@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef } from "react";
 import { PIN_COLOR } from "@/lib/domain";
+import { SITE_NAME } from "@/lib/site";
 import { SATELLITE_ATTRIBUTION, type MapBasemap } from "@/lib/map-layers";
 import { floatingPanel } from "./FiltersMenu";
 import { iconButton } from "./SearchForm";
@@ -12,7 +13,8 @@ const linkClass = "text-blue-700 underline underline-offset-2 dark:text-blue-300
 
 /** Settings, in the search bar, plus the short credit in the map corner that opens the same sheet. */
 export default function AppMenu({ siteCount, basemap }: { siteCount: number | null; basemap: MapBasemap }) {
-  const credit = basemap === "satellite" ? `© ${SATELLITE_ATTRIBUTION}` : "© OpenStreetMap · Sue registry";
+  const credit =
+    basemap === "satellite" ? `${SITE_NAME} · © ${SATELLITE_ATTRIBUTION}` : `${SITE_NAME} · © OpenStreetMap · Sue registry`;
   const panelId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const creditsRef = useRef<HTMLElement>(null);

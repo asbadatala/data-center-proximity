@@ -43,7 +43,7 @@ describe("ogHeadline", () => {
 describe("siteUrl", () => {
   it("is the production domain in production and the deployment's own host in a preview", () => {
     const base = { VERCEL_PROJECT_PRODUCTION_URL: "data-center-proximity.vercel.app", VERCEL_URL: "dcp-git-abc-team.vercel.app" };
-    expect(siteUrl({ ...base, VERCEL_ENV: "production" }).href).toBe("https://data-center-proximity.vercel.app/");
+    expect(siteUrl({ ...base, VERCEL_ENV: "production" }).href).toBe("https://howclose.vercel.app/");
     expect(siteUrl({ ...base, VERCEL_ENV: "preview" }).href).toBe("https://dcp-git-abc-team.vercel.app/");
   });
 
