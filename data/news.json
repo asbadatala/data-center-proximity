@@ -1,0 +1,175 @@
+[
+  {
+    "id": "virginia-deq-data-center-air-monitoring-2026",
+    "headline": "Data Center Air Monitoring Project",
+    "source": "Virginia Department of Environmental Quality",
+    "publishedDate": "2026-11-20",
+    "type": "government",
+    "topics": ["air"],
+    "geography": { "state": "VA" },
+    "url": "https://www.deq.virginia.gov/news-info/shortcuts/topics-of-interest/data-center-air-monitoring-project",
+    "summary": "The department says an EPA-funded project is measuring carbon monoxide, nitrogen dioxide, and fine particles near data centers in Loudoun and Prince William Counties to decide whether more permanent monitors are needed. Its project page says five sensors were placed in Loudoun's data center alley on February 25, 2026, collection started on March 3, and the page carries an analysis of readings through November 20, 2026."
+  },
+  {
+    "id": "prince-william-digital-gateway-2026",
+    "headline": "PW Digital Gateway",
+    "source": "Prince William County",
+    "publishedDate": "2026-08-05",
+    "type": "government",
+    "topics": ["land-use"],
+    "geography": { "state": "VA", "county": "Prince William County" },
+    "url": "https://www.pwcva.gov/department/planning-office/pw-digital-gateway",
+    "summary": "The county planning office reported on August 5, 2026 that a July 29 Court of Appeals order voided the Board's Digital Gateway rezoning approvals and returned those parcels to their previous zoning, while the 2022 comprehensive plan amendment for the corridor remains in effect. Any new data center rezoning has to go through the county's ordinary public hearings."
+  },
+  {
+    "id": "loudoun-fy2027-data-center-tax-revenue",
+    "headline": "General Fund Revenue and Trends",
+    "source": "Loudoun County",
+    "publishedDate": "2026-06-04",
+    "type": "government",
+    "topics": ["county-revenue"],
+    "geography": { "state": "VA", "county": "Loudoun County" },
+    "url": "https://www.loudoun.gov/DocumentCenter/View/221479/General-Fund-Revenue-PDF",
+    "summary": "Loudoun County's FY 2027 adopted general fund revenue tables list $879,094,354 in personal property tax on computer equipment in data centers and $417,666,456 in real property tax attributable to data centers."
+  },
+  {
+    "id": "loudoun-fy2027-budget-adoption",
+    "headline": "Board Adopts Fiscal Year 2027 Budget",
+    "source": "Loudoun County",
+    "publishedDate": "2026-04-07",
+    "type": "government",
+    "topics": ["county-revenue"],
+    "geography": { "state": "VA", "county": "Loudoun County" },
+    "url": "https://www.loudoun.gov/budget",
+    "summary": "On April 7, 2026 the Loudoun County Board of Supervisors adopted the FY 2027 budget, keeping the real estate tax rate at $0.805 per $100 of assessed value and lowering the personal property tax rate on vehicles, which the county says is a net tax reduction for most home and vehicle owners. The general personal property rate that covers business equipment, including equipment in data centers, stays at $4.15 per $100 for tax years 2026 and 2027."
+  },
+  {
+    "id": "virginia-scc-large-load-rate-class-2025",
+    "headline": "In Biennial Review Ruling, SCC Creates New Class for Large-Scale Energy Users",
+    "source": "Virginia State Corporation Commission",
+    "publishedDate": "2025-11-25",
+    "type": "government",
+    "topics": ["power-and-bills"],
+    "geography": { "state": "VA" },
+    "url": "https://www.scc.virginia.gov/about-the-scc/newsreleases/release/scc-issues-order-on-dev-biennial-review-2025/scc-rules-in-dev-biennial-review-case.html",
+    "summary": "On November 25, 2025 the commission created a GS-5 rate class, effective January 1, 2027, for Dominion Energy customers that demand 25 megawatts or more, a group that includes data centers. The order also requires certain large customers to pay at least 85 percent of contracted distribution and transmission demand and 60 percent of generation demand, which the commission said is meant to help insulate other ratepayers from the cost of infrastructure built for those users."
+  },
+  {
+    "id": "bbc-loudoun-data-centres-2025",
+    "headline": "A humming annoyance or jobs boom? Life next to 199 data centres in Virginia",
+    "source": "BBC News",
+    "publishedDate": "2025-10-26",
+    "type": "news",
+    "topics": ["noise", "county-revenue", "jobs", "land-use"],
+    "geography": { "state": "VA", "county": "Loudoun County" },
+    "url": "https://www.bbc.com/news/articles/c93dnnxewdvo",
+    "summary": "The BBC reported that Loudoun County has 199 data centers, covering about 3 percent of the county's land and 40 percent of its budget, and that a resident living next to one said the hum has driven birds from his yard. The article also cites a state audit's estimate of about 74,000 jobs and $5.5 billion in labor income a year for Virginia."
+  },
+  {
+    "id": "loudoun-data-center-revenue-forecast-2025",
+    "headline": "FY 2027 Budget Development: Multi-Year Revenue Forecast",
+    "source": "Loudoun County",
+    "publishedDate": "2025-09-09",
+    "type": "government",
+    "topics": ["county-revenue"],
+    "geography": { "state": "VA", "county": "Loudoun County" },
+    "url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/1960839/Item%2017%20FY%2027%20BD%20Multi-Year%20Revenue%20Forecast.pdf",
+    "summary": "Budget staff wrote, for the September 9, 2025 finance committee meeting, that the county depends on data center revenue and that the personal property portfolio has produced hundreds of millions of dollars in new recurring revenue since FY 2021. They also reported that data centers made up 75 percent of a commercial portfolio that appreciated 37 percent in tax year 2025, and their forecast shows expenditures overtaking revenue once growth in that personal property revenue stops, which they expect after data center space is built and filled with equipment."
+  },
+  {
+    "id": "prince-william-ty2024-data-center-revenue",
+    "headline": "2024 Data Center Revenue Report",
+    "source": "Prince William County",
+    "publishedDate": "2025-06-30",
+    "type": "government",
+    "topics": ["county-revenue"],
+    "geography": { "state": "VA", "county": "Prince William County" },
+    "url": "https://www.pwcva.gov/assets/2025-06/Prince%20William%20County%202024%20Data%20Center%20Revenue%20Report.pdf",
+    "summary": "The county reports that data centers produced $293.7 million in tax revenue in tax year 2024, 77 percent more than the prior year, including $144.2 million in real property tax and $147.1 million in business tangible property tax. It describes those figures as preliminary until the FY 2025 audit is complete."
+  },
+  {
+    "id": "lei-data-center-workload-water-2025",
+    "headline": "The water use of data center workloads: A review and assessment of key determinants",
+    "source": "Resources, Conservation and Recycling",
+    "publishedDate": "2025-06-01",
+    "type": "research",
+    "topics": ["water"],
+    "url": "https://eta-publications.lbl.gov/publications/water-use-data-center-workloads",
+    "summary": "This June 2025 paper finds that water use per data center workload can vary by more than 10,000 times, driven by more than a 1,000-fold range in water consumed per kilowatt-hour of server electricity and about a 10-fold range in how efficiently a server does the work. The authors say there is no single way to minimize water use, and that the lowest-water option depends on the combination of conditions at the site."
+  },
+  {
+    "id": "loudoun-data-center-special-exception-2025",
+    "headline": "Data Centers: Land Use Considerations",
+    "source": "Loudoun County",
+    "publishedDate": "2025-03-18",
+    "type": "government",
+    "topics": ["land-use"],
+    "geography": { "state": "VA", "county": "Loudoun County" },
+    "url": "https://www.loudoun.gov/6410/Land-Use-Considerations",
+    "summary": "The county says data centers have been built only on land zoned for office or industrial use, and that the rural policy area, about two-thirds of the county, does not allow them. On March 18, 2025 the Board of Supervisors made data centers a conditional use that requires a special exception, so they are no longer approved by right."
+  },
+  {
+    "id": "cbs-loudoun-data-centers-2025",
+    "headline": "A Virginia county's economy depends on data centers. Some say they're intruding on communities.",
+    "source": "CBS News",
+    "publishedDate": "2025-02-19",
+    "type": "news",
+    "topics": ["county-revenue", "power-and-bills", "land-use"],
+    "geography": { "state": "VA", "county": "Loudoun County" },
+    "url": "https://www.cbsnews.com/news/loudoun-county-data-centers-virginia-technology/",
+    "summary": "CBS News reported that Loudoun County's economic development director said data centers changed the county from a failing economy into one of the strongest local economies, and that officials say the centers produce a third of the county budget on 3 percent of the land. The report also says county data show power consumption rose 240 percent over five years, and that the director said some centers have been built too close to homes."
+  },
+  {
+    "id": "lbnl-us-data-center-energy-2024",
+    "headline": "2024 United States Data Center Energy Usage Report",
+    "source": "Lawrence Berkeley National Laboratory",
+    "publishedDate": "2024-12-19",
+    "type": "research",
+    "topics": ["power-and-bills"],
+    "url": "https://eta-publications.lbl.gov/sites/default/files/2024-12/us_data_center_energy_usage_report_lbnl-2001637.pdf",
+    "summary": "The laboratory estimates that data centers in the United States used 176 terawatt-hours of electricity in 2023, 4.4 percent of national use, and that 2028 use could range from roughly 325 to 580 terawatt-hours, or 6.7 to 12 percent of forecast national electricity consumption, depending on equipment shipments and cooling. It treats the years through 2023 as historical estimates and later years as scenarios, and says limited public energy data makes that forward range uncertain."
+  },
+  {
+    "id": "jlarc-data-centers-virginia-2024",
+    "headline": "Data Centers in Virginia",
+    "source": "Joint Legislative Audit and Review Commission",
+    "publishedDate": "2024-12-09",
+    "type": "government",
+    "topics": ["jobs", "county-revenue", "power-and-bills", "water", "air", "noise"],
+    "geography": { "state": "VA" },
+    "url": "https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf",
+    "summary": "The commission estimates that data centers support about 74,000 jobs and $9.1 billion in Virginia GDP a year, mostly during construction, even though representatives described a typical 250,000-square-foot building as having about 50 full-time workers, about half of them contractors. It also finds that data center tax revenue was 31 percent of Loudoun County's local tax revenue and 7 percent of Prince William County's, that centers currently pay the full cost of their electric service while a typical Dominion residential customer's generation and transmission costs could rise by $14 to $37 a month by 2040 in constant dollars, that most centers use about as much water as a large office building or less, that backup generators were less than 4 percent of Northern Virginia nitrogen oxide emissions, and that some neighbors report constant low-frequency noise affecting their well-being even though it rarely violates noise ordinances."
+  },
+  {
+    "id": "loudoun-zoning-data-center-standards-2023",
+    "headline": "Zoning Ordinance Rewrite Change Highlights: Chapter 4 Use-Specific Standards",
+    "source": "Loudoun County",
+    "publishedDate": "2023-12-18",
+    "type": "government",
+    "topics": ["noise", "land-use"],
+    "geography": { "state": "VA", "county": "Loudoun County" },
+    "url": "https://www.loudoun.gov/5956/Zoning-Ordinance-Rewrite-Change-Highligh",
+    "summary": "The county's summary of its rewritten zoning ordinance, last updated December 18, 2023, says standards for data centers next to homes include larger setbacks, soundproofing of rooftop and ground-mounted mechanical equipment, noise studies before and after construction, limits on generator testing hours, and extra buffers on a six-foot berm."
+  },
+  {
+    "id": "pfm-prince-william-fiscal-impact-2022",
+    "headline": "Data Center Fiscal Impact Analysis",
+    "source": "PFM Group Consulting",
+    "publishedDate": "2022-07-07",
+    "type": "research",
+    "topics": ["county-revenue", "jobs"],
+    "geography": { "state": "VA", "county": "Prince William County" },
+    "url": "https://www.pwcva.gov/assets/2022-07/Data%20Center%20Fiscal%20Impact%20Analysis_6.30.22_lock.pdf",
+    "summary": "PFM's July 7, 2022 analysis for Prince William County used county figures of 525, 570, and 650 data center jobs in 2020, 2021, and 2022, and estimated a net fiscal benefit of $13.41 per $1 of county expenditures in 2022 when only direct costs and revenues were counted. The firm said sight lines, noise, and carbon dioxide emissions were left out of that ratio because they were not readily given a dollar cost."
+  },
+  {
+    "id": "siddik-us-data-center-water-footprint-2021",
+    "headline": "The environmental footprint of data centers in the United States",
+    "source": "Environmental Research Letters",
+    "publishedDate": "2021-05-21",
+    "type": "research",
+    "topics": ["water"],
+    "url": "https://escholarship.org/content/qt3xw3z2qp/qt3xw3z2qp.pdf",
+    "summary": "This peer-reviewed study estimates that about one-fifth of the direct water use of United States data center servers in 2018 came from moderately to highly water-stressed watersheds, and that nearly half of the servers were fully or partly powered by plants in water-stressed regions. The authors also attribute about 0.5 percent of United States greenhouse gas emissions to data centers."
+  }
+]
