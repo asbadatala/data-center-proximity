@@ -31,7 +31,6 @@ type Props = {
 };
 
 const MUTED = "text-neutral-500 dark:text-neutral-400";
-const LINK = "inline-flex min-h-11 items-center text-blue-700 underline dark:text-blue-300";
 
 const STATUS_STYLES: Record<UseStatus, string> = {
   F: "bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100",
@@ -103,8 +102,6 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
       if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
     };
   }, [id]);
-
-  const changedRows = rows.filter((r) => r.changed).length;
 
   return (
     <dialog
@@ -193,14 +190,7 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
               ))}
             </tbody>
           </table>
-          <p className={`text-xs ${MUTED}`}>
-            {changedRows
-              ? `${changedRows} use${changedRows === 1 ? "" : "s"} changed between the two assessments.`
-              : before
-                ? "No use changed between the two assessments."
-                : ""}{" "}
-            EPA category {cycles.map((c) => `${c.category} in ${c.cycle}`).join(", ")}.
-          </p>
+          <p className={`text-xs ${MUTED}`}>EPA category {cycles.map((c) => `${c.category} in ${c.cycle}`).join(", ")}.</p>
         </Section>
 
         <Section title="What is causing it">
@@ -231,26 +221,24 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
           <p className="text-sm">{sources.length ? sources.join(", ") : "Not published"}</p>
         </Section>
 
-        <Section title="When it was assessed">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
-            {cycles.map((c) => (
-              <div key={c.cycle} className="contents">
-                <dt className={MUTED}>{c.cycle} assessment</dt>
-                <dd>{assessedDate(c, formatDate)}</dd>
-              </div>
-            ))}
-          </dl>
-        </Section>
-
         <Section title="EPA reports">
-          <ul className="text-sm">
-            {cycles.map((c) => (
-              <li key={c.cycle}>
-                <a href={reportUrl(org, id, c.cycle)} target="_blank" rel="noopener noreferrer" className={LINK}>
-                  How&apos;s My Waterway report, {heading(c)}
-                </a>
-              </li>
-            ))}
+          <ul className="space-y-2 text-sm">
+            {cycles.map((c) => {
+              const date = assessedDate(c, formatDate);
+              return (
+                <li key={c.cycle}>
+                  <a
+                    href={reportUrl(org, id, c.cycle)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block py-1 text-blue-700 dark:text-blue-300"
+                  >
+                    <span className="underline">How&apos;s My Waterway report, {heading(c)}</span>
+                    <span className={`mt-0.5 block text-xs font-normal ${MUTED}`}>{c.assessed ? `assessed ${date}` : date}</span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </Section>
 

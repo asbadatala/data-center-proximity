@@ -36,9 +36,10 @@ export function streamPopupContent(
       );
     }
     if (milesFromHome !== null) root.append(el("p", MUTED, `${formatMiles(milesFromHome)} from the address you searched.`));
+    // Text link, same sizing as the data-center pin preview's Details button. That preview is a React card; this popup is DOM because MapLibre owns it.
     const button = el(
       "button",
-      "mt-1 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-neutral-900 px-4 text-sm font-medium text-white hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300",
+      "mt-1 inline-flex min-h-10 items-center text-sm font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300",
       "Read more",
     );
     button.setAttribute("type", "button");

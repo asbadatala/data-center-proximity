@@ -46,7 +46,8 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
   await expect(swimming).not.toContainText("Changed since");
   await expect(swimming.getByRole("cell").nth(0)).toHaveText("Impaired");
   await expect(swimming.getByRole("cell").nth(1)).toHaveText("Impaired");
-  await expect(dialog.getByText("1 use changed between the two assessments.")).toBeVisible();
+  await expect(dialog.getByText(/use changed between the two assessments/)).toHaveCount(0);
+  await expect(dialog.getByText("EPA category 5 in 2026, 5 in 2024.")).toBeVisible();
 
   await expect(dialog.getByText("E. coli bacteria")).toBeVisible();
   await expect(dialog.getByText(/Stream insect \(benthic\) community is unhealthy/)).toBeVisible();
@@ -55,13 +56,12 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
   await expect(dialog.getByText("The state scheduled one for 2026")).toBeVisible();
   await expect(dialog.getByText("High priority")).toBeVisible();
   await expect(dialog.getByText("Unknown", { exact: true })).toBeVisible();
-  await expect(dialog.getByText("Oct 17, 2025")).toBeVisible();
-  await expect(dialog.getByText("Nov 2, 2023")).toBeVisible();
-  await expect(dialog.getByRole("link", { name: /2026 \(awaiting EPA approval\)/ })).toHaveAttribute(
+  await expect(dialog.getByRole("heading", { name: "When it was assessed" })).toHaveCount(0);
+  await expect(dialog.getByRole("link", { name: /How's My Waterway report, 2026 \(awaiting EPA approval\)\s+assessed Oct 17, 2025/ })).toHaveAttribute(
     "href",
     `https://mywaterway.epa.gov/waterbody-report/21VASWCB/${SFBR_ID}/2026`,
   );
-  await expect(dialog.getByRole("link", { name: /2024 \(EPA-approved\)/ })).toHaveAttribute(
+  await expect(dialog.getByRole("link", { name: /How's My Waterway report, 2024 \(EPA-approved\)\s+assessed Nov 2, 2023/ })).toHaveAttribute(
     "href",
     `https://mywaterway.epa.gov/waterbody-report/21VASWCB/${SFBR_ID}/2024`,
   );
