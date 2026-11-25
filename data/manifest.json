@@ -4,7 +4,7 @@
     "url": "https://suedatacenters.org/data-centers.csv",
     "page": "https://suedatacenters.org/data-centers/data",
     "license": "CC BY 4.0",
-    "fetchedAt": "2026-11-24",
+    "fetchedAt": "2026-11-25",
     "sourceRows": 2535,
     "rejectedRows": 0,
     "rejected": [],
@@ -18,9 +18,9 @@
       "cancelled": 170
     },
     "byPrecision": {
-      "exact": 401,
-      "address": 527,
-      "approximate": 1599,
+      "exact": 505,
+      "address": 456,
+      "approximate": 1566,
       "representative_multi_site": 8
     }
   },
@@ -218,19 +218,19 @@
     ],
     "bandCountsAllStatuses": {
       "owner": [
-        18,
-        86,
-        328,
-        1497,
-        514,
-        1156
+        16,
+        82,
+        320,
+        1507,
+        513,
+        1161
       ],
       "rental": [
         16,
-        46,
+        47,
         152,
-        357,
-        54,
+        352,
+        58,
         416
       ]
     }

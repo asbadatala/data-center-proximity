@@ -128,20 +128,14 @@
   "city": "Orangeburg",
   "county": "Rockland",
   "state": "NY",
-  "lat": 41.033549,
-  "lon": -73.977097,
-  "precision": "address",
+  "lat": 41.034512,
+  "lon": -73.97584,
+  "precision": "exact",
   "capacityMw": 18,
   "sourceConfidence": "confirmed",
   "sourceCount": 4,
   "recordUpdated": "2026-11-04",
-  "profileUrl": "https://suedatacenters.org/data-centers/1547-orny1-orangeburg-ny",
-  "locationSource": {
-   "address": "1 Ramland Road, Orangeburg, NY 10962",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.1547realty.com/wp-content/uploads/Orangeburg-Spec-Sheet-2026.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/1547-orny1-orangeburg-ny"
  },
  {
   "id": "1623-farnam-omaha-ne",
@@ -178,20 +172,14 @@
   "city": "Newark",
   "county": "Essex",
   "state": "NJ",
-  "lat": 40.736834,
-  "lon": -74.173359,
-  "precision": "address",
+  "lat": 40.7369,
+  "lon": -74.1739,
+  "precision": "exact",
   "capacityMw": 80,
   "sourceConfidence": "confirmed",
   "sourceCount": 5,
   "recordUpdated": "2026-09-21",
-  "profileUrl": "https://suedatacenters.org/data-centers/165-halsey-street-newark-nj",
-  "locationSource": {
-   "address": "165 Halsey Street, Newark, NJ 07102",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.165halsey.com/contact/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/165-halsey-street-newark-nj"
  },
  {
   "id": "32-avenue-of-the-americas-ny",
@@ -1182,7 +1170,7 @@
   "state": "DC",
   "lat": 38.90077,
   "lon": -77.003642,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -1220,7 +1208,7 @@
   "state": "MD",
   "lat": 39.101379,
   "lon": -76.847997,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -1830,20 +1818,14 @@
   "city": "West Jordan",
   "county": "Salt Lake",
   "state": "UT",
-  "lat": 40.587675,
-  "lon": -111.970218,
-  "precision": "address",
+  "lat": 40.5861,
+  "lon": -111.96973,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 6,
   "recordUpdated": "2026-10-30",
-  "profileUrl": "https://suedatacenters.org/data-centers/aligned-west-jordan-ut",
-  "locationSource": {
-   "address": "3333 W 9000 S, West Jordan, UT 84088",
-   "sourceType": "operator",
-   "sourceUrl": "https://aligneddc.com/salt-lake-city-data-centers/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/aligned-west-jordan-ut"
  },
  {
   "id": "aligned-west-valley-city-ut",
@@ -5655,7 +5637,7 @@
   "state": "NE",
   "lat": 40.81209,
   "lon": -96.70226,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -7361,7 +7343,7 @@
   "state": "CO",
   "lat": 39.549201,
   "lon": -105.032671,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -7380,18 +7362,12 @@
   "state": "CO",
   "lat": 39.561593,
   "lon": -104.832547,
-  "precision": "address",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-09-30",
-  "profileUrl": "https://suedatacenters.org/data-centers/centersquare-den2-englewood-co",
-  "locationSource": {
-   "address": "8534 Concord Center Drive, Englewood, CO 80112",
-   "sourceType": "operator",
-   "sourceUrl": "https://csquare.com/hubfs/CenterSquare/docs/Centersquare-DEN-SpecSheet.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/centersquare-den2-englewood-co"
  },
  {
   "id": "centersquare-ewr2-weehawken-nj",
@@ -7422,20 +7398,14 @@
   "city": "Piscataway",
   "county": "Middlesex",
   "state": "NJ",
-  "lat": 40.554373,
-  "lon": -74.458809,
-  "precision": "address",
+  "lat": 40.554537,
+  "lon": -74.4569,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 3,
   "recordUpdated": "2026-10-28",
-  "profileUrl": "https://suedatacenters.org/data-centers/centersquare-ewr3-piscataway-nj",
-  "locationSource": {
-   "address": "3 Corporate Place, Piscataway, NJ 08854",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.csquare.com/hubfs/Centersquare%20website/docs/Csquare-EWR-SpecSheet.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/centersquare-ewr3-piscataway-nj"
  },
  {
   "id": "centersquare-ewr5-secaucus-nj",
@@ -7485,20 +7455,14 @@
   "city": "Irvine",
   "county": "Orange",
   "state": "CA",
-  "lat": 33.686599,
-  "lon": -117.850502,
-  "precision": "address",
+  "lat": 33.6870931,
+  "lon": -117.8479769,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 3,
   "recordUpdated": "2026-10-28",
-  "profileUrl": "https://suedatacenters.org/data-centers/centersquare-lax3-irvine-ca",
-  "locationSource": {
-   "address": "17836 Gillette Avenue, Irvine, CA 92614",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.csquare.com/hubfs/Centersquare%20website/docs/Csquare-LAX-SpecSheet.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/centersquare-lax3-irvine-ca"
  },
  {
   "id": "centersquare-lax5-irvine-ca",
@@ -7510,20 +7474,14 @@
   "city": "Irvine",
   "county": "Orange",
   "state": "CA",
-  "lat": 33.684341,
-  "lon": -117.838078,
-  "precision": "address",
+  "lat": 33.6847703,
+  "lon": -117.8366956,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 3,
   "recordUpdated": "2026-10-28",
-  "profileUrl": "https://suedatacenters.org/data-centers/centersquare-lax5-irvine-ca",
-  "locationSource": {
-   "address": "2681 Kelvin Avenue, Irvine, CA 92614",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.csquare.com/hubfs/Centersquare%20website/docs/Csquare-LAX-SpecSheet.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/centersquare-lax5-irvine-ca"
  },
  {
   "id": "centersquare-lynnwood-se1-wa",
@@ -7575,7 +7533,7 @@
   "state": "IL",
   "lat": 41.9923175,
   "lon": -87.9582323,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
@@ -7592,20 +7550,14 @@
   "city": "Lisle",
   "county": "DuPage",
   "state": "IL",
-  "lat": 41.803463,
-  "lon": -88.096369,
-  "precision": "address",
+  "lat": 41.8023406,
+  "lon": -88.0948856,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-10-22",
-  "profileUrl": "https://suedatacenters.org/data-centers/centersquare-ord4-lisle-il",
-  "locationSource": {
-   "address": "4513 Western Ave, Lisle, IL 60532",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.csquare.com/hubfs/Centersquare%20website/docs/Csquare-Customer-Services-Guide.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/centersquare-ord4-lisle-il"
  },
  {
   "id": "centersquare-phx3-az",
@@ -10009,20 +9961,14 @@
   "city": "Orlando",
   "county": "Orange",
   "state": "FL",
-  "lat": 28.534184,
-  "lon": -81.379808,
-  "precision": "address",
+  "lat": 28.534496,
+  "lon": -81.379455,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-10-02",
-  "profileUrl": "https://suedatacenters.org/data-centers/colo-solutions-downtown-orlando-fl",
-  "locationSource": {
-   "address": "100 W. Lucerne Circle, Suite 201, Orlando, FL 32801",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.colosolutions.com/contact/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/colo-solutions-downtown-orlando-fl"
  },
  {
   "id": "colocation-america-sfdc1-san-francisco-ca",
@@ -10034,20 +9980,14 @@
   "city": "San Francisco",
   "county": "San Francisco",
   "state": "CA",
-  "lat": 37.722945,
-  "lon": -122.397716,
-  "precision": "address",
+  "lat": 37.7234595,
+  "lon": -122.3979578,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 1,
   "recordUpdated": "2026-09-12",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "200 Paul Ave, Suite 400, San Francisco, CA 94124",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.colocationamerica.com/data-center-locations/san-francisco",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "colocrossing-buf1-buffalo-ny",
@@ -10059,20 +9999,14 @@
   "city": "Buffalo",
   "county": "Erie",
   "state": "NY",
-  "lat": 42.893545,
-  "lon": -78.875765,
-  "precision": "address",
+  "lat": 42.8930043,
+  "lon": -78.8752659,
+  "precision": "exact",
   "capacityMw": 1.44,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
   "recordUpdated": "2026-09-14",
-  "profileUrl": "https://suedatacenters.org/data-centers/colocrossing-buf1-buffalo-ny",
-  "locationSource": {
-   "address": "325 Delaware Ave, Buffalo, NY 14202",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.colocrossing.com/datacenter/buffalo-ny",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/colocrossing-buf1-buffalo-ny"
  },
  {
   "id": "colocsx-jacksonville-fl",
@@ -10392,20 +10326,14 @@
   "city": "Lakeland",
   "county": "Polk",
   "state": "FL",
-  "lat": 28.078958,
-  "lon": -81.974694,
-  "precision": "address",
+  "lat": 28.079624,
+  "lon": -81.975179,
+  "precision": "exact",
   "capacityMw": 6.375,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-10-20",
-  "profileUrl": "https://suedatacenters.org/data-centers/cologix-lak1-lakeland-fl",
-  "locationSource": {
-   "address": "2850 Interstate Drive, Lakeland, FL 33805",
-   "sourceType": "operator",
-   "sourceUrl": "https://cologix.com/data-centers/lakeland/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/cologix-lak1-lakeland-fl"
  },
  {
   "id": "cologix-minneapolis-511-building-mn",
@@ -11407,20 +11335,14 @@
   "city": "Chicago",
   "county": "Cook",
   "state": "IL",
-  "lat": 41.876533,
-  "lon": -87.631683,
-  "precision": "address",
+  "lat": 41.8763329,
+  "lon": -87.6314808,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-08-31",
-  "profileUrl": "https://suedatacenters.org/data-centers/coresite-ch1-chicago-il",
-  "locationSource": {
-   "address": "427 S. LaSalle St., Chicago, IL 60605",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.coresite.com/data-center/ch1-chicago-il",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/coresite-ch1-chicago-il"
  },
  {
   "id": "coresite-ch2-chicago-il",
@@ -11432,20 +11354,14 @@
   "city": "Chicago",
   "county": "Cook",
   "state": "IL",
-  "lat": 41.863321,
-  "lon": -87.640654,
-  "precision": "address",
+  "lat": 41.8628,
+  "lon": -87.6413029,
+  "precision": "exact",
   "capacityMw": 18,
   "sourceConfidence": "confirmed",
   "sourceCount": 1,
   "recordUpdated": "2026-08-31",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "1432 S. Clinton St., Chicago, IL 60607",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.coresite.com/data-center/ch2-chicago-il",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "coresite-dc1-washington-d-c-dc",
@@ -11509,18 +11425,12 @@
   "state": "CO",
   "lat": 39.745646,
   "lon": -104.995336,
-  "precision": "address",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
   "recordUpdated": "2026-09-30",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "910 15th St., Denver, CO 80202",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.coresite.com/data-center/de1-denver-co",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "coresite-de2-denver-co",
@@ -11534,18 +11444,12 @@
   "state": "CO",
   "lat": 39.744914,
   "lon": -104.979413,
-  "precision": "address",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
   "recordUpdated": "2026-09-30",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "639 E. 18th Ave., Denver, CO 80203",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.coresite.com/spec-sheets/denver-de2-facility-spec-sheet",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "coresite-de3-denver-co",
@@ -11595,20 +11499,14 @@
   "city": "Los Angeles",
   "county": "Los Angeles",
   "state": "CA",
-  "lat": 34.04815,
-  "lon": -118.255723,
-  "precision": "address",
+  "lat": 34.0478871,
+  "lon": -118.2555541,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 4,
   "recordUpdated": "2026-08-02",
-  "profileUrl": "https://suedatacenters.org/data-centers/coresite-la1-los-angeles-ca",
-  "locationSource": {
-   "address": "624 S. Grand Ave., Los Angeles, CA 90017",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.coresite.com/data-center/la1-los-angeles-ca",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/coresite-la1-los-angeles-ca"
  },
  {
   "id": "coresite-la2-los-angeles-ca-ca",
@@ -11670,20 +11568,14 @@
   "city": "Miami",
   "county": "Miami-Dade",
   "state": "FL",
-  "lat": 25.797394,
-  "lon": -80.229871,
-  "precision": "address",
+  "lat": 25.797548,
+  "lon": -80.230038,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-09-14",
-  "profileUrl": "https://suedatacenters.org/data-centers/coresite-mi1-miami-fl",
-  "locationSource": {
-   "address": "2115 NW 22nd St., Miami, FL 33142",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.coresite.com/data-center-locations/miami",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/coresite-mi1-miami-fl"
  },
  {
   "id": "coresite-mi2-doral-fl",
@@ -11777,20 +11669,14 @@
   "city": "San Jose",
   "county": "Santa Clara",
   "state": "CA",
-  "lat": 37.334512,
-  "lon": -121.891429,
-  "precision": "address",
+  "lat": 37.3341181,
+  "lon": -121.891646,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 3,
   "recordUpdated": "2026-07-23",
-  "profileUrl": "https://suedatacenters.org/data-centers/coresite-sv1-san-jose-ca-ca",
-  "locationSource": {
-   "address": "55 S. Market St., San Jose, CA 95113",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.coresite.com/data-center/sv1-san-jose-ca",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/coresite-sv1-san-jose-ca-ca"
  },
  {
   "id": "coresite-sv2-milpitas-ca",
@@ -12259,7 +12145,7 @@
   "state": "NH",
   "lat": 42.972613,
   "lon": -71.469472,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 4,
@@ -12535,20 +12421,14 @@
   "city": "Waltham",
   "county": "Middlesex",
   "state": "MA",
-  "lat": 42.39695,
-  "lon": -71.266607,
-  "precision": "address",
+  "lat": 42.396785,
+  "lon": -71.267452,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
   "recordUpdated": "2026-10-24",
-  "profileUrl": "https://suedatacenters.org/data-centers/csquare-bos1-waltham-ma",
-  "locationSource": {
-   "address": "580 Winter Street, Waltham, MA 02451",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.csquare.com/hubfs/Centersquare%20website/docs/Csquare-BOS-SpecSheet.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/csquare-bos1-waltham-ma"
  },
  {
   "id": "csquare-bos4-watertown-ma",
@@ -12560,20 +12440,14 @@
   "city": "Watertown",
   "county": "Middlesex",
   "state": "MA",
-  "lat": 42.363281,
-  "lon": -71.161012,
-  "precision": "address",
+  "lat": 42.365768,
+  "lon": -71.158084,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-10-24",
-  "profileUrl": "https://suedatacenters.org/data-centers/csquare-bos4-watertown-ma",
-  "locationSource": {
-   "address": "486 Arsenal Way, Watertown, MA 02472",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.csquare.com/hubfs/Centersquare%20website/docs/Csquare-BOS-SpecSheet.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/csquare-bos4-watertown-ma"
  },
  {
   "id": "csquare-sea2-tukwila-wa",
@@ -12743,20 +12617,14 @@
   "city": "Franklin",
   "county": "Milwaukee",
   "state": "WI",
-  "lat": 42.862185,
-  "lon": -87.982234,
-  "precision": "address",
+  "lat": 42.8618895,
+  "lon": -87.982841,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
   "recordUpdated": "2026-09-13",
-  "profileUrl": "https://suedatacenters.org/data-centers/cyberlynk-franklin-mke1-wi",
-  "locationSource": {
-   "address": "10125 S 52nd Street, Franklin, WI 53132",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.cyberlynk.net/facilities/milwaukee-datacenter/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/cyberlynk-franklin-mke1-wi"
  },
  {
   "id": "cyrusone-bosque-county-thad-hill-tx",
@@ -13655,18 +13523,12 @@
   "state": "OH",
   "lat": 40.093442,
   "lon": -83.129797,
-  "precision": "address",
+  "precision": "exact",
   "capacityMw": 0.345,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
   "recordUpdated": "2026-10-15",
-  "profileUrl": "https://suedatacenters.org/data-centers/dartpoints-cmh01-dublin-oh",
-  "locationSource": {
-   "address": "565 Metro Pl S Ste 300, Dublin, OH 43017, United States",
-   "sourceType": "operator",
-   "sourceUrl": "https://dartpoints.com/data-centers/ohio-data-center/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/dartpoints-cmh01-dublin-oh"
  },
  {
   "id": "dartpoints-columbia-sc",
@@ -14087,20 +13949,14 @@
   "city": "Boston",
   "county": "Suffolk",
   "state": "MA",
-  "lat": 42.355418,
-  "lon": -71.060477,
-  "precision": "address",
+  "lat": 42.354699,
+  "lon": -71.060271,
+  "precision": "exact",
   "capacityMw": 0.5,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-09-21",
-  "profileUrl": "https://suedatacenters.org/data-centers/databank-bos1-boston-ma",
-  "locationSource": {
-   "address": "1 Summer Street, Suite #704, Boston, MA",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.databank.com/data-centers/boston/1-summer-street/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/databank-bos1-boston-ma"
  },
  {
   "id": "databank-brooklyn-park-mn",
@@ -14150,20 +14006,14 @@
   "city": "Cleveland",
   "county": "Cuyahoga",
   "state": "OH",
-  "lat": 41.500748,
-  "lon": -81.683703,
-  "precision": "address",
+  "lat": 41.4998,
+  "lon": -81.6829,
+  "precision": "exact",
   "capacityMw": 0.4,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-08-05",
-  "profileUrl": "https://suedatacenters.org/data-centers/databank-cleveland-cle1-oh",
-  "locationSource": {
-   "address": "1255 Euclid Ave, Suite #200, Cleveland, OH 44115",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.databank.com/data-centers/cleveland/1255-euclid-ave/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/databank-cleveland-cle1-oh"
  },
  {
   "id": "databank-culpeper-iad5-iad6-va",
@@ -14282,20 +14132,14 @@
   "city": "Eagan",
   "county": "Dakota",
   "state": "MN",
-  "lat": 44.837518,
-  "lon": -93.145338,
-  "precision": "address",
+  "lat": 44.8375194,
+  "lon": -93.1454144,
+  "precision": "exact",
   "capacityMw": 5,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
   "recordUpdated": "2026-10-13",
-  "profileUrl": "https://suedatacenters.org/data-centers/databank-east-twin-cities-eagan-mn",
-  "locationSource": {
-   "address": "3255 Neil Armstrong Blvd, Eagan, MN 55121",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.databank.com/data-centers/minneapolis/eagan/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/databank-east-twin-cities-eagan-mn"
  },
  {
   "id": "databank-ewr2-piscataway-nj",
@@ -14307,20 +14151,14 @@
   "city": "Piscataway",
   "county": "Middlesex",
   "state": "NJ",
-  "lat": 40.549647,
-  "lon": -74.455355,
-  "precision": "address",
+  "lat": 40.549247,
+  "lon": -74.458241,
+  "precision": "exact",
   "capacityMw": 3,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-10-09",
-  "profileUrl": "https://suedatacenters.org/data-centers/databank-ewr2-piscataway-nj",
-  "locationSource": {
-   "address": "25 Corporate Place South, Piscataway, NJ",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.databank.com/data-centers/new-jersey/piscataway/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/databank-ewr2-piscataway-nj"
  },
  {
   "id": "databank-granite-point-bluffdale-ut",
@@ -14395,20 +14233,14 @@
   "city": "Lenexa",
   "county": "Johnson",
   "state": "KS",
-  "lat": 38.925689,
-  "lon": -94.76952,
-  "precision": "address",
+  "lat": 38.925685125075,
+  "lon": -94.769520334995,
+  "precision": "exact",
   "capacityMw": 12.75,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-10-21",
-  "profileUrl": "https://suedatacenters.org/data-centers/databank-lenexa-ks",
-  "locationSource": {
-   "address": "11200 Lakeview Ave, Lenexa, KS 66219",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.databank.com/data-centers/kansas-city/south-lake-campus/south-lake/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/databank-lenexa-ks"
  },
  {
   "id": "databank-lga3-orangeburg-ny",
@@ -14464,20 +14296,14 @@
   "city": "Miami",
   "county": "Miami-Dade",
   "state": "FL",
-  "lat": 25.776033,
-  "lon": -80.193093,
-  "precision": "address",
+  "lat": 25.775811,
+  "lon": -80.192959,
+  "precision": "exact",
   "capacityMw": 1.6,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-10-20",
-  "profileUrl": "https://suedatacenters.org/data-centers/databank-mia1-miami-fl",
-  "locationSource": {
-   "address": "36 Northeast 2nd Street, Suite #700, Miami, FL 33132",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.databank.com/data-centers/miami/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/databank-mia1-miami-fl"
  },
  {
   "id": "databank-ord3-mount-prospect-il",
@@ -14489,20 +14315,14 @@
   "city": "Mount Prospect",
   "county": "Cook",
   "state": "IL",
-  "lat": 42.077108,
-  "lon": -87.923761,
-  "precision": "address",
+  "lat": 42.0771274,
+  "lon": -87.9238121,
+  "precision": "exact",
   "capacityMw": 2.7,
   "sourceConfidence": "confirmed",
   "sourceCount": 1,
   "recordUpdated": "2026-08-31",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "800 E. Business Center Drive, Mount Prospect, IL 60056",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.databank.com/data-centers/chicago/mount-prospect/",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "databank-ord4-oak-brook-il",
@@ -14514,20 +14334,14 @@
   "city": "Oak Brook",
   "county": "DuPage",
   "state": "IL",
-  "lat": 41.853928,
-  "lon": -87.922088,
-  "precision": "address",
+  "lat": 41.85392,
+  "lon": -87.9221234,
+  "precision": "exact",
   "capacityMw": 8.75,
   "sourceConfidence": "confirmed",
   "sourceCount": 1,
   "recordUpdated": "2026-08-31",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "1808 Swift Drive, Suite B & C, Oak Brook, IL 60523",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.databank.com/data-centers/chicago/oak-brook/",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "databank-overland-park-ks",
@@ -14539,20 +14353,14 @@
   "city": "Overland Park",
   "county": "Johnson",
   "state": "KS",
-  "lat": 38.975741,
-  "lon": -94.708633,
-  "precision": "address",
+  "lat": 38.975738717441,
+  "lon": -94.708635080112,
+  "precision": "exact",
   "capacityMw": 2,
   "sourceConfidence": "confirmed",
   "sourceCount": 1,
   "recordUpdated": "2026-09-13",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "10605 W. 84th Terrace, Overland Park, KS 66214",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.databank.com/data-centers/kansas-city/",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "databank-pit1-pittsburgh-pa",
@@ -14746,20 +14554,14 @@
   "city": "Edina",
   "county": "Hennepin",
   "state": "MN",
-  "lat": 44.863355,
-  "lon": -93.329014,
-  "precision": "address",
+  "lat": 44.8628296,
+  "lon": -93.3305557,
+  "precision": "exact",
   "capacityMw": 1.35,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
   "recordUpdated": "2026-10-13",
-  "profileUrl": "https://suedatacenters.org/data-centers/databank-west-twin-cities-edina-mn",
-  "locationSource": {
-   "address": "7700 France Ave S, Edina, MN 55435",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.databank.com/data-centers/minneapolis/edina/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/databank-west-twin-cities-edina-mn"
  },
  {
   "id": "dataverge-brooklyn-ny",
@@ -17968,20 +17770,14 @@
   "city": "Englewood",
   "county": "Douglas",
   "state": "CO",
-  "lat": 39.560757,
-  "lon": -104.826773,
-  "precision": "address",
+  "lat": 39.5608526,
+  "lon": -104.8275475,
+  "precision": "exact",
   "capacityMw": 3,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-10-19",
-  "profileUrl": "https://suedatacenters.org/data-centers/edgeconnex-den01-denver-co",
-  "locationSource": {
-   "address": "8535 Highfield Pkwy, Bldg. 3, Suite 500/600, Englewood, CO 80112",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.edgeconnex.com/wp-content/uploads/2024/09/Denver-Data-Sheet.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/edgeconnex-den01-denver-co"
  },
  {
   "id": "edgeconnex-det01-mi",
@@ -18012,20 +17808,14 @@
   "city": "Billerica",
   "county": "Middlesex",
   "state": "MA",
-  "lat": 42.529932,
-  "lon": -71.251007,
-  "precision": "address",
+  "lat": 42.528505,
+  "lon": -71.249495,
+  "precision": "exact",
   "capacityMw": 4.5,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
   "recordUpdated": "2026-10-24",
-  "profileUrl": "https://suedatacenters.org/data-centers/edgeconnex-edcbos01-billerica-ma",
-  "locationSource": {
-   "address": "22 Linnell Circle, Billerica, Massachusetts",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.edgeconnex.com/news/press-releases/edgeconnex-builds-remote-mass-ix-node-into-its-boston-edge-data-center/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/edgeconnex-edcbos01-billerica-ma"
  },
  {
   "id": "edgeconnex-edclas01-las-vegas-nv",
@@ -18039,7 +17829,7 @@
   "state": "NV",
   "lat": 36.0662784,
   "lon": -115.1315773,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": 0.75,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -18144,20 +17934,14 @@
   "city": "Memphis",
   "county": "Shelby",
   "state": "TN",
-  "lat": 35.039463,
-  "lon": -89.885255,
-  "precision": "address",
+  "lat": 35.038995,
+  "lon": -89.88623,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-09-14",
-  "profileUrl": "https://suedatacenters.org/data-centers/edgeconnex-mem01-memphis-tn",
-  "locationSource": {
-   "address": "4005 S Mendenhall Rd, #6, Memphis, TN 38115",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.edgeconnex.com/wp-content/uploads/2024/09/Memphis-Data-Sheet.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/edgeconnex-mem01-memphis-tn"
  },
  {
   "id": "edgeconnex-mesa-campus-phx11-3302-s-hawes-rd-az",
@@ -18257,20 +18041,14 @@
   "city": "Eden Prairie",
   "county": "Hennepin",
   "state": "MN",
-  "lat": 44.87892,
-  "lon": -93.405027,
-  "precision": "address",
+  "lat": 44.878844,
+  "lon": -93.404156,
+  "precision": "exact",
   "capacityMw": 2.85,
   "sourceConfidence": "reported",
   "sourceCount": 3,
   "recordUpdated": "2026-10-13",
-  "profileUrl": "https://suedatacenters.org/data-centers/edgeconnex-msp01-eden-prairie-mn",
-  "locationSource": {
-   "address": "6875 Shady Oak Road, Eden Prairie, MN 55344",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.edgeconnex.com/wp-content/uploads/2024/09/Minneapolis-Data-Sheet.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/edgeconnex-msp01-eden-prairie-mn"
  },
  {
   "id": "edgeconnex-nas01-nashville-tn",
@@ -18855,20 +18633,14 @@
   "city": "San Juan",
   "county": "",
   "state": "PR",
-  "lat": 18.433708,
-  "lon": -66.039037,
-  "precision": "address",
+  "lat": 18.43004,
+  "lon": -66.05873,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-09-13",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "17 Calle Prudencio, San Juan, Puerto Rico",
-   "sourceType": "operator",
-   "sourceUrl": "https://edgeuno.com/locations/",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "eight-form-750-north-nash-el-segundo-ca",
@@ -19141,18 +18913,12 @@
   "state": "OH",
   "lat": 39.616585,
   "lon": -84.227261,
-  "precision": "address",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
   "recordUpdated": "2026-10-30",
-  "profileUrl": "https://suedatacenters.org/data-centers/encore-technologies-msb1-miamisburg-oh",
-  "locationSource": {
-   "address": "9333 N Springboro Pike, Miamisburg, OH 45342",
-   "sourceType": "operator",
-   "sourceUrl": "https://encore.tech/dcpolicies/Infosec_DCPhysAccess_Policy_2026.1.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/encore-technologies-msb1-miamisburg-oh"
  },
  {
   "id": "encore-technologies-nor1-norwood-oh",
@@ -19166,7 +18932,7 @@
   "state": "OH",
   "lat": 39.1609,
   "lon": -84.4504,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
@@ -19482,7 +19248,7 @@
   "state": "MA",
   "lat": 42.39635,
   "lon": -71.26906,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
@@ -19499,20 +19265,14 @@
   "city": "Billerica",
   "county": "Middlesex",
   "state": "MA",
-  "lat": 42.552909,
-  "lon": -71.217439,
-  "precision": "address",
+  "lat": 42.55167,
+  "lon": -71.215669,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-09-15",
-  "profileUrl": "https://suedatacenters.org/data-centers/equinix-bo2-billerica-ma",
-  "locationSource": {
-   "address": "41 Alexander Road, Billerica, MA 01821",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.equinix.com/data-centers/americas-colocation/united-states-colocation/boston-data-centers/bo2",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/equinix-bo2-billerica-ma"
  },
  {
   "id": "equinix-ch1-il",
@@ -19524,20 +19284,14 @@
   "city": "Chicago",
   "county": "Cook",
   "state": "IL",
-  "lat": 41.853061,
-  "lon": -87.618915,
-  "precision": "address",
+  "lat": 41.8535578,
+  "lon": -87.6180475,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-07-23",
-  "profileUrl": "https://suedatacenters.org/data-centers/equinix-ch1-il",
-  "locationSource": {
-   "address": "350 E Cermak Rd, 5th Floor, Chicago, IL 60616",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.equinix.com/data-centers/americas-colocation/united-states-colocation/chicago-data-centers/ch1",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/equinix-ch1-il"
  },
  {
   "id": "equinix-ch3-elk-grove-village-il",
@@ -19608,7 +19362,7 @@
   "state": "VA",
   "lat": 38.4551359,
   "lon": -77.9780171,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": 62.5,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -19740,18 +19494,12 @@
   "state": "CO",
   "lat": 39.561029,
   "lon": -104.858662,
-  "precision": "address",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
   "recordUpdated": "2026-09-30",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "335 Inverness Drive South, Inverness Business Park, Englewood, CO 80112",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.equinix.com/data-centers/americas-colocation/united-states-colocation/denver-data-centers/de2",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "equinix-great-oaks-south-san-jose-ca",
@@ -19851,20 +19599,14 @@
   "city": "Miami",
   "county": "Miami-Dade",
   "state": "FL",
-  "lat": 25.782753,
-  "lon": -80.193061,
-  "precision": "address",
+  "lat": 25.782359,
+  "lon": -80.1930886,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
   "recordUpdated": "2026-09-21",
-  "profileUrl": "https://suedatacenters.org/data-centers/equinix-mi1-nap-of-the-americas-fl",
-  "locationSource": {
-   "address": "50 NE 9th Street, Miami, FL 33132",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.equinix.com/data-centers/americas-colocation/united-states-colocation/miami-data-centers/mi1",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/equinix-mi1-nap-of-the-americas-fl"
  },
  {
   "id": "equinix-mi2-miami-fl",
@@ -19876,20 +19618,14 @@
   "city": "Miami",
   "county": "Miami-Dade",
   "state": "FL",
-  "lat": 25.776033,
-  "lon": -80.193093,
-  "precision": "address",
+  "lat": 25.775869,
+  "lon": -80.19313,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
   "recordUpdated": "2026-09-14",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "36 NE 2nd Street, Suite 550, Miami, FL 33132",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.equinix.com/data-centers/americas-colocation/united-states-colocation/miami-data-centers/mi2",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "equinix-mi3-boca-raton-fl",
@@ -19901,20 +19637,14 @@
   "city": "Boca Raton",
   "county": "Palm Beach",
   "state": "FL",
-  "lat": 26.390198,
-  "lon": -80.108656,
-  "precision": "address",
+  "lat": 26.387989,
+  "lon": -80.108267,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-09-14",
-  "profileUrl": "https://suedatacenters.org/data-centers/equinix-mi3-boca-raton-fl",
-  "locationSource": {
-   "address": "4680 Conference Way South, Suite 150, Boca Raton, FL 33431",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.equinix.com/data-centers/americas-colocation/united-states-colocation/miami-data-centers/mi3",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/equinix-mi3-boca-raton-fl"
  },
  {
   "id": "equinix-mi6-doral-fl",
@@ -19926,20 +19656,14 @@
   "city": "Doral",
   "county": "Miami-Dade",
   "state": "FL",
-  "lat": 25.787443,
-  "lon": -80.355573,
-  "precision": "address",
+  "lat": 25.787849,
+  "lon": -80.354555,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-09-21",
-  "profileUrl": "https://suedatacenters.org/data-centers/equinix-mi6-doral-fl",
-  "locationSource": {
-   "address": "1525 NW 98th Court, International Corporate Park, Doral, FL 33172",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.equinix.com/data-centers/americas-colocation/united-states-colocation/miami-data-centers/mi6",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/equinix-mi6-doral-fl"
  },
  {
   "id": "equinix-ny11-carteret-nj",
@@ -20127,20 +19851,14 @@
   "city": "New York",
   "county": "New York",
   "state": "NY",
-  "lat": 40.740905,
-  "lon": -74.001769,
-  "precision": "address",
+  "lat": 40.740907,
+  "lon": -74.001768,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 1,
   "recordUpdated": "2026-10-09",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "111 8th Ave, New York, NY 10011",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.equinix.com/data-centers/americas-colocation/united-states-colocation/new-york-data-centers/ny9",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "equinix-se3-seattle-wa",
@@ -20171,20 +19889,14 @@
   "city": "Kent",
   "county": "King",
   "state": "WA",
-  "lat": 47.419439,
-  "lon": -122.248366,
-  "precision": "address",
+  "lat": 47.4215254,
+  "lon": -122.2473931,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-09-17",
-  "profileUrl": "https://suedatacenters.org/data-centers/equinix-se4-kent-wa",
-  "locationSource": {
-   "address": "6906 South 204th Street, Kent, WA 98032",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.equinix.com/data-centers/americas-colocation/united-states-colocation/seattle-data-centers/se4",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/equinix-se4-kent-wa"
  },
  {
   "id": "equinix-sv1-ca",
@@ -20373,20 +20085,14 @@
   "city": "Chappaqua",
   "county": "Westchester",
   "state": "NY",
-  "lat": 41.178485,
-  "lon": -73.748636,
-  "precision": "address",
+  "lat": 41.1779776,
+  "lon": -73.7548848,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-09-21",
-  "profileUrl": "https://suedatacenters.org/data-centers/evocative-jfk2-chappaqua-ny",
-  "locationSource": {
-   "address": "480 N. Bedford Plaza, Chappaqua, New York",
-   "sourceType": "operator",
-   "sourceUrl": "https://evocative.com/news/new-york-data-center-acquisition/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/evocative-jfk2-chappaqua-ny"
  },
  {
   "id": "evolution-technology-bourbon-county-ks",
@@ -20820,20 +20526,14 @@
   "city": "Las Vegas",
   "county": "Clark",
   "state": "NV",
-  "lat": 36.065557,
-  "lon": -115.139412,
-  "precision": "address",
+  "lat": 36.066019,
+  "lon": -115.138297,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-09-11",
-  "profileUrl": "https://suedatacenters.org/data-centers/fiberhub-las1-las-vegas-nv",
-  "locationSource": {
-   "address": "1110 Palms Airport Drive, Suite 110, Las Vegas, NV 89119",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.fiberhub.com/lasvegas.php",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/fiberhub-las1-las-vegas-nv"
  },
  {
   "id": "fibernet-orem-ut",
@@ -21068,7 +20768,7 @@
   "state": "MA",
   "lat": 42.166264,
   "lon": -70.898347,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -21294,20 +20994,14 @@
   "city": "West Chester Township",
   "county": "Butler",
   "state": "OH",
-  "lat": 39.316346,
-  "lon": -84.449674,
-  "precision": "address",
+  "lat": 39.3159313,
+  "lon": -84.4494638,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 3,
   "recordUpdated": "2026-07-23",
-  "profileUrl": "https://suedatacenters.org/data-centers/flexential-cincinnati-cin01-02-oh",
-  "locationSource": {
-   "address": "5307 Muhlhauser Rd, West Chester, OH 45011",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.flexential.com/data-centers/oh/cincinnati/data-center",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/flexential-cincinnati-cin01-02-oh"
  },
  {
   "id": "flexential-cottonwood-heights-ut",
@@ -21338,20 +21032,14 @@
   "city": "Dallas",
   "county": "Dallas",
   "state": "TX",
-  "lat": 32.80154,
-  "lon": -96.823829,
-  "precision": "address",
+  "lat": 32.8004101,
+  "lon": -96.8193707,
+  "precision": "exact",
   "capacityMw": 6.66,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-09-21",
-  "profileUrl": "https://suedatacenters.org/data-centers/flexential-dallas-downtown-dallas-tx",
-  "locationSource": {
-   "address": "1950 North Stemmons Freeway, Suite 2033, Dallas, TX 75207",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.flexential.com/data-centers/tx/dallas/downtown-data-center",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/flexential-dallas-downtown-dallas-tx"
  },
  {
   "id": "flexential-dallas-plano-tx",
@@ -21401,20 +21089,14 @@
   "city": "Aurora",
   "county": "Arapahoe",
   "state": "CO",
-  "lat": 39.661631,
-  "lon": -104.849892,
-  "precision": "address",
+  "lat": 39.6610488,
+  "lon": -104.8488321,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 3,
   "recordUpdated": "2026-07-23",
-  "profileUrl": "https://suedatacenters.org/data-centers/flexential-denver-aurora-den03-co",
-  "locationSource": {
-   "address": "11900 East Cornell Avenue, Building A, Aurora, CO 80014",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.flexential.com/data-centers/co/denver/aurora-data-center",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/flexential-denver-aurora-den03-co"
  },
  {
   "id": "flexential-denver-centennial-den05-co",
@@ -21426,20 +21108,14 @@
   "city": "Centennial",
   "county": "Arapahoe",
   "state": "CO",
-  "lat": 39.595002,
-  "lon": -104.843718,
-  "precision": "address",
+  "lat": 39.5938733,
+  "lon": -104.8431597,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-07-23",
-  "profileUrl": "https://suedatacenters.org/data-centers/flexential-denver-centennial-den05-co",
-  "locationSource": {
-   "address": "12500 East Arapahoe Road, Ste C, Centennial, CO 80112",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.flexential.com/data-centers/co/denver/centennial-data-center",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/flexential-denver-centennial-den05-co"
  },
  {
   "id": "flexential-denver-downtown-champa-co",
@@ -21451,20 +21127,14 @@
   "city": "Denver",
   "county": "Denver",
   "state": "CO",
-  "lat": 39.745592,
-  "lon": -104.995046,
-  "precision": "address",
+  "lat": 39.7459702,
+  "lon": -104.9941589,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 3,
   "recordUpdated": "2026-07-23",
-  "profileUrl": "https://suedatacenters.org/data-centers/flexential-denver-downtown-champa-co",
-  "locationSource": {
-   "address": "1500 Champa Street, Suite 100, Denver, CO 80202",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.flexential.com/system/files/file/2024-03/Flexential%20Corp%20-%202023%20Type%202%20SOC%203%20-%20Report.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/flexential-denver-downtown-champa-co"
  },
  {
   "id": "flexential-denver-englewood-co",
@@ -21653,20 +21323,14 @@
   "city": "Brentwood",
   "county": "Williamson",
   "state": "TN",
-  "lat": 35.970217,
-  "lon": -86.809148,
-  "precision": "address",
+  "lat": 35.9727294,
+  "lon": -86.8084949,
+  "precision": "exact",
   "capacityMw": 1.49,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-09-21",
-  "profileUrl": "https://suedatacenters.org/data-centers/flexential-nashville-brentwood-nas01-04-tn",
-  "locationSource": {
-   "address": "7100 Commerce Way Suite 25, Brentwood, TN 37027",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.flexential.com/data-centers/tn/nashville/brentwood-data-center",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/flexential-nashville-brentwood-nas01-04-tn"
  },
  {
   "id": "flexential-nashville-cool-springs-tn",
@@ -25051,20 +24715,14 @@
   "city": "Secaucus",
   "county": "Hudson",
   "state": "NJ",
-  "lat": 40.784744,
-  "lon": -74.076231,
-  "precision": "address",
+  "lat": 40.784817,
+  "lon": -74.076264,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-10-09",
-  "profileUrl": "https://suedatacenters.org/data-centers/h5-data-centers-secaucus-nj",
-  "locationSource": {
-   "address": "200B Meadowlands Parkway, Secaucus, NJ 07094",
-   "sourceType": "operator",
-   "sourceUrl": "https://h5datacenters.com/new-jersey-data-center.html",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/h5-data-centers-secaucus-nj"
  },
  {
   "id": "h5-data-centers-st-louis-globe-building-mo",
@@ -25845,20 +25503,14 @@
   "city": "Hopkinsville",
   "county": "Christian",
   "state": "KY",
-  "lat": 36.847217,
-  "lon": -87.465857,
-  "precision": "address",
+  "lat": 36.847841,
+  "lon": -87.465157,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
   "recordUpdated": "2026-10-22",
-  "profileUrl": "",
-  "locationSource": {
-   "address": "1820 E. 9th St, Hopkinsville, KY 42240",
-   "sourceType": "operator",
-   "sourceUrl": "https://energynetdatacenter.com/location",
-   "geocoder": "census"
-  }
+  "profileUrl": ""
  },
  {
   "id": "host-digital-northeast-oklahoma-ok",
@@ -25954,7 +25606,7 @@
   "state": "PR",
   "lat": 18.442021,
   "lon": -66.021669,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
@@ -26749,20 +26401,14 @@
   "city": "Scottsdale",
   "county": "Maricopa",
   "state": "AZ",
-  "lat": 33.644736,
-  "lon": -111.89731,
-  "precision": "address",
+  "lat": 33.6446663,
+  "lon": -111.8960985,
+  "precision": "exact",
   "capacityMw": 5.8,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-07-22",
-  "profileUrl": "https://suedatacenters.org/data-centers/iron-mountain-azs-1-az",
-  "locationSource": {
-   "address": "8521 E Princess Drive, Scottsdale, AZ 85255",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.ironmountain.com/data-centers/locations/na/phoenix/azs-1",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/iron-mountain-azs-1-az"
  },
  {
   "id": "iron-mountain-chi1-des-plaines-il",
@@ -26893,20 +26539,14 @@
   "city": "Edison",
   "county": "Middlesex",
   "state": "NJ",
-  "lat": 40.529935,
-  "lon": -74.327944,
-  "precision": "address",
+  "lat": 40.5210834,
+  "lon": -74.3473835,
+  "precision": "exact",
   "capacityMw": 30,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
   "recordUpdated": "2026-09-21",
-  "profileUrl": "https://suedatacenters.org/data-centers/iron-mountain-nje1-edison-nj",
-  "locationSource": {
-   "address": "3003 Woodbridge Ave, Edison, NJ 08837",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.ironmountain.com/data-centers/locations/na/new-jersey",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/iron-mountain-nje1-edison-nj"
  },
  {
   "id": "iron-mountain-taylor-williamson-county-tx",
@@ -27127,20 +26767,14 @@
   "city": "Northborough",
   "county": "Worcester",
   "state": "MA",
-  "lat": 42.340882,
-  "lon": -71.637054,
-  "precision": "address",
+  "lat": 42.34088,
+  "lon": -71.63706,
+  "precision": "exact",
   "capacityMw": 3.6,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-09-15",
-  "profileUrl": "https://suedatacenters.org/data-centers/ironmountain-bos1-northborough-ma",
-  "locationSource": {
-   "address": "171 Bearfoot Rd, Northborough, MA 01532",
-   "sourceType": "operator",
-   "sourceUrl": "https://www.ironmountain.com/data-centers/locations/na/boston",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/ironmountain-bos1-northborough-ma"
  },
  {
   "id": "irs-enterprise-computing-center-kearneysville-wv",
@@ -28377,20 +28011,14 @@
   "city": "South Burlington",
   "county": "Chittenden",
   "state": "VT",
-  "lat": 44.448309,
-  "lon": -73.144965,
-  "precision": "address",
+  "lat": 44.448637,
+  "lon": -73.146839,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 4,
   "recordUpdated": "2026-10-29",
-  "profileUrl": "https://suedatacenters.org/data-centers/lightboard-vermont-south-burlington-vt",
-  "locationSource": {
-   "address": "530 Community Drive, South Burlington, VT",
-   "sourceType": "operator",
-   "sourceUrl": "https://lbedge.com/locations/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/lightboard-vermont-south-burlington-vt"
  },
  {
   "id": "lightedge-ames-ia",
@@ -29098,7 +28726,7 @@
   "state": "ID",
   "lat": 43.56619,
   "lon": -116.185889,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -29433,7 +29061,7 @@
   "state": "TN",
   "lat": 35.02884,
   "lon": -89.930739,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -29469,20 +29097,14 @@
   "city": "Miami",
   "county": "Miami-Dade",
   "state": "FL",
-  "lat": 25.779,
-  "lon": -80.194555,
-  "precision": "address",
+  "lat": 25.779013,
+  "lon": -80.192962,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-10-20",
-  "profileUrl": "https://suedatacenters.org/data-centers/lumen-miami-5th-street-fl",
-  "locationSource": {
-   "address": "49 NW 5th St, Miami, FL 33128",
-   "sourceType": "operator",
-   "sourceUrl": "https://github.com/CenturyLinkCloud/PublicKB/blob/master/Edge%20Computing%20Solutions/Getting%20Started/lumen-cloud-data-center-locations.md",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/lumen-miami-5th-street-fl"
  },
  {
   "id": "lumen-minneapolis-3-mn",
@@ -29888,7 +29510,7 @@
   "state": "OK",
   "lat": 36.1571337,
   "lon": -95.993394,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 3,
@@ -30056,20 +29678,14 @@
   "city": "Troy",
   "county": "Oakland",
   "state": "MI",
-  "lat": 42.537288,
-  "lon": -83.099254,
-  "precision": "address",
+  "lat": 42.537158,
+  "lon": -83.099861,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-09-14",
-  "profileUrl": "https://suedatacenters.org/data-centers/managedway-tym1-troy-mi",
-  "locationSource": {
-   "address": "319 Executive Drive, Troy, MI 48083",
-   "sourceType": "operator",
-   "sourceUrl": "https://managedway.com/contact-us",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/managedway-tym1-troy-mi"
  },
  {
   "id": "managedway-tym2-troy-mi",
@@ -30081,20 +29697,14 @@
   "city": "Troy",
   "county": "Oakland",
   "state": "MI",
-  "lat": 42.540051,
-  "lon": -83.09923,
-  "precision": "address",
+  "lat": 42.540615,
+  "lon": -83.098459,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-09-14",
-  "profileUrl": "https://suedatacenters.org/data-centers/managedway-tym2-troy-mi",
-  "locationSource": {
-   "address": "600 Executive Drive, Troy, MI 48083",
-   "sourceType": "operator",
-   "sourceUrl": "https://managedway.com/contact-us",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/managedway-tym2-troy-mi"
  },
  {
   "id": "manse-technology-campus-pahrump-nv",
@@ -35683,7 +35293,7 @@
   "state": "OK",
   "lat": 36.1535,
   "lon": -95.9905,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -36201,7 +35811,7 @@
   "state": "TN",
   "lat": 35.92951,
   "lon": -84.31057,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
@@ -36264,7 +35874,7 @@
   "state": "MI",
   "lat": 42.331172,
   "lon": -83.419408,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": 1.2,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
@@ -36719,7 +36329,7 @@
   "state": "TN",
   "lat": 35.03746,
   "lon": -85.293181,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -36757,7 +36367,7 @@
   "state": "TN",
   "lat": 36.104717,
   "lon": -86.669783,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -37054,7 +36664,7 @@
   "state": "NH",
   "lat": 42.9820886,
   "lon": -70.9505947,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -38792,7 +38402,7 @@
   "state": "RI",
   "lat": 41.8170824,
   "lon": -71.4276628,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 4,
@@ -39478,20 +39088,14 @@
   "city": "Jersey City",
   "county": "Hudson",
   "state": "NJ",
-  "lat": 40.719402,
-  "lon": -74.04282,
-  "precision": "address",
+  "lat": 40.716892,
+  "lon": -74.03382,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-09-21",
-  "profileUrl": "https://suedatacenters.org/data-centers/qts-jersey-city-nj",
-  "locationSource": {
-   "address": "95 Christopher Columbus Dr, Jersey City, NJ 07302",
-   "sourceType": "operator",
-   "sourceUrl": "https://q.com/wp-content/uploads/2025/03/QTS_ComplianceMatrix.pdf",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/qts-jersey-city-nj"
  },
  {
   "id": "qts-kearneysville-berkeley-jefferson-wv",
@@ -39682,7 +39286,7 @@
   "state": "KS",
   "lat": 38.896635385342,
   "lon": -94.673564928144,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -39789,7 +39393,7 @@
   "state": "VA",
   "lat": 37.4892338,
   "lon": -77.2474761,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 3,
@@ -39922,7 +39526,7 @@
   "state": "KY",
   "lat": 37.09402,
   "lon": -88.634104,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -41145,7 +40749,7 @@
   "state": "IA",
   "lat": 43.151696,
   "lon": -93.199328,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -41341,7 +40945,7 @@
   "state": "KY",
   "lat": 36.846023,
   "lon": -86.88624,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -41567,20 +41171,14 @@
   "city": "East Wenatchee",
   "county": "Douglas",
   "state": "WA",
-  "lat": 47.405928,
-  "lon": -120.193242,
-  "precision": "address",
+  "lat": 47.4075849,
+  "lon": -120.1915785,
+  "precision": "exact",
   "capacityMw": 14.4,
   "sourceConfidence": "reported",
   "sourceCount": 3,
   "recordUpdated": "2026-10-28",
-  "profileUrl": "https://suedatacenters.org/data-centers/sabey-intergate-columbia-building-d-wa",
-  "locationSource": {
-   "address": "4405 Grant Rd Bldg D, East Wenatchee, WA 98802",
-   "sourceType": "permit",
-   "sourceUrl": "https://co-douglas-wa.smartgovcommunity.com/PermittingPublic/PermitLandingPagePublic/Index/91552603-25a3-495b-9cde-a8dc014b626c",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/sabey-intergate-columbia-building-d-wa"
  },
  {
   "id": "sabey-intergate-east-building-1-wa",
@@ -41649,20 +41247,14 @@
   "city": "New York",
   "county": "New York",
   "state": "NY",
-  "lat": 40.710858,
-  "lon": -74.000695,
-  "precision": "address",
+  "lat": 40.7106,
+  "lon": -74.0013,
+  "precision": "exact",
   "capacityMw": 18,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
   "recordUpdated": "2026-10-09",
-  "profileUrl": "https://suedatacenters.org/data-centers/sabey-intergate-manhattan-ny",
-  "locationSource": {
-   "address": "375 Pearl Street, New York, NY",
-   "sourceType": "operator",
-   "sourceUrl": "https://sabeydatacenters.com/locations/new-york-data-center",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/sabey-intergate-manhattan-ny"
  },
  {
   "id": "sabey-intergate-quincy-campus-wa",
@@ -42686,7 +42278,7 @@
   "state": "IL",
   "lat": 41.8717114,
   "lon": -87.6392312,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": 21.5,
   "sourceConfidence": "confirmed",
   "sourceCount": 2,
@@ -42743,7 +42335,7 @@
   "state": "CA",
   "lat": 33.9217807,
   "lon": -118.3864589,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": 17.3,
   "sourceConfidence": "reported",
   "sourceCount": 5,
@@ -42854,20 +42446,14 @@
   "city": "Honolulu",
   "county": "Honolulu",
   "state": "HI",
-  "lat": 21.33206,
-  "lon": -157.878182,
-  "precision": "address",
+  "lat": 21.33204,
+  "lon": -157.87777,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 4,
   "recordUpdated": "2026-10-02",
-  "profileUrl": "https://suedatacenters.org/data-centers/servpac-puahale-honolulu-hi",
-  "locationSource": {
-   "address": "1931 N King St, Honolulu, HI 96819",
-   "sourceType": "operator",
-   "sourceUrl": "https://servpac.com/contact/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/servpac-puahale-honolulu-hi"
  },
  {
   "id": "setsquare-nebo-north-mona-juab-county-ut",
@@ -46464,7 +46050,7 @@
   "state": "TN",
   "lat": 35.9934295,
   "lon": -86.4958261,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 3,
@@ -48704,20 +48290,14 @@
   "city": "Gainesville",
   "county": "Alachua",
   "state": "FL",
-  "lat": 29.670427,
-  "lon": -82.299251,
-  "precision": "address",
+  "lat": 29.672262,
+  "lon": -82.3013842,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 4,
   "recordUpdated": "2026-10-02",
-  "profileUrl": "https://suedatacenters.org/data-centers/university-of-florida-data-center-gainesville-fl",
-  "locationSource": {
-   "address": "2008 NE Waldo Road, Gainesville",
-   "sourceType": "operator",
-   "sourceUrl": "https://archive.news.ufl.edu/articles/2013/05/states-most-powerful-supercomputer-to-be-unveiled-at-uf.html",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/university-of-florida-data-center-gainesville-fl"
  },
  {
   "id": "university-of-utah-downtown-data-center-salt-lake-city-ut",
@@ -48942,20 +48522,14 @@
   "city": "Eden Prairie",
   "county": "Hennepin",
   "state": "MN",
-  "lat": 44.87671,
-  "lon": -93.40717,
-  "precision": "address",
+  "lat": 44.877094,
+  "lon": -93.407686,
+  "precision": "exact",
   "capacityMw": 5.4,
   "sourceConfidence": "confirmed",
   "sourceCount": 4,
   "recordUpdated": "2026-10-22",
-  "profileUrl": "https://suedatacenters.org/data-centers/us-signal-mn01-eden-prairie-mn",
-  "locationSource": {
-   "address": "10290 West 70th Street, Eden Prairie, MN 55344",
-   "sourceType": "operator",
-   "sourceUrl": "https://ussignal.com/data-centers/mn01-minneapolis/",
-   "geocoder": "census"
-  }
+  "profileUrl": "https://suedatacenters.org/data-centers/us-signal-mn01-eden-prairie-mn"
  },
  {
   "id": "us-signal-or01-bend-or",
@@ -50024,7 +49598,7 @@
   "state": "FL",
   "lat": 26.289687,
   "lon": -80.130014,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": 2,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
@@ -51218,7 +50792,7 @@
   "state": "RI",
   "lat": 41.817914,
   "lon": -71.428845,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 4,
@@ -51237,7 +50811,7 @@
   "state": "RI",
   "lat": 41.8287005,
   "lon": -71.4195134,
-  "precision": "approximate",
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 4,

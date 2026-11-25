@@ -10,8 +10,10 @@
  * Pass --datacenters-only to refresh just the registry: the parcel sample is left as committed and the manifest's
  * parcel statistics are kept, except the distance bands, which are recomputed against the new registry.
  * Pass --refresh-sources to refetch live sources while keeping immutable downloads (see fetch-cache.ts).
+ * data/precision-overrides.json relabels pins that were checked against the building. It changes precision
+ * only, and only while the upstream pin is still the verified point.
  * data/address-overrides.json places some sites from a published street address via the Census geocoder.
- * An exact pin wins, so precision overrides (once present) must be applied before these.
+ * An exact pin wins, so precision overrides are applied before address placements.
  * Run with: npm run data
  */
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -34,6 +36,7 @@ import { classifiers, evenSample, polygonCentroid, sqlIn } from "./lib/parcels";
 import { detailsByState, pinsGeoJson } from "../lib/sites";
 import { DETAIL_DIR, PINS_FILE } from "./lib/refresh";
 import { applyAddressOverrides, formatAddressOverrideWarning, loadAddressOverrides } from "./lib/address-overrides";
+import { applyPrecisionOverrides, formatPrecisionOverrideWarning, loadPrecisionOverrides } from "./lib/precision-overrides";
 import { SUE_CSV_URL, parseSueCsv, withinBbox } from "./lib/sue";
 
 type ParcelSource = {
@@ -238,10 +241,17 @@ async function main() {
   const { rows, rejected } = parseSueCsv(sue.body);
   if (rows.length === 0) throw new Error("Sue CSV: no usable rows");
   const parsed: DataCenter[] = rows.sort((a, b) => a.id.localeCompare(b.id));
-  // Precision overrides, when that file is on the branch, run first. Exact wins over an address.
+  const precisionOverrides = await loadPrecisionOverrides(path.join(process.cwd(), "data", "precision-overrides.json"));
+  const { sites: withPrecision, warnings: precisionWarnings } = applyPrecisionOverrides(parsed, precisionOverrides);
+  const precisionCount = Object.keys(precisionOverrides).length;
+  log.push(
+    `Precision overrides: ${precisionCount - precisionWarnings.length} applied, ${precisionWarnings.length} skipped`,
+  );
+  for (const warning of precisionWarnings) log.push(formatPrecisionOverrideWarning(warning));
+  // Exact wins, so address placement runs after precision overrides and skips sites that are already exact.
   const addressOverrides = await loadAddressOverrides(path.join(process.cwd(), "data", "address-overrides.json"));
-  const { sites: dataCenters, warnings: addressWarnings } = applyAddressOverrides(parsed, addressOverrides);
-  const addressChanged = dataCenters.filter((site, i) => site !== parsed[i]).length;
+  const { sites: dataCenters, warnings: addressWarnings } = applyAddressOverrides(withPrecision, addressOverrides);
+  const addressChanged = dataCenters.filter((site, i) => site !== withPrecision[i]).length;
   const addressUnchanged = Object.keys(addressOverrides).length - addressChanged - addressWarnings.length;
   log.push(
     `Address overrides: ${addressChanged} applied, ${addressUnchanged} already in place, ${addressWarnings.length} skipped`,

@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import dataCenters from "../data/data-centers.json";
+import overridesFile from "../data/precision-overrides.json";
 import { DATA_CENTER_STATUSES, JURISDICTIONS, type DataCenter, type ParcelDataset } from "../lib/domain";
+import { pinMoveMeters, parsePrecisionOverrides } from "../scripts/lib/precision-overrides";
 
 const parcels = JSON.parse(readFileSync("public/data/parcels.json", "utf8")) as ParcelDataset;
 const dcs = dataCenters as DataCenter[];
@@ -13,6 +15,20 @@ describe("committed data center dataset", () => {
       expect(DATA_CENTER_STATUSES).toContain(d.status);
       expect(Number.isFinite(d.lat) && Number.isFinite(d.lon)).toBe(true);
       expect(d.name.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps every checked pin labeled exact while that pin is still the verified point", () => {
+    const overrides = parsePrecisionOverrides(overridesFile);
+    const byId = new Map(dcs.map((d) => [d.id, d]));
+    expect(Object.keys(overrides).length).toBeGreaterThan(0);
+    for (const [id, override] of Object.entries(overrides)) {
+      const site = byId.get(id);
+      expect(site, id).toBeDefined();
+      expect(pinMoveMeters(site!.lat, site!.lon, override.lat, override.lon), id).toBeLessThanOrEqual(100);
+      expect(site!.precision, id).toBe("exact");
+      expect(site!.lat, id).toBe(override.lat);
+      expect(site!.lon, id).toBe(override.lon);
     }
   });
 
