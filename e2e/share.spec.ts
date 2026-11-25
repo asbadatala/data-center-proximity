@@ -54,7 +54,7 @@ test("a typed search fills the box and puts the address in the URL", async ({ pa
   await expect(answer(page)).toBeVisible();
   expect(asked).toEqual([ASHBURN_QUERY]);
   await expect(result(page)).toContainText(ASHBURN_QUERY);
-  await expect(result(page)).toContainText("Equinix Ashburn Campus");
+  await expect(result(page)).toContainText("STACK NVA Loudoun");
   await expect(input(page)).toHaveValue(ASHBURN_QUERY);
   await expect(intro(page)).toHaveCount(0);
   await expect(page).toHaveURL(`/?q=${encodeURIComponent(ASHBURN_QUERY).replace(/%20/g, "+")}`);
@@ -103,7 +103,7 @@ test("a shared link shows the distance headline in view, and the address once", 
   ).toBe(true);
   // The box keeps the searched address, and the card states it once. A suggestion row would be a second copy.
   await expect(result(page).getByRole("heading", { name: ASHBURN_QUERY })).toHaveCount(1);
-  await expect(result(page)).toContainText("Equinix Ashburn Campus");
+  await expect(result(page)).toContainText("STACK NVA Loudoun");
   await expect(input(page)).toHaveValue(ASHBURN_QUERY);
 });
 
@@ -112,7 +112,7 @@ test("opening a result's link restores it without searching again by hand", asyn
   await page.goto("/?q=20686+Tally+Ho+Ct%2C+Ashburn%2C+VA+20147");
 
   await expect(answer(page)).toBeVisible();
-  await expect(result(page)).toContainText("Equinix Ashburn Campus");
+  await expect(result(page)).toContainText("STACK NVA Loudoun");
   await expect(input(page)).toHaveValue(ASHBURN_QUERY);
   await expect(intro(page)).toHaveCount(0);
   expect(asked).toEqual(["20686 Tally Ho Ct, Ashburn, VA 20147"]);

@@ -10,6 +10,8 @@
  * Pass --datacenters-only to refresh just the registry: the parcel sample is left as committed and the manifest's
  * parcel statistics are kept, except the distance bands, which are recomputed against the new registry.
  * Pass --refresh-sources to refetch live sources while keeping immutable downloads (see fetch-cache.ts).
+ * data/address-overrides.json places some sites from a published street address via the Census geocoder.
+ * An exact pin wins, so precision overrides (once present) must be applied before these.
  * Run with: npm run data
  */
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -31,6 +33,7 @@ import { cachedArcgis, cachedGet } from "./lib/fetch-cache";
 import { classifiers, evenSample, polygonCentroid, sqlIn } from "./lib/parcels";
 import { detailsByState, pinsGeoJson } from "../lib/sites";
 import { DETAIL_DIR, PINS_FILE } from "./lib/refresh";
+import { applyAddressOverrides, formatAddressOverrideWarning, loadAddressOverrides } from "./lib/address-overrides";
 import { SUE_CSV_URL, parseSueCsv, withinBbox } from "./lib/sue";
 
 type ParcelSource = {
@@ -234,7 +237,16 @@ async function main() {
   });
   const { rows, rejected } = parseSueCsv(sue.body);
   if (rows.length === 0) throw new Error("Sue CSV: no usable rows");
-  const dataCenters: DataCenter[] = rows.sort((a, b) => a.id.localeCompare(b.id));
+  const parsed: DataCenter[] = rows.sort((a, b) => a.id.localeCompare(b.id));
+  // Precision overrides, when that file is on the branch, run first. Exact wins over an address.
+  const addressOverrides = await loadAddressOverrides(path.join(process.cwd(), "data", "address-overrides.json"));
+  const { sites: dataCenters, warnings: addressWarnings } = applyAddressOverrides(parsed, addressOverrides);
+  const addressChanged = dataCenters.filter((site, i) => site !== parsed[i]).length;
+  const addressUnchanged = Object.keys(addressOverrides).length - addressChanged - addressWarnings.length;
+  log.push(
+    `Address overrides: ${addressChanged} applied, ${addressUnchanged} already in place, ${addressWarnings.length} skipped`,
+  );
+  for (const warning of addressWarnings) log.push(formatAddressOverrideWarning(warning));
   const byStatus = Object.fromEntries(
     DATA_CENTER_STATUSES.map((s) => [s, dataCenters.filter((d) => d.status === s).length]),
   );

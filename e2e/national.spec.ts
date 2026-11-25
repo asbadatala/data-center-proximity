@@ -25,7 +25,7 @@ test("the country opens as individual dots, with no clusters", async ({ page }) 
   expect(drawn!.zoom).toBeLessThan(7);
 });
 
-test("a search outside Virginia labels an approximate site", async ({ page }) => {
+test("a search outside Virginia labels a site placed from a street address", async ({ page }) => {
   await page.route("**/api/geocode**", (route) =>
     route.fulfill({
       json: {
@@ -44,8 +44,18 @@ test("a search outside Virginia labels an approximate site", async ({ page }) =>
   await page.getByRole("button", { name: "Search" }).click();
   const result = page.getByRole("region", { name: "Search result" });
   await expect(result.getByText("Stargate Abilene", { exact: true })).toBeVisible();
-  await expect(result.getByTestId("precision-note")).toContainText("Approximate location: listed at city/county level");
-  await expect(result.getByText("4.4 mi", { exact: true }).first()).toBeVisible();
+  await expect(result.getByTestId("precision-note")).toContainText("Placed from a street address");
+  await expect(result.getByTestId("precision-note")).toContainText("Usually within a few hundred feet.");
+  await expect(result.getByText("4.6 mi", { exact: true }).first()).toBeVisible();
+
+  await result.getByRole("button", { name: /Stargate Abilene/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Stargate Abilene" });
+  await expect(dialog.getByText("Location: 615 FM 2404, Abilene, TX 79601 (permit source)")).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "615 FM 2404, Abilene, TX 79601" })).toHaveAttribute(
+    "href",
+    "https://www.tdlr.texas.gov/TABS/Search/Project/TABS2025011917",
+  );
+  await expect(dialog.getByText("Placed from a street address. Usually within a few hundred feet.")).toBeVisible();
 });
 
 test("a phone can tap a dot at country zoom, a few pixels off its center", async ({ page, isMobile }) => {

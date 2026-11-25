@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { precisionNote, type DataCenter, type SitePin } from "@/lib/domain";
+import { precisionDistanceSentence, precisionNote, type CoordinatePrecision, type DataCenter, type LocationSource, type SitePin } from "@/lib/domain";
 import { formatMiles, placeName } from "@/lib/format";
 import AirPermitLine, { DeepDataBadge } from "./AirPermitLine";
 import EnvironmentalContext from "./EnvironmentalContext";
@@ -11,6 +11,14 @@ import { useSiteDetail } from "./use-site-detail";
 type Props = { site: SitePin; milesFromHome: number | null; onClose: () => void };
 
 const term = "text-neutral-500 dark:text-neutral-400";
+
+function mapPointText(precision: CoordinatePrecision): string {
+  const note = precisionNote(precision);
+  const distance = precisionDistanceSentence(precision);
+  if (!note || !distance) return "Site location";
+  if (precision === "address") return `${note}. ${distance}`;
+  return `${note}, so distances to this site can be off by miles`;
+}
 
 /** The registry record's fields, from the state's detail file. */
 function RecordFields({ dc }: { dc: DataCenter }) {
@@ -26,6 +34,25 @@ function RecordFields({ dc }: { dc: DataCenter }) {
           <dd>{dc.capacityMw.toLocaleString()} MW</dd>
         </>
       )}
+      {dc.locationSource && <LocationSourceLine source={dc.locationSource} />}
+    </>
+  );
+}
+
+function LocationSourceLine({ source }: { source: LocationSource }) {
+  const address = /^https?:\/\//.test(source.sourceUrl) ? (
+    <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline dark:text-blue-300">
+      {source.address}
+    </a>
+  ) : (
+    source.address
+  );
+  return (
+    <>
+      <dt className={term}>Address</dt>
+      <dd>
+        Location: {address} ({source.sourceType} source)
+      </dd>
     </>
   );
 }
@@ -132,7 +159,7 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
             </>
           )}
           <dt className={term}>Map point</dt>
-          <dd>{precisionNote(dc.precision) ? `${precisionNote(dc.precision)}, so distances to this site can be off by miles` : "Site location"}</dd>
+          <dd>{mapPointText(dc.precision)}</dd>
           <dt className={term}>Source</dt>
           <dd className="space-y-1">
             {record?.profileUrl ? (

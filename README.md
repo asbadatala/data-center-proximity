@@ -2,7 +2,7 @@
 
 How far is a U.S. home from the nearest data center? [How Close](https://howclose.vercel.app) answers that with a straight-line (haversine) distance from an address to each data center's map point, for all 2,500-odd sites in the SueDataCenters.org registry across the 50 states, D.C. and the territories.
 
-Most registry sites (84%) are placed only at the center of their city or county, so a distance to one of them is shown with "≈" and the reason. Northern Virginia (Loudoun County, Fairfax County including Tysons, Prince William County, the City of Manassas and the City of Manassas Park) has deeper data: sampled homes colored by distance band, air permits, EPA compliance and impaired streams. Sites with that detail carry a "Deep data" badge.
+Most registry sites (63%) are placed only at the center of their city or county, so a distance to one of them is shown with "≈" and the reason. Another fifth are placed from a published street address and are usually within a few hundred feet. Northern Virginia (Loudoun County, Fairfax County including Tysons, Prince William County, the City of Manassas and the City of Manassas Park) has deeper data: sampled homes colored by distance band, air permits, EPA compliance and impaired streams. Sites with that detail carry a "Deep data" badge.
 
 Search an address to see the nearest data center and the four after it, and browse sites by status on the map. `/methodology` explains the method, sources, CC BY 4.0 attribution and known approximations.
 
@@ -33,6 +33,7 @@ Link previews use `next/og`: `/og/site` is the site's image, rendered once at bu
 - `public/data/sites/XX.json`: each state's full records keyed by site id, fetched when a site in that state is opened.
 - `public/data/parcels.json`: a sample of a few thousand residential parcel centroids from each jurisdiction's public GIS service, split into owner-occupied types and multifamily rentals by county land-use codes.
 - `data/manifest.json`: sources, row counts, rejected rows and sampling stats.
+- `data/address-overrides.json`: street-address placements for sites the registry locates only at a city or county. Exa returns an address and a link to the page it came from, never coordinates. The U.S. Census Bureau geocoder places that address (public domain). The point has to fall in the registry's state and county and within 25 km of the original pin, and it has to be a single numbered street address from the operator, a permit, a zoning record, or county GIS. Checked on sites that already had a known location, 97% of these points landed within 500 m. Everything else stays approximate. `npm run data` applies the file after reading the registry, and `npm run data:locations` applies it to the committed files without refetching. An exact pin is left alone.
 
 `npm run data:environment` builds the environmental context shown in each site's detail view. It reads `data/data-centers.json`, so run it after `npm run data`:
 

@@ -43,7 +43,7 @@ export type CoordinatePrecision = (typeof COORDINATE_PRECISIONS)[number];
 
 const PRECISION_NOTES: Record<Exclude<CoordinatePrecision, "exact">, string> = {
   approximate: "Approximate location: listed at city/county level",
-  address: "Approximate location: placed from a street address",
+  address: "Placed from a street address",
   representative_multi_site: "Approximate location: one point stands for several sites",
 };
 
@@ -51,6 +51,24 @@ const PRECISION_NOTES: Record<Exclude<CoordinatePrecision, "exact">, string> = {
 export function precisionNote(precision: CoordinatePrecision): string | null {
   return precision === "exact" ? null : PRECISION_NOTES[precision];
 }
+
+/** How far that approximate point can be from the building. Address placements are much closer than a city center. */
+export function precisionDistanceSentence(precision: CoordinatePrecision): string | null {
+  if (precision === "exact") return null;
+  if (precision === "address") return "Usually within a few hundred feet.";
+  return "Distances to it can be off by miles.";
+}
+
+export const LOCATION_SOURCE_TYPES = ["operator", "permit", "zoning", "gis"] as const;
+export type LocationSourceType = (typeof LOCATION_SOURCE_TYPES)[number];
+
+/** Where an address-level pin came from. Kept on the full record, not on the map pin. */
+export type LocationSource = {
+  address: string;
+  sourceType: LocationSourceType;
+  sourceUrl: string;
+  geocoder: "census";
+};
 
 export type DataCenter = {
   id: string;
@@ -65,6 +83,8 @@ export type DataCenter = {
   lat: number;
   lon: number;
   precision: CoordinatePrecision;
+  /** Present when this pin was placed from a published street address. Omitted from the map pins file. */
+  locationSource?: LocationSource;
   capacityMw: number | null;
   sourceConfidence: string;
   sourceCount: number | null;

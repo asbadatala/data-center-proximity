@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "data": "tsx scripts/build-data.ts",
+    "data:locations": "tsx scripts/apply-location-overrides.ts",
     "data:environment": "tsx scripts/build-environment.ts",
     "data:refresh": "tsx scripts/refresh-data.ts"
   },

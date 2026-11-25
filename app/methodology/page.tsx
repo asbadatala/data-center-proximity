@@ -21,8 +21,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/methodology" },
 };
 
-const { exact, ...notExact } = manifest.dataCenters.byPrecision;
-const approximateCount = manifest.dataCenters.kept - exact;
+const notExact = {
+  approximate: manifest.dataCenters.byPrecision.approximate,
+  address: manifest.dataCenters.byPrecision.address,
+  representative_multi_site: manifest.dataCenters.byPrecision.representative_multi_site,
+};
 const airPermits = airPermitsJson as AirPermitsDataset;
 const airMonitors = airMonitorsJson as AirMonitorsDataset;
 const airSites = Object.values(airPermits.sites);
@@ -62,9 +65,11 @@ export default function MethodologyPage() {
         <p>
           This is a screening tool, not a survey. Distances are straight lines to a single point for each data center,
           not to the building or property line, and not driving distance.{" "}
-          {approximateCount.toLocaleString()} of the {dc.kept.toLocaleString()} sites have only an approximate
-          location (usually the center of a city or county), so the distance to those sites can be off by several
-          miles. Every such distance is marked approximate. Records can lag behind permits, sales and cancellations. Check county
+          {(notExact.approximate + notExact.representative_multi_site).toLocaleString()} of the {dc.kept.toLocaleString()} sites
+          are placed at the center of a city or county, or as one point for several sites, so the distance to those
+          can be off by several miles. {notExact.address.toLocaleString()} are placed from a published street address
+          and are usually within a few hundred feet. Every distance that is not an exact building location is marked
+          approximate. Records can lag behind permits, sales and cancellations. Check county
           records and visit the area before making a decision.
         </p>
       </div>
@@ -124,8 +129,13 @@ export default function MethodologyPage() {
         </p>
         <p>
           The registry&apos;s status and community reception fields (contested, opposed, in litigation) are shown as
-          published. We don&apos;t add, remove or move any sites. If a record looks wrong, the detail view links to its
-          registry page, which explains how to send a correction.
+          published. We don&apos;t add or remove sites. Where the registry only places a site at a city or county, Exa
+          looks for one numbered street address on a page from the operator, a permit, a zoning decision, or county GIS.
+          Exa returns the address and a link to that page, not coordinates. The U.S. Census Bureau geocoder places the
+          address. The point is kept only when it falls in the same state and county as the registry record and within
+          25 km of the original pin. Checked against sites whose location was already known, 97% of these points fell
+          within 500 m. The rest of the registry stays as published. If a record looks wrong, the detail view links the
+          address to its source, and the registry page explains how to send a correction.
         </p>
         <div className="space-y-2 rounded-xl bg-neutral-100 p-4 text-sm dark:bg-neutral-900">
           <p className="font-semibold">Citation and license</p>
@@ -146,8 +156,8 @@ export default function MethodologyPage() {
               Creative Commons Attribution 4.0 International (CC BY 4.0)
             </a>
             . Compute Atlas compiled the base survey; SueDataCenters.org added joins, corrections and additional
-            records. This site changed the data only by converting it to smaller files: one with
-            every site&apos;s map point, and one per state with the full records.
+            records. This site stores that registry as smaller files, and for the street-address placements above
+            replaces the map point with the Census geocoder&apos;s coordinates. Those coordinates are public domain.
           </p>
         </div>
       </Section>
