@@ -66,6 +66,16 @@
     "summary": "The BBC reported that Loudoun County has 199 data centers, covering about 3 percent of the county's land and 40 percent of its budget, and that a resident living next to one said the hum has driven birds from his yard. The article also cites a state audit's estimate of about 74,000 jobs and $5.5 billion in labor income a year for Virginia."
   },
   {
+    "id": "pjm-large-load-additions-2025",
+    "headline": "Large Load Additions Problem/Opportunity Statement",
+    "source": "PJM Interconnection",
+    "publishedDate": "2025-10-01",
+    "type": "government",
+    "topics": ["power-and-bills"],
+    "url": "https://www.pjm.com/-/media/DotCom/committees-groups/cifp-lla/2025/20251014/20251014-informational-only---critical-issue-fast-path---large-load-additions---problem-statement---updated---clean.pdf",
+    "summary": "PJM's October 1, 2025 problem statement says its 2025 long-term load forecast shows peak demand growing by 32 gigawatts from 2024 to 2030, about 30 gigawatts of that from data centers. The statement says demand from new large loads has put upward pressure on prices and raised resource adequacy concerns, and that the 2026/2027 capacity auction committed nearly all of the supply that was offered."
+  },
+  {
     "id": "loudoun-data-center-revenue-forecast-2025",
     "headline": "FY 2027 Budget Development: Multi-Year Revenue Forecast",
     "source": "Loudoun County",
