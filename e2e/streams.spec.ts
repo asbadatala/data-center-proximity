@@ -19,7 +19,7 @@ const streamsVisible = (page: Page) =>
 const flyTo = (page: Page, lon: number, lat: number, zoom: number) =>
   page.evaluate(({ sel, lon, lat, zoom }) => document.querySelector<MapContainer>(sel)!.maplibreMap!.jumpTo({ center: [lon, lat], zoom }), { sel: MAP, lon, lat, zoom });
 
-/** Overlays (search column, legend, map controls) that cover part of the open stream popup. */
+/** Overlays (search column, map controls) that cover part of the open stream popup. */
 const popupCovered = (page: Page) =>
   page.evaluate(() => {
     const popup = document.querySelector(".maplibregl-popup-content")!.getBoundingClientRect();

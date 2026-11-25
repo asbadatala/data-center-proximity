@@ -1,0 +1,28 @@
+The MIT license in LICENSE covers the source code in this repository.
+It does not cover the datasets.
+
+SueDataCenters.org, "US Data Center Registry," version 1.35.1, November 5, 2026,
+https://suedatacenters.org/data-centers/data
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Base data: Compute Atlas v1.35.1, https://doi.org/10.5281/zenodo.22284476
+Also CC BY 4.0. Compute Atlas compiled the base survey; SueDataCenters.org added
+joins, corrections, and additional records. The same citation is on /methodology.
+
+Other sources, kept as published:
+
+- Virginia Department of Environmental Quality air permits for data centers
+  (Virginia public records). The build reads Internet Archive copies because
+  DEQ blocks automated downloads. The app links to DEQ's own PDFs.
+- U.S. Environmental Protection Agency: ECHO, Air Quality System annual
+  summaries, AirNow, and ATTAINS. U.S. government works are in the public domain.
+- Photon (https://photon.komoot.io), © OpenStreetMap contributors.
+- U.S. Census Bureau Geocoder (https://geocoding.geo.census.gov/geocoder/).
+- OpenFreeMap tiles (https://openfreemap.org), © OpenMapTiles
+  (https://openmaptiles.org), data © OpenStreetMap contributors
+  (https://www.openstreetmap.org/copyright).
+- Esri World Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User
+  Community. https://www.esri.com/en-us/legal/terms/data-attributions
+
+Keep these credits when you reuse the data.

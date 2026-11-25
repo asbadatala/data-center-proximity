@@ -94,7 +94,7 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
         "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 14, 4],
       },
     },
-    ["parcels", "data-center-rings"].find((id) => map.getLayer(id)),
+    map.getLayer("data-center-rings") ? "data-center-rings" : undefined,
   );
 
   async function load(key: string, x: number, y: number) {

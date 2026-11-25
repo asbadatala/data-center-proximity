@@ -3,18 +3,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type {
-  ExpressionSpecification,
   GeoJSONSource,
   JumpToOptions,
   Map as MapLibreMap,
   Marker as MapLibreMarker,
   Popup as MapLibrePopup,
 } from "maplibre-gl";
-import { DISTANCE_BAND_COLORS, STATUS_LABELS, type SitePin } from "@/lib/domain";
-import { PARCELS_ENABLED } from "@/lib/features";
+import { STATUS_LABELS, type SitePin } from "@/lib/domain";
 import { boundsOf, fitPadding, US_BOUNDS, type Covered } from "@/lib/camera";
 import { SATELLITE_ATTRIBUTION, SATELLITE_TILES, type MapBasemap } from "@/lib/map-layers";
-import type { BandedParcel } from "@/lib/parcel-bands";
 import { addDataCenterLayers, LAYERS, pinHit, pinRadiusPaint, renderedPins, ringFilter, SOURCE, siteFeatures } from "./data-center-layers";
 import StreamDetail from "./StreamDetail";
 import { registerStreamsLayer, type StreamOpen } from "./map/streams-layer";
@@ -59,8 +56,6 @@ type Props = {
   covered: Covered;
   home: LatLon | null;
   nearestSite: LatLon | null;
-  parcels: BandedParcel[];
-  visibleBands: readonly number[];
   basemap: MapBasemap;
   showSites: boolean;
   showStreams: boolean;
@@ -72,24 +67,6 @@ function pinLabel(sites: SitePin[]): string {
   if (sites.length > 1) return `${sites.length} data centers: ${sites.map((s) => s.name).join(", ")}`;
   return `${sites[0].name}, ${STATUS_LABELS[sites[0].status]}`;
 }
-
-function parcelFeatures(parcels: BandedParcel[]): GeoJSON.FeatureCollection {
-  return {
-    type: "FeatureCollection",
-    features: parcels.map((p) => ({
-      type: "Feature",
-      geometry: { type: "Point", coordinates: [p.lon, p.lat] },
-      properties: { band: p.band },
-    })),
-  };
-}
-
-const bandColorExpression = [
-  "match",
-  ["get", "band"],
-  ...DISTANCE_BAND_COLORS.flatMap((color, i) => [i, color]),
-  "#9ca3af",
-] as unknown as ExpressionSpecification;
 
 function homeFeatures(home: LatLon | null, site: LatLon | null): GeoJSON.FeatureCollection {
   const features: GeoJSON.Feature[] = [];
@@ -156,8 +133,6 @@ export default function MapView({
   covered,
   home,
   nearestSite,
-  parcels,
-  visibleBands,
   basemap,
   showSites,
   showStreams,
@@ -318,19 +293,6 @@ export default function MapView({
       map.on("load", () => {
         if (!map) return;
         publishCenter();
-        if (PARCELS_ENABLED) {
-          map.addSource("parcels", { type: "geojson", data: parcelFeatures([]) });
-          map.addLayer({
-            id: "parcels",
-            type: "circle",
-            source: "parcels",
-            paint: {
-              "circle-color": bandColorExpression,
-              "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2.5, 14, 5],
-              "circle-opacity": 0.85,
-            },
-          });
-        }
         addDataCenterLayers(map, basemap === "satellite");
         map.addSource("home", { type: "geojson", data: homeFeatures(null, null) });
         map.addLayer(
@@ -482,16 +444,6 @@ export default function MapView({
       popup.remove();
     };
   }, [ready, shownPreview, previewNode]);
-
-  useEffect(() => {
-    if (!ready || !PARCELS_ENABLED) return;
-    (mapRef.current?.getSource("parcels") as GeoJSONSource | undefined)?.setData(parcelFeatures(parcels));
-  }, [ready, parcels]);
-
-  useEffect(() => {
-    if (!ready || !PARCELS_ENABLED) return;
-    mapRef.current?.setFilter("parcels", ["in", ["get", "band"], ["literal", [...visibleBands]]]);
-  }, [ready, visibleBands]);
 
   useEffect(() => {
     if (!ready) return;

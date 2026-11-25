@@ -129,21 +129,8 @@ export const JURISDICTIONS = [
 ] as const;
 export type JurisdictionId = (typeof JURISDICTIONS)[number]["id"];
 
-// [[west, south], [east, north]] around the five Northern Virginia jurisdictions that have homes, permits and monitors.
+// [[west, south], [east, north]] around the five Northern Virginia jurisdictions in JURISDICTIONS.
 export const COVERAGE_BOUNDS: [[number, number], [number, number]] = [
   [-77.96, 38.47],
   [-77.04, 39.33],
 ];
-
-export const HOUSING_TYPES = ["owner", "rental"] as const;
-export type HousingType = (typeof HOUSING_TYPES)[number];
-
-// Compact parcel row: [lon, lat, jurisdiction index, housing type index].
-export type ParcelPoint = [number, number, number, number];
-
-export type ParcelDataset = {
-  generatedAt: string;
-  jurisdictions: JurisdictionId[];
-  housingTypes: HousingType[];
-  points: ParcelPoint[];
-};

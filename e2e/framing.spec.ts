@@ -17,7 +17,7 @@ test.beforeEach(async ({ page, isMobile }) => {
 
 type Point = { lat: number; lon: number };
 
-/** Problems with where the points land on screen: outside the canvas or under the search column, legend or map controls. */
+/** Problems with where the points land on screen: outside the canvas or under the search column or map controls. */
 async function framingProblems(page: Page, points: Point[]): Promise<string[]> {
   return page.evaluate(
     ({ points, pad }) => {

@@ -4,20 +4,15 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   DATA_CENTER_STATUSES,
-  DISTANCE_BAND_COUNT,
   isDisputed,
   type DataCenterStatus,
-  type HousingType,
-  type ParcelPoint,
   type SitePin,
 } from "@/lib/domain";
 import { lookupAddress, type GeocodeResult } from "@/lib/geocode";
 import { FIT_MAX_ZOOM, US_BOUNDS, type Covered } from "@/lib/camera";
 import { haversineMiles, nearest } from "@/lib/geo";
-import { PARCELS_ENABLED } from "@/lib/features";
 import { locationResult } from "@/lib/locate";
 import { DEFAULT_MAP_LAYERS, readMapLayers, subscribeMapLayers, writeMapLayers, type MapLayers } from "@/lib/map-layers";
-import { bandParcels, countByBand, parseParcelDataset } from "@/lib/parcel-bands";
 import { addressFromSearch, shareHref } from "@/lib/share";
 import { SITE_NAME } from "@/lib/site";
 import { resultFromSuggestion, type SuggestBias } from "@/lib/suggest";
@@ -26,8 +21,6 @@ import AppMenu from "./AppMenu";
 import DataCenterDetail from "./DataCenterDetail";
 import LayersMenu from "./LayersMenu";
 import FiltersMenu from "./FiltersMenu";
-import DistanceLegend from "./DistanceLegend";
-import HousingToggle, { HOUSING_OPTIONS } from "./HousingToggle";
 import type { MapFocus } from "./MapView";
 import PinPreview from "./PinPreview";
 import ResultCard from "./ResultCard";
@@ -38,10 +31,8 @@ const MapView = dynamic(() => import("./MapView"), {
   loading: () => <div className="h-full w-full bg-neutral-100 dark:bg-neutral-900" />,
 });
 
-const PARCELS_URL = "/data/parcels.json";
 const [[US_WEST, US_SOUTH], [US_EAST, US_NORTH]] = US_BOUNDS;
 const INITIAL_CENTER: SuggestBias = { lat: (US_SOUTH + US_NORTH) / 2, lon: (US_WEST + US_EAST) / 2 };
-const ALL_BANDS = Array.from({ length: DISTANCE_BAND_COUNT }, (_, i) => i);
 const NOTHING_COVERED: Covered = { top: 0, bottom: 0, left: 0 };
 
 export default function ProximityApp() {
@@ -56,15 +47,10 @@ export default function ProximityApp() {
   const searchSeq = useRef(0);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [covered, setCovered] = useState<Covered>(NOTHING_COVERED);
-  const [parcelPoints, setParcelPoints] = useState<ParcelPoint[] | null>(null);
-  const [parcelError, setParcelError] = useState<string | null>(null);
-  const [housing, setHousing] = useState<HousingType>("owner");
-  const [bands, setBands] = useState<Set<number>>(() => new Set(ALL_BANDS));
   const layers = useSyncExternalStore(subscribeMapLayers, readMapLayers, () => DEFAULT_MAP_LAYERS);
   const [mapCenter, setMapCenter] = useState<SuggestBias>(INITIAL_CENTER);
   const [deviceBias, setDeviceBias] = useState<SuggestBias | null>(null);
   const columnRef = useRef<HTMLDivElement>(null);
-  const legendRef = useRef<HTMLDivElement>(null);
 
   const shown = useCallback(
     (d: SitePin) => statuses.has(d.status) && (!disputedOnly || isDisputed(d.reception)),
@@ -85,13 +71,6 @@ export default function ProximityApp() {
     () => (home && dataCenters ? nearest(home.lat, home.lon, visible, visible.length) : null),
     [home, dataCenters, visible],
   );
-  const bandedParcels = useMemo(
-    () => (parcelPoints ? bandParcels(parcelPoints, housing, visible) : []),
-    [parcelPoints, housing, visible],
-  );
-  const bandCounts = useMemo(() => (parcelPoints ? countByBand(bandedParcels) : null), [parcelPoints, bandedParcels]);
-  const visibleBands = useMemo(() => ALL_BANDS.filter((b) => bands.has(b)), [bands]);
-  const housingOption = HOUSING_OPTIONS.find((o) => o.value === housing)!;
   const opened = openId ? (dataCenters?.find((d) => d.id === openId) ?? null) : null;
   const milesFromHome = useCallback(
     (site: SitePin) => (home ? haversineMiles(home.lat, home.lon, site.lat, site.lon) : null),
@@ -135,40 +114,19 @@ export default function ProximityApp() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!PARCELS_ENABLED) return;
-    let cancelled = false;
-    fetch(PARCELS_URL)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((json) => {
-        if (!cancelled) setParcelPoints(parseParcelDataset(json).points);
-      })
-      .catch(() => {
-        if (!cancelled) setParcelError("Couldn't load the homes layer. Data center markers and search still work.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // The search column covers the top of a phone screen and the legend its bottom; on desktop the column runs down the left.
+  // The search column covers the top of a phone screen; on desktop it runs down the left.
   useEffect(() => {
     const column = columnRef.current!;
-    const legend = legendRef.current;
     const desktop = window.matchMedia("(min-width: 768px)");
     const measure = () => {
       const c = column.getBoundingClientRect();
       const next = desktop.matches
         ? { top: 0, bottom: 0, left: Math.round(c.right) }
-        : { top: Math.round(c.bottom), bottom: legend ? Math.round(window.innerHeight - legend.getBoundingClientRect().top) : 0, left: 0 };
+        : { top: Math.round(c.bottom), bottom: 0, left: 0 };
       setCovered((prev) => (prev.top === next.top && prev.bottom === next.bottom && prev.left === next.left ? prev : next));
     };
     const observer = new ResizeObserver(measure);
     observer.observe(column);
-    if (legend) observer.observe(legend);
     window.addEventListener("resize", measure);
     desktop.addEventListener("change", measure);
     return () => {
@@ -176,22 +134,13 @@ export default function ProximityApp() {
       window.removeEventListener("resize", measure);
       desktop.removeEventListener("change", measure);
     };
-  }, [parcelError]);
+  }, []);
 
   function toggleStatus(s: DataCenterStatus) {
     setStatuses((prev) => {
       const next = new Set(prev);
       if (next.has(s)) next.delete(s);
       else next.add(s);
-      return next;
-    });
-  }
-
-  function toggleBand(b: number) {
-    setBands((prev) => {
-      const next = new Set(prev);
-      if (next.has(b)) next.delete(b);
-      else next.add(b);
       return next;
     });
   }
@@ -299,11 +248,6 @@ export default function ProximityApp() {
             />
           }
         />
-        {PARCELS_ENABLED && (
-          <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
-            <HousingToggle housing={housing} onChange={setHousing} />
-          </div>
-        )}
         <div role="region" aria-label="Search result" className="contents">
           {geocode && (
             <ResultCard result={geocode} ranked={ranked} onOpen={setOpenId} onDismiss={() => show(null)} />
@@ -317,14 +261,6 @@ export default function ProximityApp() {
             Couldn&apos;t load the data centers. Check your connection and reload the page.
           </p>
         )}
-        {parcelError && (
-          <p
-            role="alert"
-            className="pointer-events-auto rounded-2xl bg-amber-50 p-3 text-sm text-amber-900 shadow-md dark:bg-amber-950 dark:text-amber-100"
-          >
-            {parcelError}
-          </p>
-        )}
       </div>
 
       <MapView
@@ -336,17 +272,12 @@ export default function ProximityApp() {
         covered={covered}
         home={home}
         nearestSite={ranked?.[0]?.site ?? null}
-        parcels={bandedParcels}
-        visibleBands={visibleBands}
         basemap={layers.basemap}
         showSites={layers.sites}
         showStreams={layers.streams}
         onCenter={onCenter}
       />
       <LayersMenu layers={layers} onChange={setLayers} />
-      {PARCELS_ENABLED && !parcelError && (
-        <DistanceLegend ref={legendRef} bands={bands} counts={bandCounts} noun={housingOption.noun} onToggle={toggleBand} />
-      )}
 
       {opened && <DataCenterDetail site={opened} milesFromHome={milesFromHome(opened)} onClose={() => setOpenId(null)} />}
     </main>

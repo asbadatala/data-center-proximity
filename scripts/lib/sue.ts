@@ -14,8 +14,6 @@ export const SUE_CSV_URL = "https://suedatacenters.org/data-centers.csv";
 
 export type Rejection = { line: number; id: string; reason: string };
 
-type Bbox = { minLat: number; maxLat: number; minLon: number; maxLon: number };
-
 const REQUIRED_COLUMNS = ["id", "name", "status", "latitude", "longitude", "state", "coordinate_precision"];
 
 function parseNumber(raw: string | undefined): number | null {
@@ -107,8 +105,4 @@ export function parseSueCsv(text: string): { rows: DataCenter[]; rejected: Rejec
   });
 
   return { rows, rejected };
-}
-
-export function withinBbox(dc: { lat: number; lon: number }, box: Bbox): boolean {
-  return dc.lat >= box.minLat && dc.lat <= box.maxLat && dc.lon >= box.minLon && dc.lon <= box.maxLon;
 }
