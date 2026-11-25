@@ -136,6 +136,13 @@ export default function AppMenu({ siteCount, basemap }: { siteCount: number | nu
           >
             Methodology and sources
           </Link>
+          <Link
+            href="/news"
+            onClick={() => panelRef.current?.hidePopover()}
+            className="inline-flex min-h-11 items-center font-medium text-blue-700 underline dark:text-blue-300"
+          >
+            News and research
+          </Link>
         </div>
       </div>
     </>

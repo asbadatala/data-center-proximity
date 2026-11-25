@@ -77,6 +77,24 @@ The "Air quality nearby" row on a search result shows EPA AirNow's current AQI w
 
 The workflow needs no secrets. In Settings > Actions > General, "Allow GitHub Actions to create and approve pull requests" must be on. Each source is fetched with a minimum gap between requests (`minIntervalMs` in `scripts/lib/fetch-cache.ts`) and honors `Retry-After`. DEQ's site refuses automated downloads, so the DEQ table and PDFs come from the Internet Archive, and their as-of date is the capture date; the PR warns when the newest capture is over 60 days old.
 
+## News and research
+
+`/news` is a curated board of reporting and research on living near data centers. Each card states what its source reports, including upsides and downsides, and links to that source. The page does not rank places, and a shorter distance is not treated as better or worse. Topic chips are links, so a filtered view can be shared.
+
+To add an item, append an object to `data/news.json`:
+
+- `id`: a unique lowercase slug
+- `headline`: the source's own title
+- `source`: the publication or agency
+- `publishedDate`: `YYYY-MM-DD`
+- `type`: `news`, `research`, or `government`
+- `topics`: one or more of `noise`, `water`, `air`, `power-and-bills`, `county-revenue`, `jobs`, `land-use`
+- `geography`: optional `state` (a two-letter code) and `county`
+- `url`: an `https` link to the source
+- `summary`: one or two sentences in your own words. Do not paste the article past its headline.
+
+`lib/news.ts` checks the file when the app loads, and `npm test` checks it again. Open the link and confirm every fact in the summary before adding the item.
+
 ## Tests
 
 `npm test` runs the Vitest suite. The original `tests/test_distance.py` tested a haversine function defined inside the test file itself, not app code. Its three cases now live in `tests/geo.test.ts` and run against the real `lib/geo.ts`, so the Python test was removed.
