@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { revealAirQuality } from "./sites";
 
 const ASHBURN_QUERY = "20686 Tally Ho Ct, Ashburn, VA 20147";
 const ASHBURN = { address: "20686 TALLY HO CT, ASHBURN, VA, 20147", lat: 39.0436, lon: -77.482 };
@@ -25,7 +26,7 @@ async function geocodeAs(page: Page, places: Record<string, typeof ASHBURN>) {
 }
 
 const result = (page: Page) => page.getByRole("region", { name: "Search result" });
-const answer = (page: Page) => page.getByText("Distance to nearest data center: about", { exact: true });
+const answer = (page: Page) => page.getByText("DTDC · Distance to Data Center", { exact: true });
 const intro = (page: Page) => page.getByRole("region", { name: "Getting started" });
 const input = (page: Page) => page.getByLabel("US street address");
 
@@ -84,7 +85,7 @@ test("a shared link shows the distance headline in view, and the address once", 
   await geocodeAs(page, { [ASHBURN_QUERY]: ASHBURN });
   await page.goto("/?q=20686+Tally+Ho+Ct%2C+Ashburn%2C+VA+20147");
 
-  const headline = result(page).getByText("Distance to nearest data center: about", { exact: true });
+  const headline = answer(page);
   await expect(headline).toBeVisible();
   await expect(headline).toBeInViewport();
   // The map keeps moving for a moment, which restarts the 250ms suggestion debounce. Wait that out.
@@ -128,7 +129,8 @@ test("a search, then its URL in a fresh tab, shows the same result", async ({ pa
   await input(page).fill("1 Harrison St SE, Leesburg, VA");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(answer(page)).toBeVisible();
-  // The air quality row loads its monitor file after the result appears.
+  // The air quality row loads its monitor file after the result appears. Phones keep that row behind a disclosure.
+  await revealAirQuality(page);
   await expect(page.getByTestId("nearest-monitor")).toBeVisible();
   const first = await result(page).innerText();
 
@@ -136,6 +138,7 @@ test("a search, then its URL in a fresh tab, shows the same result", async ({ pa
   await geocodeAs(fresh, { "1 Harrison St SE, Leesburg, VA 20175": LEESBURG });
   await fresh.goto(page.url());
   await expect(answer(fresh)).toBeVisible();
+  await revealAirQuality(fresh);
   await expect(fresh.getByTestId("nearest-monitor")).toBeVisible();
   expect(await result(fresh).innerText()).toBe(first);
 });

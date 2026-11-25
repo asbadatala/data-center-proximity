@@ -52,6 +52,11 @@ export function precisionNote(precision: CoordinatePrecision): string | null {
   return precision === "exact" ? null : PRECISION_NOTES[precision];
 }
 
+/** City-level and multi-site points get a ≈ before the distance. Exact and street-address points show the number alone. */
+export function showsApproxDistance(precision: CoordinatePrecision): boolean {
+  return precision === "approximate" || precision === "representative_multi_site";
+}
+
 /** How far that approximate point can be from the building. Address placements are much closer than a city center. */
 export function precisionDistanceSentence(precision: CoordinatePrecision): string | null {
   if (precision === "exact") return null;

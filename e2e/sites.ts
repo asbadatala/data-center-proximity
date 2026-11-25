@@ -47,10 +47,23 @@ export async function silenceSuggestions(page: Page) {
   await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
 }
 
+/** Tailwind's `md` breakpoint. Below it, the result card uses the compact phone layout. */
+export const isPhoneLayout = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
+
+/** The distance answer is on screen, on a phone and on a wide screen. */
+export async function expectResultReady(page: Page) {
+  await expect(page.getByText("DTDC · Distance to Data Center", { exact: true })).toBeVisible();
+}
+
+/** Phones tuck the air-quality row behind a disclosure; wide screens show it already open. */
+export async function revealAirQuality(page: Page) {
+  const toggle = page.getByTestId("air-quality-toggle");
+  if (await toggle.isVisible()) await toggle.click();
+}
+
 export async function search(page: Page, text = "1 Harrison St SE, Leesburg, VA") {
   await silenceSuggestions(page);
   await page.getByLabel("US street address").fill(text);
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toBeVisible();
-  await expect(page.getByText("DTDC", { exact: true })).toBeVisible();
+  await expectResultReady(page);
 }

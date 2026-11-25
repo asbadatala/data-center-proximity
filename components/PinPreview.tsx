@@ -1,6 +1,7 @@
-import { previewFacts, STATUS_LABELS, RECEPTION_LABELS, type SitePin } from "@/lib/domain";
+import { previewFacts, showsApproxDistance, STATUS_LABELS, RECEPTION_LABELS, type SitePin } from "@/lib/domain";
 import { formatMiles } from "@/lib/format";
 import AirPermitLine from "./AirPermitLine";
+import { ApproxMark } from "./DistanceLabel";
 import PrecisionNote from "./PrecisionNote";
 import { useSiteDetail } from "./use-site-detail";
 
@@ -39,10 +40,10 @@ export default function PinPreview({ sites, milesFrom, onOpen }: Props) {
           <div key={site.id} className="py-2 first:pt-0 last:pb-0">
             {miles !== null && (
               <p data-testid="preview-distance" className="text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
-                {site.precision !== "exact" && (
-                  <span className="text-lg font-normal tracking-normal text-neutral-500 dark:text-neutral-400">about </span>
+                {showsApproxDistance(site.precision) && (
+                  <ApproxMark className="mr-1 text-lg font-normal tracking-normal text-neutral-500 dark:text-neutral-400" />
                 )}
-                {formatMiles(miles)}
+                <span>{formatMiles(miles)}</span>
                 <span className="sr-only"> from your search</span>
               </p>
             )}

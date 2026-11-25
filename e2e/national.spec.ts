@@ -25,7 +25,7 @@ test("the country opens as individual dots, with no clusters", async ({ page }) 
   expect(drawn!.zoom).toBeLessThan(7);
 });
 
-test("a search outside Virginia labels a site placed from a street address", async ({ page }) => {
+test("a search outside Virginia labels a site placed from a street address", async ({ page, isMobile }) => {
   await page.route("**/api/geocode**", (route) =>
     route.fulfill({
       json: {
@@ -44,9 +44,14 @@ test("a search outside Virginia labels a site placed from a street address", asy
   await page.getByRole("button", { name: "Search" }).click();
   const result = page.getByRole("region", { name: "Search result" });
   await expect(result.getByText("Stargate Abilene", { exact: true })).toBeVisible();
-  await expect(result.getByTestId("precision-note")).toContainText("Placed from a street address");
-  await expect(result.getByTestId("precision-note")).toContainText("Usually within a few hundred feet.");
+  const note = result.getByTestId("precision-note");
+  await expect(note).toContainText("Placed from a street address");
+  await expect(note).toContainText("Usually within a few hundred feet.");
+  const noteBox = (await note.boundingBox())!;
+  if (isMobile) expect(noteBox.height).toBeLessThan(28);
+  else expect(noteBox.height).toBeGreaterThan(28);
   await expect(result.getByText("4.6 mi", { exact: true }).first()).toBeVisible();
+  await expect(result.getByRole("button", { name: /Stargate Abilene/ }).getByText("≈", { exact: true })).toHaveCount(0);
 
   await result.getByRole("button", { name: /Stargate Abilene/ }).click();
   const dialog = page.getByRole("dialog", { name: "Stargate Abilene" });

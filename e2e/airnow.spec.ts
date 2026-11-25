@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { expectResultReady, revealAirQuality } from "./sites";
 
 // About 1.3 miles north of Broad Run High School, the nearest AQS monitor.
 const HOME = { lat: 39.044, lon: -77.4893, countyFips: "51107", countyName: "Loudoun County" };
@@ -30,7 +31,8 @@ async function search(page: Page, aqi: object, requests: string[] = []) {
   await page.goto("/");
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toBeVisible();
+  await expectResultReady(page);
+  await revealAirQuality(page);
   const monitor = page.getByTestId("nearest-monitor");
   return { monitor, row: monitor.getByRole("button", { name: /^Air quality nearby/ }) };
 }
@@ -91,6 +93,8 @@ test("falls back to the AQS monitor when the route fails outright", async ({ pag
   await page.goto("/");
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
+  await expectResultReady(page);
+  await revealAirQuality(page);
   await expect(page.getByTestId("nearest-monitor").getByRole("button", { name: /^Air quality nearby/ })).toHaveText(
     "Air quality nearby PM2.5 2025 avg 6.8 µg/m³ · 1.3 mi",
   );
@@ -123,6 +127,8 @@ async function searchAt(page: Page, home: typeof PHOENIX) {
   await page.goto("/");
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
+  await expectResultReady(page);
+  await revealAirQuality(page);
   const monitor = page.getByTestId("nearest-monitor");
   return { monitor, row: monitor.getByRole("button", { name: /^Air quality nearby/ }) };
 }
@@ -197,6 +203,8 @@ test.describe("device location", () => {
     });
     await page.goto("/");
     await page.getByRole("button", { name: "Use my location" }).click();
+    await expectResultReady(page);
+    await revealAirQuality(page);
     const monitor = page.getByTestId("nearest-monitor");
     await expect(monitor.getByRole("button", { name: /^Air quality nearby/ })).toBeVisible();
     await page.waitForTimeout(500);

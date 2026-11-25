@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectResultReady } from "./sites";
 
 const PERMIAN = {
   id: "W:956631941",
@@ -42,7 +43,7 @@ test("typing a partial address offers a suggestion, and picking it searches that
 
   await option(page).click();
   const result = page.getByRole("region", { name: "Search result" });
-  await expect(result.getByText("Distance to nearest data center: about", { exact: true })).toBeVisible();
+  await expectResultReady(page);
   await expect(result).toContainText("24444 Permian Circle");
   await expect(page).toHaveURL(/q=24444\+Permian\+Circle/);
   expect(geocoded).toEqual([]);

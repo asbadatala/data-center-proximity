@@ -1,11 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { DISTANCE_METRIC, distanceHeadline, formatAddress, withinSummary } from "../lib/format";
+import { showsApproxDistance } from "../lib/domain";
+import { DISTANCE_EXPANSION, DISTANCE_LABEL, DISTANCE_METRIC, distanceHeadline, formatAddress, withinSummary } from "../lib/format";
 
 describe("distanceHeadline", () => {
-  it("names the distance in plain language and keeps the number neutral", () => {
+  it("expands DTDC as Distance to Data Center and keeps the number neutral", () => {
     expect(DISTANCE_METRIC).toBe("DTDC");
-    expect(distanceHeadline("1.2 mi")).toBe("Distance to nearest data center: about 1.2 mi");
+    expect(DISTANCE_EXPANSION).toBe("Distance to Data Center");
+    expect(DISTANCE_LABEL).toBe("DTDC · Distance to Data Center");
+    expect(distanceHeadline("1.2 mi")).toBe("Distance to Data Center: 1.2 mi");
+    expect(distanceHeadline("1.2 mi")).not.toMatch(/\babout\b/i);
     expect(distanceHeadline("0.30 mi")).not.toMatch(/\b(grade|score|safe|risky|good|bad|[A-F])\b/i);
+  });
+
+  it("marks only city-level and multi-site points with ≈", () => {
+    expect(showsApproxDistance("approximate")).toBe(true);
+    expect(showsApproxDistance("representative_multi_site")).toBe(true);
+    expect(showsApproxDistance("exact")).toBe(false);
+    expect(showsApproxDistance("address")).toBe(false);
   });
 });
 

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
 import { nearest } from "@/lib/geo";
+import { expectResultReady } from "./sites";
 
 // 1 Harrison St SE, Leesburg: its nearest site sits east of it and fell off the right edge of a phone.
 const HOME = { lat: 39.1135, lon: -77.564 };
@@ -65,7 +66,7 @@ test("a search frames the home and its nearest site in the visible map", async (
   await page.goto("/");
   await page.getByLabel("US street address").fill("1 Harrison St SE, Leesburg, VA");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toBeVisible();
+  await expectResultReady(page);
   await expectFramed(page);
 });
 
@@ -75,7 +76,7 @@ test.describe("from the device location", () => {
   test("Use my location frames the location and its nearest site in the visible map", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Use my location" }).click();
-    await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toBeVisible();
+    await expectResultReady(page);
     await expectFramed(page);
   });
 });

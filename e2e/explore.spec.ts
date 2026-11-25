@@ -4,7 +4,7 @@ import type { DataCenter } from "@/lib/domain";
 import { capacityText, pointSentence, previewFacts, statusSentence } from "@/lib/domain";
 import { formatMiles } from "@/lib/format";
 import { nearest } from "@/lib/geo";
-import { mockGeocode, openSite, pinFor, search, showSite } from "./sites";
+import { mockGeocode, openSite, pinFor, revealAirQuality, search, showSite } from "./sites";
 
 const sites = dataCenters as DataCenter[];
 const HOME = { lat: 39.1135, lon: -77.564 };
@@ -16,13 +16,18 @@ test.beforeEach(async ({ page, isMobile }) => {
   await page.goto("/");
 });
 
-test("a search shows the answer under the search bar, which opens the nearest site and can be dismissed", async ({ page }) => {
+test("a search shows the answer under the search bar, which opens the nearest site and can be dismissed", async ({ page, isMobile }) => {
   await expect(page.getByRole("complementary")).toHaveCount(0);
   await search(page);
   const result = page.getByRole("region", { name: "Search result" });
   await expect(result.getByText(formatMiles(CLOSEST.miles), { exact: true })).toBeVisible();
   await expect(result.getByText(CLOSEST.site.name)).toBeVisible();
   await expect(result.getByTestId("nearest-capacity")).toHaveCount(0);
+  await expect(result.getByRole("button", { name: new RegExp(CLOSEST.site.name) }).getByText("≈", { exact: true })).toBeVisible();
+  const next = result.getByRole("heading", { name: "Next closest" });
+  if (isMobile) await expect(next).toBeHidden();
+  else await expect(next).toBeVisible();
+  await revealAirQuality(page);
   await result.getByRole("button", { name: /^Air quality nearby/ }).click();
   await expect(result.getByTestId("nearest-monitor").getByText(/^Nearest air monitor: /)).toBeVisible();
 
@@ -34,7 +39,7 @@ test("a search shows the answer under the search bar, which opens the nearest si
   await expect(dialog).toBeHidden();
 
   await result.getByRole("button", { name: "Clear result" }).click();
-  await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("DTDC · Distance to Data Center", { exact: true })).toHaveCount(0);
 });
 
 test("hovering a pin previews the site, and Details opens every detail", async ({ page, isMobile }) => {
@@ -46,7 +51,8 @@ test("hovering a pin previews the site, and Details opens every detail", async (
   const preview = page.getByTestId("pin-preview");
   await expect(preview.getByText(CLOSEST.site.name, { exact: true })).toBeVisible();
   await expect(preview.getByTestId("preview-facts")).toHaveText(previewFacts(CLOSEST.site));
-  await expect(preview.getByTestId("preview-distance")).toContainText(`about ${formatMiles(CLOSEST.miles)}`);
+  await expect(preview.getByTestId("preview-distance")).toContainText(formatMiles(CLOSEST.miles));
+  await expect(preview.getByTestId("preview-distance").getByText("≈", { exact: true })).toBeVisible();
   await expect(preview.getByTestId("precision-note")).toBeVisible();
 
   await preview.getByRole("button", { name: `Details about ${CLOSEST.site.name}` }).click();

@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import dataCenters from "@/data/data-centers.json";
-import type { DataCenter } from "@/lib/domain";
+import { precisionNote, STATUS_LABELS, type DataCenter } from "@/lib/domain";
+import { formatMiles, withinSummary } from "@/lib/format";
+import { nearest } from "@/lib/geo";
 import { openSite, pinFor } from "./sites";
 
 const SITE = (dataCenters as DataCenter[]).find((d) => d.name === "Aligned IAD-03")!;
@@ -66,6 +68,70 @@ test("a short drag on the sheet springs back instead of closing", async ({ page 
   await swipe(page, { x: heading.x + 20, y: heading.y + 4 }, 60);
   await expect(dialog).toBeVisible();
   await expect.poll(async () => (await dialog.boundingBox())!.y).toBeLessThan(40);
+});
+
+test("a search result stays a short distance answer", async ({ page }) => {
+  const home = { lat: 39.1135, lon: -77.564 };
+  const sites = dataCenters as DataCenter[];
+  const ranked = nearest(home.lat, home.lon, sites, sites.length);
+  const [first] = ranked;
+  await page.route("**/api/geocode**", (route) =>
+    route.fulfill({
+      json: {
+        status: "ok",
+        address: "1 HARRISON ST SE, LEESBURG, VA, 20175",
+        ...home,
+        countyFips: "51107",
+        countyName: "Loudoun County",
+      },
+    }),
+  );
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
+  await page.goto("/");
+  await page.getByLabel("US street address").fill("1 Harrison St SE, Leesburg, VA");
+  await page.getByRole("button", { name: "Search" }).click();
+
+  const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
+  await expect(card.getByText("DTDC · Distance to Data Center", { exact: true })).toBeVisible();
+  await expect(card.getByText(formatMiles(first.miles), { exact: true }).first()).toBeVisible();
+  await expect(card.getByText("≈", { exact: true }).first()).toBeVisible();
+  await expect(card.getByText(first.site.name, { exact: true })).toBeVisible();
+  await expect(card.getByText(withinSummary(ranked.map((r) => r.miles)))).toBeVisible();
+
+  const answer = card.getByRole("button", { name: new RegExp(first.site.name) });
+  const nameBox = (await answer.getByText(first.site.name, { exact: true }).boundingBox())!;
+  const statusBox = (await answer.getByText(STATUS_LABELS[first.site.status]).boundingBox())!;
+  expect(Math.abs(nameBox.y - statusBox.y)).toBeLessThan(8);
+
+  const explanation = precisionNote(first.site.precision)!;
+  const note = card.getByTestId("precision-note");
+  expect((await note.boundingBox())!.height).toBeLessThan(28);
+  await expect(note).toContainText("Approximate location");
+  expect(await note.getAttribute("title")).toContain(explanation);
+  expect(await note.evaluate((el) => el.textContent ?? "")).toContain("Distances to it can be off by miles");
+
+  expect((await page.locator("#result-heading").boundingBox())!.height).toBeLessThan(8);
+  await expect(card.getByRole("heading", { name: "Next closest" })).toBeHidden();
+  await expect(card.getByTestId("air-permit-line")).toBeHidden();
+  await expect(card.getByTestId("nearest-monitor")).toBeHidden();
+  const toggle = card.getByTestId("air-quality-toggle");
+  const toggleBox = (await toggle.boundingBox())!;
+  expect(toggleBox.height).toBeGreaterThanOrEqual(44);
+  expect(toggleBox.width).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+  const wording = await card.evaluate((el) => el.textContent ?? "");
+  expect(wording).toContain("DTDC · Distance to Data Center");
+  expect(wording).toContain("approximately");
+  expect(wording).not.toContain("Distance to nearest data center");
+  expect(wording).not.toMatch(/\babout\s+\d/);
+  expect(wording).not.toMatch(/\b(grade|score|safe|risky)\b/i);
+
+  await toggle.click();
+  await expect(card.getByTestId("nearest-monitor")).toBeVisible();
+
+  await answer.click();
+  await expect(page.getByRole("dialog").getByText("Distances to it can be off by miles.")).toBeVisible();
 });
 
 for (const width of [375, 390]) {

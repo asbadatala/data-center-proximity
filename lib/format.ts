@@ -1,9 +1,15 @@
 /** Short name for the straight-line distance. A tag, not a rating. */
 export const DISTANCE_METRIC = "DTDC";
 
-/** "Distance to nearest data center: about 1.2 mi". The number is only a distance. */
+/** Spoken expansion of DTDC. The capitals are part of the name. */
+export const DISTANCE_EXPANSION = "Distance to Data Center";
+
+/** The label on a result: the acronym and its expansion. */
+export const DISTANCE_LABEL = `${DISTANCE_METRIC} · ${DISTANCE_EXPANSION}`;
+
+/** "Distance to Data Center: 1.2 mi". The number is only a distance. */
 export function distanceHeadline(milesText: string): string {
-  return `Distance to nearest data center: about ${milesText}`;
+  return `${DISTANCE_EXPANSION}: ${milesText}`;
 }
 
 export function formatMiles(miles: number): string {

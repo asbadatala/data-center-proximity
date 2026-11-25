@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { capacityText, pointSentence, statusSentence, type DataCenter, type LocationSource, type SitePin } from "@/lib/domain";
+import { capacityText, pointSentence, showsApproxDistance, statusSentence, type DataCenter, type LocationSource, type SitePin } from "@/lib/domain";
 import { formatMiles, placeName } from "@/lib/format";
 import AirPermitLine from "./AirPermitLine";
+import { ApproxMark, DistanceLabel } from "./DistanceLabel";
 import EnvironmentalContext from "./EnvironmentalContext";
 import { useSiteDetail } from "./use-site-detail";
 
@@ -123,8 +124,10 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-7 md:pb-7">
         {milesFromHome !== null && (
           <p className="text-sm text-neutral-600 dark:text-neutral-300">
-            <span className="block text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
-              {formatMiles(milesFromHome)}
+            <DistanceLabel className="block text-xs font-semibold tracking-wide text-neutral-500 dark:text-neutral-400" />
+            <span className="mt-1 flex items-baseline text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
+              {showsApproxDistance(dc.precision) && <ApproxMark className="mr-1 font-normal text-neutral-500 dark:text-neutral-400" />}
+              <span>{formatMiles(milesFromHome)}</span>
             </span>
             in a straight line from the address you searched
             {dc.precision === "exact" ? "." : ", to an approximate location."}
