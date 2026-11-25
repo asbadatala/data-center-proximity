@@ -11,7 +11,8 @@ import {
 } from "@/lib/environment";
 import { ATTAINS_LINES_URL } from "@/lib/attains";
 import { formatDate } from "@/lib/format";
-import { DISTANCE_BAND_LABELS, JURISDICTIONS, STATUS_LABELS, type DataCenterStatus } from "@/lib/domain";
+import { STATUS_LABELS, type DataCenterStatus } from "@/lib/domain";
+import { SATELLITE_ATTRIBUTION } from "@/lib/map-layers";
 
 export const metadata: Metadata = {
   title: "Methodology and sources: Data Center Proximity",
@@ -20,8 +21,6 @@ export const metadata: Metadata = {
 
 const { exact, ...notExact } = manifest.dataCenters.byPrecision;
 const approximateCount = manifest.dataCenters.kept - exact;
-const jurisdictionList = JURISDICTIONS.map((j) => j.name).join(", ");
-const parcelSources = manifest.parcels.sources;
 const airPermits = airPermitsJson as AirPermitsDataset;
 const airMonitors = airMonitorsJson as AirMonitorsDataset;
 const airSites = Object.values(airPermits.sites);
@@ -94,14 +93,12 @@ export default function MethodologyPage() {
         </p>
         <p>
           Every site is its own dot at every zoom, smaller when the whole country is on screen. A hollow dot is a site
-          whose coordinates are only approximate. In Northern Virginia, each sampled home is
-          colored by its straight-line distance to the nearest data center that matches your filters, using these bands: {DISTANCE_BAND_LABELS.join(", ")}. A home exactly on a band edge
-          (for example, exactly 1 mile) falls in the closer band.
+          whose coordinates are only approximate.
         </p>
         <p>
-          Some detail is still only available in Northern Virginia ({jurisdictionList}): the sampled homes, air
-          permits, EPA compliance records and impaired streams. Sites with that extra detail carry a &ldquo;Deep
-          data&rdquo; badge.
+          Air permits from the Virginia Department of Environmental Quality, and the EPA compliance records matched to
+          them, are Virginia only. A site with that detail shows a Deep data badge. Air quality and impaired streams
+          cover the whole country.
         </p>
       </Section>
 
@@ -152,59 +149,9 @@ export default function MethodologyPage() {
         </div>
       </Section>
 
-      <Section id="approximations" title="Known approximations, by jurisdiction">
-        <dl className="space-y-4">
-          <div>
-            <dt className="font-semibold">Loudoun County</dt>
-            <dd>
-              The county&apos;s planning land-use layer records the building type but not tenure. Its multifamily
-              category (garden, mid-rise and high-rise buildings) includes both apartment and condo buildings, and we
-              treat all of it as rental. Some Loudoun condo buildings therefore appear under Renting and not under
-              Buying. Single-family detached, single-family attached and stacked townhouses appear under Buying.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold">Fairfax County, including Tysons</dt>
-            <dd>
-              Uses the Tax Administration land-use descriptions, which do separate condo and rental buildings.{" "}
-              {parcelSources.find((s) => s.jurisdiction === "fairfax")!.stats.rental.noGeometry} sampled rental and{" "}
-              {parcelSources.find((s) => s.jurisdiction === "fairfax")!.stats.owner.noGeometry} sampled owner records
-              had no matching parcel shape and were dropped.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold">Prince William County</dt>
-            <dd>
-              Uses the assessor&apos;s use codes. Homes that still carry a residential code but are described as bought
-              for a data center project are excluded.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold">City of Manassas</dt>
-            <dd>
-              The city doesn&apos;t publish a legend for its use codes, so we worked out their meanings from the records
-              themselves: detached, semi-detached and townhouse codes and condo unit codes under Buying, and apartment
-              complexes plus condo units held by a single apartment owner (codes ending in &ldquo;R&rdquo;) under
-              Renting. Expect some misclassified parcels.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold">City of Manassas Park</dt>
-            <dd>
-              The city has no public parcel service. We use the Virginia statewide parcel layer (VGIN) and the
-              city&apos;s tax table as republished by the Virginia Institute of Marine Science, which dates from the
-              third quarter of 2022, so newer construction is missing. Classes follow the state land book: detached,
-              townhouse and condo under Buying, apartment complexes under Renting. Only{" "}
-              {parcelSources.find((s) => s.jurisdiction === "manassas_park")!.stats.rental.candidateParcels} apartment
-              parcels exist in that data, so Renting shows very few dots there.
-            </dd>
-          </div>
-        </dl>
-      </Section>
-
       <Section id="environmental-context" title="Environmental context">
         <p>
-          A site&apos;s detail view lists public records about the air permits that may cover it. {ENVIRONMENT_NOTE}{" "}
+          A site&apos;s detail view lists public records about the Virginia air permits that may cover it. {ENVIRONMENT_NOTE}{" "}
           These records describe what a facility is permitted to run and how regulators have inspected it, not what it
           actually releases, and we don&apos;t score or rank sites.
         </p>
@@ -377,6 +324,13 @@ export default function MethodologyPage() {
               U.S. Census Bureau Geocoder
             </a>
             , current benchmark and vintage.
+          </li>
+          <li>
+            Satellite imagery: Esri World Imagery ({SATELLITE_ATTRIBUTION}).{" "}
+            <a href="https://www.esri.com/en-us/legal/terms/data-attributions" className={linkClass}>
+              Esri data attributions
+            </a>
+            .
           </li>
           <li>
             Base map:{" "}

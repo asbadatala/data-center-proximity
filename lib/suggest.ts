@@ -8,7 +8,7 @@ export const SUGGEST_DEBOUNCE_MS = 250;
 export const US_BBOX = "-179.2,17.5,-65.0,71.5";
 
 const PHOTON_API = "https://photon.komoot.io/api";
-const PHOTON_USER_AGENT = "DataCenterProximity/0.1 (address suggestions; https://github.com/asbadatala/data-center-proximity)";
+const PHOTON_USER_AGENT = "DataCenterProximity/0.1 (address suggestions; https://data-center-proximity.vercel.app)";
 
 export type SuggestBias = { lat: number; lon: number };
 

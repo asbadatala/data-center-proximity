@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { NO_MATCH_MESSAGE } from "../lib/geocode";
 import {
   choiceForSubmit,
+  fetchSuggestions,
   parsePhotonResponse,
   resultFromSuggestion,
   type Suggestion,
@@ -97,6 +98,15 @@ describe("resultFromSuggestion", () => {
       countyFips: null,
       countyName: null,
     });
+  });
+});
+
+describe("fetchSuggestions", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("shows nothing when the route is rate limited, so the search can still use the Census geocoder", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 429 })));
+    await expect(fetchSuggestions("24444 permian", null)).resolves.toEqual([]);
   });
 });
 

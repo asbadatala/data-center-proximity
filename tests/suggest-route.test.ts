@@ -50,7 +50,9 @@ describe("GET /api/suggest", () => {
     expect(photon.searchParams.get("limit")).toBe("5");
     expect(photon.searchParams.get("lat")).toBe("38.95");
     expect(photon.searchParams.get("lon")).toBe("-77.55");
-    expect(init.headers["User-Agent"]).toMatch(/DataCenterProximity/);
+    expect(init.headers["User-Agent"]).toBe(
+      "DataCenterProximity/0.1 (address suggestions; https://data-center-proximity.vercel.app)",
+    );
     expect(await res.json()).toEqual({
       suggestions: [
         {
@@ -63,6 +65,33 @@ describe("GET /api/suggest", () => {
         },
       ],
     });
+  });
+
+  it("caps one visitor at 10 requests in 10 seconds without caching the refusal", async () => {
+    const fetchSpy = vi.fn().mockImplementation(() =>
+      Promise.resolve(Response.json({ type: "FeatureCollection", features: [house] })),
+    );
+    vi.stubGlobal("fetch", fetchSpy);
+    const hit = (ip: string) =>
+      GET(
+        new Request("http://localhost/api/suggest?q=24444%20permian", {
+          headers: { "x-forwarded-for": ip },
+        }),
+      );
+    const first = await hit("203.0.113.10");
+    expect(first.status).toBe(200);
+    expect(first.headers.get("cache-control")).toContain("s-maxage=60");
+    for (let i = 0; i < 9; i++) expect((await hit("203.0.113.10")).status).toBe(200);
+    const blocked = await hit("203.0.113.10");
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("cache-control")).toBe("no-store");
+    expect(await blocked.json()).toEqual({ suggestions: [] });
+    expect(fetchSpy).toHaveBeenCalledTimes(10);
+
+    const other = await hit("203.0.113.11");
+    expect(other.status).toBe(200);
+    expect(other.headers.get("cache-control")).toContain("s-maxage=60");
+    expect(fetchSpy).toHaveBeenCalledTimes(11);
   });
 
   it("returns no suggestions when Photon fails or answers with an error", async () => {

@@ -6,7 +6,7 @@ import ProximityApp from "@/components/ProximityApp";
 import { ADDRESS_PARAM, cleanAddress } from "@/lib/share";
 import { PINS_URL } from "@/lib/sites";
 
-const DESCRIPTION = "Straight-line distance from this address to the nearest data center, with air permits and air quality nearby.";
+const DESCRIPTION = "Straight-line distance from this address to the nearest data center, with air quality nearby.";
 
 // A shared result carries its address in the URL, so its link preview does too.
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {

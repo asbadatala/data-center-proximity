@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Geist } from "next/font/google";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
@@ -13,7 +14,7 @@ const geistSans = Geist({
 const TITLE = "Data Center Proximity: how far is a US home from a data center?";
 const DESCRIPTION =
   "Search any US address for its straight-line distance to the nearest data centers, on a map of every site in the US Data Center Registry.";
-const PREVIEW_ALT = "How far is your home from a data center? Rings of colored homes around a data center pin.";
+const PREVIEW_ALT = "Straight-line distance to the nearest of 2,535 data center sites across the United States.";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
@@ -44,7 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

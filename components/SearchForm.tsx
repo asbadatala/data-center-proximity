@@ -46,11 +46,13 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
   const [dismissed, setDismissed] = useState(false);
   // The address we just picked, so filling it in doesn't immediately open the list again.
   const held = useRef<string | null>(null);
+  // Suggestions belong to an edit in progress. A shared link and a finished search fill the box without opening the list over the result.
+  const editing = useRef(false);
 
   useEffect(() => {
     const query = normalizeSuggestQuery(address);
     if (held.current && query !== held.current) held.current = null;
-    if (query.length < SUGGEST_MIN_CHARS || query === held.current) {
+    if (!editing.current || query.length < SUGGEST_MIN_CHARS || query === held.current) {
       setSuggestions([]);
       setSuggestionsFor(null);
       setOpen(false);
@@ -65,7 +67,7 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => {
       void fetchSuggestions(query, bias, ctrl.signal).then((next) => {
-        if (ctrl.signal.aborted) return;
+        if (ctrl.signal.aborted || !editing.current) return;
         setSuggestions(next);
         setSuggestionsFor(query);
         setActive(-1);
@@ -80,6 +82,7 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
   }, [address, bias]);
 
   function pick(suggestion: Suggestion) {
+    editing.current = false;
     held.current = suggestion.address;
     setOpen(false);
     setSuggestions([]);
@@ -92,13 +95,14 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (loading) return;
+    editing.current = false;
+    setOpen(false);
     setNote(null);
     const choice = choiceForSubmit({ query: address, suggestionsFor, suggestions, activeIndex: active, dismissed });
     if (choice.source === "suggestion") {
       pick(choice.suggestion);
       return;
     }
-    setOpen(false);
     onSubmit();
   }
 
@@ -163,7 +167,10 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
           aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
           placeholder="Search an address"
           value={address}
-          onChange={(e) => onAddressChange(e.target.value)}
+          onChange={(e) => {
+            editing.current = true;
+            onAddressChange(e.target.value);
+          }}
           onKeyDown={onKeyDown}
           onFocus={() => {
             if (!dismissed && suggestions.length > 0) setOpen(true);

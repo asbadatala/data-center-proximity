@@ -60,6 +60,53 @@ test("a typed search fills the box and puts the address in the URL", async ({ pa
   await expect(page).toHaveURL(`/?q=${encodeURIComponent(ASHBURN_QUERY).replace(/%20/g, "+")}`);
 });
 
+test("a shared link shows the distance headline in view, and the address once", async ({ page, isMobile }) => {
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+  const suggestQueries: string[] = [];
+  // A real Photon hit, so the list can open over the result the way a shared link does in production.
+  await page.route("**/api/suggest**", (route) => {
+    suggestQueries.push(new URL(route.request().url()).searchParams.get("q") ?? "");
+    return route.fulfill({
+      json: {
+        suggestions: [
+          {
+            id: "W:1",
+            primary: "20686 Tally Ho Court",
+            secondary: "Ashburn, VA 20147",
+            address: "20686 Tally Ho Court, Ashburn, VA 20147",
+            lat: ASHBURN.lat,
+            lon: ASHBURN.lon,
+          },
+        ],
+      },
+    });
+  });
+  await geocodeAs(page, { [ASHBURN_QUERY]: ASHBURN });
+  await page.goto("/?q=20686+Tally+Ho+Ct%2C+Ashburn%2C+VA+20147");
+
+  const headline = result(page).getByText("to the nearest data center", { exact: true });
+  await expect(headline).toBeVisible();
+  await expect(headline).toBeInViewport();
+  // The map keeps moving for a moment, which restarts the 250ms suggestion debounce. Wait that out.
+  await page.waitForTimeout(1000);
+  expect(suggestQueries).toEqual([]);
+  await expect(headline).toBeVisible();
+  await expect(headline).toBeInViewport();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(page.getByRole("option", { name: /Tally Ho/ })).toHaveCount(0);
+  expect(
+    await headline.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return top === el || (!!top && el.contains(top));
+    }),
+  ).toBe(true);
+  // The box keeps the searched address, and the card states it once. A suggestion row would be a second copy.
+  await expect(result(page).getByRole("heading", { name: ASHBURN_QUERY })).toHaveCount(1);
+  await expect(result(page)).toContainText("Equinix Ashburn Campus");
+  await expect(input(page)).toHaveValue(ASHBURN_QUERY);
+});
+
 test("opening a result's link restores it without searching again by hand", async ({ page }) => {
   const asked = await geocodeAs(page, { "20686 Tally Ho Ct, Ashburn, VA 20147": ASHBURN });
   await page.goto("/?q=20686+Tally+Ho+Ct%2C+Ashburn%2C+VA+20147");
