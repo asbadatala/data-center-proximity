@@ -22,10 +22,13 @@ import { addressFromSearch, shareHref } from "@/lib/share";
 import { SITE_NAME } from "@/lib/site";
 import { resultFromSuggestion, type SuggestBias } from "@/lib/suggest";
 import { loadPins } from "@/lib/sites";
+import type { AskOk } from "@/lib/ask-types";
 import AppMenu from "./AppMenu";
+import AskForm from "./AskForm";
 import DataCenterDetail from "./DataCenterDetail";
 import LayersMenu from "./LayersMenu";
 import FiltersMenu from "./FiltersMenu";
+import SearchMode from "./SearchMode";
 import DistanceLegend from "./DistanceLegend";
 import HousingToggle, { HOUSING_OPTIONS } from "./HousingToggle";
 import type { MapFocus } from "./MapView";
@@ -63,12 +66,18 @@ export default function ProximityApp() {
   const layers = useSyncExternalStore(subscribeMapLayers, readMapLayers, () => DEFAULT_MAP_LAYERS);
   const [mapCenter, setMapCenter] = useState<SuggestBias>(INITIAL_CENTER);
   const [deviceBias, setDeviceBias] = useState<SuggestBias | null>(null);
+  const [searchMode, setSearchMode] = useState<"address" | "ask">("address");
+  const [askIds, setAskIds] = useState<ReadonlySet<string> | null>(null);
   const columnRef = useRef<HTMLDivElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
 
+  // An ask filter is the whole map selection. The status menu applies again once it is cleared.
   const shown = useCallback(
-    (d: SitePin) => statuses.has(d.status) && (!disputedOnly || isDisputed(d.reception)),
-    [statuses, disputedOnly],
+    (d: SitePin) => {
+      if (searchMode === "ask" && askIds) return askIds.has(d.id);
+      return statuses.has(d.status) && (!disputedOnly || isDisputed(d.reception));
+    },
+    [searchMode, askIds, statuses, disputedOnly],
   );
   const visible = useMemo(() => dataCenters?.filter(shown) ?? [], [dataCenters, shown]);
 
@@ -263,6 +272,30 @@ export default function ProximityApp() {
     writeMapLayers({ ...readMapLayers(), ...patch });
   }
 
+  function showAsk(result: AskOk) {
+    setAskIds(new Set(result.sites.map((site) => site.id)));
+    setGeocode(null);
+    const points = result.sites.map((site) => ({ lat: site.lat, lon: site.lon }));
+    if (result.origin) points.unshift({ lat: result.origin.lat, lon: result.origin.lon });
+    if (points.length > 0) setFocus({ points, maxZoom: points.length > 3 ? 10 : FIT_MAX_ZOOM, key: Date.now() });
+  }
+
+  const menu = <AppMenu siteCount={dataCenters?.length ?? null} basemap={layers.basemap} />;
+  const filters = (
+    <FiltersMenu
+      selected={statuses}
+      counts={counts}
+      disputedOnly={disputedOnly}
+      disputedCount={disputedCount}
+      onToggle={toggleStatus}
+      onDisputedOnlyChange={setDisputedOnly}
+      onReset={() => {
+        setStatuses(new Set(DATA_CENTER_STATUSES));
+        setDisputedOnly(false);
+      }}
+    />
+  );
+
   return (
     <main className="relative h-dvh w-full overflow-hidden">
       <div
@@ -270,44 +303,56 @@ export default function ProximityApp() {
         data-map-overlay
         className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-col gap-2 md:top-4 md:right-auto md:left-4 md:w-[400px]"
       >
-        <h1 className="w-fit rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-neutral-900 shadow-sm ring-1 ring-black/5 dark:bg-neutral-900/95 dark:text-neutral-50 dark:ring-white/10">
-          {SITE_NAME}
-        </h1>
-        <SearchForm
-          address={address}
-          onAddressChange={setAddress}
-          onSubmit={() => void lookup(address, { push: true })}
-          loading={searching}
-          onResult={show}
-          bias={deviceBias ?? mapCenter}
-          onPick={(suggestion) => show(resultFromSuggestion(suggestion))}
-          onLocate={(lat, lon) => {
-            setAddress("");
-            show(locationResult(lat, lon));
-          }}
-          start={<AppMenu siteCount={dataCenters?.length ?? null} basemap={layers.basemap} />}
-          end={
-            <FiltersMenu
-              selected={statuses}
-              counts={counts}
-              disputedOnly={disputedOnly}
-              disputedCount={disputedCount}
-              onToggle={toggleStatus}
-              onDisputedOnlyChange={setDisputedOnly}
-              onReset={() => {
-                setStatuses(new Set(DATA_CENTER_STATUSES));
-                setDisputedOnly(false);
-              }}
-            />
-          }
-        />
+        <div className="flex items-center gap-2">
+          <h1 className="w-fit rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-neutral-900 shadow-sm ring-1 ring-black/5 dark:bg-neutral-900/95 dark:text-neutral-50 dark:ring-white/10">
+            {SITE_NAME}
+          </h1>
+          <SearchMode
+            mode={searchMode}
+            onChange={(mode) => {
+              setSearchMode(mode);
+              if (mode === "address") setAskIds(null);
+            }}
+          />
+        </div>
+        {searchMode === "ask" ? (
+          <AskForm
+            onApplied={showAsk}
+            onClear={() => setAskIds(null)}
+            onFallback={(text) => {
+              setSearchMode("address");
+              setAskIds(null);
+              setAddress(text);
+              void lookup(text, { push: true });
+            }}
+            onOpen={setOpenId}
+            start={menu}
+            end={filters}
+          />
+        ) : (
+          <SearchForm
+            address={address}
+            onAddressChange={setAddress}
+            onSubmit={() => void lookup(address, { push: true })}
+            loading={searching}
+            onResult={show}
+            bias={deviceBias ?? mapCenter}
+            onPick={(suggestion) => show(resultFromSuggestion(suggestion))}
+            onLocate={(lat, lon) => {
+              setAddress("");
+              show(locationResult(lat, lon));
+            }}
+            start={menu}
+            end={filters}
+          />
+        )}
         {PARCELS_ENABLED && (
           <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
             <HousingToggle housing={housing} onChange={setHousing} />
           </div>
         )}
         <div role="region" aria-label="Search result" className="contents">
-          {geocode && (
+          {searchMode === "address" && geocode && (
             <ResultCard result={geocode} ranked={ranked} onOpen={setOpenId} onDismiss={() => show(null)} />
           )}
         </div>

@@ -80,3 +80,22 @@ The workflow needs no secrets. In Settings > Actions > General, "Allow GitHub Ac
 ## Tests
 
 `npm test` runs the Vitest suite. The original `tests/test_distance.py` tested a haversine function defined inside the test file itself, not app code. Its three cases now live in `tests/geo.test.ts` and run against the real `lib/geo.ts`, so the Python test was removed.
+
+## Ask the map
+
+The search bar has an Ask mode. A question such as "operating sites over 100 MW within 20 miles of Columbus" becomes a filter on the registry. The map and a list show the matching sites, and chips state the filter in plain words. Clearing a chip drops that constraint and filters again. The question stays in the box, so editing it and submitting asks again.
+
+The model does not answer and does not see the sites. It fills a `MapQuery`. The server geocodes a place, then a pure function filters the static registry.
+
+1. `lib/map-query.ts` is the domain. A `near` query always has a place and a radius. A `catalog` query has neither, and it can only sort by capacity, because distance has no origin. Capacity minimum cannot exceed the maximum. The model fills a flatter draft (`modelDraftSchema`); `draftToQuery` turns that into a `MapQuery` or a reason (`unsupported`, `needs_place`, `unusable`). Illegal combinations never become a query.
+2. `POST /api/ask` caps the question at 300 characters and caps each IP at 10 requests per 10 seconds, the same window as `/api/suggest`. It calls `generateText` with `Output.object` (AI SDK 7; `generateObject` is the old name) and the draft schema. The model id is `ASK_MODEL_ID` in `lib/interpret-question.ts`: `google/gemini-2.5-flash-lite`. On the live AI Gateway catalog (November 2026) it is the cheapest Gemini Flash model that supports structured output and `reasoning: "none"`, at $0.10 per million input tokens and $0.40 per million output tokens. Reasoning is off and retries are off so a filter extraction stays a short call. A timeout or a gateway error returns `{ status: "fallback" }`, and the box runs the normal address search. An unsupported question (renewables, health, and anything else the registry does not record) returns a fixed message that lists what can be filtered. The model does not write that message.
+3. A place is geocoded with the existing Photon and Census helpers (`lib/place-geocode.ts`). A city goes to Photon first; a street address goes to the Census geocoder first. `applyQuery` in `lib/apply-query.ts` then filters and sorts. It is pure and has no I/O. Sites with no capacity are left out of a megawatt bound, and the list says so. Operator match is a case-insensitive substring, with a few name aliases (AWS/Amazon, Google/Alphabet, Meta/Facebook).
+4. Successful answers send `Cache-Control: public, s-maxage=3600`. Next.js does not cache POST route handlers, so the same normalized question is also kept in memory on the instance for an hour. That is what actually skips the second model call. Place lookups that fail are not cached. Nothing in the repo is a key. On Vercel, AI Gateway authenticates with the deployment's OIDC token. Locally, `vercel link` and `vercel env pull` put `AI_GATEWAY_API_KEY` or a 12-hour `VERCEL_OIDC_TOKEN` in `.env.local`, which is gitignored. Without either one, Ask falls back to address search.
+5. A distance to a site that is not `exact` keeps the "about" wording (a visible ≈ and "about" for screen readers), the same treatment as the address result. When a radius includes any of those sites, the list says the circle was drawn on the listed point, which for most sites is a city or county center.
+6. Copy stays descriptive. Reception uses the registry's own labels. DTDC stays the name of the distance, not a rating.
+
+While an ask filter is on, it is the map's selection. The status menu applies again after Clear or after switching back to Address.
+
+`npm run eval:ask` runs `evals/ask-map.eval.ts`: about 20 questions with the `MapQuery` each one should produce. It calls the real model, so it is not part of `npm test` or CI. It exits 2 when no gateway credential is present, and 1 when a question misses.
+
+Not built: a follow-up conversation, putting the question in the share URL, streaming, showing the registry to the model, filters the registry does not have (power source, water, health, jobs), more than one operator, or editing a chip's value in place. Clear the chip, or change the question. A city is a place plus a radius, not its own field. "Near" without a number becomes 25 miles, and the chip shows that.
