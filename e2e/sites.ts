@@ -29,7 +29,7 @@ export async function openSite(page: Page, site: { id: string; name: string; lat
   await pin.focus();
   await page.keyboard.press("Enter");
   if ((await pin.getAttribute("data-pin"))!.includes(" ")) {
-    await page.getByRole("button", { name: new RegExp(`^Read more about ${escape(site.name)}$`) }).click();
+    await page.getByRole("button", { name: new RegExp(`^Details about ${escape(site.name)}$`) }).click();
   }
   const dialog = page.getByRole("dialog", { name: site.name });
   await expect(dialog).toBeVisible();

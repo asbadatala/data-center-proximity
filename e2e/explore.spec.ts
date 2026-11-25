@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
-import { STATUS_LABELS } from "@/lib/domain";
+import { capacityText, pointSentence, previewFacts, statusSentence } from "@/lib/domain";
 import { formatMiles } from "@/lib/format";
 import { nearest } from "@/lib/geo";
 import { mockGeocode, openSite, pinFor, search, showSite } from "./sites";
@@ -22,6 +22,7 @@ test("a search shows the answer under the search bar, which opens the nearest si
   const result = page.getByRole("region", { name: "Search result" });
   await expect(result.getByText(formatMiles(CLOSEST.miles), { exact: true })).toBeVisible();
   await expect(result.getByText(CLOSEST.site.name)).toBeVisible();
+  await expect(result.getByTestId("nearest-capacity")).toHaveCount(0);
   await result.getByRole("button", { name: /^Air quality nearby/ }).click();
   await expect(result.getByTestId("nearest-monitor").getByText(/^Nearest air monitor: /)).toBeVisible();
 
@@ -36,27 +37,117 @@ test("a search shows the answer under the search bar, which opens the nearest si
   await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toHaveCount(0);
 });
 
-test("hovering or tapping a pin previews the site, and Read more opens every detail", async ({ page, isMobile }) => {
+test("hovering a pin previews the site, and Details opens every detail", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a phone with the address card open opens the sheet instead of a second card");
   await search(page);
   const pin = pinFor(page, CLOSEST.site.id);
-  if (isMobile) await pin.tap();
-  else await pin.hover();
+  await pin.hover();
 
   const preview = page.getByTestId("pin-preview");
   await expect(preview.getByText(CLOSEST.site.name, { exact: true })).toBeVisible();
-  await expect(preview.getByText(CLOSEST.site.operator || "Operator not stated", { exact: true })).toBeVisible();
-  await expect(preview.getByText(STATUS_LABELS[CLOSEST.site.status])).toBeVisible();
-  await expect(preview.getByText(`${formatMiles(CLOSEST.miles)} from your search`)).toBeVisible();
+  await expect(preview.getByTestId("preview-facts")).toHaveText(previewFacts(CLOSEST.site));
+  await expect(preview.getByTestId("preview-distance")).toContainText(`about ${formatMiles(CLOSEST.miles)}`);
+  await expect(preview.getByTestId("precision-note")).toBeVisible();
 
-  await preview.getByRole("button", { name: `Read more about ${CLOSEST.site.name}` }).click();
+  await preview.getByRole("button", { name: `Details about ${CLOSEST.site.name}` }).click();
   const dialog = page.getByRole("dialog", { name: CLOSEST.site.name });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByText(statusSentence(CLOSEST.site))).toBeVisible();
+  await expect(dialog.getByText(pointSentence(CLOSEST.site.precision))).toBeVisible();
+  await expect(dialog.getByText("Site capacity", { exact: true })).toBeVisible();
+  await expect(dialog.getByText(capacityText(CLOSEST.site.capacityMw))).toBeVisible();
+  await expect(dialog.getByText("Deep data")).toHaveCount(0);
+  await expect(dialog.getByText("Map point")).toHaveCount(0);
   await expect(dialog.getByRole("region", { name: "Environmental context" })).toBeVisible();
-  await expect(dialog.getByText("Operator", { exact: true })).toBeVisible();
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(pin).toBeFocused();
+});
+
+test("tapping a pin while the address card is open does not cover it with a preview", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Phone layout");
+  await search(page);
+  const card = page.getByRole("region", { name: "Search result" });
+  await pinFor(page, CLOSEST.site.id).tap();
+  await expect(page.getByTestId("pin-preview")).toHaveCount(0);
+  const dialog = page.getByRole("dialog", { name: CLOSEST.site.name });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText(statusSentence(CLOSEST.site))).toBeVisible();
+  await expect(card).toBeVisible();
+  const overlap = await page.evaluate(() => {
+    const result = document.querySelector("#result-heading")?.closest("section")?.getBoundingClientRect();
+    const preview = document.querySelector("[data-testid=pin-preview]")?.getBoundingClientRect();
+    if (!result || !preview) return false;
+    return result.left < preview.right && preview.left < result.right && result.top < preview.bottom && preview.top < result.bottom;
+  });
+  expect(overlap).toBe(false);
+});
+
+test("a click shows the preview with no distance, and Details opens the sheet", async ({ page, isMobile }) => {
+  const site = sites.find((d) => d.name === "CloudHQ LC1")!;
+  const pin = await showSite(page, site);
+  if (isMobile) await pin.tap();
+  else await pin.click();
+
+  const preview = page.getByTestId("pin-preview");
+  await expect(preview.getByTestId("preview-distance")).toHaveCount(0);
+  await expect(preview.getByTestId("preview-facts")).toHaveText(previewFacts(site));
+  await expect(preview.getByTestId("precision-note")).toHaveCount(0);
+  await expect(preview.getByTestId("air-permit-line")).toHaveText("Possible Virginia air permit match, 74155-4");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await preview.getByRole("button", { name: `Details about ${site.name}` }).click();
+  const dialog = page.getByRole("dialog", { name: site.name });
+  await expect(dialog.getByText(statusSentence(site), { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Exact site location.")).toBeVisible();
+  await expect(dialog.getByText("144 MW")).toBeVisible();
+  await page.keyboard.press("Escape");
+});
+
+test("the answer card shows the nearest site's capacity when it is known", async ({ page, isMobile }) => {
+  const site = sites.find((d) => d.id === "cloudhq-lc1-va")!;
+  await mockGeocode(page, { lat: site.lat, lon: site.lon });
+  await page.goto("/");
+  await search(page);
+  await expect(page.getByRole("region", { name: "Search result" }).getByTestId("nearest-capacity")).toHaveText("144 MW");
+
+  const pin = pinFor(page, site.id);
+  if (isMobile) {
+    await pin.tap();
+    await expect(page.getByTestId("pin-preview")).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: site.name }).getByText(formatMiles(0), { exact: true })).toBeVisible();
+  } else {
+    await pin.hover();
+    const distance = page.getByTestId("pin-preview").getByTestId("preview-distance");
+    await expect(distance).toContainText(formatMiles(0));
+    await expect(distance).not.toContainText("about");
+  }
+});
+
+test("a preview at the edge of the map stays inside the viewport", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop hover");
+  const site = sites.find((d) => d.name === "CloudHQ LC1")!;
+  await showSite(page, site);
+  await page.evaluate((id) => {
+    const map = document.querySelector<HTMLElement & { maplibreMap?: import("maplibre-gl").Map }>('[aria-label="Map of data centers"]')!.maplibreMap!;
+    const pin = document.querySelector(`[data-pin~="${id}"]`)!;
+    const pinBox = pin.getBoundingClientRect();
+    const mapBox = map.getContainer().getBoundingClientRect();
+    const dx = mapBox.right - 80 - (pinBox.left + pinBox.width / 2);
+    map.panBy([-dx, 0], { duration: 0 });
+  }, site.id);
+  await pinFor(page, site.id).hover();
+  const preview = page.locator(".dc-preview");
+  await expect(preview).toBeVisible();
+  await expect
+    .poll(async () => {
+      const box = await preview.boundingBox();
+      const viewport = page.viewportSize()!;
+      if (!box) return false;
+      return box.x >= -1 && box.y >= -1 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1;
+    })
+    .toBe(true);
 });
 
 test("pins are reachable from the keyboard, and Esc returns focus to the pin", async ({ page }) => {
@@ -92,9 +183,9 @@ test("a point shared by two sites lists both in its preview", async ({ page }) =
   await pin.focus();
   await page.keyboard.press("Enter");
   const preview = page.getByTestId("pin-preview");
-  await expect(preview.getByRole("button", { name: `Read more about ${a.name}` })).toBeVisible();
-  await expect(preview.getByRole("button", { name: `Read more about ${b.name}` })).toBeVisible();
-  await expect(preview.getByRole("button", { name: /^Read more about / }).first()).toBeFocused();
+  await expect(preview.getByRole("button", { name: `Details about ${a.name}` })).toBeVisible();
+  await expect(preview.getByRole("button", { name: `Details about ${b.name}` })).toBeVisible();
+  await expect(preview.getByRole("button", { name: /^Details about / }).first()).toBeFocused();
 });
 
 test("the detail closes from its close button and from the backdrop", async ({ page }) => {
@@ -146,6 +237,6 @@ test("every pin uses one icon, and status shows only as plain text in the detail
   expect(layers.find((l) => l.id === "data-centers")!.filter ?? null).toBeNull();
   expect(layers.find((l) => l.id === "data-center-rings")!.filter).toEqual(["==", ["get", "id"], ""]);
   const dialog = await openSite(page, site);
-  await expect(dialog.getByText(STATUS_LABELS[site.status]).first()).toBeVisible();
+  await expect(dialog.getByText(statusSentence(site))).toBeVisible();
   await expect(dialog.locator("img")).toHaveCount(0);
 });

@@ -105,7 +105,7 @@ export default function MethodologyPage() {
         </p>
         <p>
           Air permits from the Virginia Department of Environmental Quality, and the EPA compliance records matched to
-          them, are Virginia only. A site with that detail shows a Deep data badge. Air quality and impaired streams
+          them, are Virginia only. Those permits appear on the site&apos;s detail view. Air quality and impaired streams
           cover the whole country.
         </p>
       </Section>

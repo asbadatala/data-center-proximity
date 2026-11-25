@@ -1,17 +1,25 @@
-import type { SitePin } from "@/lib/domain";
+import { previewFacts, STATUS_LABELS, RECEPTION_LABELS, type SitePin } from "@/lib/domain";
 import { formatMiles } from "@/lib/format";
-import { DeepDataBadge } from "./AirPermitLine";
+import AirPermitLine from "./AirPermitLine";
 import PrecisionNote from "./PrecisionNote";
-import StatusBadge from "./StatusBadge";
 import { useSiteDetail } from "./use-site-detail";
 
 type Props = { sites: SitePin[]; milesFrom: (site: SitePin) => number | null; onOpen: (id: string) => void };
 
-/** The operator is in the state's detail file, which loads while the preview is open; the line keeps its height meanwhile. */
-function Operator({ site }: { site: SitePin }) {
+/** Operator, status, reception and capacity. Status shows at once; the rest fills in as the record loads. */
+function FactLine({ site }: { site: SitePin }) {
   const detail = useSiteDetail(site);
-  const text = detail.status === "ok" ? detail.dc.operator || "Operator not stated" : detail.status === "error" ? "Operator not loaded" : "\u00a0";
-  return <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">{text}</p>;
+  const facts =
+    detail.status === "ok"
+      ? previewFacts(detail.dc)
+      : detail.status === "error"
+        ? "Details not loaded"
+        : [STATUS_LABELS[site.status], site.reception ? RECEPTION_LABELS[site.reception] : null].filter(Boolean).join(" · ");
+  return (
+    <p data-testid="preview-facts" className="mt-1 text-sm leading-snug text-neutral-600 dark:text-neutral-300">
+      {facts || "\u00a0"}
+    </p>
+  );
 }
 
 /** The small card over a pin; a point shared by several sites lists each of them. */
@@ -29,27 +37,25 @@ export default function PinPreview({ sites, milesFrom, onOpen }: Props) {
         const miles = milesFrom(site);
         return (
           <div key={site.id} className="py-2 first:pt-0 last:pb-0">
-            <Operator site={site} />
-            <p className="mt-0.5 leading-snug font-semibold text-balance">{site.name}</p>
-            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <span className="flex items-center gap-2">
-                <StatusBadge dc={site} />
-                <DeepDataBadge id={site.id} />
-              </span>
-              {miles !== null && (
-                <span className="text-sm text-neutral-600 tabular-nums dark:text-neutral-300">
-                  {site.precision !== "exact" && <span className="sr-only">about </span>}
-                  {formatMiles(miles)} from your search
-                </span>
-              )}
-            </div>
+            {miles !== null && (
+              <p data-testid="preview-distance" className="text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
+                {site.precision !== "exact" && (
+                  <span className="text-lg font-normal tracking-normal text-neutral-500 dark:text-neutral-400">about </span>
+                )}
+                {formatMiles(miles)}
+                <span className="sr-only"> from your search</span>
+              </p>
+            )}
+            <p className={`${miles !== null ? "mt-0.5" : ""} leading-snug font-semibold text-balance`}>{site.name}</p>
+            <FactLine site={site} />
             <PrecisionNote precision={site.precision} className="mt-1.5" />
+            <AirPermitLine dc={site} className="mt-1 block text-sm text-neutral-600 dark:text-neutral-300" />
             <button
               type="button"
               onClick={() => onOpen(site.id)}
-              className="mt-2.5 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full bg-blue-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 motion-reduce:transition-none dark:bg-blue-500 dark:hover:bg-blue-400"
+              className="mt-1 inline-flex min-h-10 items-center text-sm font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300"
             >
-              Read more<span className="sr-only"> about {site.name}</span>
+              Details<span className="sr-only"> about {site.name}</span>
             </button>
           </div>
         );

@@ -1,11 +1,12 @@
-import { STATUS_LABELS, type SitePin } from "@/lib/domain";
+import { capacityText, STATUS_LABELS, type SitePin } from "@/lib/domain";
 import { DISTANCE_METRIC, distanceHeadline, formatAddress, formatMiles, withinSummary } from "@/lib/format";
 import { NO_MATCH_MESSAGE, type GeocodeResult } from "@/lib/geocode";
 import { LOCATION_LABEL } from "@/lib/locate";
-import AirPermitLine, { DeepDataBadge } from "./AirPermitLine";
+import AirPermitLine from "./AirPermitLine";
 import NearestMonitor from "./NearestMonitor";
 import PrecisionNote from "./PrecisionNote";
 import StatusBadge from "./StatusBadge";
+import { useSiteDetail } from "./use-site-detail";
 
 type Props = {
   result: GeocodeResult;
@@ -26,6 +27,17 @@ function Approx() {
     <span className="mr-0.5 font-normal text-neutral-500 dark:text-neutral-400">
       <span aria-hidden>≈</span>
       <span className="sr-only">about </span>
+    </span>
+  );
+}
+
+/** The nearest site's capacity, once its record has loaded and the registry states one. */
+function NearestCapacity({ site }: { site: SitePin }) {
+  const detail = useSiteDetail(site);
+  if (detail.status !== "ok" || detail.dc.capacityMw === null) return null;
+  return (
+    <span data-testid="nearest-capacity" className="shrink-0 text-sm text-neutral-600 tabular-nums dark:text-neutral-300">
+      {capacityText(detail.dc.capacityMw)}
     </span>
   );
 }
@@ -133,9 +145,9 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
               {value} <span className="text-lg font-normal tracking-normal text-neutral-500 dark:text-neutral-400">{unit}</span>
             </span>
           </span>
-          <span className="mt-1 flex items-center gap-2">
+          <span className="mt-1 flex items-baseline gap-2">
             <span className="min-w-0 truncate font-medium">{first.site.name}</span>
-            <DeepDataBadge id={first.site.id} />
+            <NearestCapacity site={first.site} />
           </span>
           <span className="block">
             <StatusBadge dc={first.site} />

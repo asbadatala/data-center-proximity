@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boundsOf, fitPadding } from "../lib/camera";
+import { boundsOf, fitPadding, insetShift } from "../lib/camera";
 
 describe("boundsOf", () => {
   it("spans every point as [[west, south], [east, north]]", () => {
@@ -19,6 +19,22 @@ describe("boundsOf", () => {
       [-77.5, 39],
       [-77.5, 39],
     ]);
+  });
+});
+
+describe("insetShift", () => {
+  const frame = { left: 8, top: 8, right: 400, bottom: 300 };
+
+  it("does nothing when the box is already inside", () => {
+    expect(insetShift({ left: 20, top: 20, right: 120, bottom: 80 }, frame)).toEqual({ x: 0, y: 0 });
+  });
+
+  it("pulls a box back from the right and bottom edges", () => {
+    expect(insetShift({ left: 360, top: 260, right: 480, bottom: 340 }, frame)).toEqual({ x: -80, y: -40 });
+  });
+
+  it("pins a box that is larger than the frame to the top-left", () => {
+    expect(insetShift({ left: 0, top: 0, right: 500, bottom: 400 }, frame)).toEqual({ x: 8, y: 8 });
   });
 });
 

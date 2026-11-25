@@ -10,7 +10,7 @@ import type {
   Popup as MapLibrePopup,
 } from "maplibre-gl";
 import { STATUS_LABELS, type SitePin } from "@/lib/domain";
-import { boundsOf, fitPadding, US_BOUNDS, type Covered } from "@/lib/camera";
+import { boundsOf, fitPadding, insetShift, US_BOUNDS, type Covered } from "@/lib/camera";
 import { SATELLITE_ATTRIBUTION, SATELLITE_TILES, type MapBasemap } from "@/lib/map-layers";
 import { addDataCenterLayers, LAYERS, pinHit, pinRadiusPaint, renderedPins, ringFilter, SOURCE, siteFeatures } from "./data-center-layers";
 import StreamDetail from "./StreamDetail";
@@ -40,6 +40,9 @@ const HOVER_GRACE_MS = 250;
 const PIN = ".dc-pin";
 const PREVIEW = ".dc-preview";
 const POPUP_HALF_WIDTH = 160;
+// The address card is a top sheet below this width (Tailwind's `md`), and a second card won't fit beside it.
+const NARROW_MAP = "(max-width: 767px)";
+const VIEWPORT_PAD = 8;
 
 type LatLon = { lat: number; lon: number };
 /** Points to frame together, zooming in no further than `maxZoom`. */
@@ -97,7 +100,7 @@ function previewMaxHeight(map: MapLibreMap, covered: Covered): number {
   return Math.min(448, Math.max(140, Math.floor(room)));
 }
 
-/** Moves the map so an open popup sits clear of the floating UI. */
+/** Moves the map so an open popup sits clear of the floating UI. True when the map actually moves. */
 function panIntoFrame(map: MapLibreMap, popup: MapLibrePopup, covered: Covered) {
   const origin = map.getContainer().getBoundingClientRect();
   const frame = fitPadding({ width: origin.width, height: origin.height, covered });
@@ -106,7 +109,26 @@ function panIntoFrame(map: MapLibreMap, popup: MapLibrePopup, covered: Covered) 
     start < min ? start - min : end > max ? Math.min(end - max, start - min) : 0;
   const dx = overflow(box.left - origin.left, box.right - origin.left, frame.left, origin.width - frame.right);
   const dy = overflow(box.top - origin.top, box.bottom - origin.top, frame.top, origin.height - frame.bottom);
-  if (dx || dy) map.panBy([dx, dy], { duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300 });
+  if (!dx && !dy) return false;
+  map.panBy([dx, dy], { duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300 });
+  return true;
+}
+
+/** Shifts a popup that still hangs off the viewport after its anchor flip. Adds to any shift already applied. */
+function clampPopup(popup: MapLibrePopup) {
+  const el = popup.getElement();
+  if (!el) return;
+  const box = el.getBoundingClientRect();
+  if (box.width === 0 || box.height === 0) return;
+  const shift = insetShift(box, {
+    left: VIEWPORT_PAD,
+    top: VIEWPORT_PAD,
+    right: window.innerWidth - VIEWPORT_PAD,
+    bottom: window.innerHeight - VIEWPORT_PAD,
+  });
+  if (!shift.x && !shift.y) return;
+  const [px = 0, py = 0] = el.style.translate.split(" ").map((part) => parseFloat(part) || 0);
+  el.style.translate = `${px + shift.x}px ${py + shift.y}px`;
 }
 
 /** Opens a popup above or below `lngLat`, whichever side of the visible map has more room, and away from its side edges. */
@@ -179,7 +201,11 @@ export default function MapView({
     let pointerType = "mouse";
     const pinOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>(PIN) : null);
     const inPreview = (t: EventTarget | null) => t instanceof Element && t.closest(PREVIEW) !== null;
+    // On a phone the address card already shows the nearest site, so a second card would cover it or fall off the screen.
+    const addressCardCovers = (pin: HTMLElement) =>
+      homeRef.current !== null && window.matchMedia(NARROW_MAP).matches && pinsRef.current.get(pin.dataset.pin!)?.length === 1;
     const show = (pin: HTMLElement, pan: boolean) => {
+      if (addressCardCovers(pin)) return;
       clearTimeout(timer);
       const key = pin.dataset.pin!;
       setPreview((p) => (p?.key === key ? p : { key, sites: pinsRef.current.get(key)!, pan }));
@@ -223,12 +249,14 @@ export default function MapView({
       // Touch targets overlap where pins crowd together, so a tap picks the pin closest to the finger.
       const pin = keyboard || pointerType === "mouse" ? target : (nearestPin(e.clientX, e.clientY) ?? target);
       const sites = pinsRef.current.get(pin.dataset.pin!)!;
-      if ((keyboard || pointerType === "mouse") && sites.length === 1) return onOpenRef.current(sites[0].id);
+      // A click or tap shows the preview. Enter on a lone pin opens its details; a shared point lists every site first.
+      // A phone with the address card open skips the preview and opens the sheet, so the two cards never stack.
+      if ((keyboard || addressCardCovers(pin)) && sites.length === 1) return onOpenRef.current(sites[0].id);
       show(pin, true);
       if (!keyboard) return;
       // Focusing the pin already opened its preview, so move into it now; otherwise once it opens.
-      const readMore = root.querySelector<HTMLElement>(`${PREVIEW} button`);
-      if (readMore && previewKeyRef.current === pin.dataset.pin) readMore.focus();
+      const details = root.querySelector<HTMLElement>(`${PREVIEW} button`);
+      if (details && previewKeyRef.current === pin.dataset.pin) details.focus();
       else focusPreviewRef.current = true;
     };
     const onKeyDown = (e: KeyboardEvent) => {
@@ -437,10 +465,19 @@ export default function MapView({
       className: "dc-preview",
     }).setDOMContent(previewNode);
     openPopup(map, popup, [site.lon, site.lat], coveredRef.current);
-    if (shownPreview.pan) panIntoFrame(map, popup, coveredRef.current);
+    const clamp = () => clampPopup(popup);
+    let frame = 0;
+    const onMoveEnd = () => {
+      map.off("moveend", onMoveEnd);
+      clamp();
+    };
+    if (shownPreview.pan && panIntoFrame(map, popup, coveredRef.current)) map.on("moveend", onMoveEnd);
+    else frame = requestAnimationFrame(clamp);
     if (focusPreviewRef.current) previewNode.querySelector("button")?.focus();
     focusPreviewRef.current = false;
     return () => {
+      cancelAnimationFrame(frame);
+      map.off("moveend", onMoveEnd);
       popup.remove();
     };
   }, [ready, shownPreview, previewNode]);

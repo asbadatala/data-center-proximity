@@ -59,6 +59,37 @@ export function precisionDistanceSentence(precision: CoordinatePrecision): strin
   return "Distances to it can be off by miles.";
 }
 
+/** "Operating" or "Proposed · Contested". A label, not a sentence, so it has no trailing period. */
+export function statusSentence(dc: Pick<DataCenter, "status" | "reception">): string {
+  const status = STATUS_LABELS[dc.status];
+  return dc.reception ? `${status} · ${RECEPTION_LABELS[dc.reception]}` : status;
+}
+
+/** "Exact site location." or the precision note plus how far that point can be from the building. */
+export function pointSentence(precision: CoordinatePrecision): string {
+  const note = precisionNote(precision);
+  if (!note) return "Exact site location.";
+  const distance = precisionDistanceSentence(precision);
+  return distance ? `${note}. ${distance}` : note;
+}
+
+/** "144 MW", or "Not stated in source" when the registry leaves capacity blank. */
+export function capacityText(mw: number | null): string {
+  return mw === null ? "Not stated in source" : `${mw.toLocaleString("en-US")} MW`;
+}
+
+/** Operator, status, reception and capacity on one line, skipping anything the record doesn't have. */
+export function previewFacts(dc: Pick<DataCenter, "operator" | "status" | "reception" | "capacityMw">): string {
+  return [
+    dc.operator || "Operator not stated",
+    STATUS_LABELS[dc.status],
+    dc.reception ? RECEPTION_LABELS[dc.reception] : null,
+    dc.capacityMw !== null ? capacityText(dc.capacityMw) : null,
+  ]
+    .filter((part): part is string => Boolean(part))
+    .join(" · ");
+}
+
 export const LOCATION_SOURCE_TYPES = ["operator", "permit", "zoning", "gis"] as const;
 export type LocationSourceType = (typeof LOCATION_SOURCE_TYPES)[number];
 

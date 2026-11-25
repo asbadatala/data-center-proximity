@@ -5,8 +5,11 @@ import {
   airPermitDetail,
   airPermitLine,
   airPermitStatus,
+  complianceSentence,
   formatMw,
+  generatorClaim,
   generatorSentence,
+  OUTSIDE_PERMIT_COVERAGE,
   type AirPermitsDataset,
   type AirRecord,
 } from "../lib/environment";
@@ -101,6 +104,53 @@ describe("airPermitStatus", () => {
 
   it("covers every status", () => {
     for (const status of DATA_CENTER_STATUSES) expect(airPermitLine(airPermitStatus(status, []))).toMatch(/^(Planned|No air permit|No public)/);
+  });
+});
+
+describe("generatorClaim", () => {
+  it("keeps an exact match to the generator sentence", () => {
+    expect(generatorClaim("Permitted to run 50 emergency generators (146 MW).", null)).toBe(
+      "Permitted to run 50 emergency generators (146 MW).",
+    );
+  });
+
+  it("puts a possible-match caveat on the same line as the generator claim", () => {
+    expect(generatorClaim("Permitted to run 115 emergency generators (345 MW).", "building code LC1, mapped 0.11 mi apart")).toBe(
+      "Permitted to run 115 emergency generators (345 MW). Possible match, not confirmed: building code LC1, mapped 0.11 mi apart.",
+    );
+  });
+
+  it("says when the generator count could not be read", () => {
+    expect(generatorClaim(null, null)).toBe("The generator count couldn't be read reliably from the permit.");
+  });
+});
+
+describe("complianceSentence", () => {
+  it("says a clean record in plain words, including the latest inspection", () => {
+    expect(
+      complianceSentence({ quartersInViolation: 0, inspections: 6, lastInspection: "2026-08-21", formalActions: 0, penaltiesUsd: 0 }),
+    ).toBe("In compliance for the last 12 quarters. 6 inspections in 5 years (latest Aug 21, 2026), no enforcement actions, $0 penalties.");
+  });
+
+  it("counts quarters out of compliance, and a single inspection", () => {
+    expect(
+      complianceSentence({ quartersInViolation: 1, inspections: 1, lastInspection: "2026-03-06", formalActions: 2, penaltiesUsd: 1500 }),
+    ).toBe(
+      "Out of compliance in 1 of the last 12 quarters. 1 inspection in 5 years (latest Mar 6, 2026), 2 enforcement actions, $1,500 in penalties.",
+    );
+  });
+
+  it("omits a latest date when there has been no inspection", () => {
+    expect(
+      complianceSentence({ quartersInViolation: 0, inspections: 0, lastInspection: null, formalActions: 0, penaltiesUsd: 0 }),
+    ).toBe("In compliance for the last 12 quarters. No inspections in 5 years, no enforcement actions, $0 penalties.");
+  });
+});
+
+describe("outside permit coverage", () => {
+  it("is one sentence, with no county list", () => {
+    expect(OUTSIDE_PERMIT_COVERAGE).toBe("Permit records weren't matched for sites outside Northern Virginia.");
+    expect(OUTSIDE_PERMIT_COVERAGE).not.toMatch(/Loudoun/);
   });
 });
 

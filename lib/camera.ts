@@ -30,6 +30,27 @@ export function boundsOf(points: readonly LatLon[]): [[number, number], [number,
 }
 
 /** Padding that keeps a fitted area clear of the floating search, legend and map controls. */
+type Box = { left: number; top: number; right: number; bottom: number };
+
+/**
+ * Pixels to move `box` so it sits inside `frame`. A box bigger than the frame stays pinned to the frame's top-left.
+ */
+export function insetShift(box: Box, frame: Box): { x: number; y: number } {
+  const x =
+    box.left < frame.left
+      ? frame.left - box.left
+      : box.right > frame.right
+        ? Math.max(frame.right - box.right, frame.left - box.left)
+        : 0;
+  const y =
+    box.top < frame.top
+      ? frame.top - box.top
+      : box.bottom > frame.bottom
+        ? Math.max(frame.bottom - box.bottom, frame.top - box.top)
+        : 0;
+  return { x, y };
+}
+
 export function fitPadding(opts: { width: number; height: number; covered: Covered }): Padding {
   const { width, height, covered } = opts;
   const top = Math.min(covered.top + MARGIN, height - MIN_FRAME);

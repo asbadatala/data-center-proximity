@@ -1,4 +1,5 @@
 import type { DataCenterStatus } from "./domain";
+import { formatDate } from "./format";
 import { haversineMiles } from "./geo";
 
 export const ENVIRONMENT_NOTE =
@@ -74,6 +75,38 @@ export function generatorSentence(g: GeneratorSummary): string | null {
   if (!parts.length) return null;
   const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
   return `Permitted to run ${list}.`;
+}
+
+const UNREAD_GENERATORS = "The generator count couldn't be read reliably from the permit.";
+
+/** The generator claim, with a likely-match caveat on the same line when the match isn't confirmed. */
+export function generatorClaim(sentence: string | null, likelyReason: string | null): string {
+  const claim = sentence ?? UNREAD_GENERATORS;
+  return likelyReason ? `${claim} Possible match, not confirmed: ${likelyReason}.` : claim;
+}
+
+/** What the sheet says for a site outside the jurisdictions whose permits were matched. */
+export const OUTSIDE_PERMIT_COVERAGE = "Permit records weren't matched for sites outside Northern Virginia.";
+
+/** EPA's five-year record and the last 12 quarters, in plain words. */
+export function complianceSentence(
+  echo: Pick<EchoSummary, "quartersInViolation" | "inspections" | "lastInspection" | "formalActions" | "penaltiesUsd">,
+): string {
+  const quarters =
+    echo.quartersInViolation === 0
+      ? "In compliance for the last 12 quarters."
+      : `Out of compliance in ${echo.quartersInViolation.toLocaleString("en-US")} of the last 12 quarters.`;
+  const latest = echo.lastInspection ? ` (latest ${formatDate(echo.lastInspection)})` : "";
+  const inspections =
+    echo.inspections === 0
+      ? "No inspections in 5 years"
+      : `${echo.inspections.toLocaleString("en-US")} inspection${echo.inspections === 1 ? "" : "s"} in 5 years${latest}`;
+  const actions =
+    echo.formalActions === 0
+      ? "no enforcement actions"
+      : `${echo.formalActions.toLocaleString("en-US")} enforcement action${echo.formalActions === 1 ? "" : "s"}`;
+  const penalties = echo.penaltiesUsd === 0 ? "$0 penalties" : `$${echo.penaltiesUsd.toLocaleString("en-US")} in penalties`;
+  return `${quarters} ${inspections}, ${actions}, ${penalties}.`;
 }
 
 export type NotBuiltStage = Exclude<DataCenterStatus, "operational">;
