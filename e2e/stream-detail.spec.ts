@@ -15,6 +15,30 @@ test.beforeEach(async ({ page, isMobile }) => {
   await closeMapLayers(page);
 });
 
+test("the first paint after a stream click is the compact popup", async ({ page }) => {
+  // Sample every frame from before the click. The first popup text is the first paint, not the settled one.
+  await page.evaluate(() => {
+    const paints: string[] = [];
+    (window as unknown as { __streamPaints: string[] }).__streamPaints = paints;
+    const tick = () => {
+      const popup = document.querySelector("[data-testid=stream-popup]");
+      const dialog = document.querySelector("[data-testid=stream-detail]");
+      const text = `${popup?.textContent ?? ""} ${dialog?.textContent ?? ""}`.replace(/\s+/g, " ").trim();
+      if (text && paints.at(-1) !== text) paints.push(text);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
+  await tapStream(page, SFBR);
+
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __streamPaints: string[] }).__streamPaints[0] ?? "")).toMatch(/Read more/);
+  const paints = await page.evaluate(() => (window as unknown as { __streamPaints: string[] }).__streamPaints);
+  expect(paints[0]).not.toMatch(/Causes:|EPA waterbody report|What the water is used for|When it was assessed/);
+  expect(paints.some((text) => /Causes:|EPA waterbody report|What the water is used for|When it was assessed/.test(text))).toBe(false);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
 test("the popup stays short: name, headline, approval tag and a Read more button", async ({ page }) => {
   await tapStream(page, SFBR);
   const popup = page.getByTestId("stream-popup");
