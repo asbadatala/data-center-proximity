@@ -83,7 +83,7 @@ test("the status line names the permit for a matched site", async ({ page }) => 
 });
 
 for (const status of ["proposed", "operational"] as const) {
-  test(`the answer card carries a ${status} unmatched site's status line`, async ({ page, isMobile }) => {
+  test(`the distance details carry a ${status} unmatched site's status line`, async ({ page }) => {
     const site = unmatched(status);
     const closest = nearest(site.lat, site.lon, sites, 1)[0].site;
     await mockGeocode(page, { lat: site.lat, lon: site.lon });
@@ -91,11 +91,11 @@ for (const status of ["proposed", "operational"] as const) {
     await search(page);
     const card = page.getByRole("region", { name: "Search result" });
     await expect(card).toContainText(closest.name);
-    const line = card.getByTestId("air-permit-line");
-    const text = airPermitLine(airPermitStatus(closest.status, records[closest.id]))!;
-    if (isMobile) await expect(line).toBeHidden();
-    else await expect(line).toBeVisible();
-    await expect(line).toHaveText(text);
+    await expect(card.getByTestId("air-permit-line")).toHaveCount(0);
+    await page.getByRole("button", { name: "Show distance details" }).click();
+    const line = page.getByRole("dialog").getByTestId("air-permit-line");
+    await expect(line).toBeVisible();
+    await expect(line).toHaveText(airPermitLine(airPermitStatus(closest.status, records[closest.id]))!);
   });
 }
 

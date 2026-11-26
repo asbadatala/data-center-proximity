@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { revealAirQuality } from "./sites";
 
 const ASHBURN_QUERY = "20686 Tally Ho Ct, Ashburn, VA 20147";
 const ASHBURN = { address: "20686 TALLY HO CT, ASHBURN, VA, 20147", lat: 39.0436, lon: -77.482 };
@@ -27,6 +26,16 @@ async function geocodeAs(page: Page, places: Record<string, typeof ASHBURN>) {
 
 const result = (page: Page) => page.getByRole("region", { name: "Search result" });
 const answer = (page: Page) => page.getByText("DTDC · Distance to Data Center", { exact: true });
+
+/** The card text after the nearest site's capacity has filled in, when the record has one. */
+async function settledResult(page: Page) {
+  await expect(answer(page)).toBeVisible();
+  await result(page)
+    .getByTestId("nearest-capacity")
+    .waitFor({ state: "visible", timeout: 3_000 })
+    .catch(() => undefined);
+  return result(page).innerText();
+}
 const intro = (page: Page) => page.getByRole("region", { name: "Getting started" });
 const input = (page: Page) => page.getByLabel("US street address");
 
@@ -99,7 +108,11 @@ test("a shared link shows the distance headline in view, and the address once", 
     await headline.evaluate((el) => {
       const box = el.getBoundingClientRect();
       const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-      return top === el || (!!top && el.contains(top));
+      if (!top) return false;
+      if (top === el || el.contains(top)) return true;
+      // The card's details button covers the headline so a tap anywhere opens the dialog. A suggestion list would not.
+      const button = top.closest("button");
+      return button?.getAttribute("aria-label") === "Show distance details" && button.closest("section") === el.closest("section");
     }),
   ).toBe(true);
   // The box keeps the searched address, and the card states it once. A suggestion row would be a second copy.
@@ -128,19 +141,12 @@ test("a search, then its URL in a fresh tab, shows the same result", async ({ pa
   await page.goto("/");
   await input(page).fill("1 Harrison St SE, Leesburg, VA");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(answer(page)).toBeVisible();
-  // The air quality row loads its monitor file after the result appears. Phones keep that row behind a disclosure.
-  await revealAirQuality(page);
-  await expect(page.getByTestId("nearest-monitor")).toBeVisible();
-  const first = await result(page).innerText();
+  const first = await settledResult(page);
 
   const fresh = await context.newPage();
   await geocodeAs(fresh, { "1 Harrison St SE, Leesburg, VA 20175": LEESBURG });
   await fresh.goto(page.url());
-  await expect(answer(fresh)).toBeVisible();
-  await revealAirQuality(fresh);
-  await expect(fresh.getByTestId("nearest-monitor")).toBeVisible();
-  expect(await result(fresh).innerText()).toBe(first);
+  expect(await settledResult(fresh)).toBe(first);
 });
 
 test("each search is a history entry: Back and Forward walk the results, and the start is the empty map", async ({ page }) => {

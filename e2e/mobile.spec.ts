@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import dataCenters from "@/data/data-centers.json";
-import { precisionNote, STATUS_LABELS, type DataCenter } from "@/lib/domain";
+import { STATUS_LABELS, type DataCenter } from "@/lib/domain";
 import { formatMiles, withinSummary } from "@/lib/format";
 import { nearest } from "@/lib/geo";
 import { openSite, pinFor } from "./sites";
@@ -98,40 +98,29 @@ test("a search result stays a short distance answer", async ({ page }) => {
   await expect(card.getByText(first.site.name, { exact: true })).toBeVisible();
   await expect(card.getByText(withinSummary(ranked.map((r) => r.miles)))).toBeVisible();
 
-  const answer = card.getByRole("button", { name: new RegExp(first.site.name) });
-  const nameBox = (await answer.getByText(first.site.name, { exact: true }).boundingBox())!;
-  const statusBox = (await answer.getByText(STATUS_LABELS[first.site.status]).boundingBox())!;
+  const nameBox = (await card.getByText(first.site.name, { exact: true }).boundingBox())!;
+  const statusBox = (await card.getByText(STATUS_LABELS[first.site.status]).boundingBox())!;
   expect(Math.abs(nameBox.y - statusBox.y)).toBeLessThan(8);
 
-  const explanation = precisionNote(first.site.precision)!;
-  const note = card.getByTestId("precision-note");
-  expect((await note.boundingBox())!.height).toBeLessThan(28);
-  await expect(note).toContainText("Approximate location");
-  expect(await note.getAttribute("title")).toContain(explanation);
-  expect(await note.evaluate((el) => el.textContent ?? "")).toContain("Distances to it can be off by miles");
-
+  await expect(card.getByTestId("precision-note")).toHaveCount(0);
+  await expect(card.getByText("Approximate location")).toHaveCount(0);
   expect((await page.locator("#result-heading").boundingBox())!.height).toBeLessThan(8);
-  await expect(card.getByRole("heading", { name: "Next closest" })).toBeHidden();
-  await expect(card.getByTestId("air-permit-line")).toBeHidden();
-  await expect(card.getByTestId("nearest-monitor")).toBeHidden();
-  const toggle = card.getByTestId("air-quality-toggle");
-  const toggleBox = (await toggle.boundingBox())!;
-  expect(toggleBox.height).toBeGreaterThanOrEqual(44);
-  expect(toggleBox.width).toBeGreaterThanOrEqual(44);
+  await expect(card.getByRole("heading", { name: "Next closest" })).toHaveCount(0);
+  await expect(card.getByTestId("air-permit-line")).toHaveCount(0);
+  await expect(card.getByTestId("nearest-monitor")).toHaveCount(0);
+  await expect(card.getByRole("button")).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 
   const wording = await card.evaluate((el) => el.textContent ?? "");
   expect(wording).toContain("DTDC · Distance to Data Center");
   expect(wording).toContain("approximately");
   expect(wording).not.toContain("Distance to nearest data center");
+  expect(wording).not.toContain("Approximate location");
   expect(wording).not.toMatch(/\babout\s+\d/);
   expect(wording).not.toMatch(/\b(grade|score|safe|risky)\b/i);
 
-  await toggle.click();
-  await expect(card.getByTestId("nearest-monitor")).toBeVisible();
-
-  await answer.click();
-  await expect(page.getByRole("dialog").getByText("Distances to it can be off by miles.")).toBeVisible();
+  await card.getByRole("button", { name: "Show distance details" }).click();
+  await expect(page.getByRole("dialog").getByTestId("precision-note")).toContainText("Distances to it can be off by miles.");
 });
 
 for (const width of [375, 390]) {

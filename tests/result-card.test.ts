@@ -1,0 +1,72 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import ResultCard from "../components/ResultCard";
+import type { SitePin } from "../lib/domain";
+import type { GeocodeResult } from "../lib/geocode";
+
+const result: GeocodeResult = {
+  status: "ok",
+  address: "1 HARRISON ST SE, LEESBURG, VA, 20175",
+  lat: 39.11,
+  lon: -77.56,
+  countyFips: "51107",
+  countyName: "Loudoun County",
+};
+
+function pin(precision: SitePin["precision"], name: string): SitePin {
+  return { id: `${precision}-${name}`, name, status: "operational", reception: null, state: "VA", precision, lat: 39.05, lon: -77.5 };
+}
+
+function markup(precision: SitePin["precision"]) {
+  return renderToStaticMarkup(
+    createElement(ResultCard, {
+      result,
+      ranked: [
+        { site: pin(precision, "Near Campus"), miles: 1.2 },
+        { site: pin("exact", "Far Campus"), miles: 4 },
+      ],
+      onOpen: () => {},
+      onDismiss: () => {},
+    }),
+  );
+}
+
+function section(html: string) {
+  return html.slice(html.indexOf("<section"), html.indexOf("</section>"));
+}
+
+describe("ResultCard", () => {
+  it("keeps the distance answer on one button and leaves the rest closed", () => {
+    const html = markup("approximate");
+    const card = section(html);
+    expect(card.match(/<button/g)).toHaveLength(1);
+    expect(card).toContain('aria-label="Show distance details"');
+    expect(card).toContain("Distance to Data Center");
+    expect(card).toContain("≈");
+    expect(card).toContain("approximately");
+    expect(card).toContain("Near Campus");
+    expect(card).toContain('data-testid="result-details-arrow"');
+    expect(card).toContain("M9 6l6 6-6 6");
+    expect(card).not.toContain("M6 9l6 6 6-6");
+    expect(card).not.toContain("Air quality nearby");
+    expect(card).not.toContain("Approximate location");
+    expect(card).not.toContain("precision-note");
+    expect(card).not.toContain("nearest-monitor");
+    expect(card).not.toContain("air-quality-toggle");
+    expect(card).not.toContain("Next closest");
+    expect(card).not.toContain("air-permit-line");
+    expect(html).toContain('aria-label="Clear result"');
+    expect(html).not.toContain("result-details-title");
+  });
+
+  it("drops the approx mark for an exact pin and an address pin", () => {
+    for (const precision of ["exact", "address"] as const) {
+      const card = section(markup(precision));
+      expect(card).not.toContain("≈");
+      expect(card).not.toContain("Approximate location");
+      expect(card).not.toContain("Placed from a street address");
+      expect(card).not.toContain("Exact site location");
+    }
+  });
+});

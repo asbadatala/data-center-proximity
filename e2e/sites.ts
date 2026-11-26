@@ -55,10 +55,15 @@ export async function expectResultReady(page: Page) {
   await expect(page.getByText("DTDC · Distance to Data Center", { exact: true })).toBeVisible();
 }
 
-/** Phones tuck the air-quality row behind a disclosure; wide screens show it already open. */
-export async function revealAirQuality(page: Page) {
-  const toggle = page.getByTestId("air-quality-toggle");
-  if (await toggle.isVisible()) await toggle.click();
+/** Opens the distance card's details, where the precision note and air quality live. */
+export async function openResultDetails(page: Page) {
+  const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
+  if ((await page.getByRole("dialog").count()) === 0) {
+    await card.getByRole("button", { name: "Show distance details" }).click();
+  }
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  return dialog;
 }
 
 export async function search(page: Page, text = "1 Harrison St SE, Leesburg, VA") {

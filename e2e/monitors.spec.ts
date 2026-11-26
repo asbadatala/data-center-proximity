@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectResultReady, revealAirQuality } from "./sites";
+import { expectResultReady, openResultDetails } from "./sites";
 
 test.beforeEach(async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
@@ -15,17 +15,11 @@ async function search(page: Page, home: { lat: number; lon: number; countyFips: 
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
   await expectResultReady(page);
-  await revealAirQuality(page);
-  const monitor = page.getByTestId("nearest-monitor");
-  const row = monitor.getByRole("button", { name: /^Air quality nearby/ });
-  await expect(row).toHaveAttribute("aria-expanded", "false");
-  await expect(monitor.getByText(/^Source: EPA Air Quality System/)).toBeHidden();
-  await row.click();
-  await expect(row).toHaveAttribute("aria-expanded", "true");
-  return monitor;
+  const dialog = await openResultDetails(page);
+  return dialog.getByTestId("nearest-monitor");
 }
 
-test("the air quality row starts collapsed on a phone, with the nearest reading inline", async ({ page, isMobile }) => {
+test("air quality stays off the card until the details open", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Phone layout");
   await page.route("**/api/geocode**", (route) =>
     route.fulfill({ json: { status: "ok", address: "1 TEST ST, VA, 20147", lat: 39.044, lon: -77.4893, countyFips: "51107", countyName: "Loudoun County" } }),
@@ -35,13 +29,13 @@ test("the air quality row starts collapsed on a phone, with the nearest reading 
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
   await expectResultReady(page);
-  await expect(page.getByTestId("nearest-monitor")).toBeHidden();
-  await revealAirQuality(page);
-  const row = page.getByTestId("nearest-monitor").getByRole("button", { name: /^Air quality nearby/ });
-  await expect(row).toHaveAttribute("aria-expanded", "false");
-  await expect(row).toHaveText("Air quality nearby PM2.5 2025 avg 6.8 µg/m³ · 1.3 mi");
-  expect((await row.boundingBox())!.height).toBeLessThan(48);
-  await expect(page.getByText(/^Nearest air monitor:/)).toBeHidden();
+  const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
+  await expect(card.getByTestId("nearest-monitor")).toHaveCount(0);
+  await expect(card.getByText(/^Nearest air monitor:/)).toHaveCount(0);
+  const dialog = await openResultDetails(page);
+  await expect(dialog.getByText(/^Nearest air monitor:/)).toHaveText(
+    "Nearest air monitor: Broad Run High School, Ashburn, 1.3 mi · 2025 PM2.5 avg 6.8 µg/m³ (incomplete year; federal limit 9), NO2 avg 5.1 ppb (federal limit 53)",
+  );
 });
 
 test("a search shows the nearest air monitor with its distance, source and the federal limit", async ({ page }) => {

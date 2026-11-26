@@ -4,7 +4,7 @@ import type { DataCenter } from "@/lib/domain";
 import { capacityText, pointSentence, previewFacts, statusSentence } from "@/lib/domain";
 import { formatMiles } from "@/lib/format";
 import { nearest } from "@/lib/geo";
-import { mockGeocode, openSite, pinFor, revealAirQuality, search, showSite } from "./sites";
+import { mockGeocode, openSite, pinFor, search, showSite } from "./sites";
 
 const sites = dataCenters as DataCenter[];
 const HOME = { lat: 39.1135, lon: -77.564 };
@@ -16,27 +16,30 @@ test.beforeEach(async ({ page, isMobile }) => {
   await page.goto("/");
 });
 
-test("a search shows the answer under the search bar, which opens the nearest site and can be dismissed", async ({ page, isMobile }) => {
+test("a search shows the answer under the search bar, which opens the nearest site and can be dismissed", async ({ page }) => {
   await expect(page.getByRole("complementary")).toHaveCount(0);
   await search(page);
   const result = page.getByRole("region", { name: "Search result" });
   await expect(result.getByText(formatMiles(CLOSEST.miles), { exact: true })).toBeVisible();
   await expect(result.getByText(CLOSEST.site.name)).toBeVisible();
   await expect(result.getByTestId("nearest-capacity")).toHaveCount(0);
-  await expect(result.getByRole("button", { name: new RegExp(CLOSEST.site.name) }).getByText("≈", { exact: true })).toBeVisible();
-  const next = result.getByRole("heading", { name: "Next closest" });
-  if (isMobile) await expect(next).toBeHidden();
-  else await expect(next).toBeVisible();
-  await revealAirQuality(page);
-  await result.getByRole("button", { name: /^Air quality nearby/ }).click();
-  await expect(result.getByTestId("nearest-monitor").getByText(/^Nearest air monitor: /)).toBeVisible();
+  await expect(result.getByText("≈", { exact: true }).first()).toBeVisible();
+  const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
+  await expect(card.getByRole("heading", { name: "Next closest" })).toHaveCount(0);
+  await expect(card.getByTestId("nearest-monitor")).toHaveCount(0);
 
-  await result.getByRole("button", { name: new RegExp(`${CLOSEST.site.name}`) }).click();
+  await card.getByRole("button", { name: "Show distance details" }).click();
+  const details = page.getByRole("dialog");
+  await expect(details.getByRole("heading", { name: "Next closest" })).toBeVisible();
+  await expect(details.getByTestId("nearest-monitor").getByText(/^Nearest air monitor: /)).toBeVisible();
+  await details.getByRole("button", { name: new RegExp(CLOSEST.site.name) }).click();
   const dialog = page.getByRole("dialog", { name: CLOSEST.site.name });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText(`${formatMiles(CLOSEST.miles)}`, { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(details).toBeHidden();
 
   await result.getByRole("button", { name: "Clear result" }).click();
   await expect(page.getByText("DTDC · Distance to Data Center", { exact: true })).toHaveCount(0);
