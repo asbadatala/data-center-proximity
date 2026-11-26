@@ -146,6 +146,9 @@ export default function ProximityApp() {
   }
 
   function onSearchResult(result: GeocodeResult) {
+    // A pin focused earlier keeps its ring. A new search is about the distance line, not that other site.
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && focused.classList.contains("dc-pin")) focused.blur();
     setGeocode(result);
     if (result.status !== "ok") return;
     const home = { lat: result.lat, lon: result.lon };

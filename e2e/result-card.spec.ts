@@ -20,7 +20,7 @@ async function search(page: Page) {
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
   const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
-  await expect(card.getByText("DTDC · Distance to Data Center", { exact: true })).toBeVisible();
+  await expect(card.getByText("Distance To Data Center (DTDC)", { exact: true })).toBeVisible();
   return card;
 }
 

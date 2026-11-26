@@ -25,7 +25,7 @@ async function geocodeAs(page: Page, places: Record<string, typeof ASHBURN>) {
 }
 
 const result = (page: Page) => page.getByRole("region", { name: "Search result" });
-const answer = (page: Page) => page.getByText("DTDC · Distance to Data Center", { exact: true });
+const answer = (page: Page) => page.getByText("Distance To Data Center (DTDC)", { exact: true });
 
 /** The card text after the nearest site's capacity has filled in, when the record has one. */
 async function settledResult(page: Page) {

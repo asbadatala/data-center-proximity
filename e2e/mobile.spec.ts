@@ -92,7 +92,7 @@ test("a search result stays a short distance answer", async ({ page }) => {
   await page.getByRole("button", { name: "Search" }).click();
 
   const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
-  await expect(card.getByText("DTDC · Distance to Data Center", { exact: true })).toBeVisible();
+  await expect(card.getByText("Distance To Data Center (DTDC)", { exact: true })).toBeVisible();
   await expect(card.getByText(formatMiles(first.miles), { exact: true }).first()).toBeVisible();
   await expect(card.getByText("≈", { exact: true }).first()).toBeVisible();
   await expect(card.getByText(first.site.name, { exact: true })).toBeVisible();
@@ -112,7 +112,7 @@ test("a search result stays a short distance answer", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 
   const wording = await card.evaluate((el) => el.textContent ?? "");
-  expect(wording).toContain("DTDC · Distance to Data Center");
+  expect(wording).toContain("Distance To Data Center (DTDC)");
   expect(wording).toContain("approximately");
   expect(wording).not.toContain("Distance to nearest data center");
   expect(wording).not.toContain("Approximate location");

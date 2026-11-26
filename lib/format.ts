@@ -2,12 +2,12 @@
 export const DISTANCE_METRIC = "DTDC";
 
 /** Spoken expansion of DTDC. The capitals are part of the name. */
-export const DISTANCE_EXPANSION = "Distance to Data Center";
+export const DISTANCE_EXPANSION = "Distance To Data Center";
 
-/** The label on a result: the acronym and its expansion. */
-export const DISTANCE_LABEL = `${DISTANCE_METRIC} · ${DISTANCE_EXPANSION}`;
+/** The label on a result: the expansion, then the acronym. */
+export const DISTANCE_LABEL = `${DISTANCE_EXPANSION} (${DISTANCE_METRIC})`;
 
-/** "Distance to Data Center: 1.2 mi". The number is only a distance. */
+/** "Distance To Data Center: 1.2 mi". The number is only a distance. */
 export function distanceHeadline(milesText: string): string {
   return `${DISTANCE_EXPANSION}: ${milesText}`;
 }

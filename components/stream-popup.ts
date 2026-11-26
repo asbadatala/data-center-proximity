@@ -30,16 +30,17 @@ export function streamPopupContent(
       root.append(
         el(
           "p",
-          "inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100",
+          "w-fit rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100",
           "Awaiting EPA approval",
         ),
       );
     }
     if (milesFromHome !== null) root.append(el("p", MUTED, `${formatMiles(milesFromHome)} from the address you searched.`));
     // Text link, same sizing as the data-center pin preview's Details button. That preview is a React card; this popup is DOM because MapLibre owns it.
+    // Block, not inline, so the approval chip and this link each take their own line.
     const button = el(
       "button",
-      "mt-1 inline-flex min-h-10 items-center text-sm font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300",
+      "flex w-fit min-h-10 items-center text-left text-sm font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300",
       "Read more",
     );
     button.setAttribute("type", "button");

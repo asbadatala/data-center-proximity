@@ -42,7 +42,8 @@ describe("ResultCard", () => {
     const card = section(html);
     expect(card.match(/<button/g)).toHaveLength(1);
     expect(card).toContain('aria-label="Show distance details"');
-    expect(card).toContain("Distance to Data Center");
+    expect(card).toContain('Distance To Data Center (<abbr title="Distance To Data Center" class="no-underline">DTDC</abbr>)');
+    expect(card).not.toContain("DTDC · Distance to Data Center");
     expect(card).toContain("≈");
     expect(card).toContain("approximately");
     expect(card).toContain("Near Campus");

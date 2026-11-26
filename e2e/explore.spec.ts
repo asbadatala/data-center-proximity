@@ -42,7 +42,7 @@ test("a search shows the answer under the search bar, which opens the nearest si
   await expect(details).toBeHidden();
 
   await result.getByRole("button", { name: "Clear result" }).click();
-  await expect(page.getByText("DTDC · Distance to Data Center", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Distance To Data Center (DTDC)", { exact: true })).toHaveCount(0);
 });
 
 test("hovering a pin previews the site, and Details opens every detail", async ({ page, isMobile }) => {

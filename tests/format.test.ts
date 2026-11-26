@@ -3,11 +3,11 @@ import { showsApproxDistance } from "../lib/domain";
 import { DISTANCE_EXPANSION, DISTANCE_LABEL, DISTANCE_METRIC, distanceHeadline, formatAddress, withinSummary } from "../lib/format";
 
 describe("distanceHeadline", () => {
-  it("expands DTDC as Distance to Data Center and keeps the number neutral", () => {
+  it("expands DTDC as Distance To Data Center and keeps the number neutral", () => {
     expect(DISTANCE_METRIC).toBe("DTDC");
-    expect(DISTANCE_EXPANSION).toBe("Distance to Data Center");
-    expect(DISTANCE_LABEL).toBe("DTDC · Distance to Data Center");
-    expect(distanceHeadline("1.2 mi")).toBe("Distance to Data Center: 1.2 mi");
+    expect(DISTANCE_EXPANSION).toBe("Distance To Data Center");
+    expect(DISTANCE_LABEL).toBe("Distance To Data Center (DTDC)");
+    expect(distanceHeadline("1.2 mi")).toBe("Distance To Data Center: 1.2 mi");
     expect(distanceHeadline("1.2 mi")).not.toMatch(/\babout\b/i);
     expect(distanceHeadline("0.30 mi")).not.toMatch(/\b(grade|score|safe|risky|good|bad|[A-F])\b/i);
   });

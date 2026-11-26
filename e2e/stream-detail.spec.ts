@@ -44,8 +44,14 @@ test("the popup stays short: name, headline, approval tag and a Read more button
   const popup = page.getByTestId("stream-popup");
   await expect(popup.getByText("South Fork Broad Run", { exact: true })).toBeVisible();
   await expect(popup.getByText("Not safe for swimming (E. coli) · Aquatic life impaired")).toBeVisible();
-  await expect(popup.getByText("Awaiting EPA approval")).toBeVisible();
-  await expect(popup.getByRole("button", { name: "Read more" })).toBeVisible();
+  const chip = popup.getByText("Awaiting EPA approval");
+  const readMore = popup.getByRole("button", { name: "Read more" });
+  await expect(chip).toBeVisible();
+  await expect(readMore).toBeVisible();
+  const chipBox = (await chip.boundingBox())!;
+  const readMoreBox = (await readMore.boundingBox())!;
+  expect(readMoreBox.y).toBeGreaterThanOrEqual(chipBox.y + chipBox.height - 1);
+  expect(Math.abs(readMoreBox.x - chipBox.x)).toBeLessThan(4);
   await expect(popup).not.toContainText(/Causes:|fish consumption/i);
 });
 
