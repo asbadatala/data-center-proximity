@@ -4,7 +4,7 @@ How far is a U.S. address from the nearest data center?
 
 Live: <https://howclose.vercel.app>
 
-Search an address, or use your device location, and the map shows the straight-line distance to the nearest sites in the [SueDataCenters.org registry](https://suedatacenters.org/data-centers/data). The committed dataset has 2,535 sites in 55 states and territories. Most pins are not the building: 1,566 are placed at a city or county center, so those distances are marked ≈. 456 are placed from a published street address and are usually within a few hundred feet. 505 were checked on the building and are labeled exact. Virginia DEQ air permits and EPA compliance are attached for Northern Virginia sites that match. Air quality and impaired streams cover the country.
+Search an address, or use your device location, and the map shows the straight-line distance to the nearest sites in the [SueDataCenters.org registry](https://suedatacenters.org/data-centers/data). The committed dataset has 2,535 sites in 55 states and territories. Most pins are not the building: 1,565 are placed at a city or county center, so those distances are marked ≈. 456 are placed from a published street address and are usually within a few hundred feet. 506 are labeled exact. Virginia DEQ air permits and EPA compliance are attached for Northern Virginia sites that match. Air quality and impaired streams cover the country.
 
 A searched address can be shared as `/?q=...`. Opening that URL shows the same result. A device location is never put in a URL.
 
@@ -38,7 +38,7 @@ The browser loads these from the CDN:
 
 `data/data-centers.json` is the pipeline's copy of the registry. `data/air-permits.json` is read on the server for the detail view. The browser does not fetch either file.
 
-`data/precision-overrides.json` labels a pin exact when that pin was checked on the building and has not moved. `data/address-overrides.json` places other sites from a published street address: Exa supplies the address and a link to the page, and the U.S. Census geocoder places the point. `npm run data` applies precision first. An exact pin is left alone, including one that a precision override just labeled exact. `npm run data:locations` applies the address file to the committed registry without refetching.
+`data/precision-overrides.json` labels a pin exact when that pin was checked on the building and has not moved. `data/address-overrides.json` places other sites from a published street address: Exa supplies the address and a link to the page, and the U.S. Census geocoder places the point. `data/location-overrides.json` places a site at a plant location stated in a permit and labels that point exact. `npm run data` applies precision first, then address placements, then permit locations. An exact pin is left alone by an address placement, including one that a precision override just labeled exact. A permit location is applied after that, so it can replace an approximate pin. `npm run data:locations` applies the same placements to the committed registry without refetching.
 
 These stay live, because they depend on the address or the current map view:
 
@@ -70,7 +70,7 @@ The workflow has no repository secrets. In Settings → Actions → General, "Al
 
 ## Known limitations
 
-- Of 2,535 sites, 1,566 are `approximate` (a city or county center), 456 are placed from a street address, and 8 are one point standing for several sites. 505 are `exact`. A distance to a city or county center, or to a point that stands for several sites, is marked ≈ and can be off by miles. A street-address distance is shown as a number. It is a straight line to that point, not to the property line, and not a driving distance.
+- Of 2,535 sites, 1,565 are `approximate` (a city or county center), 456 are placed from a street address, and 8 are one point standing for several sites. 506 are `exact`. A distance to a city or county center, or to a point that stands for several sites, is marked ≈ and can be off by miles. A street-address distance is shown as a number. It is a straight line to that point, not to the property line, and not a driving distance.
 - Air permits, EPA compliance matches, and the Deep data badge cover five Northern Virginia jurisdictions (Loudoun, Fairfax, Prince William, Manassas, Manassas Park). A match can be wrong; uncertain ones are labeled, and some plausible matches are left out. The list is `data/review/air-permit-matches.md`.
 - A monitor reading is the air at the monitor. A stream line is a simplified EPA segment, and it can sit slightly off the mapped stream.
 

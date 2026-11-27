@@ -1,0 +1,11 @@
+{
+  "nydig-dfm-kraken-richland-mt": {
+    "precision": "exact",
+    "lat": 47.934,
+    "lon": -104.137,
+    "upstreamLat": 47.873,
+    "upstreamLon": -103.924,
+    "sourceUrl": "https://deq.mt.gov/files/Air/AirQuality/Documents/ARMpermits/5262-05.pdf",
+    "verifiedOn": "2026-11-27"
+  }
+}

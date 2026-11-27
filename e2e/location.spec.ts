@@ -43,9 +43,9 @@ test.describe("inside coverage", () => {
     await expect(page.getByText(/Approximate location \(±/)).toHaveCount(0);
   });
 
-  test("a shared location restores the same distance without geocoding", async ({ page, context, isMobile }) => {
+  test("a shared location restores the same distance without geocoding", async ({ page, context }) => {
     await useMyLocation(page);
-    await expectLocationLabel(page, isMobile);
+    await expectLocationLabel(page);
     const read = async (p: Page) => {
       const text = await p.getByRole("region", { name: "Search result" }).innerText();
       return {
@@ -61,7 +61,7 @@ test.describe("inside coverage", () => {
     const fresh = await context.newPage();
     const requests = recordRequests(fresh);
     await fresh.goto(page.url());
-    await expectLocationLabel(fresh, isMobile);
+    await expectLocationLabel(fresh);
     await expect.poll(() => read(fresh)).toEqual(first);
     expect(requests.filter((u) => u.includes("/api/geocode"))).toEqual([]);
   });

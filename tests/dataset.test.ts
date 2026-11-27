@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import dataCenters from "../data/data-centers.json";
+import locationOverridesFile from "../data/location-overrides.json";
 import overridesFile from "../data/precision-overrides.json";
 import { DATA_CENTER_STATUSES, type DataCenter } from "../lib/domain";
+import { parseLocationOverrides } from "../scripts/lib/location-overrides";
 import { pinMoveMeters, parsePrecisionOverrides } from "../scripts/lib/precision-overrides";
+import { applyDisplayNames, stateBboxMismatches } from "../scripts/lib/site-display";
 
 const dcs = dataCenters as DataCenter[];
 
@@ -28,6 +31,17 @@ describe("committed data center dataset", () => {
       expect(site!.lat, id).toBe(override.lat);
       expect(site!.lon, id).toBe(override.lon);
     }
+  });
+
+  it("uses the Montana permit point for Kraken, keeps display names stable, and stays inside each tagged state", () => {
+    const kraken = dcs.find((d) => d.id === "nydig-dfm-kraken-richland-mt");
+    const override = parseLocationOverrides(locationOverridesFile)["nydig-dfm-kraken-richland-mt"];
+    expect(kraken).toMatchObject({ lat: override.lat, lon: override.lon, precision: "exact", state: "MT" });
+    expect(dcs.find((d) => d.id === "google-storey-county-nv")?.name).toBe("Google Data Center");
+    expect(dcs.filter((d) => d.name === "Red Oak Campus")).toEqual([]);
+    expect(new Set(dcs.map((d) => d.name)).size).toBe(dcs.length);
+    expect(applyDisplayNames(dcs).map((d) => d.name)).toEqual(dcs.map((d) => d.name));
+    expect(stateBboxMismatches(dcs)).toEqual([]);
   });
 
   it("still includes sites from each Northern Virginia county that hosts data centers, plus cancelled ones", () => {

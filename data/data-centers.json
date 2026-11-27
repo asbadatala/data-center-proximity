@@ -2883,7 +2883,7 @@
  },
  {
   "id": "archgreen-doniphan-hall-ne",
-  "name": "ArchGreen Doniphan Data Center (proposed)",
+  "name": "ArchGreen Doniphan Data Center",
   "operator": "ArchGreen Infrastructure",
   "status": "cancelled",
   "reception": "opposed",
@@ -5032,7 +5032,7 @@
  },
  {
   "id": "balico-pittsylvania-data-center-campus-va",
-  "name": "Balico Data Center Campus and Gas Power Plant (withdrawn)",
+  "name": "Balico Data Center Campus and Gas Power Plant",
   "operator": "Balico",
   "status": "cancelled",
   "reception": "opposed",
@@ -5209,7 +5209,7 @@
  },
  {
   "id": "beale-project-atlas-coweta-ok",
-  "name": "Project Atlas (Coweta), withdrawn",
+  "name": "Project Atlas (Coweta)",
   "operator": "Beale Infrastructure",
   "status": "cancelled",
   "reception": null,
@@ -6056,7 +6056,7 @@
  },
  {
   "id": "blakely-borough-data-center-lackawanna-pa",
-  "name": "Blakely Borough Data Center (withdrawn)",
+  "name": "Blakely Borough Data Center",
   "operator": "Undisclosed developer (Blakely rezoning applicant)",
   "status": "cancelled",
   "reception": "opposed",
@@ -6271,7 +6271,7 @@
  },
  {
   "id": "blockops-marion-ar",
-  "name": "BlockOps Marion Bitcoin Mine (planned)",
+  "name": "BlockOps Marion Bitcoin Mine",
   "operator": "BlockOps",
   "status": "proposed",
   "reception": null,
@@ -6738,7 +6738,7 @@
  },
  {
   "id": "boomtown-lawton-ok",
-  "name": "Boomtown Lawton Data Center, cancelled",
+  "name": "Boomtown Lawton Data Center",
   "operator": "Boomtown",
   "status": "cancelled",
   "reception": null,
@@ -6814,7 +6814,7 @@
  },
  {
   "id": "bridgehead-industrial-oakley-data-center-ca",
-  "name": "Bridgehead Industrial Project data center option (withdrawn)",
+  "name": "Bridgehead Industrial Project data center option",
   "operator": "JB2 Partners / Oxfoot Oakley LLC",
   "status": "cancelled",
   "reception": "opposed",
@@ -10400,7 +10400,7 @@
  },
  {
   "id": "colossus-bullock-spring-hill-ks",
-  "name": "Data Center Proposal at 191st & Renner, Spring Hill, cancelled",
+  "name": "Data Center Proposal at 191st & Renner, Spring Hill",
   "operator": "Bullock Capital / Colossus Data Center Advisors",
   "status": "cancelled",
   "reception": null,
@@ -10646,7 +10646,7 @@
  },
  {
   "id": "compass-red-oak-tx",
-  "name": "Red Oak Campus",
+  "name": "Red Oak Campus (Compass Datacenters)",
   "operator": "Compass Datacenters",
   "status": "proposed",
   "reception": "mixed",
@@ -12192,7 +12192,7 @@
  },
  {
   "id": "crusoe-callaway-county-kingdom-city-mo",
-  "name": "Crusoe Callaway County Data Center (proposed)",
+  "name": "Crusoe Callaway County Data Center",
   "operator": "Crusoe",
   "status": "proposed",
   "reception": "mixed",
@@ -12350,7 +12350,7 @@
  },
  {
   "id": "crypto-colo-center-mclouth-ks",
-  "name": "Crypto Colo Center McLouth Data Center (proposed), cancelled",
+  "name": "Crypto Colo Center McLouth Data Center",
   "operator": "Crypto Colo Center Corp",
   "status": "cancelled",
   "reception": "opposed",
@@ -12590,7 +12590,7 @@
  },
  {
   "id": "culpeper-brandy-station-va",
-  "name": "Culpeper Acquisitions Brandy Station Campus (denied)",
+  "name": "Culpeper Acquisitions Brandy Station Campus",
   "operator": "Culpeper Acquisitions LLC",
   "status": "cancelled",
   "reception": null,
@@ -14408,7 +14408,7 @@
  },
  {
   "id": "databank-red-oak-tx",
-  "name": "Red Oak Campus",
+  "name": "Red Oak Campus (DataBank)",
   "operator": "DataBank",
   "status": "under_construction",
   "reception": null,
@@ -14710,7 +14710,7 @@
  },
  {
   "id": "dc-blox-henrico-county-va",
-  "name": "DC Blox Henrico County Campus (withdrawn)",
+  "name": "DC Blox Henrico County Campus",
   "operator": "DC BLOX",
   "status": "cancelled",
   "reception": null,
@@ -15241,7 +15241,7 @@
  },
  {
   "id": "deltona-holder-industrial-park-citrus-county-fl",
-  "name": "Holder Industrial Park Data Center Expansion (withdrawn)",
+  "name": "Holder Industrial Park Data Center Expansion",
   "operator": "Deltona Corporation",
   "status": "cancelled",
   "reception": "opposed",
@@ -15588,7 +15588,7 @@
  },
  {
   "id": "digital-realty-301-virginia-st-seattle-wa",
-  "name": "Digital Realty 301 Virginia Street Data Center (proposed)",
+  "name": "Digital Realty 301 Virginia Street Data Center",
   "operator": "Digital Realty",
   "status": "proposed",
   "reception": null,
@@ -16997,7 +16997,7 @@
  },
  {
   "id": "diode-ventures-roxbury-technology-park-charles-city-va",
-  "name": "Roxbury Technology Park (withdrawn)",
+  "name": "Roxbury Technology Park",
   "operator": "Diode Ventures",
   "status": "cancelled",
   "reception": "opposed",
@@ -17623,7 +17623,7 @@
  },
  {
   "id": "eco-yotta-oneonta-ny",
-  "name": "Eco-Yotta Data Center (proposed, County Route 9)",
+  "name": "Eco-Yotta Data Center (County Route 9)",
   "operator": "Eco-Yotta Inc.",
   "status": "proposed",
   "reception": "contested",
@@ -18014,7 +18014,7 @@
  },
  {
   "id": "edgeconnex-mia03-beacon-station-medley-fl",
-  "name": "EdgeConneX MIA03 (Beacon Station, withdrawn)",
+  "name": "EdgeConneX MIA03 (Beacon Station)",
   "operator": "EdgeConneX",
   "status": "cancelled",
   "reception": null,
@@ -18644,7 +18644,7 @@
  },
  {
   "id": "eight-form-750-north-nash-el-segundo-ca",
-  "name": "750 North Nash Street Data Center (Hyatt Place site, withdrawn)",
+  "name": "750 North Nash Street Data Center (Hyatt Place site)",
   "operator": "Eight Form (property owner Welcome Group Inc.)",
   "status": "cancelled",
   "reception": "opposed",
@@ -22035,7 +22035,7 @@
  },
  {
   "id": "four-winds-sugar-hill-portland-ny",
-  "name": "Sugar Hill Data Center (proposed, former Sugar Hill Golf Course)",
+  "name": "Sugar Hill Data Center (former Sugar Hill Golf Course)",
   "operator": "Four Winds of Lake Erie LLC",
   "status": "proposed",
   "reception": "contested",
@@ -22503,7 +22503,7 @@
  },
  {
   "id": "gigawatt-east-wenatchee-wa",
-  "name": "Giga Watt Mining Facility (former)",
+  "name": "Giga Watt Mining Facility",
   "operator": "Giga Watt Inc.",
   "status": "cancelled",
   "reception": null,
@@ -22648,7 +22648,7 @@
  },
  {
   "id": "global-stack-san-mateo-county-event-center-ca",
-  "name": "San Mateo County Event Center Data Center (Global Stack proposal, dropped)",
+  "name": "San Mateo County Event Center Data Center (Global Stack proposal)",
   "operator": "Global Stack LLC",
   "status": "cancelled",
   "reception": null,
@@ -22711,7 +22711,7 @@
  },
  {
   "id": "global-stack-ventura-county-fairgrounds-ca",
-  "name": "Ventura County Fairgrounds Edge Data Center (Global Stack proposal, dropped)",
+  "name": "Ventura County Fairgrounds Edge Data Center (Global Stack proposal)",
   "operator": "Global Stack LLC",
   "status": "cancelled",
   "reception": "opposed",
@@ -23090,7 +23090,7 @@
  },
  {
   "id": "google-franklin-township-indianapolis-in",
-  "name": "Google Franklin Township Data Center (rezoning withdrawn)",
+  "name": "Google Franklin Township Data Center",
   "operator": "Google",
   "status": "cancelled",
   "reception": null,
@@ -23457,7 +23457,7 @@
  },
  {
   "id": "google-nebraska-ai-campus-proposed",
-  "name": "Google Nebraska AI Campus (proposed)",
+  "name": "Google Nebraska AI Campus",
   "operator": "Google",
   "status": "proposed",
   "reception": "contested",
@@ -23887,7 +23887,7 @@
  },
  {
   "id": "google-storey-county-nv",
-  "name": "Google  Data Center",
+  "name": "Google Data Center",
   "operator": "Google",
   "status": "operational",
   "reception": null,
@@ -24115,7 +24115,7 @@
  },
  {
   "id": "granite-shore-merrimack-station-bow-nh",
-  "name": "Merrimack Station Data Center (proposed, Bow)",
+  "name": "Merrimack Station Data Center (Bow)",
   "operator": "Granite Shore Power (site owner; end developer not publicly identified)",
   "status": "proposed",
   "reception": "opposed",
@@ -24210,7 +24210,7 @@
  },
  {
   "id": "green-digital-harrison-ar",
-  "name": "Green Digital Harrison Mine (proposed, withdrawn)",
+  "name": "Green Digital Harrison Mine",
   "operator": "Green Digital LLC",
   "status": "cancelled",
   "reception": "opposed",
@@ -25438,7 +25438,7 @@
  },
  {
   "id": "holtec-hi-cloud-indian-point-buchanan-ny",
-  "name": "Holtec HI-CLOUD Indian Point data center campus (proposed)",
+  "name": "Holtec HI-CLOUD Indian Point data center campus",
   "operator": "Holtec International (Holtec Decommissioning International)",
   "status": "proposed",
   "reception": "opposed",
@@ -26013,7 +26013,7 @@
  },
  {
   "id": "inch-eastern-land-south-annville-lebanon-pa",
-  "name": "South Annville Township Data Center Campus (withdrawn)",
+  "name": "South Annville Township Data Center Campus",
   "operator": "Inch & Co. / Eastern Land & Resources Co. (1235 Martina Drive Owner)",
   "status": "cancelled",
   "reception": "opposed",
@@ -26146,7 +26146,7 @@
  },
  {
   "id": "interstate-holdings-blockchain-vilonia-ar",
-  "name": "Interstate Holdings Blockchain Vilonia Mine (proposed, denied)",
+  "name": "Interstate Holdings Blockchain Vilonia Mine",
   "operator": "Interstate Holdings Blockchain",
   "status": "cancelled",
   "reception": "opposed",
@@ -27662,7 +27662,7 @@
  },
  {
   "id": "lakeside-industries-dallesport-data-center-wa",
-  "name": "Lakeside Industries Dallesport Data Center (proposed)",
+  "name": "Lakeside Industries Dallesport Data Center",
   "operator": "Lakeside Industries",
   "status": "proposed",
   "reception": "contested",
@@ -28191,7 +28191,7 @@
  },
  {
   "id": "lightfield-energy-proximity-park-ottawa-ks",
-  "name": "Lightfield Energy Proximity Park Technology Campus (Ottawa), cancelled",
+  "name": "Lightfield Energy Proximity Park Technology Campus (Ottawa)",
   "operator": "Lightfield Energy LLC",
   "status": "cancelled",
   "reception": "opposed",
@@ -30220,7 +30220,7 @@
  },
  {
   "id": "mcni-concord-township-hancock-county-ia",
-  "name": "MCNI Concord Township Data Center (rezoning denied)",
+  "name": "MCNI Concord Township Data Center",
   "operator": "MCNI",
   "status": "cancelled",
   "reception": "opposed",
@@ -33161,7 +33161,7 @@
  },
  {
   "id": "natelli-vance-county-henderson-nc",
-  "name": "Natelli Vance County Campus (proposed)",
+  "name": "Natelli Vance County Campus",
   "operator": "Natelli Investments",
   "status": "proposed",
   "reception": "contested",
@@ -33640,7 +33640,7 @@
  },
  {
   "id": "new-carlisle-chicago-trail-data-center-st-joseph-county-in",
-  "name": "New Carlisle Chicago Trail Data Center (rezoning denied)",
+  "name": "New Carlisle Chicago Trail Data Center",
   "operator": "Undisclosed",
   "status": "cancelled",
   "reception": "opposed",
@@ -34233,7 +34233,7 @@
  },
  {
   "id": "northern-data-pryor-ok",
-  "name": "Northern Data North American Operational Center (Pryor), cancelled",
+  "name": "Northern Data North American Operational Center (Pryor)",
   "operator": "Northern Data AG",
   "status": "cancelled",
   "reception": null,
@@ -35070,9 +35070,9 @@
   "city": "Sidney vicinity (unincorporated)",
   "county": "Richland",
   "state": "MT",
-  "lat": 47.873,
-  "lon": -103.924,
-  "precision": "approximate",
+  "lat": 47.934,
+  "lon": -104.137,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 5,
@@ -35561,7 +35561,7 @@
  },
  {
   "id": "oppidan-connect-north-mankato-mn",
-  "name": "Connect Data Centers North Mankato (Oppidan, Northport Industrial Park), withdrawn",
+  "name": "Connect Data Centers North Mankato (Oppidan, Northport Industrial Park)",
   "operator": "Oppidan Investment Company (Connect Data Centers)",
   "status": "cancelled",
   "reception": null,
@@ -36458,7 +36458,7 @@
  },
  {
   "id": "penzance-1500-gateway-fredericksburg-va",
-  "name": "1500 Gateway Data Center (denied)",
+  "name": "1500 Gateway Data Center",
   "operator": "1500 Gateway LLC (Penzance)",
   "status": "cancelled",
   "reception": "opposed",
@@ -36616,7 +36616,7 @@
  },
  {
   "id": "pgob-coventry-mall-data-center-north-coventry-chester-pa",
-  "name": "Coventry Mall Data Center (Shoppes at Coventry) (withdrawn)",
+  "name": "Coventry Mall Data Center (Shoppes at Coventry)",
   "operator": "PGOB Coventry Holdings LLC / PennMark Management Company Inc.",
   "status": "cancelled",
   "reception": null,
@@ -36869,7 +36869,7 @@
  },
  {
   "id": "pontoon-bridge-road-massena-ny",
-  "name": "Pontoon Bridge Road Data Center (proposed)",
+  "name": "Pontoon Bridge Road Data Center",
   "operator": "American Data Center Partners LLC",
   "status": "proposed",
   "reception": null,
@@ -37696,7 +37696,7 @@
  },
  {
   "id": "project-astro-broken-arrow-ok",
-  "name": "Project Astro (Broken Arrow), withdrawn",
+  "name": "Project Astro (Broken Arrow)",
   "operator": "Undisclosed developer",
   "status": "cancelled",
   "reception": null,
@@ -40430,7 +40430,7 @@
  },
  {
   "id": "revolve-labs-moose-lake-mn",
-  "name": "Revolve Labs Moose Lake (withdrawn)",
+  "name": "Revolve Labs Moose Lake",
   "operator": "Revolve Labs",
   "status": "cancelled",
   "reception": "opposed",
@@ -40449,7 +40449,7 @@
  },
  {
   "id": "revolve-labs-windom-mn",
-  "name": "Revolve Labs Windom (withdrawn)",
+  "name": "Revolve Labs Windom",
   "operator": "Revolve Labs",
   "status": "cancelled",
   "reception": "opposed",
@@ -40916,7 +40916,7 @@
  },
  {
   "id": "rushmark-rockland-road-warren-va",
-  "name": "Rushmark Rockland Road Data Center (withdrawn)",
+  "name": "Rushmark Rockland Road Data Center",
   "operator": "Rushmark Properties",
   "status": "cancelled",
   "reception": "opposed",
@@ -41384,7 +41384,7 @@
  },
  {
   "id": "sagebrush-hallam-hyperscale-campus-lancaster-ne",
-  "name": "Sagebrush Hallam Hyperscale Campus (proposed)",
+  "name": "Sagebrush Hallam Hyperscale Campus",
   "operator": "Sagebrush Infrastructure Partners",
   "status": "proposed",
   "reception": "contested",
@@ -47347,7 +47347,7 @@
  },
  {
   "id": "tract-branders-bridge-chesterfield-va",
-  "name": "Tract Branders Bridge Road Data Center Park (withdrawn)",
+  "name": "Tract Branders Bridge Road Data Center Park",
   "operator": "Tract",
   "status": "cancelled",
   "reception": "opposed",
@@ -47619,7 +47619,7 @@
  },
  {
   "id": "tract-rosemount-technology-park-mn",
-  "name": "Tract Rosemount Technology Park (withdrawn)",
+  "name": "Tract Rosemount Technology Park",
   "operator": "Tract",
   "status": "cancelled",
   "reception": null,
@@ -47752,7 +47752,7 @@
  },
  {
   "id": "treetop-east-fishkill-ny",
-  "name": "Treetop East Fishkill Data Center (proposed, no application filed)",
+  "name": "Treetop East Fishkill Data Center (no application filed)",
   "operator": "Treetop Development",
   "status": "proposed",
   "reception": "opposed",

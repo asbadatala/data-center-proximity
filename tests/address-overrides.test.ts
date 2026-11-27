@@ -231,9 +231,9 @@ describe("committed address overrides", () => {
       dataCenters: { byPrecision: Record<string, number> };
     };
     expect(manifest.dataCenters.byPrecision).toEqual({
-      exact: 505,
+      exact: 506,
       address: 456,
-      approximate: 1566,
+      approximate: 1565,
       representative_multi_site: 8,
     });
   });

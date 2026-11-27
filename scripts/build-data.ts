@@ -11,6 +11,11 @@
  * only, and only while the upstream pin is still the verified point.
  * data/address-overrides.json places some sites from a published street address via the Census geocoder.
  * An exact pin wins, so precision overrides are applied before address placements.
+ * data/location-overrides.json places a site at a plant location stated in a permit. It runs after
+ * address placement, so the permit point wins, and it labels that point exact.
+ * Display names are normalized after the pins are placed: whitespace is collapsed, status-only
+ * tags are removed, and a shared name is disambiguated. A pin outside its tagged state's
+ * bounding box fails the build.
  * Run with: npm run data
  */
 import { mkdir, rm, writeFile } from "node:fs/promises";
@@ -26,7 +31,9 @@ import {
   formatAddressPinGap,
   loadAddressOverrides,
 } from "./lib/address-overrides";
+import { applyLocationOverrides, formatLocationOverrideWarning, loadLocationOverrides } from "./lib/location-overrides";
 import { applyPrecisionOverrides, formatPrecisionOverrideWarning, loadPrecisionOverrides } from "./lib/precision-overrides";
+import { applyDisplayNames, formatStateBboxMismatch, stateBboxMismatches } from "./lib/site-display";
 import { SUE_CSV_URL, parseSueCsv } from "./lib/sue";
 
 async function main() {
@@ -56,15 +63,24 @@ async function main() {
   for (const warning of addressWarnings) log.push(formatAddressOverrideWarning(warning));
   const pinGaps = addressPinGaps(dataCenters, addressOverrides);
   if (pinGaps.length) throw new Error(pinGaps.map(formatAddressPinGap).join("\n"));
-  const byStatus = Object.fromEntries(
-    DATA_CENTER_STATUSES.map((s) => [s, dataCenters.filter((d) => d.status === s).length]),
-  );
-  const byPrecision = Object.fromEntries(
-    COORDINATE_PRECISIONS.map((p) => [p, dataCenters.filter((d) => d.precision === p).length]),
-  );
-  const states = new Set(dataCenters.map((d) => d.state)).size;
+  const locationOverrides = await loadLocationOverrides(path.join(process.cwd(), "data", "location-overrides.json"));
+  const { sites: located, warnings: locationWarnings } = applyLocationOverrides(dataCenters, locationOverrides);
+  const locationChanged = located.filter((site, i) => site !== dataCenters[i]).length;
   log.push(
-    `Sue CSV: ${rows.length + rejected.length} rows, ${rejected.length} rejected, ${dataCenters.length} sites in ${states} states and territories`,
+    `Location overrides: ${locationChanged} applied, ${Object.keys(locationOverrides).length - locationChanged - locationWarnings.length} already in place, ${locationWarnings.length} skipped`,
+  );
+  for (const warning of locationWarnings) log.push(formatLocationOverrideWarning(warning));
+  const sites = applyDisplayNames(located);
+  const outside = stateBboxMismatches(sites);
+  if (outside.length) throw new Error(outside.map(formatStateBboxMismatch).join("\n"));
+  log.push("State bounds: every site is inside its tagged state");
+  const byStatus = Object.fromEntries(DATA_CENTER_STATUSES.map((s) => [s, sites.filter((d) => d.status === s).length]));
+  const byPrecision = Object.fromEntries(
+    COORDINATE_PRECISIONS.map((p) => [p, sites.filter((d) => d.precision === p).length]),
+  );
+  const states = new Set(sites.map((d) => d.state)).size;
+  log.push(
+    `Sue CSV: ${rows.length + rejected.length} rows, ${rejected.length} rejected, ${sites.length} sites in ${states} states and territories`,
   );
   for (const r of rejected) log.push(`  rejected line ${r.line} (${r.id || "no id"}): ${r.reason}`);
 
@@ -79,7 +95,7 @@ async function main() {
       sourceRows: rows.length + rejected.length,
       rejectedRows: rejected.length,
       rejected: rejected.slice(0, 50),
-      kept: dataCenters.length,
+      kept: sites.length,
       states,
       byStatus,
       byPrecision,
@@ -88,17 +104,17 @@ async function main() {
 
   await mkdir(path.join(root, "data"), { recursive: true });
   await mkdir(path.join(root, "public", "data"), { recursive: true });
-  await writeFile(path.join(root, "data", "data-centers.json"), JSON.stringify(dataCenters, null, 1) + "\n");
-  await writeFile(path.join(root, PINS_FILE), JSON.stringify(pinsGeoJson(dataCenters)));
+  await writeFile(path.join(root, "data", "data-centers.json"), JSON.stringify(sites, null, 1) + "\n");
+  await writeFile(path.join(root, PINS_FILE), JSON.stringify(pinsGeoJson(sites)));
   const detailDir = path.join(root, DETAIL_DIR);
   await rm(detailDir, { recursive: true, force: true });
   await mkdir(detailDir, { recursive: true });
-  for (const [state, sites] of detailsByState(dataCenters)) {
-    await writeFile(path.join(detailDir, `${state}.json`), JSON.stringify(sites));
+  for (const [state, group] of detailsByState(sites)) {
+    await writeFile(path.join(detailDir, `${state}.json`), JSON.stringify(group));
   }
   await writeFile(path.join(root, "data", "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 
-  log.push(`Wrote ${dataCenters.length} data centers.`);
+  log.push(`Wrote ${sites.length} data centers.`);
   console.log(log.join("\n"));
 }
 
