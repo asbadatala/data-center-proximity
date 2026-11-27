@@ -263,14 +263,19 @@ export function pollutantLabel(parameterName: string): string {
   return POLLUTANT_NAMES[parameterName] ?? parameterName;
 }
 
-const sameDay = (a: Date, b: Date, timeZone?: string) =>
+const sameDay = (a: Date, b: Date, timeZone: string) =>
   a.toLocaleDateString("en-US", { timeZone }) === b.toLocaleDateString("en-US", { timeZone });
 
+/** The clock zone of whoever is reading the page. */
+export function viewerTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
 /**
- * "2 PM EST", or "Nov 23, 11 PM EST" when the observation isn't from today. Shown in the reader's time zone
- * unless one is given, since a reading can come from anywhere in the country.
+ * "2 PM EST", or "Nov 23, 11 PM EST" when the observation isn't from today. The hour and the zone label
+ * are the viewer's, since a reading can come from anywhere in the country.
  */
-export function formatObserved(observedAtIso: string, now: Date = new Date(), timeZone?: string): string {
+export function formatObserved(observedAtIso: string, now: Date = new Date(), timeZone: string = viewerTimeZone()): string {
   const at = new Date(observedAtIso);
   const time = at.toLocaleTimeString("en-US", { timeZone, hour: "numeric", timeZoneName: "short" });
   if (sameDay(at, now, timeZone)) return time;

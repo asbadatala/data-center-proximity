@@ -26,7 +26,7 @@ describe("precision label and pin style", () => {
       const dialog = renderToStaticMarkup(
         createElement(DataCenterDetail, { site: pin(precision), milesFromHome: 0, onClose: () => {} }),
       );
-      expect(dialog.includes("to an approximate location"), precision).toBe(approximate);
+      expect(dialog.includes("approximate location"), precision).toBe(approximate);
     }
   });
 });

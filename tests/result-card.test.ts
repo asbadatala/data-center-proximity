@@ -47,6 +47,11 @@ describe("ResultCard", () => {
     expect(card).toContain("≈");
     expect(card).toContain("approximately");
     expect(card).toContain("Near Campus");
+    expect(card).toContain('data-testid="result-name"');
+    expect(card).toMatch(/data-testid="result-name" class="[^"]*line-clamp-2/);
+    expect(card).not.toContain("truncate font-medium");
+    expect(card).toContain('data-testid="result-capacity"');
+    expect(card).toMatch(/data-testid="result-capacity" class="[^"]*\bblock\b/);
     expect(card).toContain('data-testid="result-details-arrow"');
     expect(card).toContain("M9 6l6 6-6 6");
     expect(card).not.toContain("M6 9l6 6 6-6");

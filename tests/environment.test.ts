@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import EnvironmentalContext from "../components/EnvironmentalContext";
 import airPermitsJson from "../data/air-permits.json";
 import dataCenters from "../data/data-centers.json";
 import {
@@ -8,6 +11,7 @@ import {
   complianceSentence,
   formatMw,
   generatorClaim,
+  plainPermitMatch,
   generatorSentence,
   OUTSIDE_PERMIT_COVERAGE,
   type AirPermitsDataset,
@@ -104,6 +108,43 @@ describe("airPermitStatus", () => {
 
   it("covers every status", () => {
     for (const status of DATA_CENTER_STATUSES) expect(airPermitLine(airPermitStatus(status, []))).toMatch(/^(Planned|No air permit|No public)/);
+  });
+});
+
+describe("plainPermitMatch", () => {
+  it("says who filed the permit and how far that address is, without the mapped jargon", () => {
+    expect(plainPermitMatch("same operator (Digital Realty), mapped 0.18 mi apart", "Digital Loudoun Pkwy Center N LLC")).toBe(
+      "Permit filed under Digital Loudoun Pkwy Center N LLC, which has the same operator, and the permit address is 0.18 mi from this site",
+    );
+  });
+
+  it("explains a building code and a shared name in the same plain way", () => {
+    expect(plainPermitMatch("building code LC1, mapped 0.11 mi apart", "Iskander (LC-1A)")).toBe(
+      "Permit filed under Iskander (LC-1A), which is for building LC1, and the permit address is 0.11 mi from this site",
+    );
+    expect(plainPermitMatch('same operator (Corscale) and name word "crossing"', "Corscale Crossing LLC")).toBe(
+      'Permit filed under Corscale Crossing LLC, which has the same operator and shares the name “crossing”',
+    );
+  });
+
+  it("keeps a county-only match honest when there is no separate distance", () => {
+    expect(
+      plainPermitMatch("the only CloudHQ site and the only CloudHQ air facility in Prince William County", "CloudHQ LLC"),
+    ).toBe(
+      "Permit filed under CloudHQ LLC. It is the only CloudHQ site and the only CloudHQ air facility in Prince William County",
+    );
+  });
+});
+
+describe("EnvironmentalContext", () => {
+  it("explains a likely permit in plain words, and keeps it unconfirmed", () => {
+    const html = renderToStaticMarkup(
+      createElement(EnvironmentalContext, { dc: { id: "digital-realty-northern-virginia-iad14-va", status: "operational" } }),
+    );
+    expect(html).toContain(
+      "Possible match, not confirmed: Permit filed under Digital Loudoun Pkwy Center N LLC, which has the same operator, and the permit address is 0.18 mi from this site.",
+    );
+    expect(html).not.toContain("mapped");
   });
 });
 

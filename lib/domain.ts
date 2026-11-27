@@ -42,9 +42,9 @@ export const COORDINATE_PRECISIONS = ["exact", "address", "approximate", "repres
 export type CoordinatePrecision = (typeof COORDINATE_PRECISIONS)[number];
 
 const PRECISION_NOTES: Record<Exclude<CoordinatePrecision, "exact">, string> = {
-  approximate: "Approximate location: listed at city/county level",
-  address: "Placed from a street address",
-  representative_multi_site: "Approximate location: one point stands for several sites",
+  approximate: "This data center is listed at city or county level",
+  address: "This data center was placed from a street address",
+  representative_multi_site: "This point stands for several data centers",
 };
 
 /** Why a distance to this site is approximate, or null when the site's map point is its own location. */
@@ -65,8 +65,16 @@ export function distanceEnding(precision: CoordinatePrecision): string {
 /** How far that approximate point can be from the building. Address placements are much closer than a city center. */
 export function precisionDistanceSentence(precision: CoordinatePrecision): string | null {
   if (precision === "exact") return null;
-  if (precision === "address") return "Usually within a few hundred feet.";
+  if (precision === "address") return "Usually within a few hundred feet of the building.";
   return "Distances to it can be off by miles.";
+}
+
+/** The distance line. It names the address you searched, and calls the data center approximate only when the pin is rough. */
+export function distanceFromSearchSentence(precision: CoordinatePrecision): string {
+  if (showsApproxDistance(precision)) {
+    return "in a straight line from the address you searched to this data center's approximate location.";
+  }
+  return "in a straight line from the address you searched.";
 }
 
 /** "Operating" or "Proposed · Contested". A label, not a sentence, so it has no trailing period. */

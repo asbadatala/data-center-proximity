@@ -9,15 +9,15 @@ const html = (precision: "exact" | "address" | "approximate" | "representative_m
 
 describe("precisionNote", () => {
   it("returns the address copy", () => {
-    expect(precisionNote("address")).toBe("Placed from a street address");
+    expect(precisionNote("address")).toBe("This data center was placed from a street address");
   });
 });
 
 describe("PrecisionNote", () => {
   it("uses an address sentence instead of the miles caveat", () => {
     const address = html("address");
-    expect(address).toContain("Placed from a street address");
-    expect(address).toContain("Usually within a few hundred feet.");
+    expect(address).toContain("This data center was placed from a street address");
+    expect(address).toContain("Usually within a few hundred feet of the building.");
     expect(address).not.toContain("Approximate");
     expect(address).not.toContain("off by miles");
   });

@@ -8,6 +8,7 @@ import {
   generatorClaim,
   generatorSentence,
   OUTSIDE_PERMIT_COVERAGE,
+  plainPermitMatch,
   type AirPermitsDataset,
   type AirRecord,
 } from "@/lib/environment";
@@ -20,10 +21,11 @@ const linkClass = "inline-flex min-h-11 items-center text-blue-700 underline dar
 function AirFacility({ record }: { record: AirRecord }) {
   const { permit, echo } = record;
   const generators = permit?.generators ? generatorSentence(permit.generators) : null;
-  const caveat = record.confidence === "likely" ? record.reason : null;
+  const caveat = record.confidence === "likely" ? plainPermitMatch(record.reason, permit?.facility ?? null) : null;
+  const title = caveat ? null : permit ? `Permit filed under ${permit.facility}.` : (echo?.name ?? null);
   return (
     <li className="space-y-1 py-3 first:pt-0">
-      <p className="font-medium">{permit?.facility ?? echo?.name}</p>
+      {title && <p className="font-medium">{title}</p>}
       {permit ? (
         <>
           <p>

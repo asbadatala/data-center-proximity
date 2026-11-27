@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { capacityText, distanceEnding, pointSentence, showsApproxDistance, statusSentence, type DataCenter, type LocationSource, type SitePin } from "@/lib/domain";
+import {
+  capacityText,
+  distanceFromSearchSentence,
+  pointSentence,
+  showsApproxDistance,
+  statusSentence,
+  type DataCenter,
+  type LocationSource,
+  type SitePin,
+} from "@/lib/domain";
 import { formatMiles, placeName } from "@/lib/format";
 import AirPermitLine from "./AirPermitLine";
 import { ApproxMark, DistanceLabel } from "./DistanceLabel";
@@ -128,12 +137,16 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
             <span className="mt-1 flex items-baseline text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
               {showsApproxDistance(dc.precision) && <ApproxMark className="mr-1 font-normal text-neutral-500 dark:text-neutral-400" />}
               <span>{formatMiles(milesFromHome)}</span>
-            </span>
-            in a straight line from the address you searched
-            {distanceEnding(dc.precision)}
+            </span>{" "}
+            {distanceFromSearchSentence(dc.precision)}
           </p>
         )}
         <p className="text-sm text-neutral-600 dark:text-neutral-300">{pointSentence(dc.precision)}</p>
+        {milesFromHome !== null && (
+          <p data-testid="search-context-note" className="text-sm text-neutral-600 dark:text-neutral-300">
+            Air quality at your address and the next closest data centers are on the distance card.
+          </p>
+        )}
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm">
           {record ? (

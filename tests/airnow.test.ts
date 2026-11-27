@@ -321,6 +321,16 @@ describe("display helpers", () => {
     expect(formatObserved("2026-11-24T10:00:00-07:00", new Date("2026-11-24T11:00:00-07:00"), "America/Phoenix")).toBe("10 AM MST");
   });
 
+  it("shows an Eastern observation in the viewer's zone, with that zone's label", () => {
+    const at = "2026-11-24T16:00:00-05:00";
+    const now = new Date("2026-11-24T16:30:00-05:00");
+    expect(formatObserved(at, now, "America/New_York")).toBe("4 PM EST");
+    expect(formatObserved(at, now, "America/Chicago")).toBe("3 PM CST");
+    expect(formatObserved(at, now, "America/Los_Angeles")).toBe("1 PM PST");
+    const viewer = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    expect(formatObserved(at, now)).toBe(formatObserved(at, now, viewer));
+  });
+
   it("names pollutants, passing unknown ones through", () => {
     expect(pollutantLabel("OZONE")).toBe("ozone");
     expect(pollutantLabel("PM2.5")).toBe("PM2.5");

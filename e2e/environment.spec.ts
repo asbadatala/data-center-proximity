@@ -59,7 +59,11 @@ test("a site filled in from the permit's own cover page shows its permit, genera
 
 test("a permit tied to a building by its code is only a possible match when the code is all we have", async ({ page }) => {
   const section = await openSite(page, "CloudHQ LC1");
-  await expect(section.getByText("Possible match, not confirmed: building code LC1, mapped 0.11 mi apart.")).toBeVisible();
+  await expect(
+    section.getByText(
+      "Possible match, not confirmed: Permit filed under Iskander (LC-1A) Jamshid (LC-1B) Kaveh (LC2) Lohrasp Ventures (LC3), which is for building LC1, and the permit address is 0.11 mi from this site.",
+    ),
+  ).toBeVisible();
   await expect(section.getByText(/^Virginia air permit 74155-4/)).toBeVisible();
 });
 

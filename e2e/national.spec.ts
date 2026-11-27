@@ -52,8 +52,8 @@ test("a search outside Virginia labels a site placed from a street address", asy
   await card.getByRole("button", { name: "Show distance details" }).click();
   const details = page.getByRole("dialog");
   const note = details.getByTestId("precision-note");
-  await expect(note).toContainText("Placed from a street address");
-  await expect(note).toContainText("Usually within a few hundred feet.");
+  await expect(note).toContainText("This data center was placed from a street address");
+  await expect(note).toContainText("Usually within a few hundred feet of the building.");
 
   await details.getByRole("button", { name: /Stargate Abilene/ }).click();
   const dialog = page.getByRole("dialog", { name: "Stargate Abilene" });
@@ -62,7 +62,7 @@ test("a search outside Virginia labels a site placed from a street address", asy
     "href",
     "https://www.tdlr.texas.gov/TABS/Search/Project/TABS2025011917",
   );
-  await expect(dialog.getByText("Placed from a street address. Usually within a few hundred feet.")).toBeVisible();
+  await expect(dialog.getByText("This data center was placed from a street address. Usually within a few hundred feet of the building.")).toBeVisible();
 });
 
 test("a phone can tap a dot at country zoom, a few pixels off its center", async ({ page, isMobile }) => {

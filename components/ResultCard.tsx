@@ -31,7 +31,7 @@ function NearestCapacity({ site }: { site: SitePin }) {
   const detail = useSiteDetail(site);
   if (detail.status !== "ok" || detail.dc.capacityMw === null) return null;
   return (
-    <span data-testid="nearest-capacity" className="shrink-0 text-sm text-neutral-600 tabular-nums dark:text-neutral-300">
+    <span data-testid="nearest-capacity" className="mt-0.5 block text-sm text-neutral-600 tabular-nums dark:text-neutral-300">
       {capacityText(detail.dc.capacityMw)}
     </span>
   );
@@ -266,18 +266,20 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
                   </span>
                 </span>
               </span>
-              <span className="mt-1 flex min-w-0 items-center gap-x-2 md:flex-col md:items-start md:gap-y-0">
-                <span className="flex min-w-0 items-center gap-x-2 md:w-full">
-                  <span className="min-w-0 truncate font-medium">{first.site.name}</span>
-                  <NearestCapacity site={first.site} />
-                </span>
-                <span className="shrink-0">
-                  <StatusBadge dc={first.site} />
-                </span>
-              </span>
             </span>
             <span data-testid="result-details-arrow" className="inline-flex shrink-0">
               <Chevron />
+            </span>
+          </span>
+          <span className="mt-1 block min-w-0">
+            <span data-testid="result-name" className="line-clamp-2 font-medium">
+              {first.site.name}
+            </span>
+            <span data-testid="result-capacity" className="block empty:hidden">
+              <NearestCapacity site={first.site} />
+            </span>
+            <span className="mt-0.5 block">
+              <StatusBadge dc={first.site} />
             </span>
           </span>
           <span className="mt-1 block text-sm text-neutral-600 dark:text-neutral-300">{withinSummary(ranked.map((r) => r.miles))}</span>

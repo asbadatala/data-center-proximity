@@ -46,7 +46,7 @@ test("a live AirNow reading leads the details, labelled preliminary, with the AQ
   await expect(live).toContainText("AQI 21 (Good)");
   await expect(live).toContainText("mainly PM2.5");
   await expect(live).toContainText("Ashburn monitor (Northern Virginia reporting area)");
-  await expect(live).toContainText(/Observed \d{1,2} [AP]M E[SD]T/);
+  await expect(live).toContainText(/Observed \d{1,2} [AP]M [A-Z]{2,5}/);
   await expect(live).toContainText("preliminary and may change after quality checks");
   expect(requests).toHaveLength(1);
   expect(new URL(requests[0]).search).toBe("?lat=39.05&lon=-77.50");
@@ -100,7 +100,7 @@ test("the phone sheet shows the live reading without clipping it", async ({ page
   const { monitor, dialog } = await search(page, LIVE);
   const live = monitor.getByTestId("live-aqi");
   await expect(live).toContainText("AQI 21 (Good)");
-  await expect(live).toContainText(/Observed \d{1,2} [AP]M E[SD]T/);
+  await expect(live).toContainText(/Observed \d{1,2} [AP]M [A-Z]{2,5}/);
   await expect(monitor.getByText(/^Nearest air monitor: Broad Run High School/)).toBeVisible();
   expect(await dialog.evaluate((n) => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(1);
   const box = (await dialog.boundingBox())!;
@@ -155,7 +155,7 @@ test("a Phoenix address shows the live reading from the hourly-file fallback, in
   const live = monitor.getByTestId("live-aqi");
   await expect(live).toContainText("AQI 73 (Moderate)");
   await expect(live).toContainText("South Phoenix monitor");
-  await expect(live).toContainText(/Observed \d{1,2} [AP]M E[SD]T/);
+  await expect(live).toContainText(/Observed \d{1,2} [AP]M [A-Z]{2,5}/);
   await expect(live).toContainText("preliminary");
   expect(requests.map((u) => new URL(u).search)).toEqual(["?lat=33.45&lon=-112.05"]);
   await expect(monitor.getByText(/^Source: EPA AirNow \(current AQI\) and EPA Air Quality System, 2025 annual means\./)).toBeVisible();
