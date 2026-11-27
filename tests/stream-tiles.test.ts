@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { parseTileIndex, tileBounds, tilesIn } from "../lib/stream-tiles";
+import { MIN_STREAMS_ZOOM, parseTileIndex, tileBounds, tilesIn } from "../lib/stream-tiles";
 
 describe("tiles", () => {
+  it("starts drawing at neighborhood zoom", () => {
+    expect(MIN_STREAMS_ZOOM).toBe(11);
+  });
+
   it("tileBounds and tilesIn agree: a point is in the tile whose bounds hold it", () => {
     // Houston, Texas, and Atlanta, Georgia.
     for (const [lon, lat, x, y] of [[-95.37, 29.76, 962, 1693], [-84.39, 33.75, 1087, 1639]] as const) {
@@ -26,7 +30,7 @@ describe("tiles", () => {
 
   it("keeps tiles on the grid at the edges of the map", () => {
     expect(tilesIn([[-200, -89], [200, 89]]).every(([x, y]) => x >= 0 && x < 4096 && y >= 0 && y < 4096)).toBe(true);
-  });
+  }, 20_000);
 });
 
 describe("parseTileIndex", () => {

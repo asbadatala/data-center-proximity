@@ -80,6 +80,8 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
   const hint = createHint(map);
   let popup: Popup | null = null;
   let stopped = false;
+  // A lookup only opens the popup it started. A later tap, or a tap that closes one, bumps this.
+  let popupEpoch = 0;
 
   map.addSource(ID, { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Impaired streams: EPA ATTAINS" });
   map.addLayer(
@@ -94,7 +96,7 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
         "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 14, 4],
       },
     },
-    ["parcels", "data-center-rings"].find((id) => map.getLayer(id)),
+    map.getLayer("data-center-rings") ? "data-center-rings" : undefined,
   );
 
   async function load(key: string, x: number, y: number) {
@@ -138,19 +140,38 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
 
   const find = (id: string) => dedupeStreamFeatures([...tiles.values()].flat()).filter((f) => f.properties.id === id);
 
+  function dismissPopup() {
+    popupEpoch += 1;
+    popup?.remove();
+    popup = null;
+  }
+
+  /** One popup, already in its final form. The tile summary is only what we show when the lookup has no assessment. */
+  function openStream(props: StreamProperties, miles: number | null, lngLat: [number, number], found: Waterbody | null) {
+    const content =
+      found?.status === "ok"
+        ? streamPopupContent(props, miles, found.assessment, () =>
+            opts.onDetail({ props, miles, assessment: found.assessment, org: found.org, asOf: found.asOf }),
+          )
+        : streamPopupContent(props, miles);
+    popup?.remove();
+    popup = new opts.Popup({ maxWidth: "280px" }).setDOMContent(content);
+    opts.place(popup, lngLat);
+  }
+
   function onClick(e: MapMouseEvent) {
     // A button pin handles its own tap.
     if ((e.originalEvent.target as Element).closest("button")) return;
     // A canvas dot, or a tap on empty map: the stream popup goes away.
     if (opts.claimsClick?.(e)) {
-      popup?.remove();
+      dismissPopup();
       return;
     }
     const { x, y } = e.point;
     const box: [PointLike, PointLike] = [[x - TAP_SLOP_PX, y - TAP_SLOP_PX], [x + TAP_SLOP_PX, y + TAP_SLOP_PX]];
     const [hit] = map.queryRenderedFeatures(box, { layers: [ID] });
     if (!hit) {
-      popup?.remove();
+      dismissPopup();
       return;
     }
     const props = hit.properties as StreamProperties;
@@ -158,18 +179,19 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
     const miles = h ? milesToLines(h.lat, h.lon, find(props.id).flatMap((f) => f.geometry.coordinates)) : null;
     const lngLat: [number, number] = [e.lngLat.lng, e.lngLat.lat];
 
+    const epoch = ++popupEpoch;
     popup?.remove();
-    const here = (popup = new opts.Popup({ maxWidth: "280px" }).setDOMContent(streamPopupContent(props, miles)));
-    opts.place(here, lngLat);
-    // The popup opens at once with what the tile has, then gains the comparison once the lookup answers.
+    popup = null;
+    // Wait for the lookup before painting. Opening the tile summary first, then swapping in Read more, flashes the long card.
     lookup(props.org, props.id)
       .then((found) => {
-        if (stopped || !here.isOpen() || found.status !== "ok") return;
-        const { assessment, org, asOf } = found;
-        here.setDOMContent(streamPopupContent(props, miles, assessment, () => opts.onDetail({ props, miles, assessment, org, asOf })));
-        opts.place(here, lngLat);
+        if (stopped || epoch !== popupEpoch) return;
+        openStream(props, miles, lngLat, found);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (stopped || epoch !== popupEpoch) return;
+        openStream(props, miles, lngLat, null);
+      });
   }
 
   const pointer = () => (map.getCanvas().style.cursor = "pointer");

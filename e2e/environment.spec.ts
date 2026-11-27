@@ -2,13 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 import airPermits from "@/data/air-permits.json";
 import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
-import { airPermitDetail, airPermitLine, airPermitStatus, ENVIRONMENT_NOTE, type AirPermitsDataset } from "@/lib/environment";
+import { airPermitDetail, airPermitLine, airPermitStatus, complianceSentence, ENVIRONMENT_NOTE, OUTSIDE_PERMIT_COVERAGE, type AirPermitsDataset } from "@/lib/environment";
 import { nearest } from "@/lib/geo";
 import { mockGeocode, openSite as openDetail, search } from "./sites";
 
 const sites = dataCenters as DataCenter[];
 const records = (airPermits as AirPermitsDataset).sites;
 const unmatched = (status: DataCenter["status"]) => sites.find((d) => d.status === status && records[d.id]?.length === 0)!;
+const echoOf = (name: string) => records[sites.find((d) => d.name === name)!.id].find((r) => r.echo)!.echo!;
 const OUT_OF_SCOPE = sites.find((d) => d.state === "TX" && !(d.id in records) && sites.filter((s) => s.name === d.name).length === 1)!;
 
 test.beforeEach(async ({ page, isMobile }) => {
@@ -27,9 +28,8 @@ test("a site with a matched permit shows the permit, generators and EPA complian
   await section.scrollIntoViewIfNeeded();
   await expect(section.getByText("Virginia air permit 74247-1, issued Jan 6, 2023.")).toBeVisible();
   await expect(section.getByText("Permitted to run 50 emergency generators (146 MW).")).toBeVisible();
-  await expect(
-    section.getByText("EPA: operating, 80% synthetic minor source. Compliance now: No Violation Identified. Quarters in violation: 0 of the last 12."),
-  ).toBeVisible();
+  await expect(section.getByText("Backup generators.")).toBeVisible();
+  await expect(section.getByText(complianceSentence(echoOf("Aligned IAD-03")))).toBeVisible();
   await expect(section.getByRole("link", { name: "Permit PDF" })).toHaveAttribute("href", /deq\.virginia\.gov\/home\/showpublisheddocument\//);
   await expect(section.getByRole("link", { name: "EPA facility report" })).toHaveAttribute(
     "href",
@@ -37,13 +37,15 @@ test("a site with a matched permit shows the permit, generators and EPA complian
   );
   await expect(section.getByText(/Possible match/)).toHaveCount(0);
   await expect(section.getByText(/Air permits from Virginia DEQ, as of \w{3} \d+, \d{4}\./)).toBeVisible();
-  await expect(section.getByText(ENVIRONMENT_NOTE)).toBeVisible();
+  await expect(section.getByText(ENVIRONMENT_NOTE)).toHaveCount(0);
   await expect(section).not.toContainText(/impact|emit/i);
 });
 
 test("a likely match says it isn't confirmed", async ({ page }) => {
   const section = await openSite(page, "Digital Realty ACC3");
-  await expect(section.getByText(/^Possible match, not confirmed: /).first()).toBeVisible();
+  await expect(section.getByText(/Possible match, not confirmed: /).first()).toBeVisible();
+  const generators = section.getByText(/Permitted to run 18 emergency generators/);
+  await expect(generators).toContainText("Possible match, not confirmed:");
 });
 
 test("a site filled in from the permit's own cover page shows its permit, generators and EPA compliance", async ({ page }) => {
@@ -51,13 +53,17 @@ test("a site filled in from the permit's own cover page shows its permit, genera
   await section.scrollIntoViewIfNeeded();
   await expect(section.getByText(/^Virginia air permit 74120-7, issued /)).toBeVisible();
   await expect(section.getByText("Permitted to run 109 emergency generators (306 MW).")).toBeVisible();
-  await expect(section.getByText(/^EPA: operating/)).toBeVisible();
+  await expect(section.getByText(complianceSentence(echoOf("NTT Ashburn VA5 Data Center")))).toBeVisible();
   await expect(section.getByText(/Possible match/)).toHaveCount(0);
 });
 
 test("a permit tied to a building by its code is only a possible match when the code is all we have", async ({ page }) => {
   const section = await openSite(page, "CloudHQ LC1");
-  await expect(section.getByText("Possible match, not confirmed: building code LC1, mapped 0.11 mi apart.")).toBeVisible();
+  await expect(
+    section.getByText(
+      "Possible match, not confirmed: Permit filed under Iskander (LC-1A) Jamshid (LC-1B) Kaveh (LC2) Lohrasp Ventures (LC3), which is for building LC1, and the permit address is 0.11 mi from this site.",
+    ),
+  ).toBeVisible();
   await expect(section.getByText(/^Virginia air permit 74155-4/)).toBeVisible();
 });
 
@@ -81,7 +87,7 @@ test("the status line names the permit for a matched site", async ({ page }) => 
 });
 
 for (const status of ["proposed", "operational"] as const) {
-  test(`the answer card carries a ${status} unmatched site's status line`, async ({ page }) => {
+  test(`the distance details carry a ${status} unmatched site's status line`, async ({ page }) => {
     const site = unmatched(status);
     const closest = nearest(site.lat, site.lon, sites, 1)[0].site;
     await mockGeocode(page, { lat: site.lat, lon: site.lon });
@@ -89,9 +95,11 @@ for (const status of ["proposed", "operational"] as const) {
     await search(page);
     const card = page.getByRole("region", { name: "Search result" });
     await expect(card).toContainText(closest.name);
-    await expect(card.getByTestId("air-permit-line")).toHaveText(
-      airPermitLine(airPermitStatus(closest.status, records[closest.id]))!,
-    );
+    await expect(card.getByTestId("air-permit-line")).toHaveCount(0);
+    await page.getByRole("button", { name: "Show distance details" }).click();
+    const line = page.getByRole("dialog").getByTestId("air-permit-line");
+    await expect(line).toBeVisible();
+    await expect(line).toHaveText(airPermitLine(airPermitStatus(closest.status, records[closest.id]))!);
   });
 }
 
@@ -103,7 +111,7 @@ test("a site with no permit match never claims no permit exists unless it isn't 
 
 test("a site outside the covered jurisdictions isn't called unpermitted", async ({ page }) => {
   const section = await openSite(page, OUT_OF_SCOPE.name);
-  await expect(section.getByText(/^Air permits and EPA compliance records are checked only for sites in Northern Virginia: Loudoun County/)).toBeVisible();
+  await expect(section.getByText(OUTSIDE_PERMIT_COVERAGE)).toBeVisible();
   await expect(section.getByText(/No air permit/)).toHaveCount(0);
   await expect(page.getByRole("dialog").getByTestId("air-permit-line")).toHaveCount(0);
 });

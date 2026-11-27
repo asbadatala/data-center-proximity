@@ -32,6 +32,45 @@ describe("GET /api/geocode", () => {
     expect((await res.json()).status).toBe("unavailable");
   });
 
+  it("resolves a 5-digit ZIP to that ZIP's area instead of a street", async () => {
+    const fetchSpy = vi.fn().mockResolvedValue(
+      Response.json({
+        features: [{ attributes: { ZCTA5: "20147", INTPTLAT: "+39.0419474", INTPTLON: "-077.4781301" } }],
+      }),
+    );
+    vi.stubGlobal("fetch", fetchSpy);
+    const res = await call("20147");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toContain("s-maxage");
+    expect(await res.json()).toEqual({
+      status: "ok",
+      address: "ZIP code 20147",
+      lat: 39.0419474,
+      lon: -77.4781301,
+      countyFips: null,
+      countyName: null,
+    });
+    const [url] = fetchSpy.mock.calls[0] as [string];
+    expect(url).toContain("tigerWMS_Current/MapServer/2/query");
+    expect(url).toContain("20147");
+    expect(url).not.toContain("onelineaddress");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("says no match for a ZIP that has no area", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ features: [] })));
+    const res = await call("00000");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: "no_match" });
+  });
+
+  it("reports the ZIP lookup unavailable when Census does not answer", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+    const res = await call("20147");
+    expect(res.status).toBe(502);
+    expect((await res.json()).status).toBe("unavailable");
+  });
+
   it("passes through a match and allows CDN caching", async () => {
     vi.stubGlobal(
       "fetch",

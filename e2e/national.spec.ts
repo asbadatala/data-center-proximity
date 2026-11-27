@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSite } from "./sites";
 
 test.beforeEach(async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
@@ -25,7 +26,7 @@ test("the country opens as individual dots, with no clusters", async ({ page }) 
   expect(drawn!.zoom).toBeLessThan(7);
 });
 
-test("a search outside Virginia labels an approximate site", async ({ page }) => {
+test("a search outside Virginia labels a site placed from a street address", async ({ page }) => {
   await page.route("**/api/geocode**", (route) =>
     route.fulfill({
       json: {
@@ -44,14 +45,48 @@ test("a search outside Virginia labels an approximate site", async ({ page }) =>
   await page.getByRole("button", { name: "Search" }).click();
   const result = page.getByRole("region", { name: "Search result" });
   await expect(result.getByText("Stargate Abilene", { exact: true })).toBeVisible();
-  await expect(result.getByTestId("precision-note")).toContainText("Approximate location: listed at city/county level");
-  await expect(result.getByText("4.4 mi", { exact: true }).first()).toBeVisible();
+  const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
+  await expect(card.getByTestId("precision-note")).toHaveCount(0);
+  await expect(card.getByText("≈", { exact: true })).toHaveCount(0);
+  await expect(result.getByText("4.6 mi", { exact: true }).first()).toBeVisible();
+
+  await card.getByRole("button", { name: "Show distance details" }).click();
+  const details = page.getByRole("dialog");
+  const note = details.getByTestId("precision-note");
+  await expect(note).toContainText("This data center was placed from a street address");
+  await expect(note).toContainText("Usually within a few hundred feet of the building.");
+
+  await details.getByRole("button", { name: /Stargate Abilene/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Stargate Abilene" });
+  await expect(dialog.getByText("615 FM 2404, Abilene, TX 79601 (permit source)")).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "615 FM 2404, Abilene, TX 79601" })).toHaveAttribute(
+    "href",
+    "https://www.tdlr.texas.gov/TABS/Search/Project/TABS2025011917",
+  );
+  await expect(dialog.getByText("This data center was placed from a street address. Usually within a few hundred feet of the building.")).toBeVisible();
+});
+
+test("a Washington site drops the repeated district, the Location label, and the raw ISO date", async ({ page }) => {
+  await page.goto("/");
+  const dialog = await openSite(page, {
+    id: "coresite-dc2-washington-d-c-dc",
+    name: "CoreSite DC2 - Washington, D.C.",
+    lat: 38.903679,
+    lon: -77.031877,
+  });
+  await expect(dialog.getByText("Washington, DC", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("District of Columbia")).toHaveCount(0);
+  await expect(dialog.getByText(/^Location:/)).toHaveCount(0);
+  await expect(dialog.getByRole("link", { name: "1099 14th St. NW, Washington, D.C. 20005" })).toBeVisible();
+  await expect(dialog.getByText("1099 14th St. NW, Washington, D.C. 20005 (operator source)")).toBeVisible();
+  await expect(dialog.getByText(/updated Oct 20, 2026/)).toBeVisible();
 });
 
 test("a phone can tap a dot at country zoom, a few pixels off its center", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Phone layout");
   await page.goto("/");
-  const site = { id: "aspen-creek-digital-olathe-co", name: "Aspen Creek Digital, Olathe Solar Bitcoin Mine", lon: -107.973, lat: 38.5986 };
+  // Near the middle of the opening frame. A phone fits the lower 48's height, so the west coast is a pan away.
+  const site = { id: "kanza-park-flint-hills-emporia-ks", name: "Flint Hills Digital Campus", lon: -96.181623, lat: 38.4040054 };
   const map = '[aria-label="Map of data centers"]';
   // Country zoom packs sites about 16px apart, so the miss has to stay closer to this dot than to its neighbor.
   await expect

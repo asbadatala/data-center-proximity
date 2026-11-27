@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSueCsv, withinBbox } from "../scripts/lib/sue";
+import { parseSueCsv } from "../scripts/lib/sue";
 
 const HEADER =
   "id,name,operator,company,facility_type,status,community_reception,source_confidence,city,county,state,latitude,longitude,coordinate_precision,capacity_mw_planned,capacity_mw_operational,record_updated,source_count,profile_url";
@@ -121,13 +121,5 @@ describe("parseSueCsv", () => {
 
   it("fails loudly if the file format changes", () => {
     expect(() => parseSueCsv("foo,bar\n1,2\n")).toThrow(/missing columns/);
-  });
-});
-
-describe("withinBbox", () => {
-  it("keeps points inside the box and drops the rest", () => {
-    const box = { minLat: 38.4, maxLat: 39.4, minLon: -78.0, maxLon: -77.0 };
-    expect(withinBbox({ lat: 39.0136, lon: -77.4706 }, box)).toBe(true); // Ashburn
-    expect(withinBbox({ lat: 37.199, lon: -77.363 }, box)).toBe(false); // Petersburg
   });
 });

@@ -3,18 +3,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type {
-  ExpressionSpecification,
   GeoJSONSource,
   JumpToOptions,
   Map as MapLibreMap,
   Marker as MapLibreMarker,
   Popup as MapLibrePopup,
 } from "maplibre-gl";
-import { DISTANCE_BAND_COLORS, STATUS_LABELS, type SitePin } from "@/lib/domain";
-import { PARCELS_ENABLED } from "@/lib/features";
-import { boundsOf, fitPadding, US_BOUNDS, type Covered } from "@/lib/camera";
+import { STATUS_LABELS, type SitePin } from "@/lib/domain";
+import { boundsOf, fitPadding, initialCamera, insetShift, previewCovered, previewMaxHeight, US_BOUNDS, type Covered } from "@/lib/camera";
 import { SATELLITE_ATTRIBUTION, SATELLITE_TILES, type MapBasemap } from "@/lib/map-layers";
-import type { BandedParcel } from "@/lib/parcel-bands";
 import { addDataCenterLayers, LAYERS, pinHit, pinRadiusPaint, renderedPins, ringFilter, SOURCE, siteFeatures } from "./data-center-layers";
 import StreamDetail from "./StreamDetail";
 import { registerStreamsLayer, type StreamOpen } from "./map/streams-layer";
@@ -43,6 +40,33 @@ const HOVER_GRACE_MS = 250;
 const PIN = ".dc-pin";
 const PREVIEW = ".dc-preview";
 const POPUP_HALF_WIDTH = 160;
+// The address card is a top sheet below this width (Tailwind's `md`), and a second card won't fit beside it.
+const NARROW_MAP = "(max-width: 767px)";
+const VIEWPORT_PAD = 8;
+// Covers hide the edge shadows until the list actually scrolls. Colors match the popup surface.
+const PREVIEW_SCROLL = `
+.dc-preview [data-testid="pin-preview"] {
+  padding-right: 2.75rem;
+  background-color: #fff8f1;
+  background-image:
+    linear-gradient(#fff8f1 30%, rgba(255, 248, 241, 0)),
+    linear-gradient(rgba(255, 248, 241, 0), #fff8f1 70%),
+    radial-gradient(farthest-side at 50% 0, rgba(28, 22, 18, 0.22), transparent),
+    radial-gradient(farthest-side at 50% 100%, rgba(28, 22, 18, 0.22), transparent);
+  background-position: center top, center bottom, center top, center bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 24px, 100% 24px, 100% 12px, 100% 12px;
+  background-attachment: local, local, scroll, scroll;
+}
+html.dark .dc-preview [data-testid="pin-preview"] {
+  background-color: #1c1612;
+  background-image:
+    linear-gradient(#1c1612 30%, rgba(28, 22, 18, 0)),
+    linear-gradient(rgba(28, 22, 18, 0), #1c1612 70%),
+    radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, 0.55), transparent),
+    radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0.55), transparent);
+}
+`;
 
 type LatLon = { lat: number; lon: number };
 /** Points to frame together, zooming in no further than `maxZoom`. */
@@ -59,8 +83,6 @@ type Props = {
   covered: Covered;
   home: LatLon | null;
   nearestSite: LatLon | null;
-  parcels: BandedParcel[];
-  visibleBands: readonly number[];
   basemap: MapBasemap;
   showSites: boolean;
   showStreams: boolean;
@@ -72,24 +94,6 @@ function pinLabel(sites: SitePin[]): string {
   if (sites.length > 1) return `${sites.length} data centers: ${sites.map((s) => s.name).join(", ")}`;
   return `${sites[0].name}, ${STATUS_LABELS[sites[0].status]}`;
 }
-
-function parcelFeatures(parcels: BandedParcel[]): GeoJSON.FeatureCollection {
-  return {
-    type: "FeatureCollection",
-    features: parcels.map((p) => ({
-      type: "Feature",
-      geometry: { type: "Point", coordinates: [p.lon, p.lat] },
-      properties: { band: p.band },
-    })),
-  };
-}
-
-const bandColorExpression = [
-  "match",
-  ["get", "band"],
-  ...DISTANCE_BAND_COLORS.flatMap((color, i) => [i, color]),
-  "#9ca3af",
-] as unknown as ExpressionSpecification;
 
 function homeFeatures(home: LatLon | null, site: LatLon | null): GeoJSON.FeatureCollection {
   const features: GeoJSON.Feature[] = [];
@@ -111,16 +115,16 @@ function subscribeToColorScheme(onChange: () => void) {
   return () => observer.disconnect();
 }
 
-/** How tall a pin preview can be and still sit between the search card and the legend. */
-function previewMaxHeight(map: MapLibreMap, covered: Covered): number {
-  const { height } = map.getContainer().getBoundingClientRect();
-  const frame = fitPadding({ width: map.getContainer().clientWidth, height, covered });
-  // Popup padding and the anchor offset sit outside the card itself.
-  const room = height - frame.top - frame.bottom - 48;
-  return Math.min(448, Math.max(140, Math.floor(room)));
+function narrowMap(): boolean {
+  return window.matchMedia(NARROW_MAP).matches;
 }
 
-/** Moves the map so an open popup sits clear of the floating UI. */
+/** The clearance a pin preview uses, so a phone popup stays above the layers button and zoom. */
+function previewClearance(covered: Covered): Covered {
+  return previewCovered(covered, narrowMap());
+}
+
+/** Moves the map so an open popup sits clear of the floating UI. True when the map actually moves. */
 function panIntoFrame(map: MapLibreMap, popup: MapLibrePopup, covered: Covered) {
   const origin = map.getContainer().getBoundingClientRect();
   const frame = fitPadding({ width: origin.width, height: origin.height, covered });
@@ -129,7 +133,26 @@ function panIntoFrame(map: MapLibreMap, popup: MapLibrePopup, covered: Covered) 
     start < min ? start - min : end > max ? Math.min(end - max, start - min) : 0;
   const dx = overflow(box.left - origin.left, box.right - origin.left, frame.left, origin.width - frame.right);
   const dy = overflow(box.top - origin.top, box.bottom - origin.top, frame.top, origin.height - frame.bottom);
-  if (dx || dy) map.panBy([dx, dy], { duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300 });
+  if (!dx && !dy) return false;
+  map.panBy([dx, dy], { duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300 });
+  return true;
+}
+
+/** Shifts a popup that still hangs off the viewport after its anchor flip. Adds to any shift already applied. */
+function clampPopup(popup: MapLibrePopup) {
+  const el = popup.getElement();
+  if (!el) return;
+  const box = el.getBoundingClientRect();
+  if (box.width === 0 || box.height === 0) return;
+  const shift = insetShift(box, {
+    left: VIEWPORT_PAD,
+    top: VIEWPORT_PAD,
+    right: window.innerWidth - VIEWPORT_PAD,
+    bottom: window.innerHeight - VIEWPORT_PAD,
+  });
+  if (!shift.x && !shift.y) return;
+  const [px = 0, py = 0] = el.style.translate.split(" ").map((part) => parseFloat(part) || 0);
+  el.style.translate = `${px + shift.x}px ${py + shift.y}px`;
 }
 
 /** Opens a popup above or below `lngLat`, whichever side of the visible map has more room, and away from its side edges. */
@@ -156,8 +179,6 @@ export default function MapView({
   covered,
   home,
   nearestSite,
-  parcels,
-  visibleBands,
   basemap,
   showSites,
   showStreams,
@@ -176,6 +197,9 @@ export default function MapView({
   const byIdRef = useRef(new Map<string, SitePin>());
   const markersRef = useRef(new Map<string, MapLibreMarker>());
   const focusPreviewRef = useRef(false);
+  const userMovedRef = useRef(false);
+  // True while the opening-frame effect moves the map, so that jump does not count as the reader panning.
+  const framingRef = useRef(false);
   const fittedFocusRef = useRef<number | null>(null);
   const previewKeyRef = useRef("");
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -204,7 +228,11 @@ export default function MapView({
     let pointerType = "mouse";
     const pinOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>(PIN) : null);
     const inPreview = (t: EventTarget | null) => t instanceof Element && t.closest(PREVIEW) !== null;
+    // On a phone the address card already shows the nearest site, so a second card would cover it or fall off the screen.
+    const addressCardCovers = (pin: HTMLElement) =>
+      homeRef.current !== null && window.matchMedia(NARROW_MAP).matches && pinsRef.current.get(pin.dataset.pin!)?.length === 1;
     const show = (pin: HTMLElement, pan: boolean) => {
+      if (addressCardCovers(pin)) return;
       clearTimeout(timer);
       const key = pin.dataset.pin!;
       setPreview((p) => (p?.key === key ? p : { key, sites: pinsRef.current.get(key)!, pan }));
@@ -248,12 +276,14 @@ export default function MapView({
       // Touch targets overlap where pins crowd together, so a tap picks the pin closest to the finger.
       const pin = keyboard || pointerType === "mouse" ? target : (nearestPin(e.clientX, e.clientY) ?? target);
       const sites = pinsRef.current.get(pin.dataset.pin!)!;
-      if ((keyboard || pointerType === "mouse") && sites.length === 1) return onOpenRef.current(sites[0].id);
+      // A click or tap shows the preview. Enter on a lone pin opens its details; a shared point lists every site first.
+      // A phone with the address card open skips the preview and opens the sheet, so the two cards never stack.
+      if ((keyboard || addressCardCovers(pin)) && sites.length === 1) return onOpenRef.current(sites[0].id);
       show(pin, true);
       if (!keyboard) return;
       // Focusing the pin already opened its preview, so move into it now; otherwise once it opens.
-      const readMore = root.querySelector<HTMLElement>(`${PREVIEW} button`);
-      if (readMore && previewKeyRef.current === pin.dataset.pin) readMore.focus();
+      const details = root.querySelector<HTMLElement>(`${PREVIEW} [data-testid="pin-preview"] button`);
+      if (details && previewKeyRef.current === pin.dataset.pin) details.focus();
       else focusPreviewRef.current = true;
     };
     const onKeyDown = (e: KeyboardEvent) => {
@@ -262,8 +292,10 @@ export default function MapView({
       hide();
     };
     // Focusing a pin past the edge scrolls the clipped map container, which would shift every pin off its dot.
+    // The site list inside a preview is a scroller too, and has to keep its position.
     const onScroll = (e: Event) => {
       const t = e.target as HTMLElement;
+      if (t.closest(PREVIEW)) return;
       t.scrollTop = 0;
       t.scrollLeft = 0;
     };
@@ -297,11 +329,17 @@ export default function MapView({
       if (cancelled || !container.current) return;
       libRef.current = lib;
       setWorkerUrl(WORKER_URL);
+      const box = container.current.getBoundingClientRect();
+      // A phone fitted to the lower 48's width shows half the hemisphere. Frame the latitude instead.
+      const opening = narrowMap() ? initialCamera({ width: box.width, height: box.height, covered: coveredRef.current }) : null;
       map = new Map({
         container: container.current,
         style: basemap === "satellite" ? SATELLITE_STYLE : dark ? DARK_STYLE_URL : LIGHT_STYLE_URL,
-        bounds: US_BOUNDS,
+        ...(opening ? { center: opening.center, zoom: opening.zoom } : { bounds: US_BOUNDS }),
         attributionControl: false,
+      });
+      map.on("movestart", () => {
+        if (!framingRef.current) userMovedRef.current = true;
       });
       if (cameraRef.current) map.jumpTo(cameraRef.current);
       mapRef.current = map;
@@ -318,19 +356,6 @@ export default function MapView({
       map.on("load", () => {
         if (!map) return;
         publishCenter();
-        if (PARCELS_ENABLED) {
-          map.addSource("parcels", { type: "geojson", data: parcelFeatures([]) });
-          map.addLayer({
-            id: "parcels",
-            type: "circle",
-            source: "parcels",
-            paint: {
-              "circle-color": bandColorExpression,
-              "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2.5, 14, 5],
-              "circle-opacity": 0.85,
-            },
-          });
-        }
         addDataCenterLayers(map, basemap === "satellite");
         map.addSource("home", { type: "geojson", data: homeFeatures(null, null) });
         map.addLayer(
@@ -359,7 +384,8 @@ export default function MapView({
           if ((e.originalEvent.target as Element).closest(`${PIN}, ${PREVIEW}`)) return;
           const hit = pinHit(map!, byIdRef.current, e.point);
           if (hit) {
-            setPreview({ key: hit.key, sites: hit.sites, pan: false });
+            // A phone popup is tall. Slide it into the gap under the search card so it does not cover the controls.
+            setPreview({ key: hit.key, sites: hit.sites, pan: narrowMap() });
             return;
           }
           setPreview(null);
@@ -389,6 +415,19 @@ export default function MapView({
       setReady(false);
     };
   }, [dark, basemap]);
+
+  // The search bar is measured after the map exists. Reframe until the map is aimed somewhere else.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || focus || cameraRef.current || userMovedRef.current) return;
+    if (!narrowMap()) return;
+    const { clientWidth: width, clientHeight: height } = map.getContainer();
+    const camera = initialCamera({ width, height, covered });
+    if (!camera) return;
+    framingRef.current = true;
+    map.jumpTo({ center: camera.center, zoom: camera.zoom });
+    framingRef.current = false;
+  }, [ready, covered, focus]);
 
   // Buttons go only over the dots in a sparse view, for hover, focus and the keyboard. A country full of dots
   // is tapped through the map's padding box instead, so a phone never builds a button per site.
@@ -464,8 +503,12 @@ export default function MapView({
     if (!ready || !map || !lib || !shownPreview) return;
     const [site] = shownPreview.sites;
     previewKeyRef.current = shownPreview.key;
+    const { clientWidth: width, clientHeight: height } = map.getContainer();
     // A property on <html>, not on the preview node: that node is React state, and the card reads this.
-    document.documentElement.style.setProperty("--dc-preview-max", `${previewMaxHeight(map, coveredRef.current)}px`);
+    document.documentElement.style.setProperty(
+      "--dc-preview-max",
+      `${previewMaxHeight({ width, height, covered: coveredRef.current, narrow: narrowMap() })}px`,
+    );
     const popup = new lib.Popup({
       closeButton: false,
       closeOnClick: false,
@@ -474,24 +517,24 @@ export default function MapView({
       maxWidth: "300px",
       className: "dc-preview",
     }).setDOMContent(previewNode);
-    openPopup(map, popup, [site.lon, site.lat], coveredRef.current);
-    if (shownPreview.pan) panIntoFrame(map, popup, coveredRef.current);
-    if (focusPreviewRef.current) previewNode.querySelector("button")?.focus();
+    const clearance = previewClearance(coveredRef.current);
+    openPopup(map, popup, [site.lon, site.lat], clearance);
+    const clamp = () => clampPopup(popup);
+    let frame = 0;
+    const onMoveEnd = () => {
+      map.off("moveend", onMoveEnd);
+      clamp();
+    };
+    if (shownPreview.pan && panIntoFrame(map, popup, clearance)) map.on("moveend", onMoveEnd);
+    else frame = requestAnimationFrame(clamp);
+    if (focusPreviewRef.current) previewNode.querySelector<HTMLElement>('[data-testid="pin-preview"] button')?.focus();
     focusPreviewRef.current = false;
     return () => {
+      cancelAnimationFrame(frame);
+      map.off("moveend", onMoveEnd);
       popup.remove();
     };
   }, [ready, shownPreview, previewNode]);
-
-  useEffect(() => {
-    if (!ready || !PARCELS_ENABLED) return;
-    (mapRef.current?.getSource("parcels") as GeoJSONSource | undefined)?.setData(parcelFeatures(parcels));
-  }, [ready, parcels]);
-
-  useEffect(() => {
-    if (!ready || !PARCELS_ENABLED) return;
-    mapRef.current?.setFilter("parcels", ["in", ["get", "band"], ["literal", [...visibleBands]]]);
-  }, [ready, visibleBands]);
 
   useEffect(() => {
     if (!ready) return;
@@ -535,8 +578,25 @@ export default function MapView({
 
   return (
     <>
+      <style>{PREVIEW_SCROLL}</style>
       <div ref={container} className="h-full w-full" aria-label="Map of data centers" role="region" />
-      {shownPreview && createPortal(renderPreview(shownPreview.sites), previewNode)}
+      {shownPreview &&
+        createPortal(
+          <div className="relative">
+            {renderPreview(shownPreview.sites)}
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => setPreview(null)}
+              className="absolute top-0 right-0 z-10 inline-flex size-11 items-center justify-center rounded-full text-neutral-600 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-neutral-300 dark:hover:bg-white/10"
+            >
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>,
+          previewNode,
+        )}
       {streamDetail && (
         <StreamDetail
           id={streamDetail.props.id}

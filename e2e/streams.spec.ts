@@ -19,7 +19,7 @@ const streamsVisible = (page: Page) =>
 const flyTo = (page: Page, lon: number, lat: number, zoom: number) =>
   page.evaluate(({ sel, lon, lat, zoom }) => document.querySelector<MapContainer>(sel)!.maplibreMap!.jumpTo({ center: [lon, lat], zoom }), { sel: MAP, lon, lat, zoom });
 
-/** Overlays (search column, legend, map controls) that cover part of the open stream popup. */
+/** Overlays (search column, map controls) that cover part of the open stream popup. */
 const popupCovered = (page: Page) =>
   page.evaluate(() => {
     const popup = document.querySelector(".maplibregl-popup-content")!.getBoundingClientRect();
@@ -34,6 +34,7 @@ const popupCovered = (page: Page) =>
 test("impaired streams are off by default, and zoomed out they ask for a closer look instead of loading", async ({ page }) => {
   const tiles = await mockStreamApi(page);
   await page.goto("/");
+  await expect(page.getByText("Impaired streams are in Layers")).toHaveCount(0);
   await openMapLayers(page);
   const toggle = page.getByRole("checkbox", { name: "Impaired streams" });
   await expect(toggle).not.toBeChecked();
@@ -45,6 +46,7 @@ test("impaired streams are off by default, and zoomed out they ask for a closer 
   await toggle.check();
   await expect.poll(() => streamsVisible(page)).toBe(true);
   await expect(page.getByRole("status").filter({ hasText: "Zoom in to see streams" })).toBeVisible();
+  await expect(page.getByText(/shown at neighborhood level/)).toBeVisible();
   await expect(page.getByText(/^Streams that states reported to EPA as impaired/)).toBeVisible();
   expect(tiles).toEqual([]);
 });
@@ -87,6 +89,7 @@ test("tapping a Texas stream shows its name and causes, and turning the layer of
   const popup = page.getByTestId("stream-popup");
   await expect(popup).toBeVisible();
   await expect(popup.getByText("Unnamed Non-Tidal Tributary of Buffalo Bayou Tidal", { exact: true })).toBeVisible();
+  await expect(popup.getByText("Segment TX-1013C_01")).toBeVisible();
   await expect(popup.getByText("Causes: low oxygen, bacteria (pathogens).")).toBeVisible();
   await expect(popup.getByText(/^EPA category 5: impaired, cleanup plan \(TMDL\) needed\. Reported in the 2026 assessment\.$/)).toBeVisible();
   await expect(popup.getByRole("link", { name: "EPA waterbody report" })).toHaveAttribute(

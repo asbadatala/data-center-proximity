@@ -79,7 +79,25 @@ describe("sources and cleanup plan", () => {
   });
 
   it("names no TMDL when the actions service returned none, and shows its schedule instead", () => {
-    expect(tmdlSummary(sfbr.latest)).toEqual({ title: "No cleanup plan (TMDL) yet", detail: ["The state scheduled one for 2026", "High priority"] });
+    expect(tmdlSummary(sfbr.latest, 2026)).toEqual({ title: "No cleanup plan (TMDL) yet", detail: ["The state scheduled one for 2026", "High priority"] });
+  });
+
+  it("says a scheduled year that has passed has not been completed", () => {
+    const past = { ...sfbr.latest, tmdl: { ...sfbr.latest.tmdl, scheduled: 2020 } };
+    expect(tmdlSummary(past, 2026)).toEqual({
+      title: "No cleanup plan (TMDL) yet",
+      detail: ["The state scheduled one for 2020; it hasn't been completed yet.", "High priority"],
+    });
+  });
+
+  it("keeps a current or future scheduled year as a schedule", () => {
+    const future = { ...sfbr.latest, tmdl: { ...sfbr.latest.tmdl, scheduled: 2030 } };
+    expect(tmdlSummary(future, 2026).detail[0]).toBe("The state scheduled one for 2030");
+    expect(tmdlSummary(sfbr.latest, 2026).detail[0]).toBe("The state scheduled one for 2026");
+  });
+
+  it("does not call an approved plan unfinished when an older year is still on the record", () => {
+    expect(tmdlSummary({ ...piney.latest, tmdl: { ...piney.latest.tmdl, scheduled: 2018 } }, 2026).title).toBe("Cleanup plan (TMDL) approved");
   });
 
   it("names the TMDL the actions service returned", () => {

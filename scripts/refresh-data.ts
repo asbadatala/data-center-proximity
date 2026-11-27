@@ -143,7 +143,7 @@ async function main() {
 
   if (!flag("--skip-pipeline")) {
     regenerated = true;
-    const registry = await runScript("scripts/build-data.ts", ["--datacenters-only"]);
+    const registry = await runScript("scripts/build-data.ts", []);
     if (registry.code !== 0) return fail("the registry download or build", [tail(registry.output)]);
     const environment = await runScript("scripts/build-environment.ts", []);
     if (environment.code !== 0) return fail("the permit, compliance or monitor build", [tail(environment.output)]);

@@ -11,11 +11,13 @@ type Props = {
   onChange: (patch: Partial<MapLayers>) => void;
 };
 
+const cluster = "pointer-events-none absolute right-2.5 bottom-28 z-10 flex items-center gap-2";
+
 const trigger =
-  "pointer-events-auto absolute right-2.5 bottom-28 z-10 inline-flex size-11 items-center justify-center rounded-full bg-[#fff8f1] text-neutral-800 shadow-md ring-1 ring-black/5 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-blue-600 dark:bg-[#2a221b] dark:text-neutral-100 dark:ring-white/10 dark:hover:bg-neutral-800";
+  "pointer-events-auto inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#fff8f1] text-neutral-800 shadow-md ring-1 ring-black/5 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-blue-600 dark:bg-[#2a221b] dark:text-neutral-100 dark:ring-white/10 dark:hover:bg-neutral-800";
 
 const panel =
-  "fixed inset-x-0 bottom-0 z-30 m-0 max-h-[70dvh] w-full overflow-y-auto rounded-t-3xl border-0 bg-[#fff8f1] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-neutral-900 shadow-2xl backdrop:bg-black/30 md:inset-auto md:right-3 md:bottom-44 md:w-72 md:rounded-2xl md:p-3 md:shadow-lg md:ring-1 md:ring-black/5 md:backdrop:bg-transparent dark:bg-neutral-900 dark:text-neutral-100 md:dark:ring-white/10";
+  "fixed inset-x-0 top-auto bottom-0 z-30 m-0 h-fit max-h-[70dvh] w-full overflow-y-auto rounded-t-3xl border-0 bg-[#fff8f1] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-neutral-900 shadow-2xl backdrop:bg-black/30 md:inset-auto md:right-3 md:bottom-44 md:h-auto md:w-72 md:rounded-2xl md:p-3 md:shadow-lg md:ring-1 md:ring-black/5 md:backdrop:bg-transparent dark:bg-neutral-900 dark:text-neutral-100 md:dark:ring-white/10";
 
 const row =
   "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800";
@@ -24,12 +26,14 @@ export default function LayersMenu({ layers, onChange }: Props) {
   const panelId = useId();
   return (
     <>
-      <button type="button" popoverTarget={panelId} aria-label="Map layers" data-map-overlay className={trigger}>
-        <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
-          <rect x="3" y="7" width="12" height="12" rx="2" />
-          <rect x="9" y="3" width="12" height="12" rx="2" />
-        </svg>
-      </button>
+      <div className={cluster}>
+        <button type="button" popoverTarget={panelId} aria-label="Map layers" data-map-overlay className={trigger}>
+          <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="3" y="7" width="12" height="12" rx="2" />
+            <rect x="9" y="3" width="12" height="12" rx="2" />
+          </svg>
+        </button>
+      </div>
       <div id={panelId} popover="auto" aria-label="Map layers" className={panel}>
         <div className="mb-1 flex items-center justify-between pl-2 md:hidden">
           <p className="font-semibold">Map layers</p>
@@ -103,7 +107,7 @@ function BasemapThumb({ value }: { value: MapBasemap }) {
 function StreamsNote() {
   return (
     <p className="px-2 pt-1 text-xs text-neutral-600 dark:text-neutral-300">
-      Streams that states reported to EPA as impaired (EPA ATTAINS), shown when you zoom in. Tap one for its causes.{" "}
+      Streams that states reported to EPA as impaired (EPA ATTAINS), shown at neighborhood level. Tap one for its causes.{" "}
       {ENVIRONMENT_NOTE}{" "}
       <Link href="/methodology#impaired-streams" className="text-blue-700 underline dark:text-blue-300">
         About this layer

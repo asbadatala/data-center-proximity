@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import type { GeocodeResult } from "@/lib/geocode";
 import { approximateNote, isMac, locateDevice, locationBlocker, locationErrorMessage } from "@/lib/locate";
 import {
   SUGGEST_DEBOUNCE_MS,
@@ -9,6 +8,7 @@ import {
   choiceForSubmit,
   fetchSuggestions,
   normalizeSuggestQuery,
+  suggestionAfterMiss,
   type SuggestBias,
   type Suggestion,
 } from "@/lib/suggest";
@@ -16,10 +16,10 @@ import {
 type Props = {
   address: string;
   onAddressChange: (address: string) => void;
-  onSubmit: () => void;
+  /** Resolve the typed text. The suggestion is only for when that resolution misses. */
+  onSubmit: (fallback: Suggestion | null) => void;
   /** An address search is running. */
   loading: boolean;
-  onResult: (result: GeocodeResult) => void;
   onLocate: (lat: number, lon: number) => void;
   /** Map center, or the device position when location was already allowed. */
   bias: SuggestBias;
@@ -34,8 +34,10 @@ export const iconButton =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60 motion-reduce:transition-none dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-50";
 
 /** A floating search bar: address, Search and Use my location, plus whatever the caller puts at either end. */
-export default function SearchForm({ address, onAddressChange, onSubmit, loading, onResult, onLocate, bias, onPick, start, end }: Props) {
+export default function SearchForm({ address, onAddressChange, onSubmit, loading, onLocate, bias, onPick, start, end }: Props) {
   const listId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const inflight = useRef<{ query: string; promise: Promise<Suggestion[]> } | null>(null);
   const [locating, setLocating] = useState(false);
   const locatingRef = useRef(false);
   const [note, setNote] = useState<string | null>(null);
@@ -66,7 +68,10 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
     setActive(-1);
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => {
-      void fetchSuggestions(query, bias, ctrl.signal).then((next) => {
+      const promise = fetchSuggestions(query, bias, ctrl.signal);
+      inflight.current = { query, promise };
+      void promise.then((next) => {
+        if (inflight.current?.promise === promise) inflight.current = null;
         if (ctrl.signal.aborted || !editing.current) return;
         setSuggestions(next);
         setSuggestionsFor(query);
@@ -92,18 +97,48 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
     onPick(suggestion);
   }
 
-  function submit(e: React.FormEvent) {
+  function suggestionsNow(query: string): Promise<Suggestion[]> {
+    const pending = inflight.current;
+    if (pending?.query === query) return pending.promise;
+    return fetchSuggestions(query, bias);
+  }
+
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (loading) return;
+    const query = normalizeSuggestQuery(address);
+    let list = suggestions;
+    let listFor = suggestionsFor;
+    // Enter before the list arrives should search, not report a miss for an empty list.
+    const waiting = editing.current && query.length >= SUGGEST_MIN_CHARS && listFor !== query;
+    if (waiting) {
+      editing.current = false;
+      list = await suggestionsNow(query);
+      listFor = query;
+      if (normalizeSuggestQuery(address) !== query) return;
+    }
     editing.current = false;
     setOpen(false);
     setNote(null);
-    const choice = choiceForSubmit({ query: address, suggestionsFor, suggestions, activeIndex: active, dismissed });
+    const input = { query: address, suggestionsFor: listFor, suggestions: list, activeIndex: active, dismissed: waiting ? false : dismissed };
+    const choice = choiceForSubmit(input);
     if (choice.source === "suggestion") {
       pick(choice.suggestion);
       return;
     }
-    onSubmit();
+    onSubmit(suggestionAfterMiss(input));
+  }
+
+  function clearQuery() {
+    editing.current = false;
+    held.current = null;
+    setSuggestions([]);
+    setSuggestionsFor(null);
+    setOpen(false);
+    setActive(-1);
+    setDismissed(false);
+    onAddressChange("");
+    inputRef.current?.focus();
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -115,8 +150,9 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
       setDismissed(true);
       return;
     }
-    if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || suggestions.length === 0 || dismissed) return;
+    if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || suggestions.length === 0) return;
     e.preventDefault();
+    setDismissed(false);
     setOpen(true);
     setActive((i) => (e.key === "ArrowDown" ? (i + 1) % suggestions.length : i <= 0 ? suggestions.length - 1 : i - 1));
   }
@@ -124,7 +160,10 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
   async function locate() {
     if (locatingRef.current) return;
     const blocker = locationBlocker({ isSecureContext: window.isSecureContext, hasGeolocation: "geolocation" in navigator });
-    if (blocker) return onResult({ status: "unavailable", message: blocker });
+    if (blocker) {
+      setNote(blocker);
+      return;
+    }
     locatingRef.current = true;
     setLocating(true);
     setNote(null);
@@ -134,7 +173,7 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
       setNote(approximateNote(pos.coords.accuracy));
       onLocate(pos.coords.latitude, pos.coords.longitude);
     } catch (err) {
-      onResult({ status: "unavailable", message: locationErrorMessage((err as GeolocationPositionError).code, isMac(navigator)) });
+      setNote(locationErrorMessage((err as GeolocationPositionError).code, isMac(navigator)));
     } finally {
       locatingRef.current = false;
       setLocating(false);
@@ -165,7 +204,8 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
           aria-expanded={expanded}
           aria-controls={listId}
           aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
-          placeholder="Search an address"
+          ref={inputRef}
+          placeholder="Address"
           value={address}
           onChange={(e) => {
             editing.current = true;
@@ -176,8 +216,15 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
             if (!dismissed && suggestions.length > 0) setOpen(true);
           }}
           onBlur={() => setOpen(false)}
-          className="h-11 min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
+          className="search-input h-11 min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
         />
+        {address && (
+          <button type="button" onClick={clearQuery} aria-label="Clear address" className={iconButton}>
+            <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        )}
         <button type="submit" disabled={loading} aria-label={loading ? "Searching…" : "Search"} className={iconButton}>
           <svg
             aria-hidden
@@ -240,9 +287,12 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
           ))}
         </ul>
       )}
-      {note && (
-        <p className="mt-2 w-fit rounded-full bg-white px-3 py-1.5 text-xs text-neutral-600 shadow-md ring-1 ring-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-white/10">
-          {note}
+      {(locating || note) && (
+        <p
+          role="status"
+          className="mt-2 w-fit max-w-full rounded-full bg-white px-3 py-1.5 text-xs text-neutral-600 shadow-md ring-1 ring-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-white/10"
+        >
+          {locating ? "Finding your location…" : note}
         </p>
       )}
     </div>

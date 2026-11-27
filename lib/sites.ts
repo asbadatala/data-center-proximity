@@ -12,12 +12,15 @@ export const stateDetailUrl = (state: string) => `/data/sites/${state}.json`;
 /** Two capital letters: a state, DC or a territory. Also the detail file's name, so nothing else gets in a URL. */
 export const STATE_CODE = /^[A-Z]{2}$/;
 
-type PinProperties = Pick<SitePin, "id" | "name" | "status" | "precision" | "state"> & { reception?: SitePin["reception"] };
+type PinProperties = Pick<SitePin, "id" | "name" | "operator" | "status" | "precision" | "state"> & {
+  reception?: SitePin["reception"];
+  capacityMw?: number;
+};
 export type PinsGeoJson = GeoJSON.FeatureCollection<GeoJSON.Point, PinProperties>;
 
 const round5 = (n: number) => Math.round(n * 1e5) / 1e5;
 
-/** The slim national file the map loads first. Reception is left out when the source has none, which is most sites. */
+/** The slim national file the map loads first. The popup's fact line is on the pin, so it does not wait on the state file. Reception and capacity are left out when the source has none. */
 export function pinsGeoJson(sites: readonly DataCenter[]): PinsGeoJson {
   return {
     type: "FeatureCollection",
@@ -27,10 +30,12 @@ export function pinsGeoJson(sites: readonly DataCenter[]): PinsGeoJson {
       properties: {
         id: d.id,
         name: d.name,
+        operator: d.operator,
         status: d.status,
         precision: d.precision,
         state: d.state,
         ...(d.reception ? { reception: d.reception } : {}),
+        ...(d.capacityMw !== null ? { capacityMw: d.capacityMw } : {}),
       },
     })),
   };
@@ -58,22 +63,36 @@ export function parsePins(json: unknown): SitePin[] {
     const p = f?.properties as Partial<PinProperties> | undefined;
     const [lon, lat] = (f?.geometry?.type === "Point" ? f.geometry.coordinates : []) as unknown[];
     const reception = p?.reception ?? null;
+    const capacityMw = p?.capacityMw ?? null;
     if (
       !p ||
       typeof p.id !== "string" ||
       !p.id ||
       typeof p.name !== "string" ||
+      typeof p.operator !== "string" ||
       !oneOf(DATA_CENTER_STATUSES, p.status) ||
       !oneOf(COORDINATE_PRECISIONS, p.precision) ||
       typeof p.state !== "string" ||
       !STATE_CODE.test(p.state) ||
       (reception !== null && !oneOf(RECEPTIONS, reception)) ||
+      (capacityMw !== null && (typeof capacityMw !== "number" || !Number.isFinite(capacityMw) || capacityMw < 0)) ||
       !isCoord(lat, 90) ||
       !isCoord(lon, 180)
     ) {
       throw new Error(`pins: feature ${i} is malformed`);
     }
-    return { id: p.id, name: p.name, status: p.status, precision: p.precision, state: p.state, reception, lat, lon };
+    return {
+      id: p.id,
+      name: p.name,
+      operator: p.operator,
+      status: p.status,
+      precision: p.precision,
+      state: p.state,
+      reception,
+      capacityMw,
+      lat,
+      lon,
+    };
   });
 }
 
@@ -96,7 +115,8 @@ export function parseSiteDetail(json: unknown, pin: SitePin): DataCenter {
 }
 
 async function getJson(url: string): Promise<unknown> {
-  const res = await fetch(url);
+  // no-store: a rejected preview response (the deployment-protection redirect) must not be reused.
+  const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
@@ -117,7 +137,9 @@ export function loadSiteDetail(pin: SitePin): Promise<DataCenter> {
   let request = stateRequests.get(pin.state);
   if (!request) {
     request = getJson(stateDetailUrl(pin.state));
-    request.catch(() => stateRequests.delete(pin.state));
+    request.catch(() => {
+      if (stateRequests.get(pin.state) === request) stateRequests.delete(pin.state);
+    });
     stateRequests.set(pin.state, request);
   }
   return request.then((json) => parseSiteDetail(json, pin));

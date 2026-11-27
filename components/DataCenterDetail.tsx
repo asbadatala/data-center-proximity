@@ -1,16 +1,44 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { precisionNote, type DataCenter, type SitePin } from "@/lib/domain";
-import { formatMiles, placeName } from "@/lib/format";
-import AirPermitLine, { DeepDataBadge } from "./AirPermitLine";
+import {
+  capacityText,
+  distanceFromSearchSentence,
+  pointSentence,
+  showsApproxDistance,
+  statusSentence,
+  type DataCenter,
+  type LocationSource,
+  type SitePin,
+} from "@/lib/domain";
+import { formatDate, formatMiles, formatSourceAddress, placeName } from "@/lib/format";
+import AirPermitLine from "./AirPermitLine";
+import { ApproxMark, DistanceLabel } from "./DistanceLabel";
 import EnvironmentalContext from "./EnvironmentalContext";
-import StatusBadge from "./StatusBadge";
 import { useSiteDetail } from "./use-site-detail";
 
 type Props = { site: SitePin; milesFromHome: number | null; onClose: () => void };
 
 const term = "text-neutral-500 dark:text-neutral-400";
+
+function LocationSourceLine({ source }: { source: LocationSource }) {
+  const address = formatSourceAddress(source.address);
+  const body = /^https?:\/\//.test(source.sourceUrl) ? (
+    <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline dark:text-blue-300">
+      {address}
+    </a>
+  ) : (
+    address
+  );
+  return (
+    <>
+      <dt className={term}>Address</dt>
+      <dd>
+        {body} ({source.sourceType} source)
+      </dd>
+    </>
+  );
+}
 
 /** The registry record's fields, from the state's detail file. */
 function RecordFields({ dc }: { dc: DataCenter }) {
@@ -18,14 +46,11 @@ function RecordFields({ dc }: { dc: DataCenter }) {
     <>
       <dt className={term}>Operator</dt>
       <dd>{dc.operator || "Not stated in source"}</dd>
+      <dt className={term}>Site capacity</dt>
+      <dd>{capacityText(dc.capacityMw)}</dd>
       <dt className={term}>Location</dt>
       <dd>{placeName(dc) || "Not stated in source"}</dd>
-      {dc.capacityMw !== null && (
-        <>
-          <dt className={term}>Capacity</dt>
-          <dd>{dc.capacityMw.toLocaleString()} MW</dd>
-        </>
-      )}
+      {dc.locationSource && <LocationSourceLine source={dc.locationSource} />}
     </>
   );
 }
@@ -90,10 +115,7 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
             <h2 id="dc-name" className="text-xl leading-snug font-semibold text-balance md:text-2xl">
               {dc.name}
             </h2>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <StatusBadge dc={dc} />
-              <DeepDataBadge id={dc.id} />
-            </div>
+            <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-200">{statusSentence(dc)}</p>
             <AirPermitLine dc={dc} className="mt-0.5 block text-sm text-neutral-600 dark:text-neutral-300" />
           </div>
           <button
@@ -112,11 +134,18 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-7 md:pb-7">
         {milesFromHome !== null && (
           <p className="text-sm text-neutral-600 dark:text-neutral-300">
-            <span className="block text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
-              {formatMiles(milesFromHome)}
-            </span>
-            in a straight line from the address you searched
-            {dc.precision === "exact" ? "." : ", to an approximate map point."}
+            <DistanceLabel className="block text-xs font-semibold tracking-wide text-neutral-500 dark:text-neutral-400" />
+            <span className="mt-1 flex items-baseline text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
+              {showsApproxDistance(dc.precision) && <ApproxMark className="mr-1 font-normal text-neutral-500 dark:text-neutral-400" />}
+              <span>{formatMiles(milesFromHome)}</span>
+            </span>{" "}
+            {distanceFromSearchSentence(dc.precision)}
+          </p>
+        )}
+        <p className="text-sm text-neutral-600 dark:text-neutral-300">{pointSentence(dc.precision)}</p>
+        {milesFromHome !== null && (
+          <p data-testid="search-context-note" className="text-sm text-neutral-600 dark:text-neutral-300">
+            Air quality at your address and the next closest data centers are on the distance card.
           </p>
         )}
 
@@ -131,8 +160,6 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
               </dd>
             </>
           )}
-          <dt className={term}>Map point</dt>
-          <dd>{precisionNote(dc.precision) ? `${precisionNote(dc.precision)}, so distances to this site can be off by miles` : "Site location"}</dd>
           <dt className={term}>Source</dt>
           <dd className="space-y-1">
             {record?.profileUrl ? (
@@ -151,7 +178,7 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
               {[
                 record?.sourceConfidence && `Confidence: ${record.sourceConfidence}`,
                 record && record.sourceCount !== null && `${record.sourceCount} cited source${record.sourceCount === 1 ? "" : "s"}`,
-                record?.recordUpdated && `updated ${record.recordUpdated}`,
+                record?.recordUpdated && `updated ${formatDate(record.recordUpdated)}`,
               ]
                 .filter(Boolean)
                 .join(", ")}

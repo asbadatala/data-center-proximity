@@ -170,8 +170,9 @@ export type TmdlSummary = { title: string; detail: string[] };
 /**
  * A TMDL is named only when the ATTAINS actions service returned it; the map service's "has a TMDL" flag
  * disagrees with it, so nothing here relies on that flag.
+ * `now` is the calendar year the sentence is read in. A scheduled year before that has already passed.
  */
-export function tmdlSummary(c: Cycle): TmdlSummary {
+export function tmdlSummary(c: Cycle, now = new Date().getFullYear()): TmdlSummary {
   const { actions, scheduled, priority } = c.tmdl;
   if (actions.length) {
     return {
@@ -181,7 +182,10 @@ export function tmdlSummary(c: Cycle): TmdlSummary {
   }
   if (c.category === "4A") return { title: "Cleanup plan (TMDL) approved", detail: ["EPA doesn't name the plan in this record"] };
   const detail: string[] = [];
-  if (scheduled) detail.push(`The state scheduled one for ${scheduled}`);
+  if (scheduled) {
+    const line = `The state scheduled one for ${scheduled}`;
+    detail.push(scheduled < now ? `${line}; it hasn't been completed yet.` : line);
+  }
   if (priority) detail.push(`${priority} priority`);
   const meaning = IMPAIRED_CATEGORIES[c.category];
   if (/^4[BC]/.test(c.category) && meaning) return { title: "No TMDL needed", detail: [sentenceCase(meaning)] };

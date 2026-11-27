@@ -23,7 +23,8 @@ const pinCount = (page: import("@playwright/test").Page) =>
 test("hiding a status in the Filters menu removes its markers from the map", async ({ page }) => {
   await page.goto("/");
   await showAshburnPins(page);
-  await expect.poll(() => pinCount(page), { timeout: 20_000 }).toBeGreaterThan(5);
+  // Equinix Ashburn sits on its street address, south of this frame, so the alley shows five sites here.
+  await expect.poll(() => pinCount(page), { timeout: 20_000 }).toBeGreaterThanOrEqual(5);
   const before = await pinCount(page);
 
   const filters = page.getByRole("button", { name: /^Filters/ });

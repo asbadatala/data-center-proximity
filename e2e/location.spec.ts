@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
-import { PARCELS_ENABLED } from "@/lib/features";
 import { formatMiles } from "@/lib/format";
 import { nearest } from "@/lib/geo";
 
@@ -20,6 +19,13 @@ async function useMyLocation(page: Page) {
   await page.getByRole("button", { name: "Use my location" }).click();
 }
 
+/** "Your location" stays the result name, on a phone and on a wide screen. */
+async function expectLocationLabel(page: Page) {
+  const heading = page.locator("#result-heading");
+  await expect(heading).toHaveText("Your location");
+  await expect(heading).toBeVisible();
+}
+
 test.describe("inside coverage", () => {
   test.use({ geolocation: LEESBURG, permissions: ["geolocation"] });
 
@@ -28,13 +34,36 @@ test.describe("inside coverage", () => {
     await useMyLocation(page);
     const [closest] = nearest(LEESBURG.latitude, LEESBURG.longitude, dataCenters as DataCenter[], 1);
     const panel = page.getByRole("region", { name: "Search result" });
-    await expect(panel.getByText("Your location", { exact: true })).toBeVisible();
+    await expectLocationLabel(page);
     await expect(panel.getByText(formatMiles(closest.miles), { exact: true }).first()).toBeVisible();
     await expect(panel.getByText(closest.site.name).first()).toBeVisible();
     expect(requests.filter((u) => u.includes("/api/geocode"))).toEqual([]);
     expect(requests.filter((u) => /39\.11|77\.56/.test(u))).toEqual([]);
     // A precise fix. A site whose own map point is approximate is a different note, and still shown.
     await expect(page.getByText(/Approximate location \(±/)).toHaveCount(0);
+  });
+
+  test("a shared location restores the same distance without geocoding", async ({ page, context }) => {
+    await useMyLocation(page);
+    await expectLocationLabel(page);
+    const read = async (p: Page) => {
+      const text = await p.getByRole("region", { name: "Search result" }).innerText();
+      return {
+        miles: text.match(/\d+(?:\.\d+)? mi/)?.[0] ?? "",
+        summary: text.split("\n").find((line) => line.includes("within")) ?? "",
+      };
+    };
+    const first = await read(page);
+    expect(first.miles).not.toBe("");
+    expect(first.summary).not.toBe("");
+    await expect(page).toHaveURL(/q=Your\+location&lat=39\.1135&lon=-77\.564$/);
+
+    const fresh = await context.newPage();
+    const requests = recordRequests(fresh);
+    await fresh.goto(page.url());
+    await expectLocationLabel(fresh);
+    await expect.poll(() => read(fresh)).toEqual(first);
+    expect(requests.filter((u) => u.includes("/api/geocode"))).toEqual([]);
   });
 });
 
@@ -43,7 +72,7 @@ test.describe("coarse fix", () => {
 
   test("says the location is approximate", async ({ page }) => {
     await useMyLocation(page);
-    await expect(page.getByRole("region", { name: "Search result" }).getByText("Your location", { exact: true })).toBeVisible();
+    await expectLocationLabel(page);
     await expect(page.getByText("Approximate location (±3.1 mi)", { exact: true })).toBeVisible();
   });
 });
@@ -85,10 +114,11 @@ test.describe("precise fix unavailable", () => {
     });
     const busy = page.getByRole("button", { name: "Finding your location" });
     await expect(busy).toBeDisabled();
+    await expect(page.getByRole("status")).toHaveText("Finding your location…");
     // The fallback answers 500ms after it is asked, so poll faster than the default backoff to still catch it busy.
     await expect.poll(() => geoCalls(page).then((c) => c.length), { intervals: [50] }).toBe(2);
     await expect(busy).toBeDisabled();
-    await expect(page.getByRole("region", { name: "Search result" }).getByText("Your location", { exact: true })).toBeVisible();
+    await expectLocationLabel(page);
     await expect(page.getByRole("button", { name: "Use my location" })).toBeEnabled();
     const calls = await geoCalls(page);
     expect(calls.map((c) => c.enableHighAccuracy)).toEqual([true, false]);
@@ -96,10 +126,17 @@ test.describe("precise fix unavailable", () => {
     expect(requests.filter((u) => /39\.11|77\.56/.test(u))).toEqual([]);
   });
 
-  test("on a Mac, points to Location Services when the fallback fails too", async ({ page }) => {
+  test("says when location is unavailable", async ({ page }) => {
+    await scriptGeolocation(page, [2, 2]);
+    await useMyLocation(page);
+    await expect(page.getByRole("status")).toHaveText("Your location is unavailable right now.");
+    expect(await geoCalls(page)).toHaveLength(2);
+  });
+
+  test("says when the fallback times out", async ({ page }) => {
     await scriptGeolocation(page, [2, 3], "MacIntel");
     await useMyLocation(page);
-    await expect(page.getByText(/System Settings > Privacy & Security > Location Services/)).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("Finding your location timed out. Try again.");
     expect(await geoCalls(page)).toHaveLength(2);
   });
 });
@@ -111,18 +148,29 @@ test.describe("outside Northern Virginia", () => {
     await useMyLocation(page);
     const [closest] = nearest(WASHINGTON_DC.latitude, WASHINGTON_DC.longitude, dataCenters as DataCenter[], 1);
     const panel = page.getByRole("region", { name: "Search result" });
-    await expect(panel.getByText("Your location", { exact: true })).toBeVisible();
+    await expectLocationLabel(page);
     await expect(panel.getByText(closest.site.name).first()).toBeVisible();
-    await expect(page.getByText(/outside the area this tool covers/)).toHaveCount(0);
-  });
-
-  test("answers anywhere when the parcels layer is off", async ({ page }) => {
-    test.skip(PARCELS_ENABLED, "The parcels layer is on");
-    await useMyLocation(page);
-    const [closest] = nearest(WASHINGTON_DC.latitude, WASHINGTON_DC.longitude, dataCenters as DataCenter[], 1);
-    const panel = page.getByRole("region", { name: "Search result" });
     await expect(panel.getByText(formatMiles(closest.miles), { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/outside the area this tool covers/)).toHaveCount(0);
+  });
+});
+
+test.describe("outside the United States", () => {
+  test("does not measure a point in London", async ({ page }) => {
+    await scriptGeolocation(page, [{ latitude: 51.5072, longitude: -0.1276, accuracy: 20 }]);
+    await useMyLocation(page);
+    const panel = page.getByRole("region", { name: "Search result" });
+    await expect(panel).toContainText("How Close covers the US only.");
+    await expect(panel).not.toContainText("mi");
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("does not measure a point in the open Atlantic", async ({ page }) => {
+    await scriptGeolocation(page, [{ latitude: 36, longitude: -58, accuracy: 20 }]);
+    await useMyLocation(page);
+    const panel = page.getByRole("region", { name: "Search result" });
+    await expect(panel).toContainText("How Close covers the US only.");
+    await expect(panel).not.toContainText("mi");
   });
 });
 
@@ -131,13 +179,13 @@ test.describe("permission denied", () => {
 
   test("explains how to turn location back on", async ({ page }) => {
     await useMyLocation(page);
-    await expect(page.getByText(/Location access is turned off for this site/)).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("Location access is turned off for this site.");
   });
 
   test("does not retry", async ({ page }) => {
     await scriptGeolocation(page, [1]);
     await useMyLocation(page);
-    await expect(page.getByText(/Location access is turned off for this site/)).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("Location access is turned off for this site.");
     expect(await geoCalls(page)).toHaveLength(1);
   });
 });

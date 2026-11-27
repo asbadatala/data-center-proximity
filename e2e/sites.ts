@@ -29,7 +29,7 @@ export async function openSite(page: Page, site: { id: string; name: string; lat
   await pin.focus();
   await page.keyboard.press("Enter");
   if ((await pin.getAttribute("data-pin"))!.includes(" ")) {
-    await page.getByRole("button", { name: new RegExp(`^Read more about ${escape(site.name)}$`) }).click();
+    await page.getByRole("button", { name: new RegExp(`^Details about ${escape(site.name)}$`) }).click();
   }
   const dialog = page.getByRole("dialog", { name: site.name });
   await expect(dialog).toBeVisible();
@@ -47,10 +47,28 @@ export async function silenceSuggestions(page: Page) {
   await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
 }
 
+/** Tailwind's `md` breakpoint. Below it, the result card uses the compact phone layout. */
+export const isPhoneLayout = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
+
+/** The distance answer is on screen, on a phone and on a wide screen. */
+export async function expectResultReady(page: Page) {
+  await expect(page.getByText("Distance To Data Center (DTDC)", { exact: true })).toBeVisible();
+}
+
+/** Opens the distance card's details, where the precision note and air quality live. */
+export async function openResultDetails(page: Page) {
+  const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
+  if ((await page.getByRole("dialog").count()) === 0) {
+    await card.getByRole("button", { name: "Show distance details" }).click();
+  }
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
 export async function search(page: Page, text = "1 Harrison St SE, Leesburg, VA") {
   await silenceSuggestions(page);
   await page.getByLabel("US street address").fill(text);
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toBeVisible();
-  await expect(page.getByText("DTDC", { exact: true })).toBeVisible();
+  await expectResultReady(page);
 }

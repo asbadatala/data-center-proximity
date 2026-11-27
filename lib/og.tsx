@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
-import { DISTANCE_BAND_COLORS, STATUS_LABELS } from "./domain";
-import { distanceHeadline } from "./format";
+import { DISTANCE_BAND_COLORS, showsApproxDistance, STATUS_LABELS } from "./domain";
+import { DISTANCE_LABEL } from "./format";
 import type { OgHeadline } from "./og-headline";
 import { SITE_NAME } from "./site";
 
@@ -105,14 +105,14 @@ function Result({ headline }: { headline: Extract<OgHeadline, { kind: "nearest" 
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "baseline" }}>
-          {headline.site.precision !== "exact" && <div style={{ fontSize: 96, color: MUTED, marginRight: 12 }}>≈</div>}
+          {showsApproxDistance(headline.site.precision) && <div style={{ fontSize: 96, color: MUTED, marginRight: 12 }}>≈</div>}
           <div style={{ fontSize: 168, letterSpacing: -6, lineHeight: 1 }}>{value}</div>
           <div style={{ fontSize: 52, marginLeft: 16, color: MUTED }}>{unit}</div>
         </div>
-        <div style={{ fontSize: 28, color: MUTED, lineHeight: 1.25 }}>{distanceHeadline(headline.milesText)}</div>
+        <div style={{ fontSize: 28, color: MUTED, lineHeight: 1.25 }}>{DISTANCE_LABEL}</div>
         <div style={{ fontSize: 38, lineHeight: 1.15, marginTop: 26 }}>{clip(headline.site.name, 56)}</div>
         <div style={{ fontSize: 28, color: MUTED, marginTop: 10 }}>
-          {STATUS_LABELS[headline.site.status] + (headline.site.precision === "exact" ? "" : " · approximate location")}
+          {STATUS_LABELS[headline.site.status] + (showsApproxDistance(headline.site.precision) ? " · approximate location" : "")}
         </div>
         <div style={{ fontSize: 28, marginTop: 6 }}>{headline.within}</div>
       </div>

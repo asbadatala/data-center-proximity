@@ -47,13 +47,6 @@
   cursor: pointer;
 }
 
-@media (pointer: coarse) {
-  .dc-pin {
-    width: 44px;
-    height: 44px;
-  }
-}
-
 .dc-pin:focus-visible {
   outline: 3px solid #185743;
   outline-offset: 1px;
@@ -61,6 +54,34 @@
 
 .dark .dc-pin:focus-visible {
   outline-color: #3e9a7c;
+}
+
+@media (pointer: coarse) {
+  .dc-pin {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* The outline would follow the 44px target and read as a large ring around the pin. Keep it on the dot. */
+  .dc-pin:focus-visible {
+    outline: none;
+  }
+
+  .dc-pin:focus-visible::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    translate: -50% -50%;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 2px #185743;
+  }
+
+  .dark .dc-pin:focus-visible::after {
+    box-shadow: 0 0 0 2px #3e9a7c;
+  }
 }
 
 .maplibregl-popup {
@@ -178,4 +199,12 @@ html.dark body {
   height: 44px;
   font-size: 20px;
   border-radius: 0 12px 0 12px;
+}
+
+/* The field has its own clear button. The browser's search "x" is a different blue. */
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }

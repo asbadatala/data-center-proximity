@@ -146,15 +146,3 @@ export async function cachedBytes(
     return { bytes, fetchedAt, cached: false };
   });
 }
-
-function assertNoArcgisError(body: string) {
-  const data = JSON.parse(body);
-  if (data && typeof data === "object" && data.error) {
-    throw new Error(`ArcGIS error: ${data.error.message ?? JSON.stringify(data.error)}`);
-  }
-}
-
-export async function cachedArcgis<T>(url: string): Promise<{ data: T; fetchedAt: string }> {
-  const { body, fetchedAt } = await cachedGet(url, assertNoArcgisError);
-  return { data: JSON.parse(body) as T, fetchedAt };
-}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { distanceBand, haversineMiles, milesToLines, nearest, nearestMiles } from "../lib/geo";
+import dataCenters from "../data/data-centers.json";
+import { distanceBand, haversineMiles, inCoverage, milesToLines, nearest, nearestMiles } from "../lib/geo";
 
 const WASHINGTON_DC = [38.9072, -77.0369] as const;
 const NEW_YORK_CITY = [40.7128, -74.006] as const;
@@ -67,6 +68,37 @@ describe("nearest", () => {
 
   it("agrees with nearest() on the minimum distance", () => {
     expect(nearestMiles(39.0, -77.5, sites)).toBeCloseTo(nearest(39.0, -77.5, sites, 1)[0].miles, 10);
+  });
+});
+
+describe("inCoverage", () => {
+  it("includes the states, D.C., Puerto Rico, and the territories the registry maps", () => {
+    const places = [
+      ["Key West", 24.555, -81.78],
+      ["Eastport, Maine", 44.906, -66.99],
+      ["Cape Alava, Washington", 48.17, -124.73],
+      ["Anchorage", 61.218, -149.9],
+      ["Utqiagvik", 71.29, -156.79],
+      ["Adak", 51.88, -176.66],
+      ["Attu", 52.92, 173.18],
+      ["Honolulu", 21.307, -157.858],
+      ["San Juan", 18.466, -66.106],
+      ["Washington, D.C.", 38.907, -77.037],
+    ] as const;
+    for (const [name, lat, lon] of places) expect(inCoverage(lat, lon), name).toBe(true);
+  });
+
+  it("includes every site in the registry", () => {
+    expect(dataCenters.length).toBeGreaterThan(2000);
+    for (const site of dataCenters) expect(inCoverage(site.lat, site.lon), site.id).toBe(true);
+  });
+
+  it("rejects the other continents, the open Atlantic, and a non-number", () => {
+    expect(inCoverage(51.5072, -0.1276)).toBe(false);
+    expect(inCoverage(36, -58)).toBe(false);
+    expect(inCoverage(19.43, -99.13)).toBe(false);
+    expect(inCoverage(Number.NaN, -77)).toBe(false);
+    expect(inCoverage(39, Number.POSITIVE_INFINITY)).toBe(false);
   });
 });
 

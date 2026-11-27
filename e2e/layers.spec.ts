@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { closeMapLayers, openMapLayers } from "./layers-menu";
 import { expectPopulatedMap } from "./map-pixels";
+import { expectResultReady } from "./sites";
 
 const MAP = '[aria-label="Map of data centers"]';
 
@@ -101,7 +102,7 @@ test("the layers button stays clear of search, settings, zoom, and the answer ca
 
   await page.getByLabel("US street address").fill("1 Harrison St SE, Leesburg, VA");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByText("Distance to nearest data center: about", { exact: true })).toBeVisible();
+  await expectResultReady(page);
   const answer = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
   const withAnswer = await box(page, layers);
   expect(overlaps(withAnswer, await box(page, answer))).toBe(false);

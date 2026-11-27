@@ -48,6 +48,16 @@ describe("locationResult", () => {
 
   it("answers anywhere in the country, since the registry is national", () => {
     expect(locationResult(40.71, -74.0)).toMatchObject({ status: "ok", lat: 40.71, lon: -74.0 });
+    expect(locationResult(61.218, -149.9).status).toBe("ok");
+    expect(locationResult(21.307, -157.858).status).toBe("ok");
+    expect(locationResult(18.466, -66.106).status).toBe("ok");
+  });
+
+  it("refuses a point outside the United States instead of a distance", () => {
+    const outside = { status: "invalid", message: "How Close covers the US only." };
+    expect(locationResult(51.5072, -0.1276)).toEqual(outside);
+    expect(locationResult(36, -58)).toEqual(outside);
+    expect(locationResult(Number.NaN, -77)).toEqual(outside);
   });
 });
 
@@ -140,18 +150,18 @@ describe("approximateNote", () => {
 });
 
 describe("locationErrorMessage", () => {
-  it("tells the user how to re-enable a denied permission", () => {
-    expect(locationErrorMessage(1, false)).toMatch(/site settings.*allow Location/);
-    expect(locationErrorMessage(1, true)).toMatch(/site settings.*allow Location/);
+  it("gives a short message for a denied permission", () => {
+    expect(locationErrorMessage(DENIED, false)).toBe("Location access is turned off for this site.");
+    expect(locationErrorMessage(DENIED, true)).toBe("Location access is turned off for this site.");
   });
 
-  it.each([2, 3])("points a Mac at System Settings when code %i survives the fallback", (code) => {
-    expect(locationErrorMessage(code, true)).toMatch(/System Settings > Privacy & Security > Location Services/);
+  it("gives a short message when the device has no location", () => {
+    expect(locationErrorMessage(UNAVAILABLE, false)).toBe("Your location is unavailable right now.");
+    expect(locationErrorMessage(UNAVAILABLE, true)).toBe("Your Mac couldn't find your location.");
   });
 
-  it.each([2, 3])("uses generic device wording elsewhere for code %i", (code) => {
-    const message = locationErrorMessage(code, false);
-    expect(message).toMatch(/location services are on/);
-    expect(message).not.toMatch(/System Settings|Mac/);
+  it("gives a short message when the request times out", () => {
+    expect(locationErrorMessage(TIMEOUT, false)).toBe("Finding your location timed out. Try again.");
+    expect(locationErrorMessage(TIMEOUT, true)).toBe("Finding your location timed out. Try again.");
   });
 });

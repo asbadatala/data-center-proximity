@@ -15,23 +15,57 @@ test.beforeEach(async ({ page, isMobile }) => {
   await closeMapLayers(page);
 });
 
+test("the first paint after a stream click is the compact popup", async ({ page }) => {
+  // Sample every frame from before the click. The first popup text is the first paint, not the settled one.
+  await page.evaluate(() => {
+    const paints: string[] = [];
+    (window as unknown as { __streamPaints: string[] }).__streamPaints = paints;
+    const tick = () => {
+      const popup = document.querySelector("[data-testid=stream-popup]");
+      const dialog = document.querySelector("[data-testid=stream-detail]");
+      const text = `${popup?.textContent ?? ""} ${dialog?.textContent ?? ""}`.replace(/\s+/g, " ").trim();
+      if (text && paints.at(-1) !== text) paints.push(text);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
+  await tapStream(page, SFBR);
+
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __streamPaints: string[] }).__streamPaints[0] ?? "")).toMatch(/Read more/);
+  const paints = await page.evaluate(() => (window as unknown as { __streamPaints: string[] }).__streamPaints);
+  expect(paints[0]).not.toMatch(/Causes:|EPA waterbody report|What the water is used for|When it was assessed/);
+  expect(paints.some((text) => /Causes:|EPA waterbody report|What the water is used for|When it was assessed/.test(text))).toBe(false);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
 test("the popup stays short: name, headline, approval tag and a Read more button", async ({ page }) => {
   await tapStream(page, SFBR);
   const popup = page.getByTestId("stream-popup");
   await expect(popup.getByText("South Fork Broad Run", { exact: true })).toBeVisible();
+  await expect(popup.getByText(`Segment ${SFBR_ID}`)).toBeVisible();
   await expect(popup.getByText("Not safe for swimming (E. coli) · Aquatic life impaired")).toBeVisible();
-  await expect(popup.getByText("Awaiting EPA approval")).toBeVisible();
-  await expect(popup.getByRole("button", { name: "Read more" })).toBeVisible();
+  const chip = popup.getByText("Awaiting EPA approval");
+  const readMore = popup.getByRole("button", { name: "Read more" });
+  await expect(chip).toBeVisible();
+  await expect(readMore).toBeVisible();
+  const chipBox = (await chip.boundingBox())!;
+  const readMoreBox = (await readMore.boundingBox())!;
+  expect(readMoreBox.y).toBeGreaterThanOrEqual(chipBox.y + chipBox.height - 1);
+  expect(Math.abs(readMoreBox.x - chipBox.x)).toBeLessThan(4);
   await expect(popup).not.toContainText(/Causes:|fish consumption/i);
 });
 
 test("Read more opens the comparison of the 2026 and 2024 assessments, and Escape closes it", async ({ page }) => {
   await tapStream(page, SFBR);
-  const readMore = page.getByRole("button", { name: "Read more" });
+  const popup = page.getByTestId("stream-popup");
+  const readMore = popup.getByRole("button", { name: "Read more" });
   await readMore.click();
 
   const dialog = page.getByRole("dialog", { name: "South Fork Broad Run" });
   await expect(dialog).toBeVisible();
+  await expect(popup).toBeHidden();
+  await expect(dialog.getByText(`Segment ${SFBR_ID}`)).toBeVisible();
   await expect(dialog.getByText("Awaiting EPA approval", { exact: true })).toBeVisible();
 
   // Uses, newest cycle beside the approved one.
@@ -46,7 +80,8 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
   await expect(swimming).not.toContainText("Changed since");
   await expect(swimming.getByRole("cell").nth(0)).toHaveText("Impaired");
   await expect(swimming.getByRole("cell").nth(1)).toHaveText("Impaired");
-  await expect(dialog.getByText("1 use changed between the two assessments.")).toBeVisible();
+  await expect(dialog.getByText(/use changed between the two assessments/)).toHaveCount(0);
+  await expect(dialog.getByText("EPA category 5 in 2026, 5 in 2024.")).toBeVisible();
 
   await expect(dialog.getByText("E. coli bacteria")).toBeVisible();
   await expect(dialog.getByText(/Stream insect \(benthic\) community is unhealthy/)).toBeVisible();
@@ -55,13 +90,12 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
   await expect(dialog.getByText("The state scheduled one for 2026")).toBeVisible();
   await expect(dialog.getByText("High priority")).toBeVisible();
   await expect(dialog.getByText("Unknown", { exact: true })).toBeVisible();
-  await expect(dialog.getByText("Oct 17, 2025")).toBeVisible();
-  await expect(dialog.getByText("Nov 2, 2023")).toBeVisible();
-  await expect(dialog.getByRole("link", { name: /2026 \(awaiting EPA approval\)/ })).toHaveAttribute(
+  await expect(dialog.getByRole("heading", { name: "When it was assessed" })).toHaveCount(0);
+  await expect(dialog.getByRole("link", { name: /How's My Waterway report, 2026 \(awaiting EPA approval\)\s+assessed Oct 17, 2025/ })).toHaveAttribute(
     "href",
     `https://mywaterway.epa.gov/waterbody-report/21VASWCB/${SFBR_ID}/2026`,
   );
-  await expect(dialog.getByRole("link", { name: /2024 \(EPA-approved\)/ })).toHaveAttribute(
+  await expect(dialog.getByRole("link", { name: /How's My Waterway report, 2024 \(EPA-approved\)\s+assessed Nov 2, 2023/ })).toHaveAttribute(
     "href",
     `https://mywaterway.epa.gov/waterbody-report/21VASWCB/${SFBR_ID}/2024`,
   );
@@ -69,6 +103,7 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect(popup).toBeVisible();
   await expect(readMore).toBeFocused();
 });
 

@@ -1,0 +1,730 @@
+{
+  "1547-orny1-orangeburg-ny": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.034512,
+    "lon": -73.97584
+  },
+  "165-halsey-street-newark-nj": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 40.7369,
+    "lon": -74.1739
+  },
+  "ainet-dc-900s-washington-dc": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 38.90077,
+    "lon": -77.003642
+  },
+  "ainet-wdc11-laurel-md": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.101379,
+    "lon": -76.847997
+  },
+  "aligned-west-jordan-ut": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 40.5861,
+    "lon": -111.96973
+  },
+  "binary-net-vault-lincoln-ne": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 40.81209,
+    "lon": -96.70226
+  },
+  "centersquare-den1-highlands-ranch-co": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.549201,
+    "lon": -105.032671
+  },
+  "centersquare-den2-englewood-co": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.561593,
+    "lon": -104.832547
+  },
+  "centersquare-ewr3-piscataway-nj": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 40.554537,
+    "lon": -74.4569
+  },
+  "centersquare-lax3-irvine-ca": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 33.6870931,
+    "lon": -117.8479769
+  },
+  "centersquare-lax5-irvine-ca": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 33.6847703,
+    "lon": -117.8366956
+  },
+  "centersquare-ord2-elk-grove-village-il": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.9923175,
+    "lon": -87.9582323
+  },
+  "centersquare-ord4-lisle-il": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.8023406,
+    "lon": -88.0948856
+  },
+  "colo-solutions-downtown-orlando-fl": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 28.534496,
+    "lon": -81.379455
+  },
+  "colocation-america-sfdc1-san-francisco-ca": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 37.7234595,
+    "lon": -122.3979578
+  },
+  "colocrossing-buf1-buffalo-ny": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.8930043,
+    "lon": -78.8752659
+  },
+  "cologix-lak1-lakeland-fl": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 28.079624,
+    "lon": -81.975179
+  },
+  "coresite-ch1-chicago-il": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.8763329,
+    "lon": -87.6314808
+  },
+  "coresite-ch2-chicago-il": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.8628,
+    "lon": -87.6413029
+  },
+  "coresite-de1-denver-co": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.745646,
+    "lon": -104.995336
+  },
+  "coresite-de2-denver-co": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.744914,
+    "lon": -104.979413
+  },
+  "coresite-la1-los-angeles-ca": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 34.0478871,
+    "lon": -118.2555541
+  },
+  "coresite-mi1-miami-fl": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 25.797548,
+    "lon": -80.230038
+  },
+  "coresite-sv1-san-jose-ca-ca": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 37.3341181,
+    "lon": -121.891646
+  },
+  "crown-castle-fiber-nh1-manchester-nh": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.972613,
+    "lon": -71.469472
+  },
+  "csquare-bos1-waltham-ma": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.396785,
+    "lon": -71.267452
+  },
+  "csquare-bos4-watertown-ma": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.365768,
+    "lon": -71.158084
+  },
+  "cyberlynk-franklin-mke1-wi": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.8618895,
+    "lon": -87.982841
+  },
+  "dartpoints-cmh01-dublin-oh": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 40.093442,
+    "lon": -83.129797
+  },
+  "databank-bos1-boston-ma": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.354699,
+    "lon": -71.060271
+  },
+  "databank-cleveland-cle1-oh": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.4998,
+    "lon": -81.6829
+  },
+  "databank-east-twin-cities-eagan-mn": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 44.8375194,
+    "lon": -93.1454144
+  },
+  "databank-ewr2-piscataway-nj": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 40.549247,
+    "lon": -74.458241
+  },
+  "databank-lenexa-ks": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 38.925685125075,
+    "lon": -94.769520334995
+  },
+  "databank-mia1-miami-fl": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 25.775811,
+    "lon": -80.192959
+  },
+  "databank-ord3-mount-prospect-il": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.0771274,
+    "lon": -87.9238121
+  },
+  "databank-ord4-oak-brook-il": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.85392,
+    "lon": -87.9221234
+  },
+  "databank-overland-park-ks": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 38.975738717441,
+    "lon": -94.708635080112
+  },
+  "databank-west-twin-cities-edina-mn": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 44.8628296,
+    "lon": -93.3305557
+  },
+  "edgeconnex-den01-denver-co": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.5608526,
+    "lon": -104.8275475
+  },
+  "edgeconnex-edcbos01-billerica-ma": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.528505,
+    "lon": -71.249495
+  },
+  "edgeconnex-edclas01-las-vegas-nv": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 36.0662784,
+    "lon": -115.1315773
+  },
+  "edgeconnex-mem01-memphis-tn": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 35.038995,
+    "lon": -89.88623
+  },
+  "edgeconnex-msp01-eden-prairie-mn": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 44.878844,
+    "lon": -93.404156
+  },
+  "edgeuno-sju1-san-juan-pr": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 18.43004,
+    "lon": -66.05873
+  },
+  "encore-technologies-msb1-miamisburg-oh": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.616585,
+    "lon": -84.227261
+  },
+  "encore-technologies-nor1-norwood-oh": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.1609,
+    "lon": -84.4504
+  },
+  "equinix-bo1-waltham-ma": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.39635,
+    "lon": -71.26906
+  },
+  "equinix-bo2-billerica-ma": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.55167,
+    "lon": -71.215669
+  },
+  "equinix-ch1-il": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.8535578,
+    "lon": -87.6180475
+  },
+  "equinix-culpeper-cu1-cu4-va": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 38.4551359,
+    "lon": -77.9780171
+  },
+  "equinix-de2-englewood-co": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.561029,
+    "lon": -104.858662
+  },
+  "equinix-mi1-nap-of-the-americas-fl": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 25.782359,
+    "lon": -80.1930886
+  },
+  "equinix-mi2-miami-fl": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 25.775869,
+    "lon": -80.19313
+  },
+  "equinix-mi3-boca-raton-fl": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 26.387989,
+    "lon": -80.108267
+  },
+  "equinix-mi6-doral-fl": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 25.787849,
+    "lon": -80.354555
+  },
+  "equinix-ny9-manhattan-ny": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 40.740907,
+    "lon": -74.001768
+  },
+  "equinix-se4-kent-wa": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 47.4215254,
+    "lon": -122.2473931
+  },
+  "evocative-jfk2-chappaqua-ny": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.1779776,
+    "lon": -73.7548848
+  },
+  "fiberhub-las1-las-vegas-nv": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 36.066019,
+    "lon": -115.138297
+  },
+  "firstlight-rockland-ma": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.166264,
+    "lon": -70.898347
+  },
+  "flexential-cincinnati-cin01-02-oh": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.3159313,
+    "lon": -84.4494638
+  },
+  "flexential-dallas-downtown-dallas-tx": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 32.8004101,
+    "lon": -96.8193707
+  },
+  "flexential-denver-aurora-den03-co": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.6610488,
+    "lon": -104.8488321
+  },
+  "flexential-denver-centennial-den05-co": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.5938733,
+    "lon": -104.8431597
+  },
+  "flexential-denver-downtown-champa-co": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 39.7459702,
+    "lon": -104.9941589
+  },
+  "flexential-nashville-brentwood-nas01-04-tn": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 35.9727294,
+    "lon": -86.8084949
+  },
+  "h5-data-centers-secaucus-nj": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 40.784817,
+    "lon": -74.076264
+  },
+  "hopkinsville-electric-energynet-datacenter-christian-ky": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 36.847841,
+    "lon": -87.465157
+  },
+  "hub787-carolina-pr": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 18.442021,
+    "lon": -66.021669
+  },
+  "iron-mountain-azs-1-az": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 33.6446663,
+    "lon": -111.8960985
+  },
+  "iron-mountain-nje1-edison-nj": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 40.5210834,
+    "lon": -74.3473835
+  },
+  "ironmountain-bos1-northborough-ma": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.34088,
+    "lon": -71.63706
+  },
+  "lightboard-vermont-south-burlington-vt": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 44.448637,
+    "lon": -73.146839
+  },
+  "lumen-boise-mcgregor-id": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 43.56619,
+    "lon": -116.185889
+  },
+  "lumen-memphis-crowfarn-drive-tn": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 35.02884,
+    "lon": -89.930739
+  },
+  "lumen-miami-5th-street-fl": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 25.779013,
+    "lon": -80.192962
+  },
+  "lumen-tulsa-1-ok": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 36.1571337,
+    "lon": -95.993394
+  },
+  "managedway-tym1-troy-mi": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.537158,
+    "lon": -83.099861
+  },
+  "managedway-tym2-troy-mi": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.540615,
+    "lon": -83.098459
+  },
+  "ocosa-321-south-boston-tulsa-ok": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 36.1535,
+    "lon": -95.9905
+  },
+  "ornl-oak-ridge-leadership-computing-facility-tn": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 35.92951,
+    "lon": -84.31057
+  },
+  "otava-metro-detroit-westland-mi": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.331172,
+    "lon": -83.419408
+  },
+  "peace-communications-cha1-chattanooga-tn": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 35.03746,
+    "lon": -85.293181
+  },
+  "peace-communications-nsh2-nashville-tn": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 36.104717,
+    "lon": -86.669783
+  },
+  "phillips-exeter-academy-data-center-exeter-nh": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 42.9820886,
+    "lon": -70.9505947
+  },
+  "provdotnet-1155-westminster-providence-ri": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.8170824,
+    "lon": -71.4276628
+  },
+  "qts-jersey-city-nj": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 40.716892,
+    "lon": -74.03382
+  },
+  "qts-overland-park-ks": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 38.896635385342,
+    "lon": -94.673564928144
+  },
+  "qts-richmond-1-dc1-ric1-white-oak-technology-park-va": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 37.4892338,
+    "lon": -77.2474761
+  },
+  "quad-state-internet-pah1-paducah-mccracken-ky": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 37.09402,
+    "lon": -88.634104
+  },
+  "router12-brick-and-tile-mason-city-ia": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 43.151696,
+    "lon": -93.199328
+  },
+  "russellville-epb-smartnet-logan-ky": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 36.846023,
+    "lon": -86.88624
+  },
+  "sabey-intergate-columbia-building-d-wa": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 47.4075849,
+    "lon": -120.1915785
+  },
+  "sabey-intergate-manhattan-ny": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 40.7106,
+    "lon": -74.0013
+  },
+  "serverfarm-ch1-chicago-il": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.8717114,
+    "lon": -87.6392312
+  },
+  "serverfarm-lax1-el-segundo-ca": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 33.9217807,
+    "lon": -118.3864589
+  },
+  "servpac-puahale-honolulu-hi": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 21.33204,
+    "lon": -157.87777
+  },
+  "tennessee-south-data-center-smyrna-tn": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 35.9934295,
+    "lon": -86.4958261
+  },
+  "university-of-florida-data-center-gainesville-fl": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 29.672262,
+    "lon": -82.3013842
+  },
+  "us-signal-mn01-eden-prairie-mn": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 44.877094,
+    "lon": -93.407686
+  },
+  "volico-fll1-pompano-beach-fl": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 26.289687,
+    "lon": -80.130014
+  },
+  "zayo-providence-300-carpenter-ri": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.817914,
+    "lon": -71.428845
+  },
+  "zayo-providence-ri1-235-promenade-ri": {
+    "precision": "exact",
+    "verifiedVia": "pin verified within 500 m of building, Nov 2026",
+    "verifiedOn": "2026-11-25",
+    "lat": 41.8287005,
+    "lon": -71.4195134
+  }
+}

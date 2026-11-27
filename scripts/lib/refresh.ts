@@ -17,7 +17,7 @@ export const PINS_FILE = "public/data/sites.geojson";
 /** A directory: one file per state, so a refresh replaces it whole. */
 export const DETAIL_DIR = "public/data/sites";
 
-/** Every file the refresh regenerates, relative to the repo root. Parcels are not refreshed. */
+/** Every file the refresh regenerates, relative to the repo root. */
 export const REFRESH_FILES = {
   dataCenters: "data/data-centers.json",
   sitePins: PINS_FILE,
@@ -36,7 +36,6 @@ export type Manifest = {
     kept: number;
     byStatus: Record<string, number>;
   };
-  parcels: unknown;
 };
 
 export type Snapshot = {

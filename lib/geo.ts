@@ -2,6 +2,27 @@ import { DISTANCE_BAND_EDGES_MI, type DistanceBandIndex } from "./domain";
 
 export const EARTH_RADIUS_MILES = 3958.8;
 
+/**
+ * [west, south, east, north] around the 50 states, D.C., Puerto Rico, and the territories the
+ * registry includes. A rectangle still holds some ocean and a strip of Canada or Mexico. It
+ * rejects the other continents and the open Atlantic.
+ */
+const COVERAGE_BOXES: readonly (readonly [number, number, number, number])[] = [
+  [-125.1, 24.4, -66.8, 49.5], // contiguous states and D.C.
+  [-180, 51, -129.9, 71.6], // Alaska
+  [172, 51, 180, 53.5], // Aleutian Islands west of the antimeridian
+  [-160.7, 18.8, -154.7, 22.3], // Hawaii
+  [-67.95, 17.8, -65.2, 18.6], // Puerto Rico
+  [-65.2, 17.6, -64.5, 18.5], // U.S. Virgin Islands
+  [144.5, 13.2, 146.2, 20.6], // Guam and the Northern Mariana Islands
+];
+
+/** True when a point is inside the area How Close measures. A non-number is not. */
+export function inCoverage(lat: number, lon: number): boolean {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
+  return COVERAGE_BOXES.some(([west, south, east, north]) => lon >= west && lon <= east && lat >= south && lat <= north);
+}
+
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 
 /** Great-circle distance in miles between two points given in degrees. */

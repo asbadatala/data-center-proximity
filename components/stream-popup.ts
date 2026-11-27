@@ -11,6 +11,17 @@ function el(tag: string, className: string, text?: string): HTMLElement {
 
 const MUTED = "text-xs text-neutral-500 dark:text-neutral-400";
 
+/** Assessment unit id, so two segments that share a stream name can be told apart. */
+export function segmentLabel(id: string): string {
+  return `Segment ${id}`;
+}
+
+/** Hides or shows the MapLibre popup that holds the stream card. The card stays mounted, so focus can return to it. */
+export function setStreamPopupHidden(hidden: boolean, root: ParentNode = document): void {
+  const popup = root.querySelector("[data-testid=stream-popup]")?.closest(".maplibregl-popup");
+  if (popup && "hidden" in popup) (popup as { hidden: boolean }).hidden = hidden;
+}
+
 /**
  * The map popup for a tapped impaired stream. Built as DOM because MapLibre owns the popup.
  * With the newest assessment it is a short summary and a "Read more" button; without it, the map service's data.
@@ -24,21 +35,24 @@ export function streamPopupContent(
   const root = el("div", "space-y-1 text-sm leading-snug text-neutral-900 dark:text-neutral-100");
   root.dataset.testid = "stream-popup";
   root.append(el("p", "font-semibold", p.name));
+  root.append(el("p", MUTED, segmentLabel(p.id)));
   if (assessment) {
     root.append(el("p", "", headline(assessment.latest)));
     if (assessment.latest.status === "awaiting") {
       root.append(
         el(
           "p",
-          "inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100",
+          "w-fit rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100",
           "Awaiting EPA approval",
         ),
       );
     }
     if (milesFromHome !== null) root.append(el("p", MUTED, `${formatMiles(milesFromHome)} from the address you searched.`));
+    // Text link, same sizing as the data-center pin preview's Details button. That preview is a React card; this popup is DOM because MapLibre owns it.
+    // Block, not inline, so the approval chip and this link each take their own line.
     const button = el(
       "button",
-      "mt-1 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-neutral-900 px-4 text-sm font-medium text-white hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300",
+      "flex w-fit min-h-10 items-center text-left text-sm font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300",
       "Read more",
     );
     button.setAttribute("type", "button");

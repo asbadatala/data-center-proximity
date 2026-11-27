@@ -42,15 +42,82 @@ export const COORDINATE_PRECISIONS = ["exact", "address", "approximate", "repres
 export type CoordinatePrecision = (typeof COORDINATE_PRECISIONS)[number];
 
 const PRECISION_NOTES: Record<Exclude<CoordinatePrecision, "exact">, string> = {
-  approximate: "Approximate location: listed at city/county level",
-  address: "Approximate location: placed from a street address",
-  representative_multi_site: "Approximate location: one point stands for several sites",
+  approximate: "This data center is listed at city or county level",
+  address: "This data center was placed from a street address",
+  representative_multi_site: "This point stands for several data centers",
 };
 
 /** Why a distance to this site is approximate, or null when the site's map point is its own location. */
 export function precisionNote(precision: CoordinatePrecision): string | null {
   return precision === "exact" ? null : PRECISION_NOTES[precision];
 }
+
+/** City-level and multi-site points get a ≈ before the distance. Exact and street-address points show the number alone. */
+export function showsApproxDistance(precision: CoordinatePrecision): boolean {
+  return precision === "approximate" || precision === "representative_multi_site";
+}
+
+/** The end of "in a straight line from the address you searched". A street address is a specific point, not an approximate one. */
+export function distanceEnding(precision: CoordinatePrecision): string {
+  return showsApproxDistance(precision) ? ", to an approximate location." : ".";
+}
+
+/** How far that approximate point can be from the building. Address placements are much closer than a city center. */
+export function precisionDistanceSentence(precision: CoordinatePrecision): string | null {
+  if (precision === "exact") return null;
+  if (precision === "address") return "Usually within a few hundred feet of the building.";
+  return "Distances to it can be off by miles.";
+}
+
+/** The distance line. It names the address you searched, and calls the data center approximate only when the pin is rough. */
+export function distanceFromSearchSentence(precision: CoordinatePrecision): string {
+  if (showsApproxDistance(precision)) {
+    return "in a straight line from the address you searched to this data center's approximate location.";
+  }
+  return "in a straight line from the address you searched.";
+}
+
+/** "Operating" or "Proposed · Contested". A label, not a sentence, so it has no trailing period. */
+export function statusSentence(dc: Pick<DataCenter, "status" | "reception">): string {
+  const status = STATUS_LABELS[dc.status];
+  return dc.reception ? `${status} · ${RECEPTION_LABELS[dc.reception]}` : status;
+}
+
+/** "Exact site location." or the precision note plus how far that point can be from the building. */
+export function pointSentence(precision: CoordinatePrecision): string {
+  const note = precisionNote(precision);
+  if (!note) return "Exact site location.";
+  const distance = precisionDistanceSentence(precision);
+  return distance ? `${note}. ${distance}` : note;
+}
+
+/** "144 MW", or "Not stated in source" when the registry leaves capacity blank. */
+export function capacityText(mw: number | null): string {
+  return mw === null ? "Not stated in source" : `${mw.toLocaleString("en-US")} MW`;
+}
+
+/** Operator, status, reception and capacity on one line, skipping anything the record doesn't have. */
+export function previewFacts(dc: Pick<DataCenter, "operator" | "status" | "reception" | "capacityMw">): string {
+  return [
+    dc.operator || "Operator not stated",
+    STATUS_LABELS[dc.status],
+    dc.reception ? RECEPTION_LABELS[dc.reception] : null,
+    dc.capacityMw !== null ? capacityText(dc.capacityMw) : null,
+  ]
+    .filter((part): part is string => Boolean(part))
+    .join(" · ");
+}
+
+export const LOCATION_SOURCE_TYPES = ["operator", "permit", "zoning", "gis"] as const;
+export type LocationSourceType = (typeof LOCATION_SOURCE_TYPES)[number];
+
+/** Where an address-level pin came from. Kept on the full record, not on the map pin. */
+export type LocationSource = {
+  address: string;
+  sourceType: LocationSourceType;
+  sourceUrl: string;
+  geocoder: "census";
+};
 
 export type DataCenter = {
   id: string;
@@ -65,6 +132,8 @@ export type DataCenter = {
   lat: number;
   lon: number;
   precision: CoordinatePrecision;
+  /** Present when this pin was placed from a published street address. Omitted from the map pins file. */
+  locationSource?: LocationSource;
   capacityMw: number | null;
   sourceConfidence: string;
   sourceCount: number | null;
@@ -72,8 +141,8 @@ export type DataCenter = {
   profileUrl: string;
 };
 
-/** What the map and search need for every site; the rest of a DataCenter loads per state when a site is opened. */
-export type SitePin = Pick<DataCenter, "id" | "name" | "status" | "reception" | "state" | "precision" | "lat" | "lon">;
+/** What the map, the search, and the pin popup need for every site. The rest of a DataCenter loads per state when a site is opened. */
+export type SitePin = Pick<DataCenter, "id" | "name" | "operator" | "status" | "reception" | "state" | "precision" | "capacityMw" | "lat" | "lon">;
 
 // Upper edges of the distance bands, in miles. Anything past the last edge
 // falls in an open-ended "over 5 mi" band.
@@ -109,21 +178,8 @@ export const JURISDICTIONS = [
 ] as const;
 export type JurisdictionId = (typeof JURISDICTIONS)[number]["id"];
 
-// [[west, south], [east, north]] around the five Northern Virginia jurisdictions that have homes, permits and monitors.
+// [[west, south], [east, north]] around the five Northern Virginia jurisdictions in JURISDICTIONS.
 export const COVERAGE_BOUNDS: [[number, number], [number, number]] = [
   [-77.96, 38.47],
   [-77.04, 39.33],
 ];
-
-export const HOUSING_TYPES = ["owner", "rental"] as const;
-export type HousingType = (typeof HOUSING_TYPES)[number];
-
-// Compact parcel row: [lon, lat, jurisdiction index, housing type index].
-export type ParcelPoint = [number, number, number, number];
-
-export type ParcelDataset = {
-  generatedAt: string;
-  jurisdictions: JurisdictionId[];
-  housingTypes: HousingType[];
-  points: ParcelPoint[];
-};

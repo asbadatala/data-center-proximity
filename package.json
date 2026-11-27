@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "eval:ask": "tsx evals/ask-map.eval.ts",
     "data": "tsx scripts/build-data.ts",
+    "data:locations": "tsx scripts/apply-location-overrides.ts",
     "data:environment": "tsx scripts/build-environment.ts",
     "data:refresh": "tsx scripts/refresh-data.ts"
   },

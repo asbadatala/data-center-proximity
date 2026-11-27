@@ -1,12 +1,19 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import EnvironmentalContext from "../components/EnvironmentalContext";
 import airPermitsJson from "../data/air-permits.json";
 import dataCenters from "../data/data-centers.json";
 import {
   airPermitDetail,
   airPermitLine,
   airPermitStatus,
+  complianceSentence,
   formatMw,
+  generatorClaim,
+  plainPermitMatch,
   generatorSentence,
+  OUTSIDE_PERMIT_COVERAGE,
   type AirPermitsDataset,
   type AirRecord,
 } from "../lib/environment";
@@ -101,6 +108,90 @@ describe("airPermitStatus", () => {
 
   it("covers every status", () => {
     for (const status of DATA_CENTER_STATUSES) expect(airPermitLine(airPermitStatus(status, []))).toMatch(/^(Planned|No air permit|No public)/);
+  });
+});
+
+describe("plainPermitMatch", () => {
+  it("says who filed the permit and how far that address is, without the mapped jargon", () => {
+    expect(plainPermitMatch("same operator (Digital Realty), mapped 0.18 mi apart", "Digital Loudoun Pkwy Center N LLC")).toBe(
+      "Permit filed under Digital Loudoun Pkwy Center N LLC, which has the same operator, and the permit address is 0.18 mi from this site",
+    );
+  });
+
+  it("explains a building code and a shared name in the same plain way", () => {
+    expect(plainPermitMatch("building code LC1, mapped 0.11 mi apart", "Iskander (LC-1A)")).toBe(
+      "Permit filed under Iskander (LC-1A), which is for building LC1, and the permit address is 0.11 mi from this site",
+    );
+    expect(plainPermitMatch('same operator (Corscale) and name word "crossing"', "Corscale Crossing LLC")).toBe(
+      'Permit filed under Corscale Crossing LLC, which has the same operator and shares the name “crossing”',
+    );
+  });
+
+  it("keeps a county-only match honest when there is no separate distance", () => {
+    expect(
+      plainPermitMatch("the only CloudHQ site and the only CloudHQ air facility in Prince William County", "CloudHQ LLC"),
+    ).toBe(
+      "Permit filed under CloudHQ LLC. It is the only CloudHQ site and the only CloudHQ air facility in Prince William County",
+    );
+  });
+});
+
+describe("EnvironmentalContext", () => {
+  it("explains a likely permit in plain words, and keeps it unconfirmed", () => {
+    const html = renderToStaticMarkup(
+      createElement(EnvironmentalContext, { dc: { id: "digital-realty-northern-virginia-iad14-va", status: "operational" } }),
+    );
+    expect(html).toContain(
+      "Possible match, not confirmed: Permit filed under Digital Loudoun Pkwy Center N LLC, which has the same operator, and the permit address is 0.18 mi from this site.",
+    );
+    expect(html).not.toContain("mapped");
+  });
+});
+
+describe("generatorClaim", () => {
+  it("keeps an exact match to the generator sentence", () => {
+    expect(generatorClaim("Permitted to run 50 emergency generators (146 MW).", null)).toBe(
+      "Permitted to run 50 emergency generators (146 MW).",
+    );
+  });
+
+  it("puts a possible-match caveat on the same line as the generator claim", () => {
+    expect(generatorClaim("Permitted to run 115 emergency generators (345 MW).", "building code LC1, mapped 0.11 mi apart")).toBe(
+      "Permitted to run 115 emergency generators (345 MW). Possible match, not confirmed: building code LC1, mapped 0.11 mi apart.",
+    );
+  });
+
+  it("says when the generator count could not be read", () => {
+    expect(generatorClaim(null, null)).toBe("The generator count couldn't be read reliably from the permit.");
+  });
+});
+
+describe("complianceSentence", () => {
+  it("says a clean record in plain words, including the latest inspection", () => {
+    expect(
+      complianceSentence({ quartersInViolation: 0, inspections: 6, lastInspection: "2026-08-21", formalActions: 0, penaltiesUsd: 0 }),
+    ).toBe("In compliance for the last 12 quarters. 6 inspections in 5 years (latest Aug 21, 2026), no enforcement actions, $0 penalties.");
+  });
+
+  it("counts quarters out of compliance, and a single inspection", () => {
+    expect(
+      complianceSentence({ quartersInViolation: 1, inspections: 1, lastInspection: "2026-03-06", formalActions: 2, penaltiesUsd: 1500 }),
+    ).toBe(
+      "Out of compliance in 1 of the last 12 quarters. 1 inspection in 5 years (latest Mar 6, 2026), 2 enforcement actions, $1,500 in penalties.",
+    );
+  });
+
+  it("omits a latest date when there has been no inspection", () => {
+    expect(
+      complianceSentence({ quartersInViolation: 0, inspections: 0, lastInspection: null, formalActions: 0, penaltiesUsd: 0 }),
+    ).toBe("In compliance for the last 12 quarters. No inspections in 5 years, no enforcement actions, $0 penalties.");
+  });
+});
+
+describe("outside permit coverage", () => {
+  it("is one sentence, with no county list", () => {
+    expect(OUTSIDE_PERMIT_COVERAGE).toBe("Permit records weren't matched for sites outside Northern Virginia.");
+    expect(OUTSIDE_PERMIT_COVERAGE).not.toMatch(/Loudoun/);
   });
 });
 

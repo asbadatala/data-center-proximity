@@ -1,4 +1,5 @@
 import type { DataCenterStatus } from "./domain";
+import { formatDate } from "./format";
 import { haversineMiles } from "./geo";
 
 export const ENVIRONMENT_NOTE =
@@ -74,6 +75,74 @@ export function generatorSentence(g: GeneratorSummary): string | null {
   if (!parts.length) return null;
   const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
   return `Permitted to run ${list}.`;
+}
+
+const UNREAD_GENERATORS = "The generator count couldn't be read reliably from the permit.";
+
+/**
+ * A likely-match reason in plain words. `filedUnder` is the permit holder's legal name.
+ * The stored reason is left as the matcher wrote it.
+ */
+export function plainPermitMatch(reason: string, filedUnder: string | null): string {
+  const miles = /mapped ([\d.]+) mi apart/.exec(reason)?.[1] ?? null;
+  const distance = miles ? `${filedUnder ? "the permit address is" : "that record is"} ${miles} mi from this site` : null;
+  const operator = /same operator \(/.test(reason);
+  const code = /building code ([A-Za-z0-9]+)/.exec(reason)?.[1] ?? null;
+  const word = /name word "([^"]+)"/.exec(reason)?.[1] ?? null;
+  const only = /^the only (.+) site and the only \1 air facility in (.+)$/.exec(reason);
+  const shared = /^shared name words (.+)$/.exec(reason);
+  const intro = filedUnder ? `Permit filed under ${filedUnder}` : "This match";
+
+  if (only) {
+    const rest = `It is the only ${only[1]} site and the only ${only[1]} air facility in ${only[2]}`;
+    return filedUnder ? `${intro}. ${rest}` : rest;
+  }
+  if (shared) return `${intro}, which shares the name words ${shared[1]}`;
+
+  const which = [
+    operator ? "has the same operator" : null,
+    code ? `is for building ${code}` : null,
+    word ? `shares the name “${word}”` : null,
+  ].filter((part): part is string => Boolean(part));
+
+  if (!filedUnder) {
+    const bits = [...which, distance].filter(Boolean);
+    return bits.length ? `${intro} ${bits.join(", and ")}` : reason;
+  }
+  if (which.length && distance) return `${intro}, which ${which.join(" and ")}, and ${distance}`;
+  if (which.length) return `${intro}, which ${which.join(" and ")}`;
+  if (distance) return `${intro}, and ${distance}`;
+  return `${intro}. ${reason}`;
+}
+
+/** The generator claim, with a likely-match caveat on the same line when the match isn't confirmed. */
+export function generatorClaim(sentence: string | null, likelyReason: string | null): string {
+  const claim = sentence ?? UNREAD_GENERATORS;
+  return likelyReason ? `${claim} Possible match, not confirmed: ${likelyReason}.` : claim;
+}
+
+/** What the sheet says for a site outside the jurisdictions whose permits were matched. */
+export const OUTSIDE_PERMIT_COVERAGE = "Permit records weren't matched for sites outside Northern Virginia.";
+
+/** EPA's five-year record and the last 12 quarters, in plain words. */
+export function complianceSentence(
+  echo: Pick<EchoSummary, "quartersInViolation" | "inspections" | "lastInspection" | "formalActions" | "penaltiesUsd">,
+): string {
+  const quarters =
+    echo.quartersInViolation === 0
+      ? "In compliance for the last 12 quarters."
+      : `Out of compliance in ${echo.quartersInViolation.toLocaleString("en-US")} of the last 12 quarters.`;
+  const latest = echo.lastInspection ? ` (latest ${formatDate(echo.lastInspection)})` : "";
+  const inspections =
+    echo.inspections === 0
+      ? "No inspections in 5 years"
+      : `${echo.inspections.toLocaleString("en-US")} inspection${echo.inspections === 1 ? "" : "s"} in 5 years${latest}`;
+  const actions =
+    echo.formalActions === 0
+      ? "no enforcement actions"
+      : `${echo.formalActions.toLocaleString("en-US")} enforcement action${echo.formalActions === 1 ? "" : "s"}`;
+  const penalties = echo.penaltiesUsd === 0 ? "$0 penalties" : `$${echo.penaltiesUsd.toLocaleString("en-US")} in penalties`;
+  return `${quarters} ${inspections}, ${actions}, ${penalties}.`;
 }
 
 export type NotBuiltStage = Exclude<DataCenterStatus, "operational">;

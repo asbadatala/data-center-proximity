@@ -25,7 +25,17 @@ async function geocodeAs(page: Page, places: Record<string, typeof ASHBURN>) {
 }
 
 const result = (page: Page) => page.getByRole("region", { name: "Search result" });
-const answer = (page: Page) => page.getByText("Distance to nearest data center: about", { exact: true });
+const answer = (page: Page) => page.getByText("Distance To Data Center (DTDC)", { exact: true });
+
+/** The card text after the nearest site's capacity has filled in, when the record has one. */
+async function settledResult(page: Page) {
+  await expect(answer(page)).toBeVisible();
+  await result(page)
+    .getByTestId("nearest-capacity")
+    .waitFor({ state: "visible", timeout: 3_000 })
+    .catch(() => undefined);
+  return result(page).innerText();
+}
 const intro = (page: Page) => page.getByRole("region", { name: "Getting started" });
 const input = (page: Page) => page.getByLabel("US street address");
 
@@ -54,10 +64,10 @@ test("a typed search fills the box and puts the address in the URL", async ({ pa
   await expect(answer(page)).toBeVisible();
   expect(asked).toEqual([ASHBURN_QUERY]);
   await expect(result(page)).toContainText(ASHBURN_QUERY);
-  await expect(result(page)).toContainText("Equinix Ashburn Campus");
+  await expect(result(page)).toContainText("STACK NVA Loudoun");
   await expect(input(page)).toHaveValue(ASHBURN_QUERY);
   await expect(intro(page)).toHaveCount(0);
-  await expect(page).toHaveURL(`/?q=${encodeURIComponent(ASHBURN_QUERY).replace(/%20/g, "+")}`);
+  await expect(page).toHaveURL(`/?q=${encodeURIComponent(ASHBURN_QUERY).replace(/%20/g, "+")}&lat=39.0436&lon=-77.482`);
 });
 
 test("a shared link shows the distance headline in view, and the address once", async ({ page, isMobile }) => {
@@ -84,7 +94,7 @@ test("a shared link shows the distance headline in view, and the address once", 
   await geocodeAs(page, { [ASHBURN_QUERY]: ASHBURN });
   await page.goto("/?q=20686+Tally+Ho+Ct%2C+Ashburn%2C+VA+20147");
 
-  const headline = result(page).getByText("Distance to nearest data center: about", { exact: true });
+  const headline = answer(page);
   await expect(headline).toBeVisible();
   await expect(headline).toBeInViewport();
   // The map keeps moving for a moment, which restarts the 250ms suggestion debounce. Wait that out.
@@ -98,12 +108,16 @@ test("a shared link shows the distance headline in view, and the address once", 
     await headline.evaluate((el) => {
       const box = el.getBoundingClientRect();
       const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-      return top === el || (!!top && el.contains(top));
+      if (!top) return false;
+      if (top === el || el.contains(top)) return true;
+      // The card's details button covers the headline so a tap anywhere opens the dialog. A suggestion list would not.
+      const button = top.closest("button");
+      return button?.getAttribute("aria-label") === "Show distance details" && button.closest("section") === el.closest("section");
     }),
   ).toBe(true);
   // The box keeps the searched address, and the card states it once. A suggestion row would be a second copy.
   await expect(result(page).getByRole("heading", { name: ASHBURN_QUERY })).toHaveCount(1);
-  await expect(result(page)).toContainText("Equinix Ashburn Campus");
+  await expect(result(page)).toContainText("STACK NVA Loudoun");
   await expect(input(page)).toHaveValue(ASHBURN_QUERY);
 });
 
@@ -112,7 +126,7 @@ test("opening a result's link restores it without searching again by hand", asyn
   await page.goto("/?q=20686+Tally+Ho+Ct%2C+Ashburn%2C+VA+20147");
 
   await expect(answer(page)).toBeVisible();
-  await expect(result(page)).toContainText("Equinix Ashburn Campus");
+  await expect(result(page)).toContainText("STACK NVA Loudoun");
   await expect(input(page)).toHaveValue(ASHBURN_QUERY);
   await expect(intro(page)).toHaveCount(0);
   expect(asked).toEqual(["20686 Tally Ho Ct, Ashburn, VA 20147"]);
@@ -127,17 +141,13 @@ test("a search, then its URL in a fresh tab, shows the same result", async ({ pa
   await page.goto("/");
   await input(page).fill("1 Harrison St SE, Leesburg, VA");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(answer(page)).toBeVisible();
-  // The air quality row loads its monitor file after the result appears.
-  await expect(page.getByTestId("nearest-monitor")).toBeVisible();
-  const first = await result(page).innerText();
+  const first = await settledResult(page);
 
   const fresh = await context.newPage();
-  await geocodeAs(fresh, { "1 Harrison St SE, Leesburg, VA 20175": LEESBURG });
+  const askedAgain = await geocodeAs(fresh, { "1 Harrison St SE, Leesburg, VA 20175": LEESBURG });
   await fresh.goto(page.url());
-  await expect(answer(fresh)).toBeVisible();
-  await expect(fresh.getByTestId("nearest-monitor")).toBeVisible();
-  expect(await result(fresh).innerText()).toBe(first);
+  expect(await settledResult(fresh)).toBe(first);
+  expect(askedAgain).toEqual([]);
 });
 
 test("each search is a history entry: Back and Forward walk the results, and the start is the empty map", async ({ page }) => {
@@ -162,6 +172,7 @@ test("each search is a history entry: Back and Forward walk the results, and the
   await expect(intro(page)).toHaveCount(0);
   await expect(answer(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
+  await expect(input(page)).toHaveValue("");
 
   await page.goForward();
   await page.goForward();
@@ -181,8 +192,40 @@ test("searching the same address again, or clearing the result, doesn't pile up 
   await page.getByRole("button", { name: "Clear result" }).click();
   await expect(intro(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
+  await expect(input(page)).toHaveValue("");
   await page.goBack();
   await expect(answer(page)).toBeVisible();
+  await expect(input(page)).toHaveValue(ASHBURN_QUERY);
+});
+
+test("Clear and Back empty the box, including after a ZIP result", async ({ page }) => {
+  await geocodeAs(page, { "20147": { address: "ZIP code 20147", lat: 39.0419, lon: -77.4781 } });
+  await page.goto("/");
+  await searchFor(page, "20147");
+  await expect(page.locator("#result-heading")).toHaveText("ZIP code 20147");
+  await expect(input(page)).toHaveValue("20147");
+
+  await page.getByRole("button", { name: "Clear result" }).click();
+  await expect(answer(page)).toHaveCount(0);
+  await expect(input(page)).toHaveValue("");
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.goBack();
+  await expect(page.locator("#result-heading")).toHaveText("ZIP code 20147");
+  await expect(input(page)).toHaveValue("ZIP code 20147");
+
+  await page.goBack();
+  await expect(answer(page)).toHaveCount(0);
+  await expect(input(page)).toHaveValue("");
+});
+
+test("a your-location link without a point explains itself instead of geocoding", async ({ page }) => {
+  const asked = await geocodeAs(page, {});
+  await page.goto("/?q=Your+location");
+  await expect(page.getByRole("region", { name: "Search result" })).toContainText(
+    "This link doesn't include a location. Search an address, or use your location.",
+  );
+  expect(asked).toEqual([]);
 });
 
 test("an address that isn't found doesn't leave a link that restores nothing", async ({ page }) => {
