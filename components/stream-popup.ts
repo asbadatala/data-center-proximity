@@ -11,6 +11,17 @@ function el(tag: string, className: string, text?: string): HTMLElement {
 
 const MUTED = "text-xs text-neutral-500 dark:text-neutral-400";
 
+/** Assessment unit id, so two segments that share a stream name can be told apart. */
+export function segmentLabel(id: string): string {
+  return `Segment ${id}`;
+}
+
+/** Hides or shows the MapLibre popup that holds the stream card. The card stays mounted, so focus can return to it. */
+export function setStreamPopupHidden(hidden: boolean, root: ParentNode = document): void {
+  const popup = root.querySelector("[data-testid=stream-popup]")?.closest(".maplibregl-popup");
+  if (popup && "hidden" in popup) (popup as { hidden: boolean }).hidden = hidden;
+}
+
 /**
  * The map popup for a tapped impaired stream. Built as DOM because MapLibre owns the popup.
  * With the newest assessment it is a short summary and a "Read more" button; without it, the map service's data.
@@ -24,6 +35,7 @@ export function streamPopupContent(
   const root = el("div", "space-y-1 text-sm leading-snug text-neutral-900 dark:text-neutral-100");
   root.dataset.testid = "stream-popup";
   root.append(el("p", "font-semibold", p.name));
+  root.append(el("p", MUTED, segmentLabel(p.id)));
   if (assessment) {
     root.append(el("p", "", headline(assessment.latest)));
     if (assessment.latest.status === "awaiting") {

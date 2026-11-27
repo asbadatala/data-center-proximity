@@ -289,7 +289,7 @@ export default function MethodologyPage() {
           Impaired streams: EPA ATTAINS
         </h3>
         <p>
-          The optional &ldquo;Impaired streams&rdquo; map layer covers the whole country. Zoom in to street level and it
+          The optional &ldquo;Impaired streams&rdquo; map layer covers the whole country. Zoom in to neighborhood level and it
           shows the stream and river segments that states and tribes reported to EPA as impaired (Integrated Report
           categories 4 and 5) in their latest EPA-approved assessment. Each map tile is looked up live from EPA&apos;s{" "}
           <a href={ATTAINS_LINES_URL} className={linkClass}>

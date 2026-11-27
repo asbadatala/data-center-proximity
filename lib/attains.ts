@@ -73,7 +73,7 @@ export function attainsQueryUrl(
   );
 }
 
-/** About 20 m: tiles are drawn up to street level, so they are simplified less than the static layer was. */
+/** About 20 m: tiles are drawn from neighborhood level up, so they are simplified less than the static layer was. */
 export const tileQueryUrl = (x: number, y: number) => attainsQueryUrl(tileBounds(x, y), { offset: 0.0002 });
 
 type EsriResponse = {

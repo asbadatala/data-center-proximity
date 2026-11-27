@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { formatDate, formatMiles } from "@/lib/format";
 import {
   STATUS_LABELS,
@@ -19,6 +19,7 @@ import {
   type StreamAssessment,
   type UseStatus,
 } from "@/lib/stream-assessments";
+import { segmentLabel, setStreamPopupHidden } from "./stream-popup";
 
 type Props = {
   id: string;
@@ -91,13 +92,16 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
   const cycles = before ? [latest, before] : [latest];
   const sources = sourceLabels(latest);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!;
     const opener = document.activeElement as HTMLElement | null;
+    // Hide before paint, after remembering the Read more button, so it can take focus again when this closes.
+    setStreamPopupHidden(true);
     hiding.current = false;
     dialog.showModal();
     return () => {
       hiding.current = true;
+      setStreamPopupHidden(false);
       dialog.close();
       if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
     };
@@ -120,6 +124,7 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
             <h2 id="stream-name" className="mt-0.5 text-xl leading-snug font-semibold text-balance md:text-2xl">
               {name}
             </h2>
+            <p className={`mt-0.5 text-xs ${MUTED}`}>{segmentLabel(id)}</p>
             <p className="mt-1.5 text-sm text-neutral-700 dark:text-neutral-200">{headline(latest)}</p>
             {latest.status === "awaiting" && (
               <p className="mt-2 inline-block rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100">

@@ -43,6 +43,7 @@ test("the popup stays short: name, headline, approval tag and a Read more button
   await tapStream(page, SFBR);
   const popup = page.getByTestId("stream-popup");
   await expect(popup.getByText("South Fork Broad Run", { exact: true })).toBeVisible();
+  await expect(popup.getByText(`Segment ${SFBR_ID}`)).toBeVisible();
   await expect(popup.getByText("Not safe for swimming (E. coli) · Aquatic life impaired")).toBeVisible();
   const chip = popup.getByText("Awaiting EPA approval");
   const readMore = popup.getByRole("button", { name: "Read more" });
@@ -57,11 +58,14 @@ test("the popup stays short: name, headline, approval tag and a Read more button
 
 test("Read more opens the comparison of the 2026 and 2024 assessments, and Escape closes it", async ({ page }) => {
   await tapStream(page, SFBR);
-  const readMore = page.getByRole("button", { name: "Read more" });
+  const popup = page.getByTestId("stream-popup");
+  const readMore = popup.getByRole("button", { name: "Read more" });
   await readMore.click();
 
   const dialog = page.getByRole("dialog", { name: "South Fork Broad Run" });
   await expect(dialog).toBeVisible();
+  await expect(popup).toBeHidden();
+  await expect(dialog.getByText(`Segment ${SFBR_ID}`)).toBeVisible();
   await expect(dialog.getByText("Awaiting EPA approval", { exact: true })).toBeVisible();
 
   // Uses, newest cycle beside the approved one.
@@ -99,6 +103,7 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect(popup).toBeVisible();
   await expect(readMore).toBeFocused();
 });
 
