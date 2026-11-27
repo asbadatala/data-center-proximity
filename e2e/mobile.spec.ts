@@ -100,11 +100,18 @@ test("a search result stays a short distance answer", async ({ page }) => {
 
   const nameBox = (await card.getByText(first.site.name, { exact: true }).boundingBox())!;
   const statusBox = (await card.getByText(STATUS_LABELS[first.site.status]).boundingBox())!;
-  expect(Math.abs(nameBox.y - statusBox.y)).toBeLessThan(8);
+  // The name sits on its own line; the status starts just under it.
+  expect(statusBox.y).toBeGreaterThan(nameBox.y);
+  expect(statusBox.y).toBeLessThan(nameBox.y + nameBox.height + 8);
 
   await expect(card.getByTestId("precision-note")).toHaveCount(0);
   await expect(card.getByText("Approximate location")).toHaveCount(0);
-  expect((await page.locator("#result-heading").boundingBox())!.height).toBeLessThan(8);
+  const heading = page.locator("#result-heading");
+  await expect(heading).toBeVisible();
+  await expect(heading).toHaveText("1 Harrison St SE, Leesburg, VA 20175");
+  const headingBox = (await heading.boundingBox())!;
+  expect(headingBox.height).toBeGreaterThan(16);
+  expect(headingBox.height).toBeLessThan(52);
   await expect(card.getByRole("heading", { name: "Next closest" })).toHaveCount(0);
   await expect(card.getByTestId("air-permit-line")).toHaveCount(0);
   await expect(card.getByTestId("nearest-monitor")).toHaveCount(0);

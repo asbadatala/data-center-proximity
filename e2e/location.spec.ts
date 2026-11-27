@@ -19,23 +19,22 @@ async function useMyLocation(page: Page) {
   await page.getByRole("button", { name: "Use my location" }).click();
 }
 
-/** "Your location" stays the result name. On a phone it is not a visual row on the card. */
-async function expectLocationLabel(page: Page, isMobile: boolean) {
+/** "Your location" stays the result name, on a phone and on a wide screen. */
+async function expectLocationLabel(page: Page) {
   const heading = page.locator("#result-heading");
   await expect(heading).toHaveText("Your location");
-  if (isMobile) expect((await heading.boundingBox())!.height).toBeLessThan(8);
-  else await expect(heading).toBeVisible();
+  await expect(heading).toBeVisible();
 }
 
 test.describe("inside coverage", () => {
   test.use({ geolocation: LEESBURG, permissions: ["geolocation"] });
 
-  test("shows the nearest site to the device location without sending it anywhere", async ({ page, isMobile }) => {
+  test("shows the nearest site to the device location without sending it anywhere", async ({ page }) => {
     const requests = recordRequests(page);
     await useMyLocation(page);
     const [closest] = nearest(LEESBURG.latitude, LEESBURG.longitude, dataCenters as DataCenter[], 1);
     const panel = page.getByRole("region", { name: "Search result" });
-    await expectLocationLabel(page, isMobile);
+    await expectLocationLabel(page);
     await expect(panel.getByText(formatMiles(closest.miles), { exact: true }).first()).toBeVisible();
     await expect(panel.getByText(closest.site.name).first()).toBeVisible();
     expect(requests.filter((u) => u.includes("/api/geocode"))).toEqual([]);
@@ -71,9 +70,9 @@ test.describe("inside coverage", () => {
 test.describe("coarse fix", () => {
   test.use({ geolocation: { ...LEESBURG, accuracy: 5000 }, permissions: ["geolocation"] });
 
-  test("says the location is approximate", async ({ page, isMobile }) => {
+  test("says the location is approximate", async ({ page }) => {
     await useMyLocation(page);
-    await expectLocationLabel(page, isMobile);
+    await expectLocationLabel(page);
     await expect(page.getByText("Approximate location (±3.1 mi)", { exact: true })).toBeVisible();
   });
 });
@@ -105,7 +104,7 @@ async function scriptGeolocation(page: Page, outcomes: Outcome[], platform?: str
 const geoCalls = (page: Page) => page.evaluate(() => (window as unknown as { geoCalls: PositionOptions[] }).geoCalls);
 
 test.describe("precise fix unavailable", () => {
-  test("retries once with low accuracy, staying in one locating state", async ({ page, isMobile }) => {
+  test("retries once with low accuracy, staying in one locating state", async ({ page }) => {
     const requests = recordRequests(page);
     await scriptGeolocation(page, [2, { ...LEESBURG, accuracy: 30 }]);
     await page.goto("/");
@@ -119,7 +118,7 @@ test.describe("precise fix unavailable", () => {
     // The fallback answers 500ms after it is asked, so poll faster than the default backoff to still catch it busy.
     await expect.poll(() => geoCalls(page).then((c) => c.length), { intervals: [50] }).toBe(2);
     await expect(busy).toBeDisabled();
-    await expectLocationLabel(page, isMobile);
+    await expectLocationLabel(page);
     await expect(page.getByRole("button", { name: "Use my location" })).toBeEnabled();
     const calls = await geoCalls(page);
     expect(calls.map((c) => c.enableHighAccuracy)).toEqual([true, false]);
@@ -145,11 +144,11 @@ test.describe("precise fix unavailable", () => {
 test.describe("outside Northern Virginia", () => {
   test.use({ geolocation: WASHINGTON_DC, permissions: ["geolocation"] });
 
-  test("still shows the nearest site, anywhere in the country", async ({ page, isMobile }) => {
+  test("still shows the nearest site, anywhere in the country", async ({ page }) => {
     await useMyLocation(page);
     const [closest] = nearest(WASHINGTON_DC.latitude, WASHINGTON_DC.longitude, dataCenters as DataCenter[], 1);
     const panel = page.getByRole("region", { name: "Search result" });
-    await expectLocationLabel(page, isMobile);
+    await expectLocationLabel(page);
     await expect(panel.getByText(closest.site.name).first()).toBeVisible();
     await expect(panel.getByText(formatMiles(closest.miles), { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/outside the area this tool covers/)).toHaveCount(0);

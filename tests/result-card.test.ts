@@ -53,7 +53,12 @@ describe("ResultCard", () => {
     expect(card).toContain('data-testid="result-capacity"');
     expect(card).toMatch(/data-testid="result-capacity" class="[^"]*\bblock\b/);
     expect(card).toContain('data-testid="result-details-arrow"');
+    expect(card).toMatch(/data-testid="result-details-arrow" class="[^"]*\bsize-11\b/);
     expect(card).toContain("M9 6l6 6-6 6");
+    const heading = html.slice(html.indexOf('id="result-heading"'), html.indexOf("</h2>"));
+    expect(heading).toContain("1 Harrison St SE, Leesburg, VA 20175");
+    expect(heading).toContain("truncate");
+    expect(heading).not.toContain("sr-only");
     expect(card).not.toContain("M6 9l6 6 6-6");
     expect(card).not.toContain("Air quality nearby");
     expect(card).not.toContain("Approximate location");
@@ -66,7 +71,7 @@ describe("ResultCard", () => {
     expect(html).not.toContain("result-details-title");
   });
 
-  it("says a ZIP result is a ZIP, including on a phone where other addresses are hidden", () => {
+  it("says a ZIP result is a ZIP on the same visible line as any other address", () => {
     const html = renderToStaticMarkup(
       createElement(ResultCard, {
         result: {
@@ -85,6 +90,29 @@ describe("ResultCard", () => {
     const heading = html.slice(html.indexOf('id="result-heading"'), html.indexOf("</h2>"));
     expect(heading).toContain("ZIP code 20147");
     expect(heading).not.toContain("sr-only");
+  });
+
+  it("rounds a ZIP centroid to a tenth and marks the distance approximate even for an exact site", () => {
+    const html = renderToStaticMarkup(
+      createElement(ResultCard, {
+        result: {
+          status: "ok",
+          address: "ZIP code 20147",
+          lat: 39.0419,
+          lon: -77.4781,
+          countyFips: null,
+          countyName: null,
+        },
+        ranked: [{ site: pin("exact", "Near Campus"), miles: 0.15 }],
+        onOpen: () => {},
+        onDismiss: () => {},
+      }),
+    );
+    const card = section(html);
+    expect(card).toContain("≈");
+    expect(card).toContain("approximately");
+    expect(card).toContain("0.2");
+    expect(card).not.toContain("0.15");
   });
 
   it("drops the approx mark for an exact pin and an address pin", () => {

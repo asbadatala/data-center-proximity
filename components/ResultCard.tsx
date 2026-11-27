@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { capacityText, pointSentence, showsApproxDistance, STATUS_LABELS, type SitePin } from "@/lib/domain";
-import { formatAddress, formatMiles, withinSummary } from "@/lib/format";
+import { formatAddress, formatMiles, isApproximateOrigin, withinSummary } from "@/lib/format";
 import { NO_MATCH_MESSAGE, type GeocodeResult } from "@/lib/geocode";
 import { LOCATION_LABEL } from "@/lib/locate";
 import AirPermitLine from "./AirPermitLine";
@@ -96,7 +96,20 @@ function wrapTab(e: KeyboardEvent<HTMLDialogElement>) {
   }
 }
 
-function SiteDistanceButton({ site, miles, onOpen, hint }: { site: SitePin; miles: number; onOpen: (id: string) => void; hint?: boolean }) {
+function SiteDistanceButton({
+  site,
+  miles,
+  onOpen,
+  hint,
+  originApproximate = false,
+}: {
+  site: SitePin;
+  miles: number;
+  onOpen: (id: string) => void;
+  hint?: boolean;
+  originApproximate?: boolean;
+}) {
+  const approximate = originApproximate || showsApproxDistance(site.precision);
   return (
     <button
       type="button"
@@ -104,22 +117,36 @@ function SiteDistanceButton({ site, miles, onOpen, hint }: { site: SitePin; mile
       className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-1 text-left transition-colors hover:bg-neutral-100 motion-reduce:transition-none dark:hover:bg-neutral-800"
     >
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">{site.name}</span>
+        <span className="block line-clamp-2 text-sm font-medium">{site.name}</span>
         <span className="block truncate text-xs text-neutral-500 dark:text-neutral-400">
           {STATUS_LABELS[site.status]}
           {hint && showsApproxDistance(site.precision) && " · Approximate location"}
         </span>
       </span>
       <span className="shrink-0 text-sm text-neutral-700 tabular-nums dark:text-neutral-200">
-        {showsApproxDistance(site.precision) && <ApproxMark className="mr-0.5 font-normal text-neutral-500 dark:text-neutral-400" />}
-        {formatMiles(miles)}
+        {approximate && <ApproxMark className="mr-0.5 font-normal text-neutral-500 dark:text-neutral-400" />}
+        {formatMiles(miles, originApproximate)}
       </span>
     </button>
   );
 }
 
 /** Distance details: a centered modal from md up, a bottom sheet below that. */
-function ResultDetails({ result, first, next, onOpen, onClose }: { result: Found; first: RankedSite; next: RankedSite[]; onOpen: (id: string) => void; onClose: () => void }) {
+function ResultDetails({
+  result,
+  first,
+  next,
+  onOpen,
+  onClose,
+  originApproximate,
+}: {
+  result: Found;
+  first: RankedSite;
+  next: RankedSite[];
+  onOpen: (id: string) => void;
+  onClose: () => void;
+  originApproximate: boolean;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const hiding = useRef(false);
 
@@ -167,7 +194,7 @@ function ResultDetails({ result, first, next, onOpen, onClose }: { result: Found
           {pointSentence(first.site.precision)}
         </p>
         <div>
-          <SiteDistanceButton site={first.site} miles={first.miles} onOpen={onOpen} />
+          <SiteDistanceButton site={first.site} miles={first.miles} onOpen={onOpen} originApproximate={originApproximate} />
           <AirPermitLine dc={first.site} className="block px-3 text-sm text-neutral-600 dark:text-neutral-300" />
         </div>
         {next.length > 0 && (
@@ -176,13 +203,13 @@ function ResultDetails({ result, first, next, onOpen, onClose }: { result: Found
             <ol>
               {next.map(({ site, miles }) => (
                 <li key={site.id}>
-                  <SiteDistanceButton site={site} miles={miles} onOpen={onOpen} hint />
+                  <SiteDistanceButton site={site} miles={miles} onOpen={onOpen} hint originApproximate={originApproximate} />
                 </li>
               ))}
             </ol>
           </div>
         )}
-        <NearestMonitor lat={result.lat} lon={result.lon} live={result.address !== LOCATION_LABEL} />
+        <NearestMonitor lat={result.lat} lon={result.lon} live={result.address !== LOCATION_LABEL} approximate={originApproximate} />
       </div>
     </dialog>
   );
@@ -226,24 +253,17 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
       </Notice>
     );
   }
-  const milesText = formatMiles(first.miles);
+  const originApproximate = isApproximateOrigin(result.address);
+  const milesText = formatMiles(first.miles, originApproximate);
   const [value, unit] = milesText.split(" ");
   const next = rest.slice(0, NEXT_COUNT);
-  const approximate = showsApproxDistance(first.site.precision);
+  const approximate = originApproximate || showsApproxDistance(first.site.precision);
   const placeLabel = formatAddress(result.address);
-  const zipArea = placeLabel.startsWith("ZIP code ");
   return (
     <div className={card}>
       <section aria-labelledby="result-heading" className="p-1.5" onClick={() => setOpenPlace(place)}>
-        <h2
-          id="result-heading"
-          className={
-            zipArea
-              ? "truncate px-3 pt-1.5 pr-14 text-xs text-neutral-500 dark:text-neutral-400"
-              : "max-md:sr-only md:truncate md:px-3 md:pt-1.5 md:pr-14 md:text-xs md:text-neutral-500 md:dark:text-neutral-400"
-          }
-        >
-          {placeLabel}
+        <h2 id="result-heading" className="flex h-11 items-center px-3 pr-14 text-xs text-neutral-500 dark:text-neutral-400">
+          <span className="min-w-0 flex-1 truncate">{placeLabel}</span>
         </h2>
         <button
           type="button"
@@ -254,10 +274,10 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
           onClick={() => setOpenPlace(place)}
           className="group w-full cursor-pointer rounded-[1.1rem] px-3 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          <span className="flex items-center gap-3">
+          <span className="flex items-center gap-2">
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-baseline gap-x-2">
-                <DistanceLabel className="block w-full pr-12 text-xs font-semibold tracking-wide text-neutral-500 md:inline md:w-auto md:pr-0 dark:text-neutral-400" />
+                <DistanceLabel className="block w-full text-xs font-semibold tracking-wide text-neutral-500 md:inline md:w-auto dark:text-neutral-400" />
                 <span className="flex w-full items-baseline text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums md:w-auto dark:text-neutral-50">
                   {approximate && <ApproxMark className="mr-1 font-normal text-neutral-500 dark:text-neutral-400" />}
                   <span>
@@ -267,7 +287,7 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
                 </span>
               </span>
             </span>
-            <span data-testid="result-details-arrow" className="inline-flex shrink-0">
+            <span data-testid="result-details-arrow" className="inline-flex size-11 shrink-0 items-center justify-center">
               <Chevron />
             </span>
           </span>
@@ -288,7 +308,14 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
       <Dismiss onDismiss={onDismiss} />
       {detailsOpen &&
         createPortal(
-          <ResultDetails result={result} first={first} next={next} onOpen={onOpen} onClose={() => setOpenPlace(null)} />,
+          <ResultDetails
+            result={result}
+            first={first}
+            next={next}
+            onOpen={onOpen}
+            onClose={() => setOpenPlace(null)}
+            originApproximate={originApproximate}
+          />,
           document.body,
         )}
     </div>

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSite } from "./sites";
 
 test.beforeEach(async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
@@ -57,12 +58,28 @@ test("a search outside Virginia labels a site placed from a street address", asy
 
   await details.getByRole("button", { name: /Stargate Abilene/ }).click();
   const dialog = page.getByRole("dialog", { name: "Stargate Abilene" });
-  await expect(dialog.getByText("Location: 615 FM 2404, Abilene, TX 79601 (permit source)")).toBeVisible();
+  await expect(dialog.getByText("615 FM 2404, Abilene, TX 79601 (permit source)")).toBeVisible();
   await expect(dialog.getByRole("link", { name: "615 FM 2404, Abilene, TX 79601" })).toHaveAttribute(
     "href",
     "https://www.tdlr.texas.gov/TABS/Search/Project/TABS2025011917",
   );
   await expect(dialog.getByText("This data center was placed from a street address. Usually within a few hundred feet of the building.")).toBeVisible();
+});
+
+test("a Washington site drops the repeated district, the Location label, and the raw ISO date", async ({ page }) => {
+  await page.goto("/");
+  const dialog = await openSite(page, {
+    id: "coresite-dc2-washington-d-c-dc",
+    name: "CoreSite DC2 - Washington, D.C.",
+    lat: 38.903679,
+    lon: -77.031877,
+  });
+  await expect(dialog.getByText("Washington, DC", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("District of Columbia")).toHaveCount(0);
+  await expect(dialog.getByText(/^Location:/)).toHaveCount(0);
+  await expect(dialog.getByRole("link", { name: "1099 14th St. NW, Washington, D.C. 20005" })).toBeVisible();
+  await expect(dialog.getByText("1099 14th St. NW, Washington, D.C. 20005 (operator source)")).toBeVisible();
+  await expect(dialog.getByText(/updated Oct 20, 2026/)).toBeVisible();
 });
 
 test("a phone can tap a dot at country zoom, a few pixels off its center", async ({ page, isMobile }) => {

@@ -11,7 +11,7 @@ import {
   type LocationSource,
   type SitePin,
 } from "@/lib/domain";
-import { formatMiles, placeName } from "@/lib/format";
+import { formatDate, formatMiles, formatSourceAddress, placeName } from "@/lib/format";
 import AirPermitLine from "./AirPermitLine";
 import { ApproxMark, DistanceLabel } from "./DistanceLabel";
 import EnvironmentalContext from "./EnvironmentalContext";
@@ -22,18 +22,19 @@ type Props = { site: SitePin; milesFromHome: number | null; onClose: () => void 
 const term = "text-neutral-500 dark:text-neutral-400";
 
 function LocationSourceLine({ source }: { source: LocationSource }) {
-  const address = /^https?:\/\//.test(source.sourceUrl) ? (
+  const address = formatSourceAddress(source.address);
+  const body = /^https?:\/\//.test(source.sourceUrl) ? (
     <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline dark:text-blue-300">
-      {source.address}
+      {address}
     </a>
   ) : (
-    source.address
+    address
   );
   return (
     <>
       <dt className={term}>Address</dt>
       <dd>
-        Location: {address} ({source.sourceType} source)
+        {body} ({source.sourceType} source)
       </dd>
     </>
   );
@@ -177,7 +178,7 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
               {[
                 record?.sourceConfidence && `Confidence: ${record.sourceConfidence}`,
                 record && record.sourceCount !== null && `${record.sourceCount} cited source${record.sourceCount === 1 ? "" : "s"}`,
-                record?.recordUpdated && `updated ${record.recordUpdated}`,
+                record?.recordUpdated && `updated ${formatDate(record.recordUpdated)}`,
               ]
                 .filter(Boolean)
                 .join(", ")}

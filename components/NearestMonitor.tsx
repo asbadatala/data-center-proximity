@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { aqiRequestUrl, formatObserved, pollutantLabel, readAqiResponse, type AqiReading } from "@/lib/airnow";
 import { ENVIRONMENT_NOTE, MONITOR_NEARBY_MILES, nearestMonitors, POLLUTANTS, readMonitorsDataset, type AirMonitorsDataset } from "@/lib/environment";
-import { formatMiles } from "@/lib/format";
+import { formatMiles, formatMonitorName } from "@/lib/format";
+import { ApproxMark } from "./DistanceLabel";
 
 const MONITORS_URL = "/data/air-monitors.json";
 
@@ -56,7 +57,18 @@ function useLiveAqi(lat: number, lon: number, enabled: boolean): AqiReading | nu
  * When AirNow has a current reading, that leads. `live` is off for a device location, which the app promises never
  * leaves the browser; the live lookup goes through our server.
  */
-export default function NearestMonitor({ lat, lon, live: allowLive = true }: { lat: number; lon: number; live?: boolean }) {
+export default function NearestMonitor({
+  lat,
+  lon,
+  live: allowLive = true,
+  approximate = false,
+}: {
+  lat: number;
+  lon: number;
+  live?: boolean;
+  /** The searched point is a ZIP centroid or another approximate origin, so the monitor distance is too. */
+  approximate?: boolean;
+}) {
   const live = useLiveAqi(lat, lon, allowLive);
   const airMonitors = useMonitors();
   const lines = useMemo(() => (airMonitors ? nearestMonitors(lat, lon, airMonitors.monitors) : []), [airMonitors, lat, lon]);
@@ -87,14 +99,15 @@ export default function NearestMonitor({ lat, lon, live: allowLive = true }: { l
         {live && (
           <p data-testid="live-aqi">
             Current air quality: AQI {live.aqi} ({live.category}), mainly {pollutantLabel(live.pollutant)}, from the{" "}
-            {live.siteName} monitor ({live.reportingArea} reporting area), which can be miles from this address. Observed{" "}
+            {formatMonitorName(live.siteName)} monitor ({live.reportingArea} reporting area), which can be miles from this address. Observed{" "}
             {formatObserved(live.observedAt)}. AirNow data is preliminary and may change after quality checks.
           </p>
         )}
         {lines.map(({ monitor, miles, pollutants }, i) => (
           <p key={monitor.id}>
-            {i === 0 ? "Nearest air monitor" : `Nearest ${POLLUTANTS[pollutants[0]].label} monitor`}: {monitor.name},{" "}
-            {formatMiles(miles)} · {year}{" "}
+            {i === 0 ? "Nearest air monitor" : `Nearest ${POLLUTANTS[pollutants[0]].label} monitor`}: {formatMonitorName(monitor.name)},{" "}
+            {approximate && <ApproxMark className="mr-0.5" />}
+            {formatMiles(miles, approximate)} · {year}{" "}
             {pollutants
               .map((p) => {
                 const { label, unit, standard } = POLLUTANTS[p];
