@@ -13,7 +13,7 @@ import { FIT_MAX_ZOOM, US_BOUNDS, type Covered } from "@/lib/camera";
 import { haversineMiles, nearest } from "@/lib/geo";
 import { locationResult } from "@/lib/locate";
 import { DEFAULT_MAP_LAYERS, readMapLayers, subscribeMapLayers, writeMapLayers, type MapLayers } from "@/lib/map-layers";
-import { addressFromSearch, shareHref } from "@/lib/share";
+import { restoreShare, shareHref } from "@/lib/share";
 import { SITE_NAME } from "@/lib/site";
 import { resultFromSuggestion, type SuggestBias, type Suggestion } from "@/lib/suggest";
 import { loadPins } from "@/lib/sites";
@@ -183,21 +183,32 @@ export default function ProximityApp() {
     searchSeq.current++;
     setSearching(false);
     if (result) onSearchResult(result);
-    else setGeocode(null);
+    else {
+      setGeocode(null);
+      setAddress("");
+    }
     pushUrl(result);
   }
 
-  // The URL is the result's address: opening a link, reloading or going Back runs the same search again.
+  // The URL is the result: opening a link, reloading or going Back restores that same point.
   const syncFromUrl = useEffectEvent(async () => {
-    const q = addressFromSearch(location.search);
-    if (!q) {
+    const restored = restoreShare(location.search);
+    if (restored.action === "clear") {
       searchSeq.current++;
       setSearching(false);
       setGeocode(null);
+      setAddress("");
       return;
     }
-    setAddress(q);
-    await lookup(q, { push: false });
+    if (restored.action === "show") {
+      searchSeq.current++;
+      setSearching(false);
+      setAddress(restored.address);
+      onSearchResult(restored.result);
+      return;
+    }
+    setAddress(restored.address);
+    await lookup(restored.address, { push: false });
   });
   useEffect(() => {
     queueMicrotask(() => void syncFromUrl());

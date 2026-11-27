@@ -1,5 +1,8 @@
 import { formatMiles } from "./format";
 import type { GeocodeResult } from "./geocode";
+import { inCoverage } from "./geo";
+
+const OUTSIDE_US_MESSAGE = "How Close covers the US only.";
 
 export const LOCATION_LABEL = "Your location";
 
@@ -41,6 +44,7 @@ export function approximateNote(accuracyMeters: number): string | null {
 
 /** Turns device coordinates into the same shape an address search returns. The county isn't looked up: that would send them to a server. */
 export function locationResult(lat: number, lon: number): GeocodeResult {
+  if (!inCoverage(lat, lon)) return { status: "invalid", message: OUTSIDE_US_MESSAGE };
   return { status: "ok", address: LOCATION_LABEL, lat, lon, countyFips: null, countyName: null };
 }
 

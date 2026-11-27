@@ -67,7 +67,7 @@ test("a typed search fills the box and puts the address in the URL", async ({ pa
   await expect(result(page)).toContainText("STACK NVA Loudoun");
   await expect(input(page)).toHaveValue(ASHBURN_QUERY);
   await expect(intro(page)).toHaveCount(0);
-  await expect(page).toHaveURL(`/?q=${encodeURIComponent(ASHBURN_QUERY).replace(/%20/g, "+")}`);
+  await expect(page).toHaveURL(`/?q=${encodeURIComponent(ASHBURN_QUERY).replace(/%20/g, "+")}&lat=39.0436&lon=-77.482`);
 });
 
 test("a shared link shows the distance headline in view, and the address once", async ({ page, isMobile }) => {
@@ -144,9 +144,10 @@ test("a search, then its URL in a fresh tab, shows the same result", async ({ pa
   const first = await settledResult(page);
 
   const fresh = await context.newPage();
-  await geocodeAs(fresh, { "1 Harrison St SE, Leesburg, VA 20175": LEESBURG });
+  const askedAgain = await geocodeAs(fresh, { "1 Harrison St SE, Leesburg, VA 20175": LEESBURG });
   await fresh.goto(page.url());
   expect(await settledResult(fresh)).toBe(first);
+  expect(askedAgain).toEqual([]);
 });
 
 test("each search is a history entry: Back and Forward walk the results, and the start is the empty map", async ({ page }) => {
@@ -171,6 +172,7 @@ test("each search is a history entry: Back and Forward walk the results, and the
   await expect(intro(page)).toHaveCount(0);
   await expect(answer(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
+  await expect(input(page)).toHaveValue("");
 
   await page.goForward();
   await page.goForward();
@@ -190,8 +192,40 @@ test("searching the same address again, or clearing the result, doesn't pile up 
   await page.getByRole("button", { name: "Clear result" }).click();
   await expect(intro(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
+  await expect(input(page)).toHaveValue("");
   await page.goBack();
   await expect(answer(page)).toBeVisible();
+  await expect(input(page)).toHaveValue(ASHBURN_QUERY);
+});
+
+test("Clear and Back empty the box, including after a ZIP result", async ({ page }) => {
+  await geocodeAs(page, { "20147": { address: "ZIP code 20147", lat: 39.0419, lon: -77.4781 } });
+  await page.goto("/");
+  await searchFor(page, "20147");
+  await expect(page.locator("#result-heading")).toHaveText("ZIP code 20147");
+  await expect(input(page)).toHaveValue("20147");
+
+  await page.getByRole("button", { name: "Clear result" }).click();
+  await expect(answer(page)).toHaveCount(0);
+  await expect(input(page)).toHaveValue("");
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.goBack();
+  await expect(page.locator("#result-heading")).toHaveText("ZIP code 20147");
+  await expect(input(page)).toHaveValue("ZIP code 20147");
+
+  await page.goBack();
+  await expect(answer(page)).toHaveCount(0);
+  await expect(input(page)).toHaveValue("");
+});
+
+test("a your-location link without a point explains itself instead of geocoding", async ({ page }) => {
+  const asked = await geocodeAs(page, {});
+  await page.goto("/?q=Your+location");
+  await expect(page.getByRole("region", { name: "Search result" })).toContainText(
+    "This link doesn't include a location. Search an address, or use your location.",
+  );
+  expect(asked).toEqual([]);
 });
 
 test("an address that isn't found doesn't leave a link that restores nothing", async ({ page }) => {

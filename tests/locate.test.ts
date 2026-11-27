@@ -48,6 +48,16 @@ describe("locationResult", () => {
 
   it("answers anywhere in the country, since the registry is national", () => {
     expect(locationResult(40.71, -74.0)).toMatchObject({ status: "ok", lat: 40.71, lon: -74.0 });
+    expect(locationResult(61.218, -149.9).status).toBe("ok");
+    expect(locationResult(21.307, -157.858).status).toBe("ok");
+    expect(locationResult(18.466, -66.106).status).toBe("ok");
+  });
+
+  it("refuses a point outside the United States instead of a distance", () => {
+    const outside = { status: "invalid", message: "How Close covers the US only." };
+    expect(locationResult(51.5072, -0.1276)).toEqual(outside);
+    expect(locationResult(36, -58)).toEqual(outside);
+    expect(locationResult(Number.NaN, -77)).toEqual(outside);
   });
 });
 

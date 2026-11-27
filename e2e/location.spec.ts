@@ -43,6 +43,29 @@ test.describe("inside coverage", () => {
     // A precise fix. A site whose own map point is approximate is a different note, and still shown.
     await expect(page.getByText(/Approximate location \(±/)).toHaveCount(0);
   });
+
+  test("a shared location restores the same distance without geocoding", async ({ page, context, isMobile }) => {
+    await useMyLocation(page);
+    await expectLocationLabel(page, isMobile);
+    const read = async (p: Page) => {
+      const text = await p.getByRole("region", { name: "Search result" }).innerText();
+      return {
+        miles: text.match(/\d+(?:\.\d+)? mi/)?.[0] ?? "",
+        summary: text.split("\n").find((line) => line.includes("within")) ?? "",
+      };
+    };
+    const first = await read(page);
+    expect(first.miles).not.toBe("");
+    expect(first.summary).not.toBe("");
+    await expect(page).toHaveURL(/q=Your\+location&lat=39\.1135&lon=-77\.564$/);
+
+    const fresh = await context.newPage();
+    const requests = recordRequests(fresh);
+    await fresh.goto(page.url());
+    await expectLocationLabel(fresh, isMobile);
+    await expect.poll(() => read(fresh)).toEqual(first);
+    expect(requests.filter((u) => u.includes("/api/geocode"))).toEqual([]);
+  });
 });
 
 test.describe("coarse fix", () => {
@@ -130,6 +153,25 @@ test.describe("outside Northern Virginia", () => {
     await expect(panel.getByText(closest.site.name).first()).toBeVisible();
     await expect(panel.getByText(formatMiles(closest.miles), { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/outside the area this tool covers/)).toHaveCount(0);
+  });
+});
+
+test.describe("outside the United States", () => {
+  test("does not measure a point in London", async ({ page }) => {
+    await scriptGeolocation(page, [{ latitude: 51.5072, longitude: -0.1276, accuracy: 20 }]);
+    await useMyLocation(page);
+    const panel = page.getByRole("region", { name: "Search result" });
+    await expect(panel).toContainText("How Close covers the US only.");
+    await expect(panel).not.toContainText("mi");
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("does not measure a point in the open Atlantic", async ({ page }) => {
+    await scriptGeolocation(page, [{ latitude: 36, longitude: -58, accuracy: 20 }]);
+    await useMyLocation(page);
+    const panel = page.getByRole("region", { name: "Search result" });
+    await expect(panel).toContainText("How Close covers the US only.");
+    await expect(panel).not.toContainText("mi");
   });
 });
 
