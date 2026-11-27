@@ -15,7 +15,7 @@ import { locationResult } from "@/lib/locate";
 import { DEFAULT_MAP_LAYERS, readMapLayers, subscribeMapLayers, writeMapLayers, type MapLayers } from "@/lib/map-layers";
 import { addressFromSearch, shareHref } from "@/lib/share";
 import { SITE_NAME } from "@/lib/site";
-import { resultFromSuggestion, type SuggestBias } from "@/lib/suggest";
+import { resultFromSuggestion, type SuggestBias, type Suggestion } from "@/lib/suggest";
 import { loadPins } from "@/lib/sites";
 import AppMenu from "./AppMenu";
 import DataCenterDetail from "./DataCenterDetail";
@@ -167,14 +167,15 @@ export default function ProximityApp() {
   }
 
   /** Looks an address up and shows what it finds, unless a newer search or a cleared result got there first. */
-  async function lookup(raw: string, { push }: { push: boolean }) {
+  async function lookup(raw: string, { push, fallback }: { push: boolean; fallback?: Suggestion | null }) {
     const seq = ++searchSeq.current;
     setSearching(true);
     const result = await lookupAddress(raw);
     if (seq !== searchSeq.current) return;
     setSearching(false);
-    onSearchResult(result);
-    if (push) pushUrl(result);
+    const resolved = result.status === "no_match" && fallback ? resultFromSuggestion(fallback) : result;
+    onSearchResult(resolved);
+    if (push) pushUrl(resolved);
   }
 
   /** Shows a result that didn't come from a lookup (a device location, an error, or nothing). */
@@ -226,9 +227,8 @@ export default function ProximityApp() {
         <SearchForm
           address={address}
           onAddressChange={setAddress}
-          onSubmit={() => void lookup(address, { push: true })}
+          onSubmit={(fallback) => void lookup(address, { push: true, fallback })}
           loading={searching}
-          onResult={show}
           bias={deviceBias ?? mapCenter}
           onPick={(suggestion) => show(resultFromSuggestion(suggestion))}
           onLocate={(lat, lon) => {

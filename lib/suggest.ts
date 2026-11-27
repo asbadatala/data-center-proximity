@@ -1,5 +1,6 @@
+import { formatAddress } from "./format";
+import { censusUrl, classifyQuery, parseCensusResponse, parseZctaResponse, zctaUrl, type GeocodeResult } from "./geocode";
 import { locationResult } from "./locate";
-import type { GeocodeResult } from "./geocode";
 import { SITE_ORIGIN } from "./site";
 
 export const SUGGEST_MIN_CHARS = 3;
@@ -30,7 +31,7 @@ export type SuggestProvider = {
   suggest(query: string, bias: SuggestBias | null, signal?: AbortSignal): Promise<Suggestion[]>;
 };
 
-export type SubmitChoice = { source: "suggestion"; suggestion: Suggestion } | { source: "census" };
+export type SubmitChoice = { source: "suggestion"; suggestion: Suggestion } | { source: "typed" };
 
 const STATE_ABBR: Record<string, string> = {
   Alabama: "AL",
@@ -96,11 +97,17 @@ export function parseSuggestInput(params: URLSearchParams): { ok: true; query: s
   const query = normalizeSuggestQuery(params.get("q") ?? "");
   if (query.length < SUGGEST_MIN_CHARS || query.length > 200) return { ok: false };
   if (/[\u0000-\u001f<>]/.test(query)) return { ok: false };
-  const lat = Number(params.get("lat"));
-  const lon = Number(params.get("lon"));
-  const bias =
-    Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+  const lat = optionalCoord(params.get("lat"), 90);
+  const lon = optionalCoord(params.get("lon"), 180);
+  const bias = lat === null || lon === null ? null : { lat, lon };
   return { ok: true, query, bias };
+}
+
+/** A missing focus is not the Gulf of Guinea. Number(null) is 0, which Photon would treat as a real bias. */
+function optionalCoord(raw: string | null, limit: number): number | null {
+  if (raw === null || raw.trim() === "") return null;
+  const value = Number(raw);
+  return Number.isFinite(value) && Math.abs(value) <= limit ? value : null;
 }
 
 export function photonSearchUrl(query: string, bias: SuggestBias | null): string {
@@ -195,8 +202,8 @@ async function suggestWithPhoton(query: string, bias: SuggestBias | null, signal
 export const photonSuggest: SuggestProvider = { suggest: suggestWithPhoton };
 
 /**
- * Enter (or Search) uses the highlighted row, or the first one when nothing is highlighted.
- * An empty, dismissed or stale list falls through to the Census geocoder.
+ * Enter resolves the text the user typed. A highlighted row is the one exception:
+ * arrowing onto a suggestion and pressing Enter means that row.
  */
 export function choiceForSubmit(input: {
   query: string;
@@ -206,8 +213,94 @@ export function choiceForSubmit(input: {
   dismissed: boolean;
 }): SubmitChoice {
   const query = normalizeSuggestQuery(input.query);
-  if (input.dismissed || input.suggestionsFor !== query || input.suggestions.length === 0) return { source: "census" };
-  return { source: "suggestion", suggestion: input.suggestions[input.activeIndex] ?? input.suggestions[0] };
+  const fresh = !input.dismissed && input.suggestionsFor === query && input.suggestions.length > 0;
+  const highlighted = fresh ? input.suggestions[input.activeIndex] : undefined;
+  return highlighted ? { source: "suggestion", suggestion: highlighted } : { source: "typed" };
+}
+
+/**
+ * Used only after the typed query fails to match. A ZIP never falls through to a street guess.
+ * An empty, dismissed, or stale list is a miss, not a guess.
+ */
+export function suggestionAfterMiss(input: {
+  query: string;
+  suggestionsFor: string | null;
+  suggestions: readonly Suggestion[];
+  dismissed: boolean;
+}): Suggestion | null {
+  const query = normalizeSuggestQuery(input.query);
+  if (classifyQuery(query).kind === "zip") return null;
+  if (input.dismissed || input.suggestionsFor !== query || input.suggestions.length === 0) return null;
+  return input.suggestions[0] ?? null;
+}
+
+function hasHouseNumber(suggestion: Suggestion): boolean {
+  return /^\d/.test(suggestion.primary);
+}
+
+/** The Census match leads. Numbered Photon rows follow; bare street names do not crowd out a house number. */
+export function mergeAddressSuggestions(census: Suggestion | null, photon: readonly Suggestion[]): Suggestion[] {
+  const numbered = photon.filter(hasHouseNumber);
+  const rest = census !== null || numbered.length > 0 ? numbered : photon;
+  const seen = new Set<string>();
+  const merged: Suggestion[] = [];
+  for (const suggestion of census ? [census, ...rest] : rest) {
+    const key = suggestion.primary.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(suggestion);
+    if (merged.length === SUGGEST_LIMIT) break;
+  }
+  return merged;
+}
+
+function suggestionFromAddress(id: string, address: string, lat: number, lon: number, secondary?: string): Suggestion {
+  const formatted = formatAddress(address);
+  if (formatted.startsWith("ZIP code ")) {
+    return { id, primary: formatted, secondary: secondary ?? "ZIP code area", address: formatted, lat, lon };
+  }
+  const [primary, ...rest] = formatted.split(", ");
+  return { id, primary, secondary: rest.join(", "), address: formatted, lat, lon };
+}
+
+async function censusSuggestion(address: string, signal?: AbortSignal): Promise<Suggestion | null> {
+  const res = await fetch(censusUrl(address), { headers: { Accept: "application/json" }, signal, cache: "no-store" });
+  if (!res.ok) return null;
+  const parsed = parseCensusResponse(await res.json());
+  if (parsed.status !== "ok") return null;
+  return suggestionFromAddress(`census:${parsed.address}`, parsed.address, parsed.lat, parsed.lon);
+}
+
+async function zipSuggestion(zip: string, signal?: AbortSignal): Promise<Suggestion | null> {
+  const res = await fetch(zctaUrl(zip), { headers: { Accept: "application/json" }, signal, cache: "no-store" });
+  if (!res.ok) throw new Error(String(res.status));
+  const parsed = parseZctaResponse(await res.json(), zip);
+  if (parsed.status !== "ok") return null;
+  return suggestionFromAddress(`zip:${zip}`, parsed.address, parsed.lat, parsed.lon);
+}
+
+/**
+ * Full street addresses ask Census first, then Photon, limited to the US.
+ * A ZIP asks for that ZIP's area and does not ask Photon for a street.
+ * A number that is not yet five digits waits, so a half-typed ZIP is not a road name.
+ */
+export async function suggestForQuery(query: string, bias: SuggestBias | null, signal?: AbortSignal): Promise<Suggestion[]> {
+  const kind = classifyQuery(query);
+  if (/^\d+$/.test(query) && kind.kind !== "zip") return [];
+  if (kind.kind === "zip") {
+    const suggestion = await zipSuggestion(kind.zip, signal);
+    return suggestion ? [suggestion] : [];
+  }
+  if (kind.kind !== "street") return photonSuggest.suggest(query, bias, signal);
+
+  const [censusResult, photonResult] = await Promise.allSettled([
+    censusSuggestion(query, signal),
+    photonSuggest.suggest(query, bias, signal),
+  ]);
+  if (censusResult.status === "rejected" && photonResult.status === "rejected") throw photonResult.reason;
+  const census = censusResult.status === "fulfilled" ? censusResult.value : null;
+  const photon = photonResult.status === "fulfilled" ? photonResult.value : [];
+  return mergeAddressSuggestions(census, photon);
 }
 
 /** The same result shape a geocoder match has, taken from the suggestion instead of Census. */

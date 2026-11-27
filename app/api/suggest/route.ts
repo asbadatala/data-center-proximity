@@ -1,4 +1,4 @@
-import { parseSuggestInput, photonSuggest, type Suggestion } from "@/lib/suggest";
+import { parseSuggestInput, suggestForQuery, type Suggestion } from "@/lib/suggest";
 
 const TIMEOUT_MS = 4_000;
 const LIMIT = 10;
@@ -40,7 +40,7 @@ export async function GET(request: Request) {
   // A refusal is this instance's own cap, so it must not be stored for other visitors.
   if (!allowSuggest(clientIp(request))) return reply([], 429, "no-store");
   try {
-    const suggestions = await photonSuggest.suggest(input.query, input.bias, AbortSignal.timeout(TIMEOUT_MS));
+    const suggestions = await suggestForQuery(input.query, input.bias, AbortSignal.timeout(TIMEOUT_MS));
     return reply(suggestions, 200, "public, s-maxage=60");
   } catch {
     return reply([], 200, "no-store");

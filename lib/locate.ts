@@ -9,6 +9,8 @@ export const PRECISE_OPTIONS: PositionOptions = { enableHighAccuracy: true, time
 export const FALLBACK_OPTIONS: PositionOptions = { enableHighAccuracy: false, timeout: 20_000, maximumAge: 300_000 };
 
 const PERMISSION_DENIED = 1;
+const POSITION_UNAVAILABLE = 2;
+const TIMEOUT = 3;
 const APPROXIMATE_OVER_M = 1000;
 const METERS_PER_MILE = 1609.344;
 
@@ -51,13 +53,10 @@ export function locationBlocker(env: { isSecureContext: boolean; hasGeolocation:
   return null;
 }
 
-/** Plain-language message for the GeolocationPositionError code left after both attempts. */
+/** A short inline message for the GeolocationPositionError code left after both attempts. */
 export function locationErrorMessage(code: number, mac: boolean): string {
-  if (code === PERMISSION_DENIED) {
-    return "Location access is turned off for this site. To turn it on, open your browser's site settings (the icon next to the web address), allow Location, then try again. Or search an address instead.";
-  }
-  if (mac) {
-    return "Your Mac couldn't find your location. In System Settings > Privacy & Security > Location Services, turn it on for your browser, then try again. Or search an address instead.";
-  }
-  return "Your device couldn't find your location. Check that location services are on for your browser in your device settings, then try again. Or search an address instead.";
+  if (code === PERMISSION_DENIED) return "Location access is turned off for this site.";
+  if (code === TIMEOUT) return "Finding your location timed out. Try again.";
+  if (code === POSITION_UNAVAILABLE && mac) return "Your Mac couldn't find your location.";
+  return "Your location is unavailable right now.";
 }

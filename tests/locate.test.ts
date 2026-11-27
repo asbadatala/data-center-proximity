@@ -140,18 +140,18 @@ describe("approximateNote", () => {
 });
 
 describe("locationErrorMessage", () => {
-  it("tells the user how to re-enable a denied permission", () => {
-    expect(locationErrorMessage(1, false)).toMatch(/site settings.*allow Location/);
-    expect(locationErrorMessage(1, true)).toMatch(/site settings.*allow Location/);
+  it("gives a short message for a denied permission", () => {
+    expect(locationErrorMessage(DENIED, false)).toBe("Location access is turned off for this site.");
+    expect(locationErrorMessage(DENIED, true)).toBe("Location access is turned off for this site.");
   });
 
-  it.each([2, 3])("points a Mac at System Settings when code %i survives the fallback", (code) => {
-    expect(locationErrorMessage(code, true)).toMatch(/System Settings > Privacy & Security > Location Services/);
+  it("gives a short message when the device has no location", () => {
+    expect(locationErrorMessage(UNAVAILABLE, false)).toBe("Your location is unavailable right now.");
+    expect(locationErrorMessage(UNAVAILABLE, true)).toBe("Your Mac couldn't find your location.");
   });
 
-  it.each([2, 3])("uses generic device wording elsewhere for code %i", (code) => {
-    const message = locationErrorMessage(code, false);
-    expect(message).toMatch(/location services are on/);
-    expect(message).not.toMatch(/System Settings|Mac/);
+  it("gives a short message when the request times out", () => {
+    expect(locationErrorMessage(TIMEOUT, false)).toBe("Finding your location timed out. Try again.");
+    expect(locationErrorMessage(TIMEOUT, true)).toBe("Finding your location timed out. Try again.");
   });
 });

@@ -92,6 +92,7 @@ test.describe("precise fix unavailable", () => {
     });
     const busy = page.getByRole("button", { name: "Finding your location" });
     await expect(busy).toBeDisabled();
+    await expect(page.getByRole("status")).toHaveText("Finding your location…");
     // The fallback answers 500ms after it is asked, so poll faster than the default backoff to still catch it busy.
     await expect.poll(() => geoCalls(page).then((c) => c.length), { intervals: [50] }).toBe(2);
     await expect(busy).toBeDisabled();
@@ -103,10 +104,17 @@ test.describe("precise fix unavailable", () => {
     expect(requests.filter((u) => /39\.11|77\.56/.test(u))).toEqual([]);
   });
 
-  test("on a Mac, points to Location Services when the fallback fails too", async ({ page }) => {
+  test("says when location is unavailable", async ({ page }) => {
+    await scriptGeolocation(page, [2, 2]);
+    await useMyLocation(page);
+    await expect(page.getByRole("status")).toHaveText("Your location is unavailable right now.");
+    expect(await geoCalls(page)).toHaveLength(2);
+  });
+
+  test("says when the fallback times out", async ({ page }) => {
     await scriptGeolocation(page, [2, 3], "MacIntel");
     await useMyLocation(page);
-    await expect(page.getByText(/System Settings > Privacy & Security > Location Services/)).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("Finding your location timed out. Try again.");
     expect(await geoCalls(page)).toHaveLength(2);
   });
 });
@@ -130,13 +138,13 @@ test.describe("permission denied", () => {
 
   test("explains how to turn location back on", async ({ page }) => {
     await useMyLocation(page);
-    await expect(page.getByText(/Location access is turned off for this site/)).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("Location access is turned off for this site.");
   });
 
   test("does not retry", async ({ page }) => {
     await scriptGeolocation(page, [1]);
     await useMyLocation(page);
-    await expect(page.getByText(/Location access is turned off for this site/)).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("Location access is turned off for this site.");
     expect(await geoCalls(page)).toHaveLength(1);
   });
 });

@@ -17,6 +17,25 @@ export const CENSUS_GEOCODER_URL = "https://geocoding.geo.census.gov/geocoder/ge
 export const NO_MATCH_MESSAGE =
   "The Census geocoder couldn't find that address. Pick a suggestion from the list, or check the street number and spelling and add the city or ZIP code.";
 
+const STATE =
+  /\b(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|PR|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b/;
+
+export type ClassifiedQuery = { kind: "zip"; zip: string } | { kind: "street"; address: string } | { kind: "other" };
+
+/**
+ * A 5-digit ZIP (or the label we store for one) is a ZIP-area search.
+ * A house number plus a street, with a city, a state, or enough words to be a full address, is a street.
+ * Anything shorter stays unclassified so a partial can still be a suggestion.
+ */
+export function classifyQuery(raw: string): ClassifiedQuery {
+  const address = raw.replace(/\s+/g, " ").trim();
+  const zip = /^(?:zip code\s+)?(\d{5})(?:-\d{4})?$/i.exec(address);
+  if (zip) return { kind: "zip", zip: zip[1] };
+  const hasStreet = /^\d{1,6}\s+\S*[A-Za-z]/.test(address);
+  const full = hasStreet && (address.includes(",") || STATE.test(address) || address.split(" ").length >= 4);
+  return full ? { kind: "street", address } : { kind: "other" };
+}
+
 export function normalizeAddress(raw: string): { ok: true; address: string } | { ok: false; message: string } {
   const address = raw.replace(/\s+/g, " ").trim();
   if (address.length < 5) return { ok: false, message: "Enter a street address with a city and state, for example 1 Main St, Leesburg, VA." };
@@ -62,6 +81,40 @@ export function parseCensusResponse(json: unknown): GeocodeResult {
     countyFips: county?.GEOID ?? null,
     countyName: county?.NAME ?? null,
   };
+}
+
+/** Census ZIP Code Tabulation Areas, current vintage. The internal point sits inside the ZIP area. */
+export const ZCTA_LAYER_URL =
+  "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer/2/query";
+
+export function zipLabel(zip: string): string {
+  return `ZIP code ${zip}`;
+}
+
+export function zctaUrl(zip: string): string {
+  const params = new URLSearchParams({
+    where: `ZCTA5='${zip}'`,
+    outFields: "ZCTA5,INTPTLAT,INTPTLON",
+    returnGeometry: "false",
+    f: "json",
+  });
+  return `${ZCTA_LAYER_URL}?${params}`;
+}
+
+type ZctaFeature = { attributes?: { ZCTA5?: string; INTPTLAT?: string; INTPTLON?: string } };
+
+/** The Census area for a ZIP, or no match when that code has no tabulation area. */
+export function parseZctaResponse(json: unknown, zip: string): GeocodeResult {
+  const features = (json as { features?: unknown } | null)?.features;
+  if (!Array.isArray(features)) {
+    return { status: "unavailable", message: "The ZIP code lookup sent an unexpected response." };
+  }
+  const attrs = (features[0] as ZctaFeature | undefined)?.attributes;
+  if (!attrs || attrs.ZCTA5 !== zip) return { status: "no_match" };
+  const lat = Number(attrs.INTPTLAT);
+  const lon = Number(attrs.INTPTLON);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { status: "no_match" };
+  return { status: "ok", address: zipLabel(zip), lat, lon, countyFips: null, countyName: null };
 }
 
 /** Looks an address up through our own geocoding route. Never throws: a network failure is an "unavailable" result. */

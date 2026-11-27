@@ -230,14 +230,20 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
   const [value, unit] = milesText.split(" ");
   const next = rest.slice(0, NEXT_COUNT);
   const approximate = showsApproxDistance(first.site.precision);
+  const placeLabel = formatAddress(result.address);
+  const zipArea = placeLabel.startsWith("ZIP code ");
   return (
     <div className={card}>
       <section aria-labelledby="result-heading" className="p-1.5" onClick={() => setOpenPlace(place)}>
         <h2
           id="result-heading"
-          className="max-md:sr-only md:truncate md:px-3 md:pt-1.5 md:pr-14 md:text-xs md:text-neutral-500 md:dark:text-neutral-400"
+          className={
+            zipArea
+              ? "truncate px-3 pt-1.5 pr-14 text-xs text-neutral-500 dark:text-neutral-400"
+              : "max-md:sr-only md:truncate md:px-3 md:pt-1.5 md:pr-14 md:text-xs md:text-neutral-500 md:dark:text-neutral-400"
+          }
         >
-          {formatAddress(result.address)}
+          {placeLabel}
         </h2>
         <button
           type="button"

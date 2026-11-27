@@ -61,6 +61,27 @@ describe("ResultCard", () => {
     expect(html).not.toContain("result-details-title");
   });
 
+  it("says a ZIP result is a ZIP, including on a phone where other addresses are hidden", () => {
+    const html = renderToStaticMarkup(
+      createElement(ResultCard, {
+        result: {
+          status: "ok",
+          address: "ZIP code 20147",
+          lat: 39.0419,
+          lon: -77.4781,
+          countyFips: null,
+          countyName: null,
+        },
+        ranked: [{ site: pin("exact", "Near Campus"), miles: 1.2 }],
+        onOpen: () => {},
+        onDismiss: () => {},
+      }),
+    );
+    const heading = html.slice(html.indexOf('id="result-heading"'), html.indexOf("</h2>"));
+    expect(heading).toContain("ZIP code 20147");
+    expect(heading).not.toContain("sr-only");
+  });
+
   it("drops the approx mark for an exact pin and an address pin", () => {
     for (const precision of ["exact", "address"] as const) {
       const card = section(markup(precision));

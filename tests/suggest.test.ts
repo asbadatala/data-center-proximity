@@ -3,8 +3,10 @@ import { NO_MATCH_MESSAGE } from "../lib/geocode";
 import {
   choiceForSubmit,
   fetchSuggestions,
+  mergeAddressSuggestions,
   parsePhotonResponse,
   resultFromSuggestion,
+  suggestionAfterMiss,
   type Suggestion,
 } from "../lib/suggest";
 
@@ -74,16 +76,56 @@ describe("choiceForSubmit", () => {
     expect(choiceForSubmit(ready([first, second], 1))).toEqual({ source: "suggestion", suggestion: second });
   });
 
-  it("picks the top suggestion when nothing is highlighted", () => {
-    expect(choiceForSubmit(ready([first, second]))).toEqual({ source: "suggestion", suggestion: first });
+  it("resolves what was typed when nothing is highlighted", () => {
+    expect(choiceForSubmit(ready([first, second]))).toEqual({ source: "typed" });
   });
 
-  it("falls back to the Census geocoder when the list is empty, dismissed, or stale", () => {
-    expect(choiceForSubmit(ready([]))).toEqual({ source: "census" });
-    expect(choiceForSubmit(ready([first], 0, { dismissed: true }))).toEqual({ source: "census" });
+  it("resolves what was typed when the list is empty, dismissed, or stale", () => {
+    expect(choiceForSubmit(ready([]))).toEqual({ source: "typed" });
+    expect(choiceForSubmit(ready([first], 0, { dismissed: true }))).toEqual({ source: "typed" });
     expect(choiceForSubmit(ready([first], 0, { query: "24444 permian circle", suggestionsFor: "24444 permian" }))).toEqual({
-      source: "census",
+      source: "typed",
     });
+  });
+});
+
+describe("suggestionAfterMiss", () => {
+  const first = suggestion("24444 Permian Circle");
+
+  it("uses a fresh suggestion after the typed query misses", () => {
+    expect(suggestionAfterMiss(ready([first]))).toEqual(first);
+  });
+
+  it("does not guess from an empty, dismissed, or stale list, or from a ZIP", () => {
+    expect(suggestionAfterMiss(ready([]))).toBeNull();
+    expect(suggestionAfterMiss(ready([first], -1, { dismissed: true }))).toBeNull();
+    expect(suggestionAfterMiss(ready([first], -1, { query: "24444 permian circle", suggestionsFor: "24444 permian" }))).toBeNull();
+    expect(suggestionAfterMiss(ready([first], -1, { query: "20147", suggestionsFor: "20147" }))).toBeNull();
+  });
+});
+
+describe("mergeAddressSuggestions", () => {
+  it("puts the Census address first and drops Photon rows that have no house number", () => {
+    const census: Suggestion = {
+      id: "census:white-house",
+      primary: "1600 Pennsylvania Ave NW",
+      secondary: "Washington, DC 20500",
+      address: "1600 Pennsylvania Ave NW, Washington, DC 20500",
+      lat: 38.8987,
+      lon: -77.0352,
+    };
+    const southeast = suggestion("1600 Pennsylvania Avenue Southeast");
+    const bare = suggestion("Pennsylvania Avenue Northwest");
+    bare.primary = "Pennsylvania Avenue Northwest";
+    expect(mergeAddressSuggestions(census, [southeast, bare]).map((s) => s.primary)).toEqual([
+      "1600 Pennsylvania Ave NW",
+      "1600 Pennsylvania Avenue Southeast",
+    ]);
+  });
+
+  it("keeps Photon rows when Census has no match", () => {
+    const first = suggestion("24444 Permian Circle");
+    expect(mergeAddressSuggestions(null, [first])).toEqual([first]);
   });
 });
 

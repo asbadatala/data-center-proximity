@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import type { GeocodeResult } from "@/lib/geocode";
 import { approximateNote, isMac, locateDevice, locationBlocker, locationErrorMessage } from "@/lib/locate";
 import {
   SUGGEST_DEBOUNCE_MS,
@@ -9,6 +8,7 @@ import {
   choiceForSubmit,
   fetchSuggestions,
   normalizeSuggestQuery,
+  suggestionAfterMiss,
   type SuggestBias,
   type Suggestion,
 } from "@/lib/suggest";
@@ -16,10 +16,10 @@ import {
 type Props = {
   address: string;
   onAddressChange: (address: string) => void;
-  onSubmit: () => void;
+  /** Resolve the typed text. The suggestion is only for when that resolution misses. */
+  onSubmit: (fallback: Suggestion | null) => void;
   /** An address search is running. */
   loading: boolean;
-  onResult: (result: GeocodeResult) => void;
   onLocate: (lat: number, lon: number) => void;
   /** Map center, or the device position when location was already allowed. */
   bias: SuggestBias;
@@ -34,7 +34,7 @@ export const iconButton =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60 motion-reduce:transition-none dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-50";
 
 /** A floating search bar: address, Search and Use my location, plus whatever the caller puts at either end. */
-export default function SearchForm({ address, onAddressChange, onSubmit, loading, onResult, onLocate, bias, onPick, start, end }: Props) {
+export default function SearchForm({ address, onAddressChange, onSubmit, loading, onLocate, bias, onPick, start, end }: Props) {
   const listId = useId();
   const [locating, setLocating] = useState(false);
   const locatingRef = useRef(false);
@@ -98,12 +98,13 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
     editing.current = false;
     setOpen(false);
     setNote(null);
-    const choice = choiceForSubmit({ query: address, suggestionsFor, suggestions, activeIndex: active, dismissed });
+    const input = { query: address, suggestionsFor, suggestions, activeIndex: active, dismissed };
+    const choice = choiceForSubmit(input);
     if (choice.source === "suggestion") {
       pick(choice.suggestion);
       return;
     }
-    onSubmit();
+    onSubmit(suggestionAfterMiss(input));
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -124,7 +125,10 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
   async function locate() {
     if (locatingRef.current) return;
     const blocker = locationBlocker({ isSecureContext: window.isSecureContext, hasGeolocation: "geolocation" in navigator });
-    if (blocker) return onResult({ status: "unavailable", message: blocker });
+    if (blocker) {
+      setNote(blocker);
+      return;
+    }
     locatingRef.current = true;
     setLocating(true);
     setNote(null);
@@ -134,7 +138,7 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
       setNote(approximateNote(pos.coords.accuracy));
       onLocate(pos.coords.latitude, pos.coords.longitude);
     } catch (err) {
-      onResult({ status: "unavailable", message: locationErrorMessage((err as GeolocationPositionError).code, isMac(navigator)) });
+      setNote(locationErrorMessage((err as GeolocationPositionError).code, isMac(navigator)));
     } finally {
       locatingRef.current = false;
       setLocating(false);
@@ -240,9 +244,12 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
           ))}
         </ul>
       )}
-      {note && (
-        <p className="mt-2 w-fit rounded-full bg-white px-3 py-1.5 text-xs text-neutral-600 shadow-md ring-1 ring-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-white/10">
-          {note}
+      {(locating || note) && (
+        <p
+          role="status"
+          className="mt-2 w-fit max-w-full rounded-full bg-white px-3 py-1.5 text-xs text-neutral-600 shadow-md ring-1 ring-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-white/10"
+        >
+          {locating ? "Finding your location…" : note}
         </p>
       )}
     </div>
