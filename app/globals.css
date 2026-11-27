@@ -200,3 +200,11 @@ html.dark body {
   font-size: 20px;
   border-radius: 0 12px 0 12px;
 }
+
+/* The field has its own clear button. The browser's search "x" is a different blue. */
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}

@@ -147,3 +147,106 @@ test("Enter shows no match instead of guessing when nothing resolves", async ({ 
   await expect(page.getByText(/couldn't find that address/)).toBeVisible();
   await expect(page.getByRole("region", { name: "Search result" })).not.toContainText("mi");
 });
+
+test("Enter does not swap in a different street", async ({ page }) => {
+  await page.route("**/api/suggest**", (route) =>
+    route.fulfill({
+      json: {
+        suggestions: [
+          {
+            id: "kitts",
+            primary: "43950 Kitts Hill Terrace",
+            secondary: "Ashburn, VA",
+            address: "43950 Kitts Hill Terrace, Ashburn, VA",
+            lat: 39.04,
+            lon: -77.49,
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/");
+  const input = page.getByLabel("US street address");
+  await input.fill("43950 Hawthorn Terrace");
+  await expect(page.getByRole("option", { name: /Kitts Hill/ })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/couldn't find that address/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Search result" })).not.toContainText("Kitts Hill");
+  await expect(input).toHaveValue("43950 Hawthorn Terrace");
+});
+
+test("Enter before suggestions arrive still searches", async ({ page }) => {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/suggest**", async (route) => {
+    await gate;
+    return route.fulfill({
+      json: {
+        suggestions: [
+          {
+            id: "austin",
+            primary: "Austin",
+            secondary: "TX",
+            address: "Austin, TX",
+            lat: 30.267,
+            lon: -97.743,
+          },
+        ],
+      },
+    });
+  });
+  await page.goto("/");
+  const input = page.getByLabel("US street address");
+  await input.fill("Austin");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/couldn't find that address/)).toHaveCount(0);
+  release();
+  await expect(page.locator("#result-heading")).toHaveText("Austin, TX");
+});
+
+test("ArrowDown reopens suggestions after Escape", async ({ page }) => {
+  await typePartial(page);
+  await page.keyboard.press("Escape");
+  await expect(option(page)).toBeHidden();
+  await page.keyboard.press("ArrowDown");
+  await expect(option(page)).toBeVisible();
+});
+
+test("the field clears its own text and the placeholder fits at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+  const input = page.getByLabel("US street address");
+  const fit = await input.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const probe = document.createElement("span");
+    probe.style.font = style.font;
+    probe.style.letterSpacing = style.letterSpacing;
+    probe.style.whiteSpace = "nowrap";
+    probe.style.position = "absolute";
+    probe.textContent = el.getAttribute("placeholder");
+    document.body.appendChild(probe);
+    const text = probe.getBoundingClientRect().width;
+    probe.remove();
+    const pad = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    return text <= el.clientWidth - pad;
+  });
+  expect(fit).toBe(true);
+
+  await input.fill("ZIP code 20147");
+  await page.getByRole("button", { name: "Clear address" }).click();
+  await expect(input).toHaveValue("");
+});
+
+test("a place outside the US and an unknown ZIP say so", async ({ page }) => {
+  await page.goto("/");
+  const input = page.getByLabel("US street address");
+  await input.fill("Paris, France");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/United States/)).toBeVisible();
+
+  await input.fill("00000");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/couldn't find that ZIP code/i)).toBeVisible();
+});

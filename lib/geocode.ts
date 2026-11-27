@@ -13,9 +13,26 @@ export type GeocodeResult =
 
 export const CENSUS_GEOCODER_URL = "https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress";
 
-/** Shown when a search has no suggestion to pick and the Census geocoder also misses. */
+/** Shown when a search has no suggestion to pick and the address lookup also misses. */
 export const NO_MATCH_MESSAGE =
-  "The Census geocoder couldn't find that address. Pick a suggestion from the list, or check the street number and spelling and add the city or ZIP code.";
+  "We couldn't find that address. Pick a suggestion from the list, or check the street number and spelling and add the city or ZIP code.";
+
+/** A query that names a place outside the United States. */
+export const NON_US_MESSAGE = "HowClose searches the United States. Try a US city, street address, or ZIP code.";
+
+/** A 5-digit code that is not a US ZIP code area. */
+export const UNKNOWN_ZIP_MESSAGE = "We couldn't find that ZIP code. Check the five digits and try again.";
+
+const OUTSIDE_US =
+  /(?:,|\s)\s*(?:canada|mexico|united kingdom|england|scotland|wales|ireland|france|germany|spain|italy|australia|japan|china|india|brazil|ontario|british columbia|u\.?\s?k\.?)\s*$/i;
+
+/** A miss that should say why: the query is outside the US, or the ZIP code doesn't exist. */
+export function clarifyMiss(query: string, result: GeocodeResult): GeocodeResult {
+  if (result.status !== "no_match") return result;
+  if (OUTSIDE_US.test(query.trim())) return { status: "invalid", message: NON_US_MESSAGE };
+  if (classifyQuery(query).kind === "zip") return { status: "invalid", message: UNKNOWN_ZIP_MESSAGE };
+  return result;
+}
 
 const STATE =
   /\b(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|PR|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b/;
@@ -64,7 +81,7 @@ type CensusMatch = {
 
 export function parseCensusResponse(json: unknown): GeocodeResult {
   const matches = (json as { result?: { addressMatches?: CensusMatch[] } })?.result?.addressMatches;
-  if (!Array.isArray(matches)) return { status: "unavailable", message: "The geocoder sent an unexpected response." };
+  if (!Array.isArray(matches)) return { status: "unavailable", message: "The address search sent an unexpected response." };
   const m = matches[0];
   if (!m) return { status: "no_match" };
 
@@ -121,7 +138,7 @@ export function parseZctaResponse(json: unknown, zip: string): GeocodeResult {
 export async function lookupAddress(address: string): Promise<GeocodeResult> {
   try {
     const res = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
-    return (await res.json()) as GeocodeResult;
+    return clarifyMiss(address, (await res.json()) as GeocodeResult);
   } catch {
     return { status: "unavailable", message: "Couldn't reach the search service. Check your connection and try again." };
   }

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { classifyQuery, normalizeAddress, parseCensusResponse, parseZctaResponse } from "../lib/geocode";
+import {
+  NON_US_MESSAGE,
+  UNKNOWN_ZIP_MESSAGE,
+  clarifyMiss,
+  classifyQuery,
+  normalizeAddress,
+  parseCensusResponse,
+  parseZctaResponse,
+} from "../lib/geocode";
 
 describe("normalizeAddress", () => {
   it("trims, collapses whitespace and keeps an explicit state", () => {
@@ -39,6 +47,17 @@ const match = (geoid: string, name: string) => ({
       },
     ],
   },
+});
+
+describe("clarifyMiss", () => {
+  it("names a non-US query and an unknown ZIP, and leaves a normal miss alone", () => {
+    expect(clarifyMiss("Paris, France", { status: "no_match" })).toEqual({ status: "invalid", message: NON_US_MESSAGE });
+    expect(NON_US_MESSAGE).toMatch(/United States/);
+    expect(clarifyMiss("00000", { status: "no_match" })).toEqual({ status: "invalid", message: UNKNOWN_ZIP_MESSAGE });
+    expect(UNKNOWN_ZIP_MESSAGE).toMatch(/ZIP code/i);
+    expect(clarifyMiss("1 Main St, Austin, TX", { status: "no_match" })).toEqual({ status: "no_match" });
+    expect(clarifyMiss("20147", { status: "ok", address: "ZIP code 20147", lat: 1, lon: 2, countyFips: null, countyName: null }).status).toBe("ok");
+  });
 });
 
 describe("classifyQuery", () => {
