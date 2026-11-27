@@ -90,8 +90,9 @@ Playwright needs Chromium: `npx playwright install chromium`.
 
 No API keys are required. Two are optional and stay on the server (`.env.local` for `npm run dev`):
 
-- `AIRNOW_API_KEY` — current AQI. Without it, a result shows the annual monitor mean.
-- `DATA_GOV_API_KEY` — the newest ATTAINS assessment. Without it, the stream popup uses the approved cycle from the map service.
+- `AIRNOW_API_KEY` — current AQI, on the result card and in the meaning summary. Without it, a result shows the annual monitor mean, and the summary says the current reading is not included.
+- `DATA_GOV_API_KEY` — the newest ATTAINS assessment. Without it, the stream popup uses the approved cycle from the map service. The meaning summary does not need this key: it reads the public ATTAINS map service.
+- AI Gateway — the "What does this mean for me?" wording. On Vercel the deployment's OIDC token is enough. Locally, `vercel link` and `vercel env pull` write `AI_GATEWAY_API_KEY` or a 12-hour `VERCEL_OIDC_TOKEN` into `.env.local` (gitignored). Without either, the button says a summary isn't available. The distances still show.
 
 Rebuild the committed files locally:
 
@@ -102,3 +103,18 @@ npm run data:refresh       # both, then the sanity checks. Report: .cache/refres
 ```
 
 Scanned permits are OCR'd when `pdftoppm` (poppler) and `tesseract` are installed. Without them those PDFs stay unread. Downloads are cached in `.cache/` (gitignored). Pass `--refresh` to `npm run data` to refetch.
+
+## What does this mean for me?
+
+The map answers two questions. The distance on the result card is the first: how close is this place to the nearest data center? The button under the card is the second. It is one fixed action. There is no text box.
+
+The server builds a fact sheet in our code, then asks a model only to phrase it.
+
+1. `siteFacts` in `lib/meaning-facts.ts` is pure. From the static registry it takes the five closest sites (distance, status, operator, capacity in megawatts, and whether the pin is exact, a street address, a city or county center, or one point for several sites) and counts sites within 3, 10, and 25 miles. The counts split operating, under construction / permitted / proposed, and cancelled. A site inside 3 miles is also inside 10 and 25.
+2. Impaired streams come from the same EPA ATTAINS map service the streams layer uses, queried for a 5-mile box around the point. The closest segments inside that circle are kept. If the service fails, the fact sheet says streams were not included, and the page says so. The lookup does not use `DATA_GOV_API_KEY`.
+3. Current AQI is EPA AirNow by latitude and longitude, the call `lib/airnow.ts` already makes. It needs `AIRNOW_API_KEY` and otherwise the fact sheet says the current reading is not included. There is no regulation data, so the model is told not to discuss regulations, permits, or compliance.
+4. `POST /api/meaning` checks that the point is inside the map's coverage, then applies the same per-IP cap as suggestions: 10 requests in 10 seconds. It calls `generateText` with `Output.object` (AI SDK 7) and `google/gemini-2.5-flash-lite` (`MEANING_MODEL_ID`). Reasoning is off. The model returns a 2 to 4 sentence summary, 3 to 5 bullets, and a "based on" list limited to the sources that were actually gathered. Prose that says someone is safe or in danger, or that mentions health, risk, or regulations, is withheld. An identical point is remembered on the instance for an hour. Next.js does not cache POST, so that memory is what skips the second model call; the `s-maxage` header is there for anything else that honors it.
+
+`npm run eval:meaning` runs `evals/meaning.eval.ts` against the real model for eight places, including Ashburn, downtown Austin, Jordan, Montana, and the cancelled Pike Township site in Indianapolis. The current registry's nearest site to downtown Austin is operating, not cancelled. It is not part of `npm test` or CI. It exits 2 when no gateway credential is present, and 1 when a place misses or the prose contains a banned phrase.
+
+Not built: a chat box, follow-up questions, regulations or permit limits inside the summary, and a stream lookup wider than 5 miles.

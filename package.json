@@ -12,7 +12,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "eval:ask": "tsx evals/ask-map.eval.ts",
+    "eval:meaning": "tsx evals/meaning.eval.ts",
     "data": "tsx scripts/build-data.ts",
     "data:locations": "tsx scripts/apply-location-overrides.ts",
     "data:environment": "tsx scripts/build-environment.ts",

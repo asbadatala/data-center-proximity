@@ -7,6 +7,7 @@ import { formatAddress, formatMiles, isApproximateOrigin, withinSummary } from "
 import { NO_MATCH_MESSAGE, type GeocodeResult } from "@/lib/geocode";
 import { LOCATION_LABEL } from "@/lib/locate";
 import AirPermitLine from "./AirPermitLine";
+import MeaningPanel from "./MeaningPanel";
 import { ApproxMark, DistanceLabel } from "./DistanceLabel";
 import NearestMonitor from "./NearestMonitor";
 import StatusBadge from "./StatusBadge";
@@ -305,6 +306,7 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
           <span className="mt-1 block text-sm text-neutral-600 dark:text-neutral-300">{withinSummary(ranked.map((r) => r.miles))}</span>
         </button>
       </section>
+      <MeaningPanel key={`${result.lat},${result.lon}`} lat={result.lat} lon={result.lon} />
       <Dismiss onDismiss={onDismiss} />
       {detailsOpen &&
         createPortal(
