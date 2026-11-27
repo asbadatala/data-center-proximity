@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boundsOf, fitPadding, insetShift } from "../lib/camera";
+import { boundsOf, fitPadding, initialCamera, insetShift, mercatorY, previewCovered, previewMaxHeight, US_BOUNDS } from "../lib/camera";
 
 describe("boundsOf", () => {
   it("spans every point as [[west, south], [east, north]]", () => {
@@ -60,5 +60,63 @@ describe("fitPadding", () => {
   it("leaves a usable frame when floating UI covers most of the screen", () => {
     const p = fitPadding({ width: 390, height: 844, covered: { top: 600, bottom: 300, left: 0 } });
     expect(844 - p.top - p.bottom).toBe(48);
+  });
+});
+
+/** Where a longitude and latitude land for a north-up camera, in pixels from the top-left. */
+function screen(lat: number, lon: number, camera: { center: [number, number]; zoom: number }, width: number, height: number) {
+  const world = 512 * 2 ** camera.zoom;
+  return {
+    x: width / 2 + ((lon + 180) / 360 - (camera.center[0] + 180) / 360) * world,
+    y: height / 2 + (mercatorY(lat) - mercatorY(camera.center[1])) * world,
+  };
+}
+
+describe("initialCamera", () => {
+  const [[west, south], [east, north]] = US_BOUNDS;
+
+  it("fits the lower 48 across a desktop screen", () => {
+    const camera = initialCamera({ width: 1440, height: 900, covered: { top: 0, bottom: 0, left: 0 } })!;
+    expect(camera.zoom).toBeCloseTo(4.13, 2);
+    expect(screen(north, west, camera, 1440, 900).x).toBeGreaterThan(-1);
+    expect(screen(south, east, camera, 1440, 900).x).toBeLessThan(1441);
+    expect(screen(north, west, camera, 1440, 900).y).toBeGreaterThan(-1);
+    expect(screen(south, east, camera, 1440, 900).y).toBeLessThan(901);
+  });
+
+  it("fills a phone with the lower 48's latitude and leaves the hemisphere off screen", () => {
+    const camera = initialCamera({ width: 390, height: 844, covered: { top: 64, bottom: 0, left: 0 } })!;
+    const top = screen(north, camera.center[0], camera, 390, 844).y;
+    const bottom = screen(south, camera.center[0], camera, 390, 844).y;
+    expect(top).toBeGreaterThan(60);
+    expect(top).toBeLessThan(100);
+    expect(bottom).toBeGreaterThan(700);
+    expect(bottom).toBeLessThan(780);
+    expect(screen(10, camera.center[0], camera, 390, 844).y).toBeGreaterThan(844);
+    expect(screen(70, camera.center[0], camera, 390, 844).y).toBeLessThan(0);
+    expect(screen(64.2, -153.5, camera, 390, 844).x).toBeLessThan(0);
+    expect(screen(21.3, -157.8, camera, 390, 844).x).toBeLessThan(0);
+    expect(screen(18.2, -66.4, camera, 390, 844).x).toBeGreaterThan(390);
+  });
+
+  it("returns nothing until the map has a size", () => {
+    expect(initialCamera({ width: 0, height: 844, covered: { top: 0, bottom: 0, left: 0 } })).toBeNull();
+  });
+});
+
+describe("previewMaxHeight", () => {
+  it("fits a phone popup between the result card and the map controls", () => {
+    const height = 844;
+    const covered = { top: 320, bottom: 0, left: 0 };
+    const limit = previewMaxHeight({ width: 390, height, covered, narrow: true });
+    const frame = fitPadding({ width: 390, height, covered: previewCovered(covered, true) });
+    expect(limit).toBeLessThan(380);
+    expect(frame.top + limit + frame.bottom).toBeLessThanOrEqual(height);
+    expect(frame.bottom).toBeGreaterThanOrEqual(168);
+  });
+
+  it("caps a desktop popup to a fraction of the screen", () => {
+    const limit = previewMaxHeight({ width: 1440, height: 900, covered: { top: 0, bottom: 0, left: 416 }, narrow: false });
+    expect(limit).toBe(405);
   });
 });

@@ -7,10 +7,12 @@ import { distanceFromSearchSentence, pointSentence, type SitePin } from "../lib/
 const site = (precision: SitePin["precision"]): SitePin => ({
   id: "iad14",
   name: "Digital Realty Northern Virginia IAD14",
+  operator: "Digital Realty",
   status: "operational",
   reception: null,
   state: "VA",
   precision,
+  capacityMw: null,
   lat: 39.05,
   lon: -77.49,
 });

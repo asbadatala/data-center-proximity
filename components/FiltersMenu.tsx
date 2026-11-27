@@ -58,7 +58,7 @@ export default function FiltersMenu({ selected, counts, disputedOnly, disputedCo
             <label key={s} className={row}>
               <input type="checkbox" checked={selected.has(s)} onChange={() => onToggle(s)} className="size-4 accent-blue-600" />
               <span className="flex-1">{STATUS_LABELS[s]}</span>
-              <span className={count}>{counts[s]}</span>
+              <span className={count}>{counts[s].toLocaleString("en-US")}</span>
             </label>
           ))}
         </fieldset>
@@ -72,7 +72,7 @@ export default function FiltersMenu({ selected, counts, disputedOnly, disputedCo
           />
           <span aria-hidden className="size-2.5 shrink-0 rounded-full border-2 border-neutral-900 bg-white dark:border-neutral-100" />
           <span className="flex-1">Only contested, opposed or in litigation</span>
-          <span className={count}>{disputedCount}</span>
+          <span className={count}>{disputedCount.toLocaleString("en-US")}</span>
         </label>
         {changed > 0 && (
           <button

@@ -1,6 +1,9 @@
 import type { ExpressionSpecification, FilterSpecification, Map as MapLibreMap, PointLike } from "maplibre-gl";
 import { PIN_COLOR, showsApproxDistance, type SitePin } from "@/lib/domain";
 
+/** Cancelled and withdrawn sites. Muted against the orange of a site that is still in play. */
+export const CANCELLED_PIN = "#78716c";
+
 export const SOURCE = "data-centers";
 export const LAYERS = {
   rings: "data-center-rings",
@@ -19,7 +22,7 @@ export function siteFeatures(sites: readonly SitePin[]): GeoJSON.FeatureCollecti
     features: sites.map((d) => ({
       type: "Feature",
       geometry: { type: "Point", coordinates: [d.lon, d.lat] },
-      properties: { id: d.id, solid: showsApproxDistance(d.precision) ? 0 : 1 },
+      properties: { id: d.id, solid: showsApproxDistance(d.precision) ? 0 : 1, status: d.status },
     })),
   };
 }
@@ -43,19 +46,39 @@ const RING_ZOOM = 5.01;
 // Imagery has no consistent light background, so hollow dots and white edges need a dark fill and edge.
 const INK = "#1c1917";
 
+const cancelled: ExpressionSpecification = ["==", ["get", "status"], "cancelled"];
+
+// A "zoom" expression has to be the whole property. The cancelled check goes inside each stop.
 function pinFill(satellite: boolean): ExpressionSpecification {
   const hollow = satellite ? INK : "#ffffff";
-  return ["step", ["zoom"], PIN_COLOR, RING_ZOOM, ["case", solid, PIN_COLOR, hollow]] as unknown as ExpressionSpecification;
+  const mark = (color: string | ExpressionSpecification) => ["case", cancelled, CANCELLED_PIN, color];
+  return ["step", ["zoom"], mark(PIN_COLOR), RING_ZOOM, mark(["case", solid, PIN_COLOR, hollow])] as unknown as ExpressionSpecification;
 }
 
 function pinOpacity(satellite: boolean): ExpressionSpecification {
+  const faded = satellite ? 0.75 : 0.5;
   const faint = satellite ? 1 : 0.6;
-  return ["step", ["zoom"], ["case", solid, 1, faint], RING_ZOOM, 1] as unknown as ExpressionSpecification;
+  const fade = (opacity: number | ExpressionSpecification) => ["case", cancelled, faded, opacity];
+  return ["step", ["zoom"], fade(["case", solid, 1, faint]), RING_ZOOM, fade(1)] as unknown as ExpressionSpecification;
 }
 
 function pinStrokeColor(satellite: boolean): ExpressionSpecification {
   const edge = satellite ? INK : "#ffffff";
-  return ["step", ["zoom"], edge, RING_ZOOM, ["case", solid, edge, PIN_COLOR]] as unknown as ExpressionSpecification;
+  const ink = (color: string | ExpressionSpecification) => ["case", cancelled, CANCELLED_PIN, color];
+  return ["step", ["zoom"], ink(edge), RING_ZOOM, ink(["case", solid, edge, PIN_COLOR])] as unknown as ExpressionSpecification;
+}
+
+/** Fill, opacity and stroke for every dot. A cancelled site is the same shape in gray, drawn lighter. */
+export function pinCirclePaint(satellite: boolean): {
+  "circle-color": ExpressionSpecification;
+  "circle-opacity": ExpressionSpecification;
+  "circle-stroke-color": ExpressionSpecification;
+} {
+  return {
+    "circle-color": pinFill(satellite),
+    "circle-opacity": pinOpacity(satellite),
+    "circle-stroke-color": pinStrokeColor(satellite),
+  };
 }
 
 function pinStrokeWidth(satellite: boolean): ExpressionSpecification {
@@ -91,10 +114,8 @@ export function addDataCenterLayers(map: MapLibreMap, satellite: boolean) {
     source: SOURCE,
     paint: {
       "circle-radius": pinRadiusPaint(null),
-      "circle-color": pinFill(satellite),
-      "circle-opacity": pinOpacity(satellite),
+      ...pinCirclePaint(satellite),
       "circle-stroke-width": pinStrokeWidth(satellite),
-      "circle-stroke-color": pinStrokeColor(satellite),
     },
   });
 }

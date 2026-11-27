@@ -93,13 +93,13 @@ describe("the stream popup behind the detail dialog", () => {
 });
 
 describe("finding the impaired streams layer", () => {
-  it("labels the layers control while streams are off, and leaves them off", () => {
+  it("leaves streams off, with no hint on the map", () => {
     const html = layers(false);
-    expect(html).toContain("Impaired streams are in Layers");
+    expect(html).not.toContain("Impaired streams are in Layers");
     expect(html).toContain("Impaired streams");
   });
 
-  it("drops the label once the layer is on, and says streams show at neighborhood level", () => {
+  it("says streams show at neighborhood level once the layer is on", () => {
     const html = layers(true);
     expect(html).not.toContain("Impaired streams are in Layers");
     expect(html).toContain("shown at neighborhood level");

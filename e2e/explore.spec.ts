@@ -230,7 +230,7 @@ test("settings holds the theme, the explainer and the sources", async ({ page })
   await expect(sheet.getByRole("heading", { name: "Sources and credits" })).toBeInViewport();
 });
 
-test("every pin uses one icon, and status shows only as plain text in the details", async ({ page }) => {
+test("every pin is one circle layer, and the open site's status is plain text in the details", async ({ page }) => {
   const site = sites.find((d) => d.name === "Aligned IAD-03")!;
   await page.goto("/");
   await showSite(page, site);

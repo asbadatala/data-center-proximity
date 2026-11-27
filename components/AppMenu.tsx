@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useRef } from "react";
+import { CANCELLED_PIN } from "@/components/data-center-layers";
 import { PIN_COLOR } from "@/lib/domain";
 import { SITE_NAME } from "@/lib/site";
 import { SATELLITE_ATTRIBUTION, type MapBasemap } from "@/lib/map-layers";
@@ -61,14 +62,14 @@ export default function AppMenu({ siteCount, basemap }: { siteCount: number | nu
           <h3 className="text-base leading-snug font-semibold">How far is this home from a data center?</h3>
           <p className="text-neutral-600 dark:text-neutral-300">
             Search any US street address, or use your location, to see how far it is from the nearest of{" "}
-            {siteCount === null ? "the" : siteCount.toLocaleString("en-US")} operating and planned data centers in the
-            country. Hover or tap a dot for a summary. Sites that share a point are listed together.
+            {siteCount === null ? "the" : siteCount.toLocaleString("en-US")} tracked data centers in the country.
+            Hover or tap a dot for a summary. Sites that share a point are listed together.
           </p>
           <p className="text-xs text-neutral-500 dark:text-neutral-400">
             Straight-line distances to each site&apos;s map point, not driving distance. Most sites are listed only at
             city or county level, so their distances are approximate and labeled that way. Those sites are hollow dots.
           </p>
-          <p className="flex items-center gap-4 text-xs text-neutral-600 dark:text-neutral-300">
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-neutral-600 dark:text-neutral-300">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="size-2.5 rounded-full border border-white" style={{ background: PIN_COLOR }} />
               Street or exact
@@ -76,6 +77,10 @@ export default function AppMenu({ siteCount, basemap }: { siteCount: number | nu
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="size-2.5 rounded-full border-[1.5px] bg-white dark:bg-neutral-900" style={{ borderColor: PIN_COLOR }} />
               Approximate
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden className="size-2.5 rounded-full" style={{ background: CANCELLED_PIN, opacity: 0.55 }} />
+              Cancelled or withdrawn
             </span>
           </p>
           <section ref={creditsRef} aria-labelledby={`${panelId}-credits`} className="space-y-1.5 scroll-mt-2">

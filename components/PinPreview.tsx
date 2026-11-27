@@ -1,4 +1,4 @@
-import { previewFacts, showsApproxDistance, STATUS_LABELS, RECEPTION_LABELS, type SitePin } from "@/lib/domain";
+import { previewFacts, showsApproxDistance, type SitePin } from "@/lib/domain";
 import { formatMiles } from "@/lib/format";
 import AirPermitLine from "./AirPermitLine";
 import { ApproxMark } from "./DistanceLabel";
@@ -7,15 +7,10 @@ import { useSiteDetail } from "./use-site-detail";
 
 type Props = { sites: SitePin[]; milesFrom: (site: SitePin) => number | null; onOpen: (id: string) => void };
 
-/** Operator, status, reception and capacity. Status shows at once; the rest fills in as the record loads. */
+/** Operator, status, reception and capacity. The pin already has them, so a failed state-file fetch cannot blank the line. */
 function FactLine({ site }: { site: SitePin }) {
   const detail = useSiteDetail(site);
-  const facts =
-    detail.status === "ok"
-      ? previewFacts(detail.dc)
-      : detail.status === "error"
-        ? "Details not loaded"
-        : [STATUS_LABELS[site.status], site.reception ? RECEPTION_LABELS[site.reception] : null].filter(Boolean).join(" · ");
+  const facts = previewFacts(detail.status === "ok" ? detail.dc : site);
   return (
     <p data-testid="preview-facts" className="mt-1 text-sm leading-snug text-neutral-600 dark:text-neutral-300">
       {facts || "\u00a0"}

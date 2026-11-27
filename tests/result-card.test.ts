@@ -15,7 +15,18 @@ const result: GeocodeResult = {
 };
 
 function pin(precision: SitePin["precision"], name: string): SitePin {
-  return { id: `${precision}-${name}`, name, status: "operational", reception: null, state: "VA", precision, lat: 39.05, lon: -77.5 };
+  return {
+    id: `${precision}-${name}`,
+    name,
+    operator: "Example Operator",
+    status: "operational",
+    reception: null,
+    state: "VA",
+    precision,
+    capacityMw: null,
+    lat: 39.05,
+    lon: -77.5,
+  };
 }
 
 function markup(precision: SitePin["precision"]) {

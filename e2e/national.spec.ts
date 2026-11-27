@@ -85,7 +85,8 @@ test("a Washington site drops the repeated district, the Location label, and the
 test("a phone can tap a dot at country zoom, a few pixels off its center", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Phone layout");
   await page.goto("/");
-  const site = { id: "aspen-creek-digital-olathe-co", name: "Aspen Creek Digital, Olathe Solar Bitcoin Mine", lon: -107.973, lat: 38.5986 };
+  // Near the middle of the opening frame. A phone fits the lower 48's height, so the west coast is a pan away.
+  const site = { id: "kanza-park-flint-hills-emporia-ks", name: "Flint Hills Digital Campus", lon: -96.181623, lat: 38.4040054 };
   const map = '[aria-label="Map of data centers"]';
   // Country zoom packs sites about 16px apart, so the miss has to stay closer to this dot than to its neighbor.
   await expect

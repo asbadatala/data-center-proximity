@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import dataCenters from "../data/data-centers.json";
 import type { DataCenter, SitePin } from "../lib/domain";
 import { detailsByState, parsePins, parseSiteDetail, pinsGeoJson, stateDetailUrl } from "../lib/sites";
@@ -33,24 +33,32 @@ describe("the committed national registry", () => {
 });
 
 describe("pinsGeoJson", () => {
-  const site = dcs.find((d) => d.reception === null)!;
-
   it("keeps only what the map needs, rounded to about a metre", () => {
-    const [f] = pinsGeoJson([{ ...site, lat: 32.123456789, lon: -99.987654321 }]).features;
+    const bare = dcs.find((d) => d.reception === null && d.capacityMw === null)!;
+    const [f] = pinsGeoJson([{ ...bare, lat: 32.123456789, lon: -99.987654321 }]).features;
     expect(f.geometry.coordinates).toEqual([-99.98765, 32.12346]);
-    expect(Object.keys(f.properties).sort()).toEqual(["id", "name", "precision", "state", "status"]);
+    expect(Object.keys(f.properties).sort()).toEqual(["id", "name", "operator", "precision", "state", "status"]);
+  });
+
+  it("keeps capacity when the registry states one", () => {
+    const stated = dcs.find((d) => d.capacityMw !== null)!;
+    const [f] = pinsGeoJson([stated]).features;
+    expect(f.properties.operator).toBe(stated.operator);
+    expect(f.properties.capacityMw).toBe(stated.capacityMw);
   });
 
   it("round-trips through parsePins", () => {
     const sites = dcs.slice(0, 50);
     expect(parsePins(pinsGeoJson(sites))).toEqual(
-      sites.map(({ id, name, status, precision, state, reception, lat, lon }) => ({
+      sites.map(({ id, name, operator, status, precision, state, reception, capacityMw, lat, lon }) => ({
         id,
         name,
+        operator,
         status,
         precision,
         state,
         reception,
+        capacityMw,
         lat: Math.round(lat * 1e5) / 1e5,
         lon: Math.round(lon * 1e5) / 1e5,
       })),
@@ -71,6 +79,8 @@ describe("parsePins", () => {
     ["an unknown precision", (p: Record<string, unknown>) => (p.precision = "zip")],
     ["a state that isn't a code", (p: Record<string, unknown>) => (p.state = "../secrets")],
     ["an empty id", (p: Record<string, unknown>) => (p.id = "")],
+    ["a missing operator", (p: Record<string, unknown>) => delete p.operator],
+    ["a capacity that isn't a number", (p: Record<string, unknown>) => (p.capacityMw = "big")],
     ["an unknown reception", (p: Record<string, unknown>) => (p.reception = "lukewarm")],
   ])("rejects the whole file for one pin with %s", (_, damage) => {
     const fc = valid();
@@ -109,5 +119,32 @@ describe("detailsByState", () => {
       total += Object.keys(sites).length;
     }
     expect(total).toBe(dcs.length);
+  });
+});
+
+describe("loadSiteDetail", () => {
+  const mustang = dcs.find((d) => d.id === "beale-project-mustang-claremore-ok")!;
+  const pin = parsePins(pinsGeoJson([mustang]))[0];
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it("does not reuse a failed state file, so the next open tries again", async () => {
+    vi.resetModules();
+    let calls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        calls += 1;
+        if (calls === 1) return { ok: false, status: 302 };
+        return { ok: true, status: 200, json: async () => ({ [mustang.id]: mustang }) };
+      }),
+    );
+    const { loadSiteDetail } = await import("../lib/sites");
+    await expect(loadSiteDetail(pin)).rejects.toThrow(/HTTP 302/);
+    await expect(loadSiteDetail(pin)).resolves.toMatchObject({ id: mustang.id, operator: "Beale Infrastructure" });
+    expect(calls).toBe(2);
   });
 });

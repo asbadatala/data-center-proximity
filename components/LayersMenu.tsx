@@ -17,23 +17,17 @@ const trigger =
   "pointer-events-auto inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#fff8f1] text-neutral-800 shadow-md ring-1 ring-black/5 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-blue-600 dark:bg-[#2a221b] dark:text-neutral-100 dark:ring-white/10 dark:hover:bg-neutral-800";
 
 const panel =
-  "fixed inset-x-0 bottom-0 z-30 m-0 max-h-[70dvh] w-full overflow-y-auto rounded-t-3xl border-0 bg-[#fff8f1] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-neutral-900 shadow-2xl backdrop:bg-black/30 md:inset-auto md:right-3 md:bottom-44 md:w-72 md:rounded-2xl md:p-3 md:shadow-lg md:ring-1 md:ring-black/5 md:backdrop:bg-transparent dark:bg-neutral-900 dark:text-neutral-100 md:dark:ring-white/10";
+  "fixed inset-x-0 top-auto bottom-0 z-30 m-0 h-fit max-h-[70dvh] w-full overflow-y-auto rounded-t-3xl border-0 bg-[#fff8f1] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-neutral-900 shadow-2xl backdrop:bg-black/30 md:inset-auto md:right-3 md:bottom-44 md:h-auto md:w-72 md:rounded-2xl md:p-3 md:shadow-lg md:ring-1 md:ring-black/5 md:backdrop:bg-transparent dark:bg-neutral-900 dark:text-neutral-100 md:dark:ring-white/10";
 
 const row =
   "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800";
 
 export default function LayersMenu({ layers, onChange }: Props) {
   const panelId = useId();
-  const hintId = useId();
   return (
     <>
       <div className={cluster}>
-        {!layers.streams && (
-          <p id={hintId} className="rounded-full bg-[#fff8f1]/95 px-3 py-1.5 text-xs leading-snug font-medium whitespace-nowrap text-neutral-800 shadow-md ring-1 ring-black/5 dark:bg-[#2a221b]/95 dark:text-neutral-100 dark:ring-white/10">
-            Impaired streams are in Layers
-          </p>
-        )}
-        <button type="button" popoverTarget={panelId} aria-label="Map layers" aria-describedby={layers.streams ? undefined : hintId} data-map-overlay className={trigger}>
+        <button type="button" popoverTarget={panelId} aria-label="Map layers" data-map-overlay className={trigger}>
           <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
             <rect x="3" y="7" width="12" height="12" rx="2" />
             <rect x="9" y="3" width="12" height="12" rx="2" />

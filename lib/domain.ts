@@ -141,8 +141,8 @@ export type DataCenter = {
   profileUrl: string;
 };
 
-/** What the map and search need for every site; the rest of a DataCenter loads per state when a site is opened. */
-export type SitePin = Pick<DataCenter, "id" | "name" | "status" | "reception" | "state" | "precision" | "lat" | "lon">;
+/** What the map, the search, and the pin popup need for every site. The rest of a DataCenter loads per state when a site is opened. */
+export type SitePin = Pick<DataCenter, "id" | "name" | "operator" | "status" | "reception" | "state" | "precision" | "capacityMw" | "lat" | "lon">;
 
 // Upper edges of the distance bands, in miles. Anything past the last edge
 // falls in an open-ended "over 5 mi" band.

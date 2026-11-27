@@ -34,7 +34,7 @@ const popupCovered = (page: Page) =>
 test("impaired streams are off by default, and zoomed out they ask for a closer look instead of loading", async ({ page }) => {
   const tiles = await mockStreamApi(page);
   await page.goto("/");
-  await expect(page.getByText("Impaired streams are in Layers")).toBeVisible();
+  await expect(page.getByText("Impaired streams are in Layers")).toHaveCount(0);
   await openMapLayers(page);
   const toggle = page.getByRole("checkbox", { name: "Impaired streams" });
   await expect(toggle).not.toBeChecked();
@@ -45,7 +45,6 @@ test("impaired streams are off by default, and zoomed out they ask for a closer 
 
   await toggle.check();
   await expect.poll(() => streamsVisible(page)).toBe(true);
-  await expect(page.getByText("Impaired streams are in Layers")).toBeHidden();
   await expect(page.getByRole("status").filter({ hasText: "Zoom in to see streams" })).toBeVisible();
   await expect(page.getByText(/shown at neighborhood level/)).toBeVisible();
   await expect(page.getByText(/^Streams that states reported to EPA as impaired/)).toBeVisible();
