@@ -107,7 +107,7 @@ function SiteDistanceButton({ site, miles, onOpen, hint }: { site: SitePin; mile
         <span className="block truncate text-sm font-medium">{site.name}</span>
         <span className="block truncate text-xs text-neutral-500 dark:text-neutral-400">
           {STATUS_LABELS[site.status]}
-          {hint && site.precision !== "exact" && " · Approximate location"}
+          {hint && showsApproxDistance(site.precision) && " · Approximate location"}
         </span>
       </span>
       <span className="shrink-0 text-sm text-neutral-700 tabular-nums dark:text-neutral-200">

@@ -71,7 +71,7 @@ export default function AppMenu({ siteCount, basemap }: { siteCount: number | nu
           <p className="flex items-center gap-4 text-xs text-neutral-600 dark:text-neutral-300">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="size-2.5 rounded-full border border-white" style={{ background: PIN_COLOR }} />
-              Exact
+              Street or exact
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="size-2.5 rounded-full border-[1.5px] bg-white dark:bg-neutral-900" style={{ borderColor: PIN_COLOR }} />

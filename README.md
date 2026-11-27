@@ -70,7 +70,7 @@ The workflow has no repository secrets. In Settings → Actions → General, "Al
 
 ## Known limitations
 
-- Of 2,535 sites, 1,566 are `approximate` (a city or county center), 456 are placed from a street address, and 8 are one point standing for several sites. 505 are `exact`. A distance to anything else is marked ≈ and can be off by miles. It is a straight line to that point, not to the property line, and not a driving distance.
+- Of 2,535 sites, 1,566 are `approximate` (a city or county center), 456 are placed from a street address, and 8 are one point standing for several sites. 505 are `exact`. A distance to a city or county center, or to a point that stands for several sites, is marked ≈ and can be off by miles. A street-address distance is shown as a number. It is a straight line to that point, not to the property line, and not a driving distance.
 - Air permits, EPA compliance matches, and the Deep data badge cover five Northern Virginia jurisdictions (Loudoun, Fairfax, Prince William, Manassas, Manassas Park). A match can be wrong; uncertain ones are labeled, and some plausible matches are left out. The list is `data/review/air-permit-matches.md`.
 - A monitor reading is the air at the monitor. A stream line is a simplified EPA segment, and it can sit slightly off the mapped stream.
 

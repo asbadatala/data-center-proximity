@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { capacityText, pointSentence, showsApproxDistance, statusSentence, type DataCenter, type LocationSource, type SitePin } from "@/lib/domain";
+import { capacityText, distanceEnding, pointSentence, showsApproxDistance, statusSentence, type DataCenter, type LocationSource, type SitePin } from "@/lib/domain";
 import { formatMiles, placeName } from "@/lib/format";
 import AirPermitLine from "./AirPermitLine";
 import { ApproxMark, DistanceLabel } from "./DistanceLabel";
@@ -130,7 +130,7 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
               <span>{formatMiles(milesFromHome)}</span>
             </span>
             in a straight line from the address you searched
-            {dc.precision === "exact" ? "." : ", to an approximate location."}
+            {distanceEnding(dc.precision)}
           </p>
         )}
         <p className="text-sm text-neutral-600 dark:text-neutral-300">{pointSentence(dc.precision)}</p>

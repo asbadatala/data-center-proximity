@@ -68,8 +68,8 @@ export default function MethodologyPage() {
           {(notExact.approximate + notExact.representative_multi_site).toLocaleString()} of the {dc.kept.toLocaleString()} sites
           are placed at the center of a city or county, or as one point for several sites, so the distance to those
           can be off by several miles. {notExact.address.toLocaleString()} are placed from a published street address
-          and are usually within a few hundred feet. Every distance that is not an exact building location is marked
-          approximate. Records can lag behind permits, sales and cancellations. Check county
+          and are usually within a few hundred feet. Distances to a city or county center, or to one point standing
+          for several sites, are marked approximate. Records can lag behind permits, sales and cancellations. Check county
           records and visit the area before making a decision.
         </p>
       </div>
@@ -92,16 +92,16 @@ export default function MethodologyPage() {
         </p>
         <p>
           Searches work for any U.S. address the Census geocoder can match, including D.C., Puerto Rico and the other
-          territories. The result shows the nearest site and the four after it. When a site&apos;s map point isn&apos;t
-          exact, its distance is shown with &ldquo;≈&rdquo; and the reason: the registry placed it at the center of a
-          city or county ({notExact.approximate.toLocaleString()} sites), from a street address (
-          {notExact.address.toLocaleString()}), or as one point for several sites (
-          {notExact.representative_multi_site.toLocaleString()}). We still show these sites, because a nearby
-          project with a rough location is more useful to know about than to hide.
+          territories. The result shows the nearest site and the four after it. A city or county center (
+          {notExact.approximate.toLocaleString()} sites) or one point for several sites (
+          {notExact.representative_multi_site.toLocaleString()}) is marked &ldquo;≈&rdquo;, because that distance can
+          be off by miles. A street address ({notExact.address.toLocaleString()} sites) is usually within a few hundred
+          feet and is shown as a number. We still show the rough locations, because a nearby project is more useful to
+          know about than to hide.
         </p>
         <p>
           Every site is its own dot at every zoom, smaller when the whole country is on screen. A hollow dot is a site
-          whose coordinates are only approximate.
+          whose coordinates are only approximate. A solid dot is a street address or a point checked on the building.
         </p>
         <p>
           Air permits from the Virginia Department of Environmental Quality, and the EPA compliance records matched to

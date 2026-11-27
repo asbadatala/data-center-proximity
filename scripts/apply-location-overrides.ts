@@ -9,7 +9,13 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { COORDINATE_PRECISIONS, type DataCenter } from "../lib/domain";
 import { detailsByState, pinsGeoJson } from "../lib/sites";
-import { applyAddressOverrides, formatAddressOverrideWarning, loadAddressOverrides } from "./lib/address-overrides";
+import {
+  addressPinGaps,
+  applyAddressOverrides,
+  formatAddressOverrideWarning,
+  formatAddressPinGap,
+  loadAddressOverrides,
+} from "./lib/address-overrides";
 import { DETAIL_DIR, PINS_FILE } from "./lib/refresh";
 
 async function main() {
@@ -21,6 +27,8 @@ async function main() {
   const unchanged = Object.keys(overrides).length - changed - warnings.length;
   console.log(`Address overrides: ${changed} applied, ${unchanged} already in place, ${warnings.length} skipped`);
   for (const warning of warnings) console.log(formatAddressOverrideWarning(warning));
+  const pinGaps = addressPinGaps(next, overrides);
+  if (pinGaps.length) throw new Error(pinGaps.map(formatAddressPinGap).join("\n"));
 
   await writeFile(path.join(root, "data", "data-centers.json"), JSON.stringify(next, null, 1) + "\n");
   await writeFile(path.join(root, PINS_FILE), JSON.stringify(pinsGeoJson(next)));

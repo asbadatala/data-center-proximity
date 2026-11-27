@@ -2,9 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { DataCenter } from "../lib/domain";
 import { parsePins } from "../lib/sites";
+import { EARTH_RADIUS_MILES, haversineMiles } from "../lib/geo";
 import {
+  addressPinGaps,
   applyAddressOverrides,
   formatAddressOverrideWarning,
+  formatAddressPinGap,
+  MAX_ADDRESS_PIN_MI,
   parseAddressOverrides,
   type AddressOverride,
 } from "../scripts/lib/address-overrides";
@@ -113,6 +117,42 @@ describe("applyAddressOverrides", () => {
   });
 });
 
+describe("addressPinGaps", () => {
+  const placed = entry(40, -77);
+  const withAddress = (milesNorth: number): DataCenter => ({
+    ...site({
+      id: "placed",
+      lat: placed.lat + (milesNorth / EARTH_RADIUS_MILES) * (180 / Math.PI),
+      lon: placed.lon,
+      precision: "address",
+    }),
+    locationSource: {
+      address: placed.address,
+      sourceType: placed.sourceType,
+      sourceUrl: placed.sourceUrl,
+      geocoder: "census",
+    },
+  });
+
+  it("accepts a pin on the Census point and rejects one more than a mile away", () => {
+    expect(addressPinGaps([withAddress(0)], { placed })).toEqual([]);
+    expect(addressPinGaps([withAddress(1)], { placed })).toEqual([]);
+    const far = addressPinGaps([withAddress(1.2)], { placed });
+    expect(far).toHaveLength(1);
+    expect(far[0].id).toBe("placed");
+    expect(far[0].miles).toBeGreaterThan(MAX_ADDRESS_PIN_MI);
+    expect(formatAddressPinGap(far[0])).toBe("address pin placed: pin is 1.20 mi from the Census point for its address");
+  });
+
+  it("rejects an address that is not the stored Census placement", () => {
+    const shown = withAddress(0);
+    const gaps = addressPinGaps([shown], {});
+    expect(gaps).toEqual([{ id: "placed", miles: null }]);
+    expect(formatAddressPinGap(gaps[0])).toBe("address pin placed: shows an address that is not its Census placement");
+    expect(addressPinGaps([site({ id: "plain", lat: 1, lon: 2, precision: "approximate" })], {})).toEqual([]);
+  });
+});
+
 describe("parseAddressOverrides", () => {
   it("reads one census address placement", () => {
     expect(parseAddressOverrides({ "site-a": entry(39.1, -77.2) })).toEqual({ "site-a": entry(39.1, -77.2) });
@@ -173,6 +213,17 @@ describe("committed address overrides", () => {
 
   it("parses the committed file", () => {
     expect(Object.keys(parseAddressOverrides(overrides))).toHaveLength(526);
+  });
+
+  it("keeps every displayed address within a mile of its Census point", () => {
+    const gaps = addressPinGaps(centers, overrides);
+    expect(gaps).toEqual([]);
+    for (const center of centers) {
+      const address = center.locationSource?.address;
+      if (!address) continue;
+      const override = overrides[center.id];
+      expect(haversineMiles(center.lat, center.lon, override.lat, override.lon), center.id).toBeLessThanOrEqual(1);
+    }
   });
 
   it("counts address placements in the manifest", () => {

@@ -112,7 +112,7 @@ function Result({ headline }: { headline: Extract<OgHeadline, { kind: "nearest" 
         <div style={{ fontSize: 28, color: MUTED, lineHeight: 1.25 }}>{DISTANCE_LABEL}</div>
         <div style={{ fontSize: 38, lineHeight: 1.15, marginTop: 26 }}>{clip(headline.site.name, 56)}</div>
         <div style={{ fontSize: 28, color: MUTED, marginTop: 10 }}>
-          {STATUS_LABELS[headline.site.status] + (headline.site.precision === "exact" ? "" : " · approximate location")}
+          {STATUS_LABELS[headline.site.status] + (showsApproxDistance(headline.site.precision) ? " · approximate location" : "")}
         </div>
         <div style={{ fontSize: 28, marginTop: 6 }}>{headline.within}</div>
       </div>

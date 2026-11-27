@@ -14,6 +14,9 @@ import { haversineMiles } from "../../lib/geo";
 /** A registry pin farther than this from the checked point is no longer the one that was placed. */
 export const MAX_UPSTREAM_MOVE_M = 100;
 
+/** A site that shows a street address must sit within this of that address's Census point. */
+export const MAX_ADDRESS_PIN_MI = 1;
+
 const METERS_PER_MILE = 1609.344;
 
 const OVERRIDE_KEYS = [
@@ -191,4 +194,32 @@ export function formatAddressOverrideWarning(warning: AddressOverrideWarning): s
   if (warning.reason === "missing") return `address override ${warning.id}: site is not in the registry; skipped`;
   if (warning.reason === "exact") return `address override ${warning.id}: already exact; skipped`;
   return `address override ${warning.id}: coordinates moved ${Math.round(warning.meters)} m from the verified pin; keeping upstream precision`;
+}
+
+export type AddressPinGap = { id: string; miles: number | null };
+
+/**
+ * Sites that show a street address whose pin is not that address's Census point.
+ * `miles` is null when the address is not one of the stored placements.
+ */
+export function addressPinGaps(sites: readonly DataCenter[], overrides: AddressOverrides): AddressPinGap[] {
+  const gaps: AddressPinGap[] = [];
+  for (const site of sites) {
+    const address = site.locationSource?.address;
+    if (!address) continue;
+    const override = overrides[site.id];
+    if (!override || override.address !== address) {
+      gaps.push({ id: site.id, miles: null });
+      continue;
+    }
+    const miles = haversineMiles(site.lat, site.lon, override.lat, override.lon);
+    if (miles > MAX_ADDRESS_PIN_MI) gaps.push({ id: site.id, miles });
+  }
+  gaps.sort((a, b) => a.id.localeCompare(b.id));
+  return gaps;
+}
+
+export function formatAddressPinGap(gap: AddressPinGap): string {
+  if (gap.miles === null) return `address pin ${gap.id}: shows an address that is not its Census placement`;
+  return `address pin ${gap.id}: pin is ${gap.miles.toFixed(2)} mi from the Census point for its address`;
 }

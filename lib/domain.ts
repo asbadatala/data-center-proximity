@@ -57,6 +57,11 @@ export function showsApproxDistance(precision: CoordinatePrecision): boolean {
   return precision === "approximate" || precision === "representative_multi_site";
 }
 
+/** The end of "in a straight line from the address you searched". A street address is a specific point, not an approximate one. */
+export function distanceEnding(precision: CoordinatePrecision): string {
+  return showsApproxDistance(precision) ? ", to an approximate location." : ".";
+}
+
 /** How far that approximate point can be from the building. Address placements are much closer than a city center. */
 export function precisionDistanceSentence(precision: CoordinatePrecision): string | null {
   if (precision === "exact") return null;

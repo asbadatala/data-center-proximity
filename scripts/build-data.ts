@@ -19,7 +19,13 @@ import { COORDINATE_PRECISIONS, DATA_CENTER_STATUSES, type DataCenter } from "..
 import { cachedGet } from "./lib/fetch-cache";
 import { detailsByState, pinsGeoJson } from "../lib/sites";
 import { DETAIL_DIR, PINS_FILE } from "./lib/refresh";
-import { applyAddressOverrides, formatAddressOverrideWarning, loadAddressOverrides } from "./lib/address-overrides";
+import {
+  addressPinGaps,
+  applyAddressOverrides,
+  formatAddressOverrideWarning,
+  formatAddressPinGap,
+  loadAddressOverrides,
+} from "./lib/address-overrides";
 import { applyPrecisionOverrides, formatPrecisionOverrideWarning, loadPrecisionOverrides } from "./lib/precision-overrides";
 import { SUE_CSV_URL, parseSueCsv } from "./lib/sue";
 
@@ -48,6 +54,8 @@ async function main() {
     `Address overrides: ${addressChanged} applied, ${addressUnchanged} already in place, ${addressWarnings.length} skipped`,
   );
   for (const warning of addressWarnings) log.push(formatAddressOverrideWarning(warning));
+  const pinGaps = addressPinGaps(dataCenters, addressOverrides);
+  if (pinGaps.length) throw new Error(pinGaps.map(formatAddressPinGap).join("\n"));
   const byStatus = Object.fromEntries(
     DATA_CENTER_STATUSES.map((s) => [s, dataCenters.filter((d) => d.status === s).length]),
   );

@@ -1,5 +1,5 @@
 import type { ExpressionSpecification, FilterSpecification, Map as MapLibreMap, PointLike } from "maplibre-gl";
-import { PIN_COLOR, type SitePin } from "@/lib/domain";
+import { PIN_COLOR, showsApproxDistance, type SitePin } from "@/lib/domain";
 
 export const SOURCE = "data-centers";
 export const LAYERS = {
@@ -10,16 +10,16 @@ export const LAYERS = {
 // A finger can miss a 2px dot. Anything inside this box counts as a tap on that dot.
 export const PIN_HIT_PX = 22;
 
-const exact: ExpressionSpecification = ["==", ["get", "exact"], 1];
+const solid: ExpressionSpecification = ["==", ["get", "solid"], 1];
 
-/** The map only needs each site's id, and whether its coordinate is exact, so approximate sites can draw as rings. */
+/** The map only needs each site's id, and whether the point is specific, so a city-level site can draw as a ring. */
 export function siteFeatures(sites: readonly SitePin[]): GeoJSON.FeatureCollection<GeoJSON.Point> {
   return {
     type: "FeatureCollection",
     features: sites.map((d) => ({
       type: "Feature",
       geometry: { type: "Point", coordinates: [d.lon, d.lat] },
-      properties: { id: d.id, exact: d.precision === "exact" ? 1 : 0 },
+      properties: { id: d.id, solid: showsApproxDistance(d.precision) ? 0 : 1 },
     })),
   };
 }
@@ -45,24 +45,24 @@ const INK = "#1c1917";
 
 function pinFill(satellite: boolean): ExpressionSpecification {
   const hollow = satellite ? INK : "#ffffff";
-  return ["step", ["zoom"], PIN_COLOR, RING_ZOOM, ["case", exact, PIN_COLOR, hollow]] as unknown as ExpressionSpecification;
+  return ["step", ["zoom"], PIN_COLOR, RING_ZOOM, ["case", solid, PIN_COLOR, hollow]] as unknown as ExpressionSpecification;
 }
 
 function pinOpacity(satellite: boolean): ExpressionSpecification {
   const faint = satellite ? 1 : 0.6;
-  return ["step", ["zoom"], ["case", exact, 1, faint], RING_ZOOM, 1] as unknown as ExpressionSpecification;
+  return ["step", ["zoom"], ["case", solid, 1, faint], RING_ZOOM, 1] as unknown as ExpressionSpecification;
 }
 
 function pinStrokeColor(satellite: boolean): ExpressionSpecification {
   const edge = satellite ? INK : "#ffffff";
-  return ["step", ["zoom"], edge, RING_ZOOM, ["case", exact, edge, PIN_COLOR]] as unknown as ExpressionSpecification;
+  return ["step", ["zoom"], edge, RING_ZOOM, ["case", solid, edge, PIN_COLOR]] as unknown as ExpressionSpecification;
 }
 
 function pinStrokeWidth(satellite: boolean): ExpressionSpecification {
   const edge = (zoom: number) => (satellite ? 1.25 : 0.5) + ((zoom - 3) / 9) * (satellite ? 1.25 : 1);
   const thin = satellite ? 1.25 : 0.5;
   const ring = satellite ? 2 : 1.5;
-  const width = (zoom: number) => ["case", exact, edge(zoom), zoom < RING_ZOOM ? thin : ring];
+  const width = (zoom: number) => ["case", solid, edge(zoom), zoom < RING_ZOOM ? thin : ring];
   return ["interpolate", ["linear"], ["zoom"], 3, width(3), 5, width(5), 6, width(6), 12, width(12)] as unknown as ExpressionSpecification;
 }
 
