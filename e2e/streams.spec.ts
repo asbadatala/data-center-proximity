@@ -123,10 +123,10 @@ test("without the newest assessment, Read more shows the EPA-approved one alone"
 
   const dialog = page.getByRole("dialog", { name: "Unnamed Non-Tidal Tributary of Buffalo Bayou Tidal" });
   await expect(dialog).toBeVisible();
-  const table = dialog.getByRole("table");
-  await expect(table.getByRole("columnheader", { name: /2026\s*EPA-approved/ })).toBeVisible();
-  await expect(table.getByRole("columnheader")).toHaveCount(2);
-  await expect(table.getByRole("row", { name: /Swimming and recreation/ }).getByRole("cell").first()).toHaveText("Impaired");
+  await expect(dialog.getByRole("columnheader")).toHaveCount(0);
+  const swimming = dialog.getByRole("term", { name: "Swimming and recreation", exact: true });
+  await expect(swimming.locator("..").getByRole("definition")).toHaveText("Impaired");
+  await expect(dialog.getByText("EPA-approved 2026 assessment · Category 5")).toBeVisible();
   await expect(dialog.getByText("Awaiting EPA approval")).toHaveCount(0);
   await expect(dialog.getByRole("link", { name: /How's My Waterway report, 2026 \(EPA-approved\)/ })).toHaveAttribute(
     "href",

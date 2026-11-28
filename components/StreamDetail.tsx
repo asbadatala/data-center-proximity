@@ -114,6 +114,16 @@ function InfoTip({ label, children }: { label: string; children: string }) {
 
 const heading = (c: Cycle) => `${c.cycle}${c.status === "awaiting" ? " (awaiting EPA approval)" : " (EPA-approved)"}`;
 
+/** One published cycle has no year column, so the year and whether EPA approved it live in the caption. */
+function usesCaption(cycles: Cycle[]): string {
+  if (cycles.length === 1) {
+    const c = cycles[0];
+    const when = c.status === "awaiting" ? `${c.cycle} assessment awaiting EPA approval` : `EPA-approved ${c.cycle} assessment`;
+    return `${when} · Category ${c.category}`;
+  }
+  return `EPA category ${cycles.map((c) => `${c.category} in ${c.cycle}`).join(", ")}.`;
+}
+
 /** Keeps Tab inside the dialog: a modal dialog already blocks the page behind it, but Tab can still leave it for the browser's own controls. */
 function wrapTab(e: KeyboardEvent<HTMLDialogElement>) {
   if (e.key !== "Tab") return;
@@ -191,40 +201,51 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
         )}
 
         <div className="space-y-2">
-          <table className="w-full table-fixed border-collapse text-sm">
-            <thead>
-              <tr className="text-left text-xs">
-                <th scope="col" className="w-[30%] px-2 pb-2 font-medium text-neutral-500 dark:text-neutral-400">
-                  Use
-                </th>
-                {cycles.map((c) => (
-                  <th key={c.cycle} scope="col" className="pr-1 pb-2 pl-1 font-medium text-neutral-500 dark:text-neutral-400">
-                    {c.cycle}
-                    <span className="block font-normal">{c.status === "awaiting" ? "Awaiting EPA" : "EPA-approved"}</span>
+          {before ? (
+            <table className="w-full table-fixed border-collapse text-sm">
+              <thead>
+                <tr className="text-left text-xs">
+                  <th scope="col" className="w-[30%] px-2 pb-2 font-medium text-neutral-500 dark:text-neutral-400">
+                    Use
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.use} data-changed={r.changed || undefined} className={r.changed ? "bg-amber-50 dark:bg-amber-950/40" : ""}>
-                  <th scope="row" className="border-t border-neutral-100 px-2 py-2.5 text-left align-top font-normal dark:border-neutral-800">
-                    {usageLabel(r.use)}
-                    {r.changed && <span className="mt-0.5 block text-xs font-medium text-amber-900 dark:text-amber-200">Changed since {before!.cycle}</span>}
-                  </th>
-                  <td className="border-t border-neutral-100 py-2.5 pr-1 pl-1 align-top dark:border-neutral-800">
-                    <Status status={r.latest} />
-                  </td>
-                  {before && (
+                  {cycles.map((c) => (
+                    <th key={c.cycle} scope="col" className="pr-1 pb-2 pl-1 font-medium text-neutral-500 dark:text-neutral-400">
+                      {c.cycle}
+                      <span className="block font-normal">{c.status === "awaiting" ? "Awaiting EPA" : "EPA-approved"}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.use} data-changed={r.changed || undefined} className={r.changed ? "bg-amber-50 dark:bg-amber-950/40" : ""}>
+                    <th scope="row" className="border-t border-neutral-100 px-2 py-2.5 text-left align-top font-normal dark:border-neutral-800">
+                      {usageLabel(r.use)}
+                      {r.changed && <span className="mt-0.5 block text-xs font-medium text-amber-900 dark:text-amber-200">Changed since {before.cycle}</span>}
+                    </th>
+                    <td className="border-t border-neutral-100 py-2.5 pr-1 pl-1 align-top dark:border-neutral-800">
+                      <Status status={r.latest} />
+                    </td>
                     <td className="border-t border-neutral-100 py-2.5 pr-1 pl-1 align-top dark:border-neutral-800">
                       <Status status={r.approved} />
                     </td>
-                  )}
-                </tr>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <dl className="w-max max-w-full text-sm">
+              {rows.map((r) => (
+                <div key={r.use} className="flex items-center justify-between gap-x-3 border-t border-neutral-100 py-2 first:border-t-0 dark:border-neutral-800">
+                  <dt className="min-w-0">{usageLabel(r.use)}</dt>
+                  <dd className="shrink-0">
+                    <Status status={r.latest} />
+                  </dd>
+                </div>
               ))}
-            </tbody>
-          </table>
-          <p className={`text-xs ${MUTED}`}>EPA category {cycles.map((c) => `${c.category} in ${c.cycle}`).join(", ")}.</p>
+            </dl>
+          )}
+          <p className={`text-xs ${MUTED}`}>{usesCaption(cycles)}</p>
         </div>
 
         <Section title="What is causing it">

@@ -9,7 +9,7 @@ import StreamPopup from "../components/StreamPopup";
 import { segmentLabel, setStreamPopupHidden } from "../components/stream-popup";
 import type { Waterbody } from "../lib/attains";
 import type { StreamProperties } from "../lib/environment";
-import type { StreamAssessments } from "../lib/stream-assessments";
+import type { StreamAssessment, StreamAssessments } from "../lib/stream-assessments";
 import { applyStreamResult, beginStreamPopup } from "../lib/stream-popup-state";
 import MethodologyPage from "../app/methodology/page";
 
@@ -67,6 +67,57 @@ describe("stream segments that share a name", () => {
     expect(text).toContain("Broad Run");
     expect(text).toContain("Segment VAN-A09R_BRB01A00");
     expect(text).toContain("The state scheduled one for 2020; it hasn't been completed yet.");
+  });
+});
+
+function detailMarkup(assessment: StreamAssessment, name = "Richland Creek"): string {
+  return renderToStaticMarkup(
+    createElement(StreamDetail, {
+      id: "GA-RICHLAND",
+      name,
+      org: "21GAEPD",
+      asOf: "2026-11-24",
+      assessment,
+      milesFromHome: null,
+      onClose: () => {},
+    }),
+  );
+}
+
+describe("uses when one assessment year is published", () => {
+  const approved = sfbr.approved;
+  if (!approved) throw new Error("fixture should include an EPA-approved cycle");
+
+  it("puts each use beside its status and the year in the caption", () => {
+    const html = detailMarkup({ latest: { ...approved, cycle: 2026 } });
+    expect(html).toContain("EPA-approved 2026 assessment · Category 5");
+    expect(html).not.toContain("EPA category 5 in 2026.");
+    expect(html).not.toContain('scope="col"');
+    expect(html).not.toContain("table-fixed");
+    expect(html).toContain("w-max");
+    expect(html).toContain("<dt");
+    expect(html).toContain("Swimming and recreation");
+    expect(html).toContain("Impaired");
+    expect(html).toContain("Meets standards");
+  });
+
+  it("names an unapproved cycle in that same caption", () => {
+    if (sfbr.latest.status !== "awaiting") throw new Error("fixture should be awaiting EPA approval");
+    const html = detailMarkup({ latest: sfbr.latest, approved: null });
+    expect(html).toContain("2026 assessment awaiting EPA approval · Category 5");
+    expect(html).not.toContain('scope="col"');
+  });
+});
+
+describe("uses when two assessment years are published", () => {
+  it("keeps the year columns and the category line", () => {
+    if (!sfbr.approved) throw new Error("fixture should include an EPA-approved cycle");
+    const html = detailMarkup({ latest: sfbr.latest, approved: sfbr.approved }, "South Fork Broad Run");
+    expect(html).toContain("EPA category 5 in 2026, 5 in 2024.");
+    expect(html).toContain('scope="col"');
+    expect(html).toContain("Awaiting EPA");
+    expect(html).toContain("Changed since 2024");
+    expect(html).toContain("table-fixed");
   });
 });
 
