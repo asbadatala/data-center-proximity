@@ -115,7 +115,8 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
   }
 
   function refresh() {
-    if (map.getZoom() < MIN_STREAMS_ZOOM) return hint.show("Zoom in to see streams");
+    // Too far out to draw streams. The Layers panel says so, beside the toggle, rather than a banner over the map.
+    if (map.getZoom() < MIN_STREAMS_ZOOM) return hint.show(null);
     const b = map.getBounds();
     const { lng, lat } = map.getCenter();
     const [cx, cy] = tilesIn([[lng, lat], [lng, lat]])[0];

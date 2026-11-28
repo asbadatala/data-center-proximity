@@ -12,6 +12,7 @@ import { lookupAddress, type GeocodeResult } from "@/lib/geocode";
 import { FIT_MAX_ZOOM, US_BOUNDS, type Covered } from "@/lib/camera";
 import { dropCancelledUnlessOnly, excludedCancelledMiles, haversineMiles, nearest } from "@/lib/geo";
 import { LOCATION_LABEL, locationResult } from "@/lib/locate";
+import { MIN_STREAMS_ZOOM } from "@/lib/stream-tiles";
 import { DEFAULT_MAP_LAYERS, readMapLayers, subscribeMapLayers, writeMapLayers, type MapLayers } from "@/lib/map-layers";
 import { restoreShare, shareHref } from "@/lib/share";
 import { SITE_NAME } from "@/lib/site";
@@ -49,6 +50,9 @@ export default function ProximityApp() {
   const [covered, setCovered] = useState<Covered>(NOTHING_COVERED);
   const layers = useSyncExternalStore(subscribeMapLayers, readMapLayers, () => DEFAULT_MAP_LAYERS);
   const [mapCenter, setMapCenter] = useState<SuggestBias>(INITIAL_CENTER);
+  // The map opens on the whole country, too far out for streams.
+  const [streamsTooFar, setStreamsTooFar] = useState(true);
+  const onZoom = useCallback((zoom: number) => setStreamsTooFar(zoom < MIN_STREAMS_ZOOM), []);
   const [deviceBias, setDeviceBias] = useState<SuggestBias | null>(null);
   const [autoLocate, setAutoLocate] = useState(false);
   const columnRef = useRef<HTMLDivElement>(null);
@@ -317,8 +321,9 @@ export default function ProximityApp() {
         showSites={layers.sites}
         showStreams={layers.streams}
         onCenter={onCenter}
+        onZoom={onZoom}
       />
-      <LayersMenu layers={layers} onChange={setLayers} />
+      <LayersMenu layers={layers} onChange={setLayers} streamsTooFar={streamsTooFar} />
 
       {opened && <DataCenterDetail site={opened} milesFromHome={milesFromHome(opened)} onClose={() => setOpenId(null)} />}
     </main>

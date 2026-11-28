@@ -120,6 +120,8 @@ type Props = {
   showStreams: boolean;
   /** The map's center, so address suggestions prefer places on screen. */
   onCenter?: (center: { lat: number; lon: number }) => void;
+  /** The zoom after each move, so the Layers panel can say when streams need a closer view. */
+  onZoom?: (zoom: number) => void;
 };
 
 function pinLabel(sites: SitePin[]): string {
@@ -215,6 +217,7 @@ export default function MapView({
   showSites,
   showStreams,
   onCenter,
+  onZoom,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -222,6 +225,7 @@ export default function MapView({
   const cameraRef = useRef<JumpToOptions | null>(null);
   const onOpenRef = useRef(onOpen);
   const onCenterRef = useRef(onCenter);
+  const onZoomRef = useRef(onZoom);
   const homeRef = useRef(home);
   const coveredRef = useRef(covered);
   const [streamDetail, setStreamDetail] = useState<StreamOpen | null>(null);
@@ -254,9 +258,10 @@ export default function MapView({
   useEffect(() => {
     onOpenRef.current = onOpen;
     onCenterRef.current = onCenter;
+    onZoomRef.current = onZoom;
     homeRef.current = home;
     coveredRef.current = covered;
-  }, [onOpen, onCenter, home, covered]);
+  }, [onOpen, onCenter, onZoom, home, covered]);
 
   useEffect(() => {
     onStreamRef.current = (click) => {
@@ -423,6 +428,7 @@ export default function MapView({
         if (!map) return;
         const c = map.getCenter();
         onCenterRef.current?.({ lat: c.lat, lon: c.lng });
+        onZoomRef.current?.(map.getZoom());
       };
       map.on("moveend", publishCenter);
 

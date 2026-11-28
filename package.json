@@ -12,6 +12,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:changed": "playwright test --only-changed=origin/main",
     "data": "tsx scripts/build-data.ts",
     "data:locations": "tsx scripts/apply-location-overrides.ts",
     "data:environment": "tsx scripts/build-environment.ts",

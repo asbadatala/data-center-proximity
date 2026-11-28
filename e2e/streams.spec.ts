@@ -45,7 +45,9 @@ test("impaired streams are off by default, and zoomed out they ask for a closer 
 
   await toggle.check();
   await expect.poll(() => streamsVisible(page)).toBe(true);
-  await expect(page.getByRole("status").filter({ hasText: "Zoom in to see streams" })).toBeVisible();
+  // The panel says to zoom in, under the toggle; nothing is laid over the map.
+  await expect(page.getByRole("status").filter({ hasText: "Zoom in closer to see them" })).toBeVisible();
+  await expect(page.locator(MAP).getByRole("status")).toBeHidden();
   await expect(page.getByText(/shown at neighborhood level/)).toBeVisible();
   await expect(page.getByText(/^Streams that states reported to EPA as impaired/)).toBeVisible();
   expect(tiles).toEqual([]);
@@ -57,11 +59,13 @@ test("zooming in anywhere in the country loads that area's tiles, one request pe
   await openMapLayers(page);
   await page.getByRole("checkbox", { name: "Impaired streams" }).check();
   await closeMapLayers(page);
-  const hint = page.getByRole("status").filter({ hasText: "Zoom in to see streams" });
-  await expect(hint).toBeVisible();
+  const hint = page.getByRole("status", { includeHidden: true }).filter({ hasText: "Zoom in closer to see them" });
+  await expect(hint).toBeAttached();
+  await expect.poll(() => streamsVisible(page)).toBe(true);
+  await expect(page.locator(MAP).getByRole("status")).toBeHidden();
 
   await flyTo(page, HOUSTON_LON, HOUSTON_LAT, 13);
-  await expect(hint).toBeHidden();
+  await expect(hint).toHaveCount(0);
   await expect.poll(() => tiles).toContain("962/1693");
   expect(new Set(tiles).size).toBe(tiles.length);
   expect(tiles.every((t) => /^\d+\/\d+$/.test(t))).toBe(true);
@@ -72,7 +76,8 @@ test("zooming in anywhere in the country loads that area's tiles, one request pe
   await expect.poll(() => tiles).toContain("1087/1639");
 
   await flyTo(page, lon, lat, 8);
-  await expect(hint).toBeVisible();
+  await expect(hint).toBeAttached();
+  await expect(page.locator(MAP).getByRole("status")).toBeHidden();
 });
 
 test("tapping a Texas stream shows its name and causes, and turning the layer off hides it", async ({ page }) => {

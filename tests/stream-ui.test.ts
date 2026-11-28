@@ -103,3 +103,17 @@ describe("finding the impaired streams layer", () => {
     expect(html).not.toContain("street level");
   });
 });
+
+describe("the streams zoom note", () => {
+  const panel = (streams: boolean, streamsTooFar: boolean) =>
+    renderToStaticMarkup(createElement(LayersMenu, { layers: { basemap: "default", sites: true, streams }, onChange: () => {}, streamsTooFar }));
+
+  it("sits under the Impaired streams toggle when the layer is on and the map is too far out", () => {
+    expect(panel(true, true)).toContain("Zoom in closer to see them");
+  });
+
+  it("is gone once the map is close enough, or while the layer is off", () => {
+    expect(panel(true, false)).not.toContain("Zoom in closer");
+    expect(panel(false, true)).not.toContain("Zoom in closer");
+  });
+});

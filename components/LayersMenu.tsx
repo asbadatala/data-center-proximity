@@ -10,6 +10,8 @@ import Tooltip from "./Tooltip";
 type Props = {
   layers: MapLayers;
   onChange: (patch: Partial<MapLayers>) => void;
+  /** The map is zoomed out past the point where streams are drawn. */
+  streamsTooFar?: boolean;
 };
 
 const cluster = "pointer-events-none absolute right-2.5 bottom-28 z-10 flex items-center gap-2";
@@ -23,7 +25,7 @@ const panel =
 const row =
   "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800";
 
-export default function LayersMenu({ layers, onChange }: Props) {
+export default function LayersMenu({ layers, onChange, streamsTooFar = false }: Props) {
   const panelId = useId();
   return (
     <>
@@ -85,7 +87,14 @@ export default function LayersMenu({ layers, onChange }: Props) {
             className="size-4 accent-blue-600"
           />
           <span aria-hidden className="h-[3px] w-4 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" />
-          Impaired streams
+          <span className="min-w-0">
+            Impaired streams
+            {layers.streams && streamsTooFar && (
+              <span role="status" className="block text-xs text-neutral-500 dark:text-neutral-400">
+                Zoom in closer to see them
+              </span>
+            )}
+          </span>
         </label>
         {layers.streams && <StreamsNote />}
       </div>
