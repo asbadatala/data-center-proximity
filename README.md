@@ -10,6 +10,8 @@ A searched address can be shared as `/?q=...`. Opening that URL shows the same r
 
 `/methodology` is the long version of the method, the citations, and the approximations.
 
+[SPEC.md](SPEC.md) is the product. [DECISIONS.md](DECISIONS.md) is why it is built this way. [FEEDBACK.md](FEEDBACK.md) is the queue of small requests.
+
 ## Stack
 
 Next.js 16, MapLibre, [OpenFreeMap](https://openfreemap.org), Vitest, Playwright.
