@@ -1,5 +1,5 @@
 import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent, PointLike } from "maplibre-gl";
-import { dedupeStreamFeatures } from "@/lib/attains";
+import { StreamMerge } from "@/lib/attains";
 import type { StreamProperties } from "@/lib/environment";
 import { milesToLines } from "@/lib/geo";
 import type { StreamAssessment } from "@/lib/stream-assessments";
@@ -14,6 +14,7 @@ const TAP_SLOP_PX = 22;
 const MAX_REQUESTS = 6;
 // Tiles kept in memory; the oldest go first.
 const MAX_TILES = 400;
+const EVICT_TO = 300;
 
 type Stream = GeoJSON.Feature<GeoJSON.MultiLineString, StreamProperties>;
 type LatLon = { lat: number; lon: number };
@@ -56,6 +57,8 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
   const tiles = new Map<string, Stream[]>();
   const loading = new Set<string>();
   const failed = new Set<string>();
+  let merged = new StreamMerge();
+  let frame = 0;
   const abort = new AbortController();
   const hint = createHint(map);
   let stopped = false;
@@ -81,9 +84,12 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
     try {
       const res = await fetch(`/api/streams?x=${x}&y=${y}`, { signal: abort.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      tiles.set(key, ((await res.json()) as GeoJSON.FeatureCollection<GeoJSON.MultiLineString, StreamProperties>).features);
-      if (tiles.size > MAX_TILES) tiles.delete(tiles.keys().next().value!);
-      draw();
+      const features = ((await res.json()) as GeoJSON.FeatureCollection<GeoJSON.MultiLineString, StreamProperties>).features;
+      if (stopped) return;
+      tiles.set(key, features);
+      if (tiles.size > MAX_TILES) evict();
+      else merged.add(features);
+      scheduleDraw();
     } catch {
       if (!stopped) failed.add(key);
     } finally {
@@ -92,9 +98,20 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
     if (!stopped) refresh();
   }
 
-  // A stream crossing a tile edge comes back whole from every tile, so the same unit is drawn once.
-  function draw() {
-    (map.getSource(ID) as GeoJSONSource).setData({ type: "FeatureCollection", features: dedupeStreamFeatures([...tiles.values()].flat()) });
+  // Drops the oldest quarter at once, so the merge is rebuilt once per hundred tiles rather than per tile.
+  function evict() {
+    for (const key of [...tiles.keys()].slice(0, tiles.size - EVICT_TO)) tiles.delete(key);
+    merged = new StreamMerge();
+    for (const features of tiles.values()) merged.add(features);
+  }
+
+  // Tiles that land together are drawn in one frame: each setData re-tiles the whole source in the worker.
+  function scheduleDraw() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      (map.getSource(ID) as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: merged.features });
+    });
   }
 
   function refresh() {
@@ -115,8 +132,6 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
     refresh();
   };
 
-  const find = (id: string) => dedupeStreamFeatures([...tiles.values()].flat()).filter((f) => f.properties.id === id);
-
   function onClick(e: MapMouseEvent) {
     // A button pin handles its own tap.
     if ((e.originalEvent.target as Element).closest("button")) return;
@@ -134,7 +149,7 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
     }
     const props = hit.properties as StreamProperties;
     const h = opts.home();
-    const miles = h ? milesToLines(h.lat, h.lon, find(props.id).flatMap((f) => f.geometry.coordinates)) : null;
+    const miles = h ? milesToLines(h.lat, h.lon, merged.get(props.id)?.geometry.coordinates ?? []) : null;
     opts.onStream({ props, miles, lngLat: [e.lngLat.lng, e.lngLat.lat] });
   }
 
@@ -149,6 +164,7 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
   return () => {
     stopped = true;
     abort.abort();
+    cancelAnimationFrame(frame);
     opts.onStream(null);
     hint.remove();
     map.off("moveend", onMove);

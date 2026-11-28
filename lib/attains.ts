@@ -133,6 +133,46 @@ export function dedupeStreamFeatures(features: StreamFeature[]): StreamFeature[]
 }
 
 /**
+ * Streams from many tiles, merged as each tile arrives: what {@link dedupeStreamFeatures} gives for all of them
+ * at once, without redoing the whole set per tile. A stream crossing tile edges comes back as the same paths
+ * from every tile, so a path already kept is skipped by value and only new paths get the near-copy check.
+ */
+export class StreamMerge {
+  private units = new Map<string, { feature: StreamFeature; seen: Set<string> }>();
+  private list: StreamFeature[] | null = null;
+
+  add(features: readonly StreamFeature[]): void {
+    for (const f of features) {
+      const unit = this.units.get(f.properties.id);
+      if (!unit) {
+        // Each tile is already deduplicated on the server (toImpairedStreams), so a first sighting is kept as is.
+        this.units.set(f.properties.id, {
+          feature: { ...f, geometry: { type: "MultiLineString", coordinates: [...f.geometry.coordinates] } },
+          seen: new Set(f.geometry.coordinates.map(pathKey)),
+        });
+        this.list = null;
+        continue;
+      }
+      const fresh = f.geometry.coordinates.filter((p) => !unit.seen.has(pathKey(p)));
+      if (!fresh.length) continue;
+      for (const p of fresh) unit.seen.add(pathKey(p));
+      unit.feature = { ...unit.feature, geometry: { type: "MultiLineString", coordinates: dedupePaths([...unit.feature.geometry.coordinates, ...fresh]) } };
+      this.list = null;
+    }
+  }
+
+  get(id: string): StreamFeature | undefined {
+    return this.units.get(id)?.feature;
+  }
+
+  get features(): StreamFeature[] {
+    return (this.list ??= [...this.units.values()].map((u) => u.feature));
+  }
+}
+
+const pathKey = (path: number[][]) => path.join(";");
+
+/**
  * One feature per assessment unit. The service repeats segments, sometimes identically and sometimes a few
  * hundred meters apart, so repeated drawings of one segment are kept once.
  */

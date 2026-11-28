@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { COVERAGE_BOUNDS } from "../lib/domain";
-import { attainsQueryUrl, dedupeStreamFeatures, toImpairedStreams } from "../lib/attains";
+import { attainsQueryUrl, dedupeStreamFeatures, StreamMerge, toImpairedStreams } from "../lib/attains";
 
 // Features from EPA's ATTAINS map service: Dutchman Creek and Milltown Creek, each returned five times.
 const body = JSON.parse(readFileSync(path.join(__dirname, "fixtures", "attains-lines.json"), "utf8"));
@@ -54,6 +54,38 @@ describe("repeated segments", () => {
     const [one] = atlanta.features;
     const copy = { ...one, geometry: { type: "MultiLineString" as const, coordinates: one.geometry.coordinates.map((p) => p.map((c) => [...c])) } };
     expect(dedupeStreamFeatures([one, copy])).toHaveLength(1);
+  });
+});
+
+describe("StreamMerge", () => {
+  const read = (name: string) => toImpairedStreams(JSON.parse(readFileSync(path.join(__dirname, "fixtures", "attains-map", name), "utf8"))).features;
+  const shape = (features: ReturnType<typeof read>) =>
+    features.map((f) => `${f.properties.id}:${f.geometry.coordinates.map((p) => p.length).sort((a, b) => b - a)}`).sort();
+  const copy = (features: ReturnType<typeof read>) => structuredClone(features);
+
+  it("gives what deduplicating every tile at once gives, when tiles arrive one by one and repeat streams", () => {
+    const tiles = [read("tile-va-sfbr.json"), read("tile-ga-atlanta.json"), read("tile-va-sfbr.json"), read("tile-tx-houston.json")];
+    const merge = new StreamMerge();
+    for (const tile of tiles) merge.add(copy(tile));
+    expect(shape(merge.features)).toEqual(shape(dedupeStreamFeatures(tiles.flatMap(copy))));
+  });
+
+  it("collapses a near-copy of a stream from a second tile", () => {
+    const [one] = read("tile-ga-atlanta.json");
+    const shifted = { ...one, geometry: { type: "MultiLineString" as const, coordinates: one.geometry.coordinates.map((p) => p.map(([x, y]) => [x + 0.0001, y])) } };
+    const merge = new StreamMerge();
+    merge.add([one]);
+    merge.add([shifted]);
+    expect(merge.get(one.properties.id)!.geometry.coordinates).toHaveLength(1);
+  });
+
+  it("keeps the same list until something new arrives", () => {
+    const merge = new StreamMerge();
+    const tile = read("tile-ga-atlanta.json");
+    merge.add(tile);
+    const first = merge.features;
+    merge.add(copy(tile));
+    expect(merge.features).toBe(first);
   });
 });
 
