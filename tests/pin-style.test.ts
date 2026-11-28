@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import DataCenterDetail from "../components/DataCenterDetail";
-import { CANCELLED_PIN, pinCirclePaint, siteFeatures } from "../components/data-center-layers";
+import { CANCELLED_PIN, DENIED_PIN, pinCirclePaint, siteFeatures } from "../components/data-center-layers";
 import { COORDINATE_PRECISIONS, distanceEnding, PIN_COLOR, showsApproxDistance, type SitePin } from "../lib/domain";
 
 const pin = (precision: SitePin["precision"]): SitePin => ({
@@ -48,6 +48,7 @@ describe("cancelled pins", () => {
     }
     const color = JSON.stringify(paint["circle-color"]);
     expect(color).toContain(CANCELLED_PIN);
+    expect(color).toContain(DENIED_PIN);
     expect(color).toContain(PIN_COLOR);
     expect(JSON.stringify(paint["circle-stroke-color"])).toContain(CANCELLED_PIN);
     expect(JSON.stringify(paint["circle-opacity"])).toContain("0.5");

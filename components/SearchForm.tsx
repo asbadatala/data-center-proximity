@@ -4,14 +4,17 @@ import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } fr
 import {
   approximateNote,
   isMac,
+  isWelcomeDismissed,
   locateDevice,
   locationBlocker,
   locationErrorMessage,
+  openingAction,
   readGeolocationPermission,
-  shouldAutoLocate,
+  WELCOME_DISMISSED_KEY,
   type GeolocationPermissionState,
 } from "@/lib/locate";
 import Tooltip from "./Tooltip";
+import WelcomeModal from "./WelcomeModal";
 import {
   SUGGEST_DEBOUNCE_MS,
   SUGGEST_MIN_CHARS,
@@ -89,6 +92,7 @@ export default function SearchForm({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [dismissed, setDismissed] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
   // The address we just picked, so filling it in doesn't immediately open the list again.
   const held = useRef<string | null>(null);
   // Suggestions belong to an edit in progress. A shared link and a finished search fill the box without opening the list over the result.
@@ -230,9 +234,24 @@ export default function SearchForm({
   // Permission is read outside the click path. setState waits for that answer, and only one try is kept.
   const onAutoPermission = useEffectEvent((permission: GeolocationPermissionState, token: number, stillCurrent: () => boolean) => {
     if (!stillCurrent() || token !== searchGeneration()) return;
-    if (!shouldAutoLocate({ hasSharedPlace: false, permission, attempted: autoAttempted })) return;
-    autoAttempted = true;
-    void locate(true);
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(WELCOME_DISMISSED_KEY);
+    } catch {
+      stored = null;
+    }
+    const action = openingAction({
+      hasSharedPlace: false,
+      permission,
+      dismissed: isWelcomeDismissed(stored),
+      attempted: autoAttempted,
+    });
+    if (action === "locate") {
+      autoAttempted = true;
+      void locate(true);
+    } else if (action === "welcome") {
+      setWelcomeOpen(true);
+    }
   });
 
   const readToken = useEffectEvent(() => searchGeneration());
@@ -361,6 +380,19 @@ export default function SearchForm({
             </li>
           ))}
         </ul>
+      )}
+      {welcomeOpen && (
+        <WelcomeModal
+          onExplore={() => {
+            setWelcomeOpen(false);
+            requestAnimationFrame(() => inputRef.current?.focus());
+          }}
+          onFind={() => {
+            setWelcomeOpen(false);
+            requestAnimationFrame(() => inputRef.current?.focus());
+            void locate();
+          }}
+        />
       )}
       {((locating && announce) || note) && (
         <p

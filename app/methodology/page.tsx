@@ -121,15 +121,25 @@ export default function MethodologyPage() {
             {dc.url}
           </a>
           . Of its {dc.sourceRows.toLocaleString()} rows, {dc.rejectedRows} failed validation and{" "}
-          {dc.kept.toLocaleString()} are shown, across {dc.states} states and territories. We show every status, including cancelled projects, and nothing is hidden by default:{" "}
+          {dc.kept.toLocaleString()} are shown, across {dc.states} states and territories. We show every status, and nothing is hidden by default:{" "}
           {Object.entries(dc.byStatus)
             .map(([s, n]) => `${STATUS_LABELS[s as DataCenterStatus].toLowerCase()} ${n}`)
             .join(", ")}
           .
         </p>
         <p>
-          The registry&apos;s status and community reception fields (contested, opposed, in litigation) are shown as
-          published. We don&apos;t add or remove sites. Where the registry only places a site at a city or county, Exa
+          Operating, under construction, permitted, and proposed are the registry&apos;s words for a project still in
+          play. Cancelled or withdrawn is a project the registry lists as dropped, and it is left out of the nearest
+          ranking unless it is the only status on the map. Denied (under appeal) is a project a local board has denied
+          that is still in court. It has its own marker and it counts in that ranking. The registry still marks two of
+          those as cancelled: Aligned Pataskala, OH, and Servistar Westfield, MA. We relabel those as Denied (under
+          appeal) from the news reports linked on each site&apos;s page, and we drop the correction if the registry
+          status changes. We have not yet reviewed the other 168 cancelled records for denials that are still in court;
+          those stay cancelled, stay on the map, and stay out of the default nearest ranking.
+        </p>
+        <p>
+          The registry&apos;s community reception fields (contested, opposed, in litigation) are shown as published. We
+          don&apos;t add or remove sites. Where the registry only places a site at a city or county, Exa
           looks for one numbered street address on a page from the operator, a permit, a zoning decision, or county GIS.
           Exa returns the address and a link to that page, not coordinates. The U.S. Census Bureau geocoder places the
           address. The point is kept only when it falls in the same state and county as the registry record and within

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import dataCenters from "../data/data-centers.json";
-import { distanceBand, haversineMiles, inCoverage, milesToLines, nearest, nearestMiles } from "../lib/geo";
+import { withinSummary } from "../lib/format";
+import { distanceBand, dropCancelledUnlessOnly, EARTH_RADIUS_MILES, excludedCancelledMiles, haversineMiles, inCoverage, milesToLines, nearest, nearestMiles } from "../lib/geo";
 
 const WASHINGTON_DC = [38.9072, -77.0369] as const;
 const NEW_YORK_CITY = [40.7128, -74.006] as const;
@@ -68,6 +69,63 @@ describe("nearest", () => {
 
   it("agrees with nearest() on the minimum distance", () => {
     expect(nearestMiles(39.0, -77.5, sites)).toBeCloseTo(nearest(39.0, -77.5, sites, 1)[0].miles, 10);
+  });
+});
+
+describe("dropCancelledUnlessOnly", () => {
+  it("leaves a closer cancelled site out of the nearest list and the mile counts", () => {
+    const sites = [
+      { id: "gone", status: "cancelled", lat: 39.001, lon: -77.5 },
+      { id: "open", status: "operational", lat: 39.05, lon: -77.5 },
+    ];
+    const ranked = nearest(39, -77.5, dropCancelledUnlessOnly(sites), sites.length);
+    expect(ranked.map((r) => r.site.id)).toEqual(["open"]);
+    expect(ranked[0].miles).toBeGreaterThan(3);
+    const excluded = excludedCancelledMiles(39, -77.5, sites);
+    expect(excluded.some((miles) => miles <= 3)).toBe(true);
+    expect(withinSummary(ranked.map((r) => r.miles), excluded)).toBe("No operating or planned data centers within 3 miles");
+  });
+
+  it("keeps a denied appeal ahead of a farther site and still drops cancelled", () => {
+    const sites = [
+      { id: "gone", status: "cancelled", lat: 39.001, lon: -77.5 },
+      { id: "appeal", status: "denied_under_appeal", lat: 39.002, lon: -77.5 },
+      { id: "open", status: "operational", lat: 39.05, lon: -77.5 },
+    ];
+    expect(nearest(39, -77.5, dropCancelledUnlessOnly(sites), 1).map((r) => r.site.id)).toEqual(["appeal"]);
+  });
+
+  it("ranks cancelled sites when the list has no other status", () => {
+    const sites = [
+      { id: "far", status: "cancelled", lat: 39.05, lon: -77.5 },
+      { id: "near", status: "cancelled", lat: 39.001, lon: -77.5 },
+    ];
+    expect(nearest(39, -77.5, dropCancelledUnlessOnly(sites), 1).map((r) => r.site.id)).toEqual(["near"]);
+  });
+
+  it("keeps the plain wording at Rock Springs, where no cancelled site is inside 3 miles", () => {
+    const rockSprings = { lat: 41.5875, lon: -109.2029 };
+    const pool = dropCancelledUnlessOnly(dataCenters);
+    const ranked = nearest(rockSprings.lat, rockSprings.lon, pool, dataCenters.length);
+    const excluded = excludedCancelledMiles(rockSprings.lat, rockSprings.lon, dataCenters);
+    expect(ranked[0].miles).toBeGreaterThan(3);
+    expect(excluded.some((miles) => miles <= 3)).toBe(false);
+    expect(withinSummary(ranked.map((r) => r.miles), excluded)).toBe("No data centers within 3 miles");
+  });
+
+  it("counts Servistar at 2 miles and does not qualify the empty 1-mile radius", () => {
+    const site = dataCenters.find((d) => d.id === "servistar-westfield-ma")!;
+    const delta = 2 / EARTH_RADIUS_MILES;
+    const phi = (site.lat * Math.PI) / 180;
+    const lat = (Math.asin(Math.sin(phi) * Math.cos(delta) + Math.cos(phi) * Math.sin(delta)) * 180) / Math.PI;
+    expect(haversineMiles(lat, site.lon, site.lat, site.lon)).toBeCloseTo(2, 5);
+    const pool = dropCancelledUnlessOnly(dataCenters);
+    const ranked = nearest(lat, site.lon, pool, dataCenters.length);
+    const excluded = excludedCancelledMiles(lat, site.lon, dataCenters);
+    expect(ranked.filter((r) => r.miles <= 1)).toEqual([]);
+    expect(ranked.filter((r) => r.miles <= 3).map((r) => r.site.id)).toEqual([site.id]);
+    expect(excluded.some((miles) => miles <= 1)).toBe(false);
+    expect(withinSummary(ranked.map((r) => r.miles), excluded)).toBe("None within 1 mile, 1 within 3 miles");
   });
 });
 

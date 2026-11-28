@@ -1,15 +1,7 @@
-/** Short name for the straight-line distance. A tag, not a rating. */
-export const DISTANCE_METRIC = "DTDC";
+export const DISTANCE_LABEL = "Distance";
 
-/** Spoken expansion of DTDC. The capitals are part of the name. */
-export const DISTANCE_EXPANSION = "Distance To Data Center";
-
-/** The label on a result: the expansion, then the acronym. */
-export const DISTANCE_LABEL = `${DISTANCE_EXPANSION} (${DISTANCE_METRIC})`;
-
-/** "Distance To Data Center: 1.2 mi". The number is only a distance. */
 export function distanceHeadline(milesText: string): string {
-  return `${DISTANCE_EXPANSION}: ${milesText}`;
+  return `${DISTANCE_LABEL}: ${milesText}`;
 }
 
 /**
@@ -55,13 +47,24 @@ export function formatAddress(raw: string): string {
     .replace(/, (\d{5}(-\d{4})?)$/, " $1");
 }
 
-/** "3 data centers within 1 mile, 7 within 3 miles" from the sorted or unsorted distances to each site. */
-export function withinSummary(miles: readonly number[]): string {
+/**
+ * "3 data centers within 1 mile, 7 within 3 miles" from the distances to the ranked sites.
+ * `excludedCancelledMiles` is how far the cancelled sites left out of that ranking are.
+ * An empty radius uses the longer wording only when one of those sites sits inside it.
+ */
+export function withinSummary(miles: readonly number[], excludedCancelledMiles: readonly number[] = []): string {
   const within = (r: number) => miles.filter((m) => m <= r).length;
+  const droppedWithin = (r: number) => excludedCancelledMiles.some((m) => m <= r);
   const one = within(1);
   const three = within(3);
-  if (three === 0) return "No data centers within 3 miles";
-  const first = one === 0 ? "None within 1 mile" : `${one} data center${one === 1 ? "" : "s"} within 1 mile`;
+  const none = (n: 1 | 3) =>
+    droppedWithin(n)
+      ? `No operating or planned data centers within ${n} mile${n === 1 ? "" : "s"}`
+      : n === 1
+        ? "None within 1 mile"
+        : "No data centers within 3 miles";
+  if (three === 0) return none(3);
+  const first = one === 0 ? none(1) : `${one} data center${one === 1 ? "" : "s"} within 1 mile`;
   return `${first}, ${three} within 3 miles`;
 }
 

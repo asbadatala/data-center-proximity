@@ -171,6 +171,7 @@ const NOT_BUILT_LINES: Record<NotBuiltStage, string> = {
   proposed: "Planned, no air permit filed yet",
   permitted: "Planned, no air permit filed yet",
   under_construction: "No air permit filed yet",
+  denied_under_appeal: "No air permit on file",
   cancelled: "No air permit on file",
 };
 
@@ -199,6 +200,7 @@ export function airPermitDetail(status: AirPermitStatus): string | null {
         proposed: "Air permits come later, so none is expected yet.",
         permitted: "Its backup generators may not be permitted yet.",
         under_construction: "A permit may not be issued yet, or may be filed under another name.",
+        denied_under_appeal: "Virginia's list of data center air permits has no entry for it.",
         cancelled: "Virginia's list of data center air permits has no entry for it.",
       }[status.stage];
     case "operating_unmatched":

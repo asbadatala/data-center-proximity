@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { showsApproxDistance } from "../lib/domain";
+import dataCenters from "../data/data-centers.json";
+import { showsApproxDistance, type DataCenter } from "../lib/domain";
 import {
-  DISTANCE_EXPANSION,
   DISTANCE_LABEL,
-  DISTANCE_METRIC,
   distanceHeadline,
   formatAddress,
   formatMiles,
@@ -13,13 +12,21 @@ import {
   placeName,
   withinSummary,
 } from "../lib/format";
+import { dropCancelledUnlessOnly, EARTH_RADIUS_MILES, excludedCancelledMiles, haversineMiles, nearest } from "../lib/geo";
+
+const places = dataCenters as DataCenter[];
+
+function milesNorth(lat: number, lon: number, miles: number) {
+  const delta = miles / EARTH_RADIUS_MILES;
+  const phi = (lat * Math.PI) / 180;
+  const next = Math.asin(Math.sin(phi) * Math.cos(delta) + Math.cos(phi) * Math.sin(delta));
+  return { lat: (next * 180) / Math.PI, lon };
+}
 
 describe("distanceHeadline", () => {
-  it("expands DTDC as Distance To Data Center and keeps the number neutral", () => {
-    expect(DISTANCE_METRIC).toBe("DTDC");
-    expect(DISTANCE_EXPANSION).toBe("Distance To Data Center");
-    expect(DISTANCE_LABEL).toBe("Distance To Data Center (DTDC)");
-    expect(distanceHeadline("1.2 mi")).toBe("Distance To Data Center: 1.2 mi");
+  it("labels a distance as Distance and keeps the number neutral", () => {
+    expect(DISTANCE_LABEL).toBe("Distance");
+    expect(distanceHeadline("1.2 mi")).toBe("Distance: 1.2 mi");
     expect(distanceHeadline("1.2 mi")).not.toMatch(/\babout\b/i);
     expect(distanceHeadline("0.30 mi")).not.toMatch(/\b(grade|score|safe|risky|good|bad|[A-F])\b/i);
   });
@@ -125,5 +132,36 @@ describe("withinSummary", () => {
   it("says none within 3 miles when every site is farther", () => {
     expect(withinSummary([3.2, 10])).toBe("No data centers within 3 miles");
     expect(withinSummary([])).toBe("No data centers within 3 miles");
+  });
+
+  it("qualifies an empty radius only when a cancelled site was excluded inside it", () => {
+    expect(withinSummary([3.2, 10], [0.4])).toBe("No operating or planned data centers within 3 miles");
+    expect(withinSummary([], [1])).toBe("No operating or planned data centers within 3 miles");
+    expect(withinSummary([2.1, 2.5, 9], [0.4])).toBe("No operating or planned data centers within 1 mile, 2 within 3 miles");
+    expect(withinSummary([2.1, 2.5, 9], [2])).toBe("None within 1 mile, 2 within 3 miles");
+    expect(withinSummary([4], [8])).toBe("No data centers within 3 miles");
+  });
+
+  it("keeps the plain wording at Rock Springs, where no cancelled site is inside 3 miles", () => {
+    const rockSprings = { lat: 41.5875, lon: -109.2029 };
+    const pool = dropCancelledUnlessOnly(places);
+    const ranked = nearest(rockSprings.lat, rockSprings.lon, pool, places.length);
+    const excluded = excludedCancelledMiles(rockSprings.lat, rockSprings.lon, places);
+    expect(ranked[0].miles).toBeGreaterThan(3);
+    expect(excluded.some((miles) => miles <= 3)).toBe(false);
+    expect(withinSummary(ranked.map((r) => r.miles), excluded)).toBe("No data centers within 3 miles");
+  });
+
+  it("does not call a point 2 miles from Servistar empty of operating or planned centers", () => {
+    const site = places.find((d) => d.id === "servistar-westfield-ma")!;
+    const there = milesNorth(site.lat, site.lon, 2);
+    const pool = dropCancelledUnlessOnly(places);
+    const ranked = nearest(there.lat, there.lon, pool, places.length);
+    const excluded = excludedCancelledMiles(there.lat, there.lon, places);
+    expect(haversineMiles(there.lat, there.lon, site.lat, site.lon)).toBeCloseTo(2, 5);
+    expect(ranked.filter((r) => r.miles <= 1)).toEqual([]);
+    expect(ranked.filter((r) => r.miles <= 3).map((r) => r.site.id)).toEqual([site.id]);
+    expect(excluded.some((miles) => miles <= 1)).toBe(false);
+    expect(withinSummary(ranked.map((r) => r.miles), excluded)).toBe("None within 1 mile, 1 within 3 miles");
   });
 });

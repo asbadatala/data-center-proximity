@@ -6,6 +6,7 @@ import {
   distanceFromSearchSentence,
   pointSentence,
   showsApproxDistance,
+  STATUS_LABELS,
   statusSentence,
   type DataCenter,
   type LocationSource,
@@ -16,7 +17,7 @@ import AirPermitLine from "./AirPermitLine";
 import { ApproxMark, DistanceLabel } from "./DistanceLabel";
 import EnvironmentalContext from "./EnvironmentalContext";
 import { useSiteDetail } from "./use-site-detail";
-import Tooltip from "./Tooltip";
+import { DialogClose } from "./CloseButton";
 
 type Props = { site: SitePin; milesFromHome: number | null; onClose: () => void };
 
@@ -119,18 +120,7 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
             <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-200">{statusSentence(dc)}</p>
             <AirPermitLine dc={dc} className="mt-0.5 block text-sm text-neutral-600 dark:text-neutral-300" />
           </div>
-          <Tooltip label="Close">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
-            >
-              <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </button>
-          </Tooltip>
+          <DialogClose onClose={onClose} className="-mr-2" />
         </div>
       </header>
 
@@ -187,6 +177,22 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
                 .join(", ")}
             </span>
           </dd>
+          {record?.statusSource && (
+            <>
+              <dt className={term}>Status source</dt>
+              <dd>
+                <a
+                  href={record.statusSource.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-700 underline dark:text-blue-300"
+                >
+                  {STATUS_LABELS[record.status]}
+                </a>
+                {`, as of ${formatDate(record.statusSource.date)}. The Sue registry still lists this site as cancelled.`}
+              </dd>
+            </>
+          )}
         </dl>
         <EnvironmentalContext dc={dc} />
       </div>

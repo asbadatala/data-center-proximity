@@ -42,6 +42,7 @@ test.describe("auto-locate", () => {
     );
     await page.goto("/");
 
+    await expect(page.getByRole("dialog", { name: "How Close" })).toHaveCount(0);
     const button = page.getByRole("button", { name: "Use my location" });
     await expect(page.locator("#result-heading")).toHaveText("Your location");
     await expect(button).toHaveAttribute("aria-pressed", "true");
@@ -75,6 +76,7 @@ test.describe("shared place", () => {
 
   test("does not replace a shared place with the device", async ({ page }) => {
     await page.goto("/?q=1600+Pennsylvania+Ave+NW&lat=38.8977&lon=-77.0365");
+    await expect(page.getByRole("dialog", { name: "How Close" })).toHaveCount(0);
     await expect(page.locator("#result-heading")).toHaveText("1600 Pennsylvania Ave NW");
     await expect(page.getByRole("button", { name: "Use my location" })).toHaveAttribute("aria-pressed", "false");
     await expect(page).toHaveURL(/q=1600\+Pennsylvania\+Ave\+NW&lat=38\.8977&lon=-77\.0365$/);
@@ -85,6 +87,7 @@ test("a denied permission keeps the default map and stays quiet", async ({ page 
   await denyGeolocation(page);
   await page.goto("/");
   const button = page.getByRole("button", { name: "Use my location" });
+  await expect(page.getByRole("dialog", { name: "How Close" })).toHaveCount(0);
   await expect(button).toBeVisible();
   await expect(button).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#result-heading")).toHaveCount(0);

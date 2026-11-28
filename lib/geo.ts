@@ -41,6 +41,21 @@ export function distanceBand(miles: number): DistanceBandIndex {
 
 type Located = { lat: number; lon: number };
 
+export function dropCancelledUnlessOnly<T extends { status: string }>(sites: readonly T[]): T[] {
+  const active = sites.filter((site) => site.status !== "cancelled");
+  return active.length > 0 ? active : [...sites];
+}
+
+/** Distances to cancelled sites the default ranking left out. Empty when nothing was dropped. */
+export function excludedCancelledMiles<T extends Located & { status: string }>(lat: number, lon: number, sites: readonly T[]): number[] {
+  if (dropCancelledUnlessOnly(sites).length === sites.length) return [];
+  const miles: number[] = [];
+  for (const site of sites) {
+    if (site.status === "cancelled") miles.push(haversineMiles(lat, lon, site.lat, site.lon));
+  }
+  return miles;
+}
+
 export function nearest<T extends Located>(
   lat: number,
   lon: number,

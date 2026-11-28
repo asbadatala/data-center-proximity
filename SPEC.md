@@ -10,7 +10,7 @@ The audience is a person checking a US address. That includes a resident, a pers
 
 ## Scope
 
-The map covers the SueDataCenters.org US Data Center Registry. The committed copy has 2,535 sites in 55 states and territories. Every status is on by default, including 170 cancelled or withdrawn sites. A search ranks the sites that pass the current filters and shows the closest, then the next four.
+The map covers the SueDataCenters.org US Data Center Registry. The committed copy has 2,535 sites in 55 states and territories. Every status is on by default, including 168 cancelled or withdrawn sites and 2 denied under appeal. A search ranks the sites that pass the current filters and shows the closest, then the next four. A cancelled site is left out of that ranking, and out of the within-1-mile and within-3-mile counts, when another status is in the list. A denied appeal stays in both.
 
 Distance is a straight line (haversine, Earth radius 3,958.8 miles) from the searched point to each site's map point. A picked suggestion uses that suggestion's coordinates. A typed search or a shared link uses the US Census geocoder. "Use my location" measures from the device and never sends that point to the Census geocoder, never stores it, and never puts it in a URL. A shared address is `/?q=...`.
 
@@ -41,9 +41,11 @@ The search bar is a pill at the top. On a phone it spans the width. On a wider s
 
 Suggestions come from Photon as you type, biased to the map center, or to a coarse device position when location was already granted. The highlighted row is the keyboard selection. Choosing a row searches that point. Enter resolves the typed text. A suggestion is only the fallback when that resolution misses.
 
+On a bare visit, when location is not already allowed, a dialog offers two choices. Find data centers near me asks for the device location. Let me explore first closes the dialog and does not ask. The choice is saved on the device. A visit that already allowed location locates quietly and skips the dialog. A shared link skips it too.
+
 ### Result card
 
-After a located search, a card under the bar states Distance To Data Center (DTDC) for the nearest site that passes the filters, that site's name and status, and how many sites sit within 1 mile and within 3 miles. One arrow opens the distance dialog. The X clears the result.
+After a located search, a card under the bar states Distance for the nearest site that passes the filters, that site's name and status, and how many sites sit within 1 mile and within 3 miles. One arrow opens the distance dialog. The X clears the result.
 
 A city or county pin, a multi-site pin, or a ZIP-code search shows ≈ before the distance. A street-address pin and an exact pin show the number alone. A ZIP search rounds to a tenth of a mile under 10 miles and to a whole mile after that. A street point shows hundredths under 1 mile, tenths under 10, and whole miles after that.
 
@@ -97,7 +99,7 @@ Dialogs use a 44px round button, an X icon, and `aria-label="Close"`. The phone 
 
 ### Tooltip
 
-Tooltips are native. Settings and Use my location set `title`. DTDC is an `<abbr title="Distance To Data Center">`.
+Tooltips are native. Settings and Use my location set `title`. The distance label is the word Distance.
 
 ### Active state
 
@@ -107,13 +109,14 @@ The address list marks the keyboard or hover row with `aria-selected` and `bg-ne
 
 | Term | Meaning in the UI |
 | --- | --- |
-| Distance To Data Center (DTDC) | Straight-line miles from the searched point to the site's map point. A label, not a rating. |
+| Distance | Straight-line miles from the searched point to the site's map point. A label, not a rating. |
 | ≈ | The distance can be off by miles. Used for a city or county pin, a multi-site pin, or a ZIP-code search. |
 | Operating | The registry status `operational`. |
 | Under construction | The registry status `under_construction`. |
 | Permitted | The registry status `permitted`. |
 | Proposed | The registry status `proposed`. |
-| Cancelled or withdrawn | The registry status `cancelled`. One status, not two. |
+| Denied (under appeal) | A local denial that is still in court. It counts in the nearest ranking. Two sites are corrected from the registry's `cancelled` in `data/status-overrides.json`. |
+| Cancelled or withdrawn | The registry status `cancelled`. One status, not two. It stays out of the default nearest ranking. |
 | Supported, Mixed reception, Contested, Opposed, In litigation | The registry's community reception, shown after the status. |
 | Exact site location | The pin was checked on the building. |
 | Placed from a street address | The pin comes from a published street address. Usually within a few hundred feet. Shown as a number, without ≈. |

@@ -1648,7 +1648,7 @@
   "id": "aligned-pataskala-licking-oh",
   "name": "Aligned Data Centers, Pataskala",
   "operator": "Aligned Data Centers",
-  "status": "cancelled",
+  "status": "denied_under_appeal",
   "reception": "contested",
   "facilityType": "data_center",
   "city": "Pataskala",
@@ -1667,6 +1667,10 @@
    "sourceType": "permit",
    "sourceUrl": "https://edocpub.epa.ohio.gov/publicportal/ViewDocument.aspx?docid=4251887",
    "geocoder": "census"
+  },
+  "statusSource": {
+   "url": "https://www.newarkadvocate.com/story/news/local/2026/10/08/aligned-data-center-group-appeals-ohio-pataskala-denies-200-megewatt-project-city-council/92140182007/",
+   "date": "2026-10-08"
   }
  },
  {
@@ -42365,7 +42369,7 @@
   "id": "servistar-westfield-ma",
   "name": "Servistar Realties Westfield Data Center Campus",
   "operator": "Servistar Realties",
-  "status": "cancelled",
+  "status": "denied_under_appeal",
   "reception": "contested",
   "facilityType": "data_center",
   "city": "Westfield",
@@ -42384,6 +42388,10 @@
    "sourceType": "zoning",
    "sourceUrl": "https://www.cityofwestfield.org/DocumentCenter/View/10498/Servistar-LLC-Updated-Application-",
    "geocoder": "census"
+  },
+  "statusSource": {
+   "url": "https://thereminder.com/local-news/servistar-files-land-court-appeal-of-denial-of-permit-extension/",
+   "date": "2026-11-13"
   }
  },
  {

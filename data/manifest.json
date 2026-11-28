@@ -15,7 +15,8 @@
       "under_construction": 275,
       "permitted": 174,
       "proposed": 659,
-      "cancelled": 170
+      "denied_under_appeal": 2,
+      "cancelled": 168
     },
     "byPrecision": {
       "exact": 506,

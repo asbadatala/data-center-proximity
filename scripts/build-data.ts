@@ -13,6 +13,8 @@
  * An exact pin wins, so precision overrides are applied before address placements.
  * data/location-overrides.json places a site at a plant location stated in a permit. It runs after
  * address placement, so the permit point wins, and it labels that point exact.
+ * data/status-overrides.json replaces a registry status that a later public decision changed.
+ * It applies only while the registry still has the status the correction replaced.
  * Display names are normalized after the pins are placed: whitespace is collapsed, status-only
  * tags are removed, and a shared name is disambiguated. A pin outside its tagged state's
  * bounding box fails the build.
@@ -33,6 +35,7 @@ import {
 } from "./lib/address-overrides";
 import { applyLocationOverrides, formatLocationOverrideWarning, loadLocationOverrides } from "./lib/location-overrides";
 import { applyPrecisionOverrides, formatPrecisionOverrideWarning, loadPrecisionOverrides } from "./lib/precision-overrides";
+import { applyStatusOverrides, formatStatusOverrideWarning, loadStatusOverrides } from "./lib/status-overrides";
 import { applyDisplayNames, formatStateBboxMismatch, stateBboxMismatches } from "./lib/site-display";
 import { SUE_CSV_URL, parseSueCsv } from "./lib/sue";
 
@@ -70,7 +73,14 @@ async function main() {
     `Location overrides: ${locationChanged} applied, ${Object.keys(locationOverrides).length - locationChanged - locationWarnings.length} already in place, ${locationWarnings.length} skipped`,
   );
   for (const warning of locationWarnings) log.push(formatLocationOverrideWarning(warning));
-  const sites = applyDisplayNames(located);
+  const named = applyDisplayNames(located);
+  const statusOverrides = await loadStatusOverrides(path.join(process.cwd(), "data", "status-overrides.json"));
+  const { sites, warnings: statusWarnings } = applyStatusOverrides(named, statusOverrides);
+  const statusChanged = sites.filter((site, i) => site !== named[i]).length;
+  log.push(
+    `Status overrides: ${statusChanged} applied, ${Object.keys(statusOverrides).length - statusChanged - statusWarnings.length} already in place, ${statusWarnings.length} flagged`,
+  );
+  for (const warning of statusWarnings) log.push(formatStatusOverrideWarning(warning));
   const outside = stateBboxMismatches(sites);
   if (outside.length) throw new Error(outside.map(formatStateBboxMismatch).join("\n"));
   log.push("State bounds: every site is inside its tagged state");

@@ -1,7 +1,6 @@
 "use client";
 
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
-import Tooltip from "./Tooltip";
 import { formatDate, formatMiles } from "@/lib/format";
 import {
   STATUS_LABELS,
@@ -20,6 +19,7 @@ import {
   type StreamAssessment,
   type UseStatus,
 } from "@/lib/stream-assessments";
+import { DialogClose } from "./CloseButton";
 import { segmentLabel, setStreamPopupHidden } from "./stream-popup";
 
 type Props = {
@@ -133,18 +133,7 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
               </p>
             )}
           </div>
-          <Tooltip label="Close">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="-mt-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
-            >
-              <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </button>
-          </Tooltip>
+          <DialogClose onClose={onClose} className="-mt-2 -mr-2" />
         </div>
       </header>
 

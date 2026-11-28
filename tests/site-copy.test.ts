@@ -13,6 +13,7 @@ describe("statusSentence", () => {
   it("is the status alone, with no trailing period, when reception isn't set", () => {
     expect(statusSentence(site({}))).toBe("Operating");
     expect(statusSentence(site({ status: "cancelled" }))).toBe("Cancelled or withdrawn");
+    expect(statusSentence(site({ status: "denied_under_appeal" }))).toBe("Denied (under appeal)");
   });
 
   it("joins reception the way the rest of the sheet joins facts", () => {

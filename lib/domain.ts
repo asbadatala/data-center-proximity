@@ -3,6 +3,7 @@ export const DATA_CENTER_STATUSES = [
   "under_construction",
   "permitted",
   "proposed",
+  "denied_under_appeal",
   "cancelled",
 ] as const;
 export type DataCenterStatus = (typeof DATA_CENTER_STATUSES)[number];
@@ -12,6 +13,7 @@ export const STATUS_LABELS: Record<DataCenterStatus, string> = {
   under_construction: "Under construction",
   permitted: "Permitted",
   proposed: "Proposed",
+  denied_under_appeal: "Denied (under appeal)",
   cancelled: "Cancelled or withdrawn",
 };
 
@@ -139,6 +141,8 @@ export type DataCenter = {
   sourceCount: number | null;
   recordUpdated: string;
   profileUrl: string;
+  /** Set when a status override replaced the registry status. The date is the day that source was current. */
+  statusSource?: { url: string; date: string };
 };
 
 /** What the map, the search, and the pin popup need for every site. The rest of a DataCenter loads per state when a site is opened. */

@@ -22,6 +22,7 @@ import { spawn } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { loadStatusOverrides, statusOverrideFlags } from "./lib/status-overrides";
 import {
   REFRESH_FILES,
   diffSnapshots,
@@ -168,7 +169,12 @@ async function main() {
       "These look like a broken download or parse, not a real change. Check the pipeline log, then rerun with skip_sanity_gates if the change is real.",
     ]);
   }
-  const notes = [...warnings(next), ...(skip && sanity.length ? sanity.map((s) => `Sanity gate skipped on purpose: ${s}`) : [])];
+  const statusOverrides = await loadStatusOverrides(path.join(root, "data", "status-overrides.json"));
+  const notes = [
+    ...warnings(next),
+    ...statusOverrideFlags(next.dataCenters, statusOverrides),
+    ...(skip && sanity.length ? sanity.map((s) => `Sanity gate skipped on purpose: ${s}`) : []),
+  ];
 
   if (sameExceptFetchDates(prev, next)) {
     await restoreBaseline();

@@ -10,7 +10,7 @@ import {
 } from "@/lib/domain";
 import { lookupAddress, type GeocodeResult } from "@/lib/geocode";
 import { FIT_MAX_ZOOM, US_BOUNDS, type Covered } from "@/lib/camera";
-import { haversineMiles, nearest } from "@/lib/geo";
+import { dropCancelledUnlessOnly, excludedCancelledMiles, haversineMiles, nearest } from "@/lib/geo";
 import { LOCATION_LABEL, locationResult } from "@/lib/locate";
 import { DEFAULT_MAP_LAYERS, readMapLayers, subscribeMapLayers, writeMapLayers, type MapLayers } from "@/lib/map-layers";
 import { restoreShare, shareHref } from "@/lib/share";
@@ -67,10 +67,15 @@ export default function ProximityApp() {
   const disputedCount = useMemo(() => (dataCenters ?? []).filter((d) => isDisputed(d.reception)).length, [dataCenters]);
 
   const home = useMemo(() => (geocode?.status === "ok" ? { lat: geocode.lat, lon: geocode.lon } : null), [geocode]);
+  const rankedPool = useMemo(() => dropCancelledUnlessOnly(visible), [visible]);
+  const cancelledMiles = useMemo(
+    () => (home ? excludedCancelledMiles(home.lat, home.lon, visible) : []),
+    [home, visible],
+  );
   // Null until the sites have loaded, so a result never says "no sites" while they are on their way.
   const ranked = useMemo(
-    () => (home && dataCenters ? nearest(home.lat, home.lon, visible, visible.length) : null),
-    [home, dataCenters, visible],
+    () => (home && dataCenters ? nearest(home.lat, home.lon, rankedPool, visible.length) : null),
+    [home, dataCenters, rankedPool, visible.length],
   );
   const opened = openId ? (dataCenters?.find((d) => d.id === openId) ?? null) : null;
   const milesFromHome = useCallback(
@@ -154,7 +159,7 @@ export default function ProximityApp() {
     if (result.status !== "ok") return;
     const home = { lat: result.lat, lon: result.lon };
     const frame = (pins: SitePin[]) => {
-      const closest = nearest(home.lat, home.lon, pins.filter(shown), 1)[0];
+      const closest = nearest(home.lat, home.lon, dropCancelledUnlessOnly(pins.filter(shown)), 1)[0];
       setFocus({ points: closest ? [home, closest.site] : [home], maxZoom: closest ? FIT_MAX_ZOOM : 12, key: Date.now() });
     };
     // A shared link can be searched before the sites arrive; frame the pair once they do.
@@ -280,7 +285,13 @@ export default function ProximityApp() {
         />
         <div role="region" aria-label="Search result" className="contents">
           {geocode && (
-            <ResultCard result={geocode} ranked={ranked} onOpen={setOpenId} onDismiss={() => show(null)} />
+            <ResultCard
+              result={geocode}
+              ranked={ranked}
+              excludedCancelledMiles={cancelledMiles}
+              onOpen={setOpenId}
+              onDismiss={() => show(null)}
+            />
           )}
         </div>
         {sitesError && (

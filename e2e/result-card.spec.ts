@@ -21,7 +21,7 @@ async function search(page: Page) {
   await page.getByLabel("US street address").fill("1 Test St");
   await page.getByRole("button", { name: "Search" }).click();
   const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
-  await expect(card.getByText("Distance To Data Center (DTDC)", { exact: true })).toBeVisible();
+  await expect(card.getByText("Distance", { exact: true })).toBeVisible();
   return card;
 }
 
@@ -169,4 +169,27 @@ test("a ZIP centroid distance is marked approximate and rounded coarser than a s
   await expect(card.getByText(coarse, { exact: true }).first()).toBeVisible();
   await expect(card.getByText("≈", { exact: true }).first()).toBeVisible();
   await expect(card.getByText(precise, { exact: true })).toHaveCount(0);
+});
+
+test("199 Servistar Industrial Way ranks the denied Westfield campus first", async ({ page }) => {
+  const site = (dataCenters as DataCenter[]).find((d) => d.id === "servistar-westfield-ma")!;
+  await page.route("**/api/geocode**", (route) =>
+    route.fulfill({
+      json: {
+        status: "ok",
+        address: "199 Servistar Industrial Way, Westfield, MA",
+        lat: site.lat,
+        lon: site.lon,
+        countyFips: null,
+        countyName: null,
+      },
+    }),
+  );
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
+  await page.goto("/");
+  await page.getByLabel("US street address").fill("199 Servistar Industrial Way, Westfield, MA");
+  await page.getByRole("button", { name: "Search" }).click();
+  const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
+  await expect(card.getByText(site.name, { exact: true })).toBeVisible();
+  await expect(card.getByText("Denied (under appeal)")).toBeVisible();
 });

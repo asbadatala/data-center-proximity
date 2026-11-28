@@ -30,6 +30,14 @@ PR #29 leaves a first visit light, including when the operating system prefers d
 
 Unmerged PR #31 adds a single button, "What does this mean for me?", after a location is resolved. There is no text box. That branch removes the free-text Ask mode. The button is not in the shipped app.
 
+## 2026-11-28. A welcome choice before asking for location
+
+A bare page whose location permission is still a prompt, or unknown, shows a short choice. One button asks the browser for the device location. The other, the close button, and Escape close the dialog and do not ask. The choice is saved on the device, so the next visit does not ask again. A permission that is already granted still locates quietly, as PR #48 does. A permission that is denied skips the choice and keeps the default map. Use my location still explains that access is off. A shared link still opens that place and does not ask.
+
+## 2026-11-28. Denied (under appeal) counts in nearest
+
+A local denial that is still in court is not a withdrawn project. Cancelled sites stay out of the default nearest ranking and the within-1-mile and within-3-mile counts. Denied (under appeal) is its own status, with its own label and marker, and it counts. Two registry rows that Sue still marks cancelled are corrected in `data/status-overrides.json`, with the source and the date. The monthly refresh reapplies that file and flags a row when the registry status is no longer the one the correction replaced. The other cancelled sites are unchanged.
+
 ## 2026-11-27. Cancelled sites are gray
 
 PR #47 keeps the same dot and paints cancelled or withdrawn sites `#78716c`, lighter than a site still in play. Those pins were reading as operating sites. Nearest-site ranking was left unchanged.

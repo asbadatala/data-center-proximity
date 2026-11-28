@@ -4,6 +4,9 @@ import { PIN_COLOR, showsApproxDistance, type SitePin } from "@/lib/domain";
 /** Cancelled and withdrawn sites. Muted against the orange of a site that is still in play. */
 export const CANCELLED_PIN = "#78716c";
 
+/** A denial that is still in court. Violet, not the orange of a live proposal and not the gray of a withdrawal. */
+export const DENIED_PIN = "#7C3AED";
+
 export const SOURCE = "data-centers";
 export const LAYERS = {
   rings: "data-center-rings",
@@ -47,11 +50,12 @@ const RING_ZOOM = 5.01;
 const INK = "#1c1917";
 
 const cancelled: ExpressionSpecification = ["==", ["get", "status"], "cancelled"];
+const denied: ExpressionSpecification = ["==", ["get", "status"], "denied_under_appeal"];
 
 // A "zoom" expression has to be the whole property. The cancelled check goes inside each stop.
 function pinFill(satellite: boolean): ExpressionSpecification {
   const hollow = satellite ? INK : "#ffffff";
-  const mark = (color: string | ExpressionSpecification) => ["case", cancelled, CANCELLED_PIN, color];
+  const mark = (color: string | ExpressionSpecification) => ["case", cancelled, CANCELLED_PIN, denied, DENIED_PIN, color];
   return ["step", ["zoom"], mark(PIN_COLOR), RING_ZOOM, mark(["case", solid, PIN_COLOR, hollow])] as unknown as ExpressionSpecification;
 }
 
@@ -64,8 +68,9 @@ function pinOpacity(satellite: boolean): ExpressionSpecification {
 
 function pinStrokeColor(satellite: boolean): ExpressionSpecification {
   const edge = satellite ? INK : "#ffffff";
+  const ring = ["case", denied, DENIED_PIN, PIN_COLOR] as ExpressionSpecification;
   const ink = (color: string | ExpressionSpecification) => ["case", cancelled, CANCELLED_PIN, color];
-  return ["step", ["zoom"], ink(edge), RING_ZOOM, ink(["case", solid, edge, PIN_COLOR])] as unknown as ExpressionSpecification;
+  return ["step", ["zoom"], ink(edge), RING_ZOOM, ink(["case", solid, edge, ring])] as unknown as ExpressionSpecification;
 }
 
 /** Fill, opacity and stroke for every dot. A cancelled site is the same shape in gray, drawn lighter. */

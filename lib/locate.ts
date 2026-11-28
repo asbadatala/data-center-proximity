@@ -6,16 +6,25 @@ const OUTSIDE_US_MESSAGE = "How Close covers the US only.";
 
 export type GeolocationPermissionState = "granted" | "denied" | "prompt" | "unknown";
 
-/**
- * Whether this page load should ask for the device location on its own.
- * A shared link wins, a denied permission is left alone, and a second try does not happen.
- */
-export function shouldAutoLocate(input: {
+export const WELCOME_DISMISSED_KEY = "howclose:welcome";
+export const WELCOME_DISMISSED_VALUE = "1";
+
+export function isWelcomeDismissed(stored: string | null): boolean {
+  return stored === WELCOME_DISMISSED_VALUE;
+}
+
+export type OpeningAction = "locate" | "welcome" | "quiet";
+
+export function openingAction(input: {
   hasSharedPlace: boolean;
   permission: GeolocationPermissionState;
+  dismissed: boolean;
   attempted: boolean;
-}): boolean {
-  return !input.attempted && !input.hasSharedPlace && input.permission !== "denied";
+}): OpeningAction {
+  if (input.hasSharedPlace || input.attempted) return "quiet";
+  if (input.permission === "granted") return "locate";
+  if (input.permission === "denied" || input.dismissed) return "quiet";
+  return "welcome";
 }
 
 type PermissionsLike = { query?: (desc: { name: "geolocation" }) => Promise<{ state: string }> };

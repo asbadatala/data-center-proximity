@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useRef } from "react";
-import { CANCELLED_PIN } from "@/components/data-center-layers";
+import { CANCELLED_PIN, DENIED_PIN } from "@/components/data-center-layers";
 import { PIN_COLOR } from "@/lib/domain";
 import { SITE_NAME } from "@/lib/site";
 import { SATELLITE_ATTRIBUTION, type MapBasemap } from "@/lib/map-layers";
@@ -80,6 +80,10 @@ export default function AppMenu({ siteCount, basemap }: { siteCount: number | nu
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="size-2.5 rounded-full border-[1.5px] bg-white dark:bg-neutral-900" style={{ borderColor: PIN_COLOR }} />
               Approximate
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden className="size-2.5 rounded-full border border-white" style={{ background: DENIED_PIN }} />
+              Denied (under appeal)
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="size-2.5 rounded-full" style={{ background: CANCELLED_PIN, opacity: 0.55 }} />

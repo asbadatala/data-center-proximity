@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DENIED_PIN } from "../components/data-center-layers";
 import { PIN_COLOR } from "../lib/domain";
 
 // The impaired-stream line, from MapView's STREAM_COLORS.light.
@@ -50,5 +51,14 @@ describe("data center pin", () => {
     const stream = lab(STREAM_TEAL);
     const deltaE = Math.hypot(...stream.map((c, i) => c - pin[i]));
     expect(deltaE).toBeGreaterThan(40);
+  });
+});
+
+describe("denied under appeal pin", () => {
+  it("clears 3:1 on both base maps and stays apart from the other markers", () => {
+    expect(contrast(DENIED_PIN, LIGHT_LAND)).toBeGreaterThanOrEqual(3);
+    expect(contrast(DENIED_PIN, DARK_LAND)).toBeGreaterThanOrEqual(3);
+    expect(Math.hypot(...lab(STREAM_TEAL).map((c, i) => c - lab(DENIED_PIN)[i]))).toBeGreaterThan(40);
+    expect(Math.hypot(...lab(PIN_COLOR).map((c, i) => c - lab(DENIED_PIN)[i]))).toBeGreaterThan(40);
   });
 });

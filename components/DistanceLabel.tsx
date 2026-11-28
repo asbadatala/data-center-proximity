@@ -1,12 +1,7 @@
-import { DISTANCE_EXPANSION, DISTANCE_METRIC } from "@/lib/format";
+import { DISTANCE_LABEL } from "@/lib/format";
 
-/** "Distance To Data Center (DTDC)". The title is the same expansion, for the tooltip. */
 export function DistanceLabel({ className }: { className?: string }) {
-  return (
-    <span className={className}>
-      {DISTANCE_EXPANSION} (<abbr title={DISTANCE_EXPANSION} className="no-underline">{DISTANCE_METRIC}</abbr>)
-    </span>
-  );
+  return <span className={className}>{DISTANCE_LABEL}</span>;
 }
 
 /** Compact mark in front of a distance that is not an exact or street-address pin. */

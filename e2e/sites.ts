@@ -78,7 +78,7 @@ export const isPhoneLayout = (page: Page) => (page.viewportSize()?.width ?? 1280
 
 /** The distance answer is on screen, on a phone and on a wide screen. */
 export async function expectResultReady(page: Page) {
-  await expect(page.getByText("Distance To Data Center (DTDC)", { exact: true })).toBeVisible();
+  await expect(page.getByText("Distance", { exact: true })).toBeVisible();
 }
 
 /** Opens the distance card's details, where the precision note and air quality live. */

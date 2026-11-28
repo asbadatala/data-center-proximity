@@ -11,6 +11,7 @@ import { ApproxMark, DistanceLabel } from "./DistanceLabel";
 import NearestMonitor from "./NearestMonitor";
 import StatusBadge from "./StatusBadge";
 import { useSiteDetail } from "./use-site-detail";
+import { DialogClose } from "./CloseButton";
 import Tooltip from "./Tooltip";
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
   ranked: { site: SitePin; miles: number }[] | null;
   onOpen: (id: string) => void;
   onDismiss: () => void;
+  /** Distances to cancelled sites left out of `ranked`. An empty radius is qualified only when one is inside it. */
+  excludedCancelledMiles?: readonly number[];
 };
 
 type RankedSite = { site: SitePin; miles: number };
@@ -180,18 +183,7 @@ function ResultDetails({
           <h2 id="result-details-title" className="min-w-0 flex-1 text-base leading-snug font-semibold text-balance md:text-lg">
             {formatAddress(result.address)}
           </h2>
-          <Tooltip label="Close">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
-            >
-              <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </button>
-          </Tooltip>
+          <DialogClose onClose={onClose} className="-mr-2" />
         </div>
       </header>
       <div className="space-y-4 px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:px-7 md:pb-7">
@@ -221,7 +213,7 @@ function ResultDetails({
 }
 
 /** The floating answer under the search bar: distance to the nearest site. The card opens the rest. */
-export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props) {
+export default function ResultCard({ result, ranked, onOpen, onDismiss, excludedCancelledMiles = [] }: Props) {
   const place = result.status === "ok" ? `${result.address}\n${result.lat}\n${result.lon}` : "";
   const [openPlace, setOpenPlace] = useState<string | null>(null);
   const detailsOpen = place !== "" && openPlace === place;
@@ -307,7 +299,12 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
               <StatusBadge dc={first.site} />
             </span>
           </span>
-          <span className="mt-1 block text-sm text-neutral-600 dark:text-neutral-300">{withinSummary(ranked.map((r) => r.miles))}</span>
+          <span className="mt-1 block text-sm text-neutral-600 dark:text-neutral-300">
+            {withinSummary(
+              ranked.map((r) => r.miles),
+              excludedCancelledMiles,
+            )}
+          </span>
         </button>
       </section>
       <Dismiss onDismiss={onDismiss} />
