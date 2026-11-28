@@ -124,8 +124,9 @@ test("without the newest assessment, Read more shows the EPA-approved one alone"
   const dialog = page.getByRole("dialog", { name: "Unnamed Non-Tidal Tributary of Buffalo Bayou Tidal" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("columnheader")).toHaveCount(0);
-  const swimming = dialog.getByRole("term", { name: "Swimming and recreation", exact: true });
-  await expect(swimming.locator("..").getByRole("definition")).toHaveText("Impaired");
+  const uses = dialog.getByRole("list", { name: "Assessed uses" });
+  await expect(uses.getByRole("listitem").filter({ hasText: "Swimming and recreation" })).toContainText("Impaired");
+  await expect(dialog.getByText("Not enough data: Other")).toBeVisible();
   await expect(dialog.getByText("EPA-approved 2026 assessment · Category 5")).toBeVisible();
   await expect(dialog.getByText("Awaiting EPA approval")).toHaveCount(0);
   await expect(dialog.getByRole("link", { name: /How's My Waterway report, 2026 \(EPA-approved\)/ })).toHaveAttribute(

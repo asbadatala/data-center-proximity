@@ -87,18 +87,72 @@ function detailMarkup(assessment: StreamAssessment, name = "Richland Creek"): st
 describe("uses when one assessment year is published", () => {
   const approved = sfbr.approved;
   if (!approved) throw new Error("fixture should include an EPA-approved cycle");
+  const year = (uses: { use: string; status: "F" | "N" | "I" | "X" }[]) =>
+    detailMarkup({ latest: { ...approved, cycle: 2026, category: "5", uses } });
 
-  it("puts each use beside its status and the year in the caption", () => {
-    const html = detailMarkup({ latest: { ...approved, cycle: 2026 } });
+  it("lists impaired uses before ones that meet standards, badge beside the name", () => {
+    // Richland Creek, TN05130202314_2000, EPA-approved 2026.
+    const html = year([
+      { use: "Fish and Aquatic Life", status: "N" },
+      { use: "Recreation", status: "N" },
+      { use: "Irrigation", status: "F" },
+      { use: "Livestock Watering and Wildlife", status: "F" },
+    ]);
+    const fish = html.indexOf("Fish and aquatic life");
+    const swimming = html.indexOf("Swimming and recreation");
+    const irrigation = html.indexOf("Irrigation");
+    const livestock = html.indexOf("Livestock watering and wildlife");
+    expect(fish).toBeGreaterThanOrEqual(0);
+    expect(fish).toBeLessThan(swimming);
+    expect(swimming).toBeLessThan(irrigation);
+    expect(irrigation).toBeLessThan(livestock);
     expect(html).toContain("EPA-approved 2026 assessment · Category 5");
-    expect(html).not.toContain("EPA category 5 in 2026.");
+    expect(html).not.toContain("justify-between");
+    expect(html).not.toContain("Not enough data");
     expect(html).not.toContain('scope="col"');
-    expect(html).not.toContain("table-fixed");
-    expect(html).toContain("w-max");
-    expect(html).toContain("<dt");
-    expect(html).toContain("Swimming and recreation");
-    expect(html).toContain("Impaired");
-    expect(html).toContain("Meets standards");
+  });
+
+  it("collapses uses with no data under the scored ones", () => {
+    // Pike Cr., MO_2815.00: one impaired use and five without data.
+    const html = year([
+      { use: "Irrigation", status: "I" },
+      { use: "SECONDARY CONTACT RECREATION", status: "I" },
+      { use: "Human Health Protection", status: "I" },
+      { use: "Livestock and Wildlife Protection", status: "I" },
+      { use: "Warm Water Habitat", status: "N" },
+      { use: "Unclassified with General Criteria Protections", status: "I" },
+    ]);
+    const list = html.slice(html.indexOf('aria-label="Assessed uses"'), html.indexOf("</ul>"));
+    expect(list).toContain("Warm water habitat");
+    expect(list).toContain("Impaired");
+    expect(list).not.toContain("Irrigation");
+    expect(html).toContain("Not enough data: Irrigation, Secondary contact recreation, +3 more");
+    expect(html).toContain("<details");
+    expect(html).toContain("Human health protection");
+    expect(html).toContain("Unclassified with general criteria protections");
+    expect(html).toContain("EPA-approved 2026 assessment · Category 5");
+  });
+
+  it("uses a plain sentence when every use lacks data", () => {
+    const html = detailMarkup({
+      latest: {
+        ...approved,
+        cycle: 2026,
+        category: "5",
+        causes: [],
+        sources: [],
+        uses: [
+          { use: "Irrigation", status: "I" },
+          { use: "Wildlife", status: "I" },
+          { use: "Agriculture", status: "X" },
+        ],
+      },
+    });
+    expect(html).toContain("Not enough data for irrigation and wildlife. Not assessed for farm use.");
+    expect(html).not.toContain('aria-label="Assessed uses"');
+    expect(html).not.toContain("<details");
+    expect(html).not.toContain("Meets standards");
+    expect(html).not.toContain("bg-red-50");
   });
 
   it("names an unapproved cycle in that same caption", () => {

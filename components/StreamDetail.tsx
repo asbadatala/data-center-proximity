@@ -17,6 +17,7 @@ import {
   usageLabel,
   type Cycle,
   type StreamAssessment,
+  type UseRow,
   type UseStatus,
 } from "@/lib/stream-assessments";
 import { DialogClose } from "./CloseButton";
@@ -113,6 +114,93 @@ function InfoTip({ label, children }: { label: string; children: string }) {
 }
 
 const heading = (c: Cycle) => `${c.cycle}${c.status === "awaiting" ? " (awaiting EPA approval)" : " (EPA-approved)"}`;
+
+const NO_DATA_PREVIEW = 2;
+
+function lowerFirst(label: string): string {
+  return label.charAt(0).toLowerCase() + label.slice(1);
+}
+
+/** "a, b, and c" for a sentence. One or two names stay short. */
+function nameList(labels: string[]): string {
+  const names = labels.map(lowerFirst);
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`;
+}
+
+/** The first two names, then "+N more", once a longer list would run on. */
+function previewList(labels: string[]): string {
+  if (labels.length <= NO_DATA_PREVIEW) return labels.join(", ");
+  return `${labels.slice(0, NO_DATA_PREVIEW).join(", ")}, +${labels.length - NO_DATA_PREVIEW} more`;
+}
+
+type QuietGroup = { status: "I" | "X"; labels: string[] };
+
+function quietGroups(rows: UseRow[]): QuietGroup[] {
+  return (["I", "X"] as const)
+    .map((status) => ({ status, labels: rows.filter((r) => r.latest === status).map((r) => usageLabel(r.use)) }))
+    .filter((g) => g.labels.length > 0);
+}
+
+function quietSummary(groups: QuietGroup[]): string {
+  return groups.map((g) => `${STATUS_LABELS[g.status]}: ${previewList(g.labels)}`).join(". ");
+}
+
+/** When nothing was scored, one sentence instead of a row of empty badges. */
+function quietSentence(groups: QuietGroup[]): string {
+  return groups.map((g) => `${g.status === "I" ? "Not enough data for" : "Not assessed for"} ${nameList(g.labels)}.`).join(" ");
+}
+
+function QuietUses({ groups }: { groups: QuietGroup[] }) {
+  const summary = quietSummary(groups);
+  const expandable = groups.some((g) => g.labels.length > NO_DATA_PREVIEW);
+  if (!expandable) return <p className={`text-xs ${MUTED}`}>{summary}</p>;
+  return (
+    <details className={`group text-xs ${MUTED}`}>
+      <summary className="flex cursor-pointer list-none items-start gap-1.5 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+        <svg aria-hidden viewBox="0 0 16 16" className="mt-0.5 size-3 shrink-0 group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 4l4 4-4 4" />
+        </svg>
+        <span className="min-w-0">{summary}</span>
+      </summary>
+      <ul className="mt-1 list-disc space-y-1 pl-4">
+        {groups.flatMap((g) =>
+          g.labels.map((label) => (
+            <li key={`${g.status}-${label}`}>
+              {label}
+              {groups.length > 1 ? ` (${STATUS_LABELS[g.status]})` : ""}
+            </li>
+          )),
+        )}
+      </ul>
+    </details>
+  );
+}
+
+/** One year: scored uses first, each badge beside its name. Uses with no data collapse under the list. */
+function SingleYearUses({ rows }: { rows: UseRow[] }) {
+  const findings = [...rows.filter((r) => r.latest === "N"), ...rows.filter((r) => r.latest === "F")];
+  const groups = quietGroups(rows);
+  return (
+    <>
+      {findings.length > 0 && (
+        <ul aria-label="Assessed uses" className="space-y-2 text-sm">
+          {findings.map((r) => (
+            <li key={r.use} className="leading-snug">
+              <span className="mr-2 align-middle">{usageLabel(r.use)}</span>
+              <span className="align-middle">
+                <Status status={r.latest} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {findings.length === 0 && groups.length > 0 && <p className={`text-sm ${MUTED}`}>{quietSentence(groups)}</p>}
+      {findings.length > 0 && groups.length > 0 && <QuietUses groups={groups} />}
+    </>
+  );
+}
 
 /** One published cycle has no year column, so the year and whether EPA approved it live in the caption. */
 function usesCaption(cycles: Cycle[]): string {
@@ -234,16 +322,7 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
               </tbody>
             </table>
           ) : (
-            <dl className="w-max max-w-full text-sm">
-              {rows.map((r) => (
-                <div key={r.use} className="flex items-center justify-between gap-x-3 border-t border-neutral-100 py-2 first:border-t-0 dark:border-neutral-800">
-                  <dt className="min-w-0">{usageLabel(r.use)}</dt>
-                  <dd className="shrink-0">
-                    <Status status={r.latest} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <SingleYearUses rows={rows} />
           )}
           <p className={`text-xs ${MUTED}`}>{usesCaption(cycles)}</p>
         </div>
