@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { formatDate, formatMiles } from "@/lib/format";
 import {
   STATUS_LABELS,
@@ -55,12 +55,60 @@ function Status({ status }: { status: UseStatus | null }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, info, children }: { title: string; info?: ReactNode; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400">{title}</h3>
+      <div className="flex items-center gap-1">
+        <h3 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400">{title}</h3>
+        {info}
+      </div>
       {children}
     </section>
+  );
+}
+
+/**
+ * An info icon whose note opens on hover, keyboard focus, or a tap, since a phone has no hover. Escape closes the
+ * note before it closes the dialog. The note describes the button even while hidden, so a screen reader hears it.
+ */
+function InfoTip({ label, children }: { label: string; children: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <span className="relative inline-flex">
+      <button
+        type="button"
+        aria-label={label}
+        aria-describedby={id}
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        onPointerEnter={(e) => e.pointerType !== "touch" && setOpen(true)}
+        onPointerLeave={(e) => e.pointerType !== "touch" && setOpen(false)}
+        onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && open) {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false);
+          }
+        }}
+        className="-m-2 inline-flex size-8 items-center justify-center rounded-full text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-100"
+      >
+        <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <circle cx="8" cy="8" r="6.5" />
+          <path d="M8 7.25v4M8 4.75v.01" strokeLinecap="round" />
+        </svg>
+      </button>
+      <span
+        id={id}
+        role="tooltip"
+        hidden={!open}
+        className="absolute top-full left-0 z-10 mt-2 w-56 rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-50 shadow-md dark:bg-neutral-100 dark:text-neutral-900"
+      >
+        {children}
+      </span>
+    </span>
   );
 }
 
@@ -127,23 +175,12 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
             </h2>
             <p className={`mt-0.5 text-xs ${MUTED}`}>{segmentLabel(id)}</p>
             <p className="mt-1.5 text-sm text-neutral-700 dark:text-neutral-200">{headline(latest)}</p>
-            {latest.status === "awaiting" && (
-              <p className="mt-2 inline-block rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-                Awaiting EPA approval
-              </p>
-            )}
           </div>
           <DialogClose onClose={onClose} className="-mt-2 -mr-2" />
         </div>
       </header>
 
       <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-7 md:pb-7">
-        {latest.status === "awaiting" && (
-          <p className="text-sm text-neutral-700 dark:text-neutral-200">
-            The state has submitted its {latest.cycle} assessment, but EPA hasn&apos;t approved it yet, so it could still change.
-            {before ? ` The ${before.cycle} assessment is the newest EPA has approved.` : ""}
-          </p>
-        )}
         {milesFromHome !== null && (
           <p className="text-sm text-neutral-600 dark:text-neutral-300">
             <span className="block text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
@@ -153,7 +190,7 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
           </p>
         )}
 
-        <Section title={before ? `What the water is used for, ${latest.cycle} and ${before.cycle}` : "What the water is used for"}>
+        <div className="space-y-2">
           <table className="w-full table-fixed border-collapse text-sm">
             <thead>
               <tr className="text-left text-xs">
@@ -188,7 +225,7 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
             </tbody>
           </table>
           <p className={`text-xs ${MUTED}`}>EPA category {cycles.map((c) => `${c.category} in ${c.cycle}`).join(", ")}.</p>
-        </Section>
+        </div>
 
         <Section title="What is causing it">
           <ul className="space-y-2.5 text-sm">
@@ -210,12 +247,12 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
           )}
         </Section>
 
-        <Section title="Cleanup plan (TMDL)">
-          <TmdlBlock cycle={latest} />
-        </Section>
-
         <Section title="Likely sources">
           <p className="text-sm">{sources.length ? sources.join(", ") : "Not published"}</p>
+        </Section>
+
+        <Section title="Cleanup plan (TMDL)" info={<InfoTip label="What is a TMDL?">A TMDL is the plan that limits how much pollution a stream can take in.</InfoTip>}>
+          <TmdlBlock cycle={latest} />
         </Section>
 
         <Section title="EPA reports">
@@ -255,7 +292,6 @@ function TmdlBlock({ cycle }: { cycle: Cycle }) {
           {d}
         </p>
       ))}
-      <p className={`mt-1.5 text-xs ${MUTED}`}>A TMDL is the plan that limits how much pollution a stream can take in.</p>
     </div>
   );
 }

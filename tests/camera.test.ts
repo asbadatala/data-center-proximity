@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { boundsOf, fitPadding, initialCamera, insetShift, mercatorY, previewCovered, previewMaxHeight, US_BOUNDS } from "../lib/camera";
+import dataCenters from "../data/data-centers.json";
+import { boundsOf, fitPadding, initialCamera, insetShift, MAX_BOUNDS, mercatorY, previewCovered, previewMaxHeight, US_BOUNDS } from "../lib/camera";
+import type { DataCenter } from "../lib/domain";
 
 describe("boundsOf", () => {
   it("spans every point as [[west, south], [east, north]]", () => {
@@ -118,5 +120,24 @@ describe("previewMaxHeight", () => {
   it("caps a desktop popup to a fraction of the screen", () => {
     const limit = previewMaxHeight({ width: 1440, height: 900, covered: { top: 0, bottom: 0, left: 416 }, narrow: false });
     expect(limit).toBe(405);
+  });
+});
+
+describe("MAX_BOUNDS", () => {
+  const [[west, south], [east, north]] = MAX_BOUNDS;
+  // The box runs east from below -180, so a site east of the antimeridian (Guam) is read 360° lower.
+  const lonInBox = (lon: number) => (lon > east ? lon - 360 : lon);
+
+  it("holds every site in the registry", () => {
+    const outside = (dataCenters as DataCenter[]).filter((d) => {
+      const lon = lonInBox(d.lon);
+      return lon < west || lon > east || d.lat < south || d.lat > north;
+    });
+    expect(outside.map((d) => d.name)).toEqual([]);
+  });
+
+  it("spans less than half the world, so the map can't zoom out to the globe", () => {
+    expect(east - west).toBeLessThan(180);
+    expect(west).toBeLessThan(-180);
   });
 });

@@ -72,7 +72,10 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
   await expect(dialog).toBeVisible();
   await expect(popup).toBeHidden();
   await expect(dialog.getByText(`Segment ${SFBR_ID}`)).toBeVisible();
-  await expect(dialog.getByText("Awaiting EPA approval", { exact: true })).toBeVisible();
+  // The table's column headers carry the approval status; the dialog doesn't repeat it as a chip or a paragraph.
+  await expect(dialog.getByText("Awaiting EPA approval", { exact: true })).toHaveCount(0);
+  await expect(dialog.getByText(/hasn't approved it yet/)).toHaveCount(0);
+  await expect(dialog.getByRole("heading", { name: /What the water is used for/ })).toHaveCount(0);
 
   // Uses, newest cycle beside the approved one.
   const table = dialog.getByRole("table");
@@ -96,6 +99,15 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
   await expect(dialog.getByText("The state scheduled one for 2026")).toBeVisible();
   await expect(dialog.getByText("High priority")).toBeVisible();
   await expect(dialog.getByText("Unknown", { exact: true })).toBeVisible();
+  // Sources follow the causes they explain, and the cleanup plan comes after both.
+  await expect(dialog.getByRole("heading", { level: 3 })).toHaveText(["What is causing it", "Likely sources", "Cleanup plan (TMDL)", "EPA reports"]);
+  const tmdlNote = dialog.getByText("A TMDL is the plan that limits how much pollution a stream can take in.");
+  await expect(tmdlNote).toBeHidden();
+  await dialog.getByRole("button", { name: "What is a TMDL?" }).click();
+  await expect(tmdlNote).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tmdlNote).toBeHidden();
+  await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "When it was assessed" })).toHaveCount(0);
   await expect(dialog.getByRole("link", { name: /How's My Waterway report, 2026 \(awaiting EPA approval\)\s+assessed Oct 17, 2025/ })).toHaveAttribute(
     "href",

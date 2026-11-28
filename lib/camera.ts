@@ -14,6 +14,18 @@ export const US_BOUNDS: [[number, number], [number, number]] = [
   [-66.9, 49.4],
 ];
 
+/**
+ * How far the camera may go: every site in the registry, from Guam and the Northern Marianas (about 145°E)
+ * east across the antimeridian to St. Croix (about 65°W), and from Guam (13°N) to the North Slope (70°N),
+ * with a few degrees spare so an edge pin and its popup aren't against the frame. West is written as a
+ * longitude below -180 so the box runs east across the Pacific instead of the long way around. Zooming out
+ * stops once this box fills the screen.
+ */
+export const MAX_BOUNDS: [[number, number], [number, number]] = [
+  [139.5 - 360, 8],
+  [-59.5, 74],
+];
+
 // Space for marker radii, plus the zoom and credit column along the right edge and a marker's radius beside it.
 const MARGIN = 32;
 const CONTROLS_RIGHT = 72;

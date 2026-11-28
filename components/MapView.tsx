@@ -10,7 +10,7 @@ import type {
   Popup as MapLibrePopup,
 } from "maplibre-gl";
 import { STATUS_LABELS, type SitePin } from "@/lib/domain";
-import { boundsOf, fitPadding, initialCamera, insetShift, previewCovered, previewMaxHeight, US_BOUNDS, type Covered } from "@/lib/camera";
+import { boundsOf, fitPadding, initialCamera, insetShift, previewCovered, previewMaxHeight, MAX_BOUNDS, US_BOUNDS, type Covered } from "@/lib/camera";
 import { SATELLITE_ATTRIBUTION, SATELLITE_TILES, type MapBasemap } from "@/lib/map-layers";
 import { applyStreamResult, beginStreamPopup, type StreamClick, type StreamPopupModel } from "@/lib/stream-popup-state";
 import { fetchWaterbody } from "@/lib/waterbody-client";
@@ -407,6 +407,7 @@ export default function MapView({
         container: container.current,
         style: basemap === "satellite" ? SATELLITE_STYLE : dark ? DARK_STYLE_URL : LIGHT_STYLE_URL,
         ...(opening ? { center: opening.center, zoom: opening.zoom } : { bounds: US_BOUNDS }),
+        maxBounds: MAX_BOUNDS,
         attributionControl: false,
       });
       map.on("movestart", () => {
