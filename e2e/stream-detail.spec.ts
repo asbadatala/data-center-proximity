@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
+import dataCenters from "@/data/data-centers.json";
+import type { DataCenter } from "@/lib/domain";
 import { closeMapLayers, openMapLayers } from "./layers-menu";
+import { showSite } from "./sites";
 import { VIRGINIA, find, mockStreamApi, tapStream, waterbody } from "./stream-mocks";
 
 // South Fork Broad Run: Virginia's 2026 assessment (awaiting EPA approval) beside its EPA-approved 2024 one.
@@ -32,10 +35,13 @@ test("the first paint after a stream click is the compact popup", async ({ page 
 
   await tapStream(page, SFBR);
 
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __streamPaints: string[] }).__streamPaints[0] ?? "")).toMatch(/Read more/);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __streamPaints: string[] }).__streamPaints[0] ?? "")).toMatch(/Loading stream details/);
   const paints = await page.evaluate(() => (window as unknown as { __streamPaints: string[] }).__streamPaints);
-  expect(paints[0]).not.toMatch(/Causes:|EPA waterbody report|What the water is used for|When it was assessed/);
-  expect(paints.some((text) => /Causes:|EPA waterbody report|What the water is used for|When it was assessed/.test(text))).toBe(false);
+  expect(paints[0]).toMatch(/South Fork Broad Run/);
+  expect(paints[0]).not.toMatch(/Details|Causes:|EPA waterbody report|What the water is used for|When it was assessed/);
+  await expect(page.getByRole("button", { name: "Details about South Fork Broad Run", exact: true })).toBeVisible();
+  const settled = await page.evaluate(() => (window as unknown as { __streamPaints: string[] }).__streamPaints);
+  expect(settled.some((text) => /Causes:|EPA waterbody report|What the water is used for|When it was assessed/.test(text))).toBe(false);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
@@ -46,7 +52,7 @@ test("the popup stays short: name, headline, approval tag and a Read more button
   await expect(popup.getByText(`Segment ${SFBR_ID}`)).toBeVisible();
   await expect(popup.getByText("Not safe for swimming (E. coli) · Aquatic life impaired")).toBeVisible();
   const chip = popup.getByText("Awaiting EPA approval");
-  const readMore = popup.getByRole("button", { name: "Read more" });
+  const readMore = popup.getByRole("button", { name: "Details about South Fork Broad Run", exact: true });
   await expect(chip).toBeVisible();
   await expect(readMore).toBeVisible();
   const chipBox = (await chip.boundingBox())!;
@@ -59,7 +65,7 @@ test("the popup stays short: name, headline, approval tag and a Read more button
 test("Read more opens the comparison of the 2026 and 2024 assessments, and Escape closes it", async ({ page }) => {
   await tapStream(page, SFBR);
   const popup = page.getByTestId("stream-popup");
-  const readMore = popup.getByRole("button", { name: "Read more" });
+  const readMore = popup.getByRole("button", { name: "Details about South Fork Broad Run", exact: true });
   await readMore.click();
 
   const dialog = page.getByRole("dialog", { name: "South Fork Broad Run" });
@@ -109,7 +115,7 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
 
 test("focus stays inside the open dialog", async ({ page }) => {
   await tapStream(page, SFBR);
-  await page.getByRole("button", { name: "Read more" }).click();
+  await page.getByRole("button", { name: "Details about South Fork Broad Run", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "South Fork Broad Run" });
   await expect(dialog).toBeVisible();
   for (let i = 0; i < 12; i++) {
@@ -120,12 +126,12 @@ test("focus stays inside the open dialog", async ({ page }) => {
 
 test("the close button and a tap outside the dialog close it", async ({ page, isMobile }) => {
   await tapStream(page, SFBR);
-  await page.getByRole("button", { name: "Read more" }).click();
+  await page.getByRole("button", { name: "Details about South Fork Broad Run", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "South Fork Broad Run" });
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
 
-  await page.getByRole("button", { name: "Read more" }).click();
+  await page.getByRole("button", { name: "Details about South Fork Broad Run", exact: true }).click();
   await expect(dialog).toBeVisible();
   await page.mouse.click(isMobile ? 195 : 40, 30);
   await expect(dialog).toBeHidden();
@@ -133,7 +139,7 @@ test("the close button and a tap outside the dialog close it", async ({ page, is
 
 test("it is a bottom sheet on a phone and a centered modal on desktop", async ({ page, isMobile }) => {
   await tapStream(page, SFBR);
-  await page.getByRole("button", { name: "Read more" }).click();
+  await page.getByRole("button", { name: "Details about South Fork Broad Run", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "South Fork Broad Run" });
   await expect(dialog).toBeVisible();
   await page.waitForTimeout(500);
@@ -148,6 +154,50 @@ test("it is a bottom sheet on a phone and a centered modal on desktop", async ({
   }
 });
 
+test("a stream click shows the popup immediately, then fills in the details", async ({ page }) => {
+  let release: (body: ReturnType<typeof waterbody.rest>) => void = () => {};
+  const pending = new Promise<ReturnType<typeof waterbody.rest>>((resolve) => {
+    release = resolve;
+  });
+  await page.unroute("**/api/waterbody?*");
+  await page.route("**/api/waterbody?*", async (route) => {
+    await route.fulfill({ json: await pending });
+  });
+
+  await tapStream(page, SFBR);
+  const popup = page.getByTestId("stream-popup");
+  await expect(popup).toBeVisible();
+  await expect(popup.getByText("South Fork Broad Run", { exact: true })).toBeVisible();
+  await expect(popup.getByTestId("stream-popup-loading")).toBeVisible();
+  await expect(popup.getByText("Loading stream details")).toBeAttached();
+  await expect(popup.getByRole("button", { name: "Details about South Fork Broad Run", exact: true })).toHaveCount(0);
+
+  release(waterbody.rest(SFBR_ID));
+  await expect(popup.getByRole("button", { name: "Details about South Fork Broad Run", exact: true })).toBeVisible();
+  await expect(popup.getByTestId("stream-popup-loading")).toHaveCount(0);
+});
+
+test("the stream and data center popups share the circular close button and the Details label", async ({ page, isMobile }) => {
+  await tapStream(page, SFBR);
+  const streamClose = page.locator(".dc-preview [data-popup-close]");
+  await expect(streamClose).toHaveCount(1);
+  await expect(streamClose).toHaveClass(/rounded-full/);
+  await expect(page.getByTestId("stream-popup").getByRole("button", { name: "Details about South Fork Broad Run", exact: true })).toBeVisible();
+  await expect(page.locator(".maplibregl-popup-close-button")).toHaveCount(0);
+  await streamClose.click();
+  await expect(page.getByTestId("stream-popup")).toHaveCount(0);
+
+  const site = (dataCenters as DataCenter[])[0];
+  const pin = await showSite(page, site);
+  if (isMobile) await pin.tap();
+  else await pin.click();
+  const preview = page.getByTestId("pin-preview");
+  await expect(preview.getByRole("button", { name: `Details about ${site.name}`, exact: true })).toBeVisible();
+  const pinClose = page.locator(".dc-preview [data-popup-close]");
+  await expect(pinClose).toHaveClass(/rounded-full/);
+  await expect(page.locator(".maplibregl-popup-close-button")).toHaveCount(0);
+});
+
 test("when EPA has no assessment to compare, the stream keeps its map service popup and has no Read more", async ({ page }) => {
   await page.unroute("**/api/waterbody?*");
   await page.route("**/api/waterbody?*", (route) => route.fulfill({ json: waterbody.unavailable() }));
@@ -155,5 +205,5 @@ test("when EPA has no assessment to compare, the stream keeps its map service po
   const popup = page.getByTestId("stream-popup");
   await expect(popup.getByText("South Fork Broad Run", { exact: true })).toBeVisible();
   await expect(popup.getByRole("link", { name: "EPA waterbody report" })).toBeVisible();
-  await expect(popup.getByRole("button", { name: "Read more" })).toHaveCount(0);
+  await expect(popup.getByRole("button", { name: "Details about South Fork Broad Run", exact: true })).toHaveCount(0);
 });

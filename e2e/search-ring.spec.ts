@@ -1,13 +1,14 @@
 import { expect, test } from "@playwright/test";
 import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
-import { mockGeocode, pinFor, search, showSite, silenceSuggestions } from "./sites";
+import { keepDeviceLocationOff, mockGeocode, pinFor, search, showSite, silenceSuggestions } from "./sites";
 
 const sites = dataCenters as DataCenter[];
 // 0.34 miles northeast of Lumen McLean 1. Boone Boulevard is the other site nearby.
 const HOME = { lat: 38.924338, lon: -77.207093 };
 
 test.beforeEach(async ({ page, isMobile }) => {
+  await keepDeviceLocationOff(page);
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
   await silenceSuggestions(page);
   await mockGeocode(page, HOME, "1750 TYSONS BLVD, MCLEAN, VA, 22102");
@@ -53,9 +54,21 @@ test("a search drops a focus ring left on a different data center", async ({ pag
   expect(ringed).toEqual([]);
 
   // On a phone the hit target is 44px. Its focus outline must not grow into a circle around that box.
+  // Focusing the pin can swap the button out before the style is read, so read it as focus arrives.
   if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) {
-    await pin.focus();
-    await expect(pin).toBeFocused();
-    expect(await pin.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("none");
+    await expect.poll(async () => {
+      if ((await pin.count()) === 0) return "";
+      return pin.evaluate((el) => {
+        if (!el.isConnected) return "";
+        let style = "";
+        const read = () => {
+          style = getComputedStyle(el).outlineStyle;
+        };
+        el.addEventListener("focus", read, true);
+        el.focus();
+        el.removeEventListener("focus", read, true);
+        return style;
+      });
+    }).toBe("none");
   }
 });

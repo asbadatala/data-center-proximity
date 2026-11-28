@@ -5,6 +5,7 @@ import { useId } from "react";
 import { PIN_COLOR } from "@/lib/domain";
 import { ENVIRONMENT_NOTE } from "@/lib/environment";
 import { type MapBasemap, type MapLayers } from "@/lib/map-layers";
+import Tooltip from "./Tooltip";
 
 type Props = {
   layers: MapLayers;
@@ -27,21 +28,25 @@ export default function LayersMenu({ layers, onChange }: Props) {
   return (
     <>
       <div className={cluster}>
-        <button type="button" popoverTarget={panelId} aria-label="Map layers" data-map-overlay className={trigger}>
-          <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
-            <rect x="3" y="7" width="12" height="12" rx="2" />
-            <rect x="9" y="3" width="12" height="12" rx="2" />
-          </svg>
-        </button>
+        <Tooltip label="Map layers" side="left">
+          <button type="button" popoverTarget={panelId} aria-label="Map layers" data-map-overlay className={trigger}>
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="7" width="12" height="12" rx="2" />
+              <rect x="9" y="3" width="12" height="12" rx="2" />
+            </svg>
+          </button>
+        </Tooltip>
       </div>
       <div id={panelId} popover="auto" aria-label="Map layers" className={panel}>
         <div className="mb-1 flex items-center justify-between pl-2 md:hidden">
           <p className="font-semibold">Map layers</p>
-          <button type="button" popoverTarget={panelId} popoverTargetAction="hide" className="inline-flex size-11 items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800" aria-label="Close layers">
-            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
+          <Tooltip label="Close layers">
+            <button type="button" popoverTarget={panelId} popoverTargetAction="hide" className="inline-flex size-11 items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800" aria-label="Close layers">
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </Tooltip>
         </div>
         <div role="radiogroup" aria-label="Map type" className="grid grid-cols-2 gap-2 p-1">
           {(["default", "satellite"] as const).map((value) => (

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   alternates: { canonical: SITE_ORIGIN },
   applicationName: SITE_NAME,
-  title: TITLE,
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: DESCRIPTION,
   openGraph: {
     type: "website",
@@ -31,14 +31,6 @@ export const metadata: Metadata = {
     images: [{ url: "/og/site", width: 1200, height: 630, alt: PREVIEW_ALT }],
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [{ url: "/og/site", alt: PREVIEW_ALT }] },
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-  },
 };
 
 export const viewport: Viewport = {

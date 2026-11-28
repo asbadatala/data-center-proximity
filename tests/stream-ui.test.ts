@@ -5,31 +5,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import LayersMenu from "../components/LayersMenu";
 import StreamDetail from "../components/StreamDetail";
-import { segmentLabel, setStreamPopupHidden, streamPopupContent } from "../components/stream-popup";
+import StreamPopup from "../components/StreamPopup";
+import { segmentLabel, setStreamPopupHidden } from "../components/stream-popup";
+import type { Waterbody } from "../lib/attains";
 import type { StreamProperties } from "../lib/environment";
 import type { StreamAssessments } from "../lib/stream-assessments";
+import { applyStreamResult, beginStreamPopup } from "../lib/stream-popup-state";
 import MethodologyPage from "../app/methodology/page";
 
 const data: StreamAssessments = JSON.parse(readFileSync(path.join(__dirname, "fixtures", "attains-rest", "stream-assessments-sample.json"), "utf8"));
 const sfbr = data.units["VAN-A09R_SOR01A04"];
-
-class FakeNode {
-  className = "";
-  textContent = "";
-  children: FakeNode[] = [];
-  dataset: Record<string, string> = {};
-  append(...nodes: FakeNode[]) {
-    this.children.push(...nodes);
-  }
-  setAttribute() {}
-  addEventListener() {}
-}
-
-const texts = (node: FakeNode): string[] => [node.textContent, ...node.children.flatMap(texts)].filter(Boolean);
-
-function installDocument() {
-  globalThis.document = { createElement: () => new FakeNode() } as unknown as Document;
-}
 
 const broadRun = (id: string): StreamProperties => ({
   id,
@@ -40,9 +25,14 @@ const broadRun = (id: string): StreamProperties => ({
   cycle: 2026,
 });
 
-function popupText(props: StreamProperties, assessment: typeof sfbr | null = sfbr): string[] {
-  installDocument();
-  return texts(streamPopupContent(props, null, assessment) as unknown as FakeNode);
+function popupText(props: StreamProperties, assessment: typeof sfbr | null = sfbr): string {
+  const click = { props, miles: null, lngLat: [0, 0] as [number, number] };
+  const opened = beginStreamPopup(null, click);
+  const found: Waterbody = assessment
+    ? { status: "ok", source: "rest", asOf: "2026-11-24", org: props.org, assessment }
+    : { status: "unavailable" };
+  const model = applyStreamResult(opened, opened.token, { ok: true, found })!;
+  return renderToStaticMarkup(createElement(StreamPopup, { model, onDetails: () => {}, onRetry: () => {} }));
 }
 
 const layers = (streams: boolean) =>

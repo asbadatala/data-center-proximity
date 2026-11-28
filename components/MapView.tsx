@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type {
   GeoJSONSource,
@@ -12,9 +12,14 @@ import type {
 import { STATUS_LABELS, type SitePin } from "@/lib/domain";
 import { boundsOf, fitPadding, initialCamera, insetShift, previewCovered, previewMaxHeight, US_BOUNDS, type Covered } from "@/lib/camera";
 import { SATELLITE_ATTRIBUTION, SATELLITE_TILES, type MapBasemap } from "@/lib/map-layers";
+import { applyStreamResult, beginStreamPopup, type StreamClick, type StreamPopupModel } from "@/lib/stream-popup-state";
+import { fetchWaterbody } from "@/lib/waterbody-client";
 import { addDataCenterLayers, LAYERS, pinHit, pinRadiusPaint, renderedPins, ringFilter, SOURCE, siteFeatures } from "./data-center-layers";
+import { PopupFrame } from "./MapPopup";
 import StreamDetail from "./StreamDetail";
+import StreamPopup from "./StreamPopup";
 import { registerStreamsLayer, type StreamOpen } from "./map/streams-layer";
+import { bindTooltip, type TooltipSide } from "./Tooltip";
 
 const LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const DARK_STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
@@ -32,6 +37,34 @@ const SATELLITE_STYLE = {
   layers: [{ id: "satellite", type: "raster" as const, source: "satellite" }],
 };
 const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
+
+const CONTROL_TIPS: { selector: string; label: string; side: TooltipSide }[] = [
+  { selector: ".maplibregl-ctrl-zoom-in", label: "Zoom in", side: "left" },
+  { selector: ".maplibregl-ctrl-zoom-out", label: "Zoom out", side: "left" },
+  { selector: ".maplibregl-popup-close-button", label: "Close popup", side: "bottom" },
+];
+
+/** Tooltips for the map library's own icon buttons, including ones it adds later (a popup's close). */
+function bindControlTips(root: HTMLElement) {
+  const cleanups: (() => void)[] = [];
+  const seen = new WeakSet<HTMLButtonElement>();
+  const scan = () => {
+    for (const { selector, label, side } of CONTROL_TIPS) {
+      root.querySelectorAll<HTMLButtonElement>(selector).forEach((button) => {
+        if (seen.has(button)) return;
+        seen.add(button);
+        cleanups.push(bindTooltip(button, label, side));
+      });
+    }
+  };
+  scan();
+  const observer = new MutationObserver(scan);
+  observer.observe(root, { childList: true, subtree: true });
+  return () => {
+    observer.disconnect();
+    for (const cleanup of cleanups) cleanup();
+  };
+}
 // Past this many on-screen points, dots stay on the canvas and taps use a padding box. A button per site would cover the country.
 const BUTTON_CAP = 80;
 const FOCUS_SETTLE_MS = 1500;
@@ -46,7 +79,6 @@ const VIEWPORT_PAD = 8;
 // Covers hide the edge shadows until the list actually scrolls. Colors match the popup surface.
 const PREVIEW_SCROLL = `
 .dc-preview [data-testid="pin-preview"] {
-  padding-right: 2.75rem;
   background-color: #fff8f1;
   background-image:
     linear-gradient(#fff8f1 30%, rgba(255, 248, 241, 0)),
@@ -193,6 +225,11 @@ export default function MapView({
   const homeRef = useRef(home);
   const coveredRef = useRef(covered);
   const [streamDetail, setStreamDetail] = useState<StreamOpen | null>(null);
+  const [streamPopup, setStreamPopup] = useState<StreamPopupModel | null>(null);
+  const streamToken = useRef(0);
+  const [streamNode] = useState(() => document.createElement("div"));
+  const onStreamRef = useRef<(click: StreamClick | null) => void>(() => {});
+  const streamMapPopup = useRef<MapLibrePopup | null>(null);
   const pinsRef = useRef(new Map<string, SitePin[]>());
   const byIdRef = useRef(new Map<string, SitePin>());
   const markersRef = useRef(new Map<string, MapLibreMarker>());
@@ -220,6 +257,39 @@ export default function MapView({
     homeRef.current = home;
     coveredRef.current = covered;
   }, [onOpen, onCenter, home, covered]);
+
+  useEffect(() => {
+    onStreamRef.current = (click) => {
+      if (!click) {
+        setStreamPopup(null);
+        return;
+      }
+      setStreamPopup((current) => {
+        const next = beginStreamPopup(current, click, streamToken.current);
+        streamToken.current = next.token;
+        return next;
+      });
+    };
+  }, []);
+
+  // The lookup starts after the loading card is on screen. A newer tap, or a closed popup, drops the answer.
+  useEffect(() => {
+    if (!streamPopup || streamPopup.phase !== "loading") return;
+    const token = streamPopup.token;
+    const { org, id } = streamPopup.click.props;
+    let cancel = false;
+    fetchWaterbody(org, id).then(
+      (found) => {
+        if (!cancel) setStreamPopup((current) => applyStreamResult(current, token, { ok: true, found }));
+      },
+      () => {
+        if (!cancel) setStreamPopup((current) => applyStreamResult(current, token, { ok: false }));
+      },
+    );
+    return () => {
+      cancel = true;
+    };
+  }, [streamPopup]);
 
   // Pins are buttons, so hover, focus, tap and Enter all work on them; one set of listeners serves every pin and the preview.
   useEffect(() => {
@@ -323,6 +393,7 @@ export default function MapView({
   useEffect(() => {
     let cancelled = false;
     let map: MapLibreMap | undefined;
+    let unbindTips = () => {};
     const markers = markersRef.current;
     import("maplibre-gl").then((lib) => {
       const { Map, NavigationControl, setWorkerUrl } = lib;
@@ -346,6 +417,7 @@ export default function MapView({
       // The e2e tests read the camera through this to check what a search frames.
       Object.assign(container.current, { maplibreMap: map });
       map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
+      unbindTips = bindControlTips(container.current);
       const publishCenter = () => {
         if (!map) return;
         const c = map.getCenter();
@@ -410,6 +482,7 @@ export default function MapView({
       }
       markers.forEach((m) => m.remove());
       markers.clear();
+      unbindTips();
       map?.remove();
       mapRef.current = null;
       setReady(false);
@@ -548,16 +621,50 @@ export default function MapView({
     return registerStreamsLayer(map, {
       dark,
       satellite: basemap === "satellite",
-      Popup: lib.Popup,
       claimsClick: (e) => pinHit(map, byIdRef.current, e.point) !== null,
       home: () => homeRef.current,
-      place: (popup, lngLat) => {
-        openPopup(map, popup, lngLat, coveredRef.current);
-        panIntoFrame(map, popup, coveredRef.current);
-      },
-      onDetail: setStreamDetail,
+      onStream: (click) => onStreamRef.current(click),
     });
   }, [ready, showStreams, dark, basemap]);
+
+  // The same coordinate array stays on the click while a lookup fills in, so the popup is not rebuilt when the card grows.
+  const streamAt = streamPopup?.click.lngLat;
+  const streamKey = streamPopup?.token;
+  const streamPhase = streamPopup?.phase;
+
+  // The card is in the document before paint, so the first frame after a tap already shows the stream.
+  useLayoutEffect(() => {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!ready || !map || !lib || streamKey === undefined || !streamAt) return;
+    const popup = new lib.Popup({
+      closeButton: false,
+      closeOnClick: false,
+      focusAfterOpen: false,
+      offset: 14,
+      maxWidth: "300px",
+      className: "dc-preview",
+    }).setDOMContent(streamNode);
+    streamMapPopup.current = popup;
+    openPopup(map, popup, streamAt, coveredRef.current);
+    panIntoFrame(map, popup, coveredRef.current);
+    const frame = requestAnimationFrame(() => clampPopup(popup));
+    return () => {
+      cancelAnimationFrame(frame);
+      streamMapPopup.current = null;
+      popup.remove();
+    };
+  }, [ready, streamKey, streamAt, streamNode]);
+
+  useLayoutEffect(() => {
+    const map = mapRef.current;
+    const popup = streamMapPopup.current;
+    if (!map || !popup || streamKey === undefined || !streamAt) return;
+    openPopup(map, popup, streamAt, coveredRef.current);
+    panIntoFrame(map, popup, coveredRef.current);
+    const frame = requestAnimationFrame(() => clampPopup(popup));
+    return () => cancelAnimationFrame(frame);
+  }, [streamPhase, streamKey, streamAt]);
 
   useEffect(() => {
     if (!ready || !focus) return;
@@ -582,20 +689,29 @@ export default function MapView({
       <div ref={container} className="h-full w-full" aria-label="Map of data centers" role="region" />
       {shownPreview &&
         createPortal(
-          <div className="relative">
-            {renderPreview(shownPreview.sites)}
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={() => setPreview(null)}
-              className="absolute top-0 right-0 z-10 inline-flex size-11 items-center justify-center rounded-full text-neutral-600 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-neutral-300 dark:hover:bg-white/10"
-            >
-              <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </button>
-          </div>,
+          <PopupFrame onClose={() => setPreview(null)}>{renderPreview(shownPreview.sites)}</PopupFrame>,
           previewNode,
+        )}
+      {streamPopup &&
+        createPortal(
+          <PopupFrame onClose={() => setStreamPopup(null)}>
+            <StreamPopup
+              model={streamPopup}
+              onDetails={() => {
+                const found = streamPopup.found;
+                if (streamPopup.phase !== "ready" || found?.status !== "ok") return;
+                setStreamDetail({
+                  props: streamPopup.click.props,
+                  miles: streamPopup.click.miles,
+                  assessment: found.assessment,
+                  org: found.org,
+                  asOf: found.asOf,
+                });
+              }}
+              onRetry={() => onStreamRef.current(streamPopup.click)}
+            />
+          </PopupFrame>,
+          streamNode,
         )}
       {streamDetail && (
         <StreamDetail

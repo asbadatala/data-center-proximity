@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("an unknown path shows the site 404 and links back to the map", async ({ page }) => {
   const response = await page.goto("/this-page-is-not-on-the-map");
   expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle("Page not found · How Close");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await page.getByRole("link", { name: /Back to the map/ }).click();
   await expect(page).toHaveURL("/");
@@ -34,8 +35,13 @@ test("robots, sitemap, and icons are published", async ({ page }) => {
   );
 
   await page.goto("/");
-  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
-  for (const path of ["/icon-192.png", "/icon-512.png", "/icon-maskable-192.png", "/icon-maskable-512.png", "/apple-touch-icon.png"]) {
+  const apple = page.locator('link[rel="apple-touch-icon"]');
+  await expect(apple).toHaveAttribute("href", /\/apple-icon\.png/);
+  await expect(apple).toHaveAttribute("sizes", "180x180");
+  await expect(page.locator('link[rel="icon"][type="image/x-icon"]')).toHaveAttribute("sizes", "32x32");
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute("href", /\/icon\.svg/);
+  const appleHref = await apple.getAttribute("href");
+  for (const path of [appleHref!, "/icon-192.png", "/icon-512.png", "/icon-maskable-192.png", "/icon-maskable-512.png"]) {
     const icon = await page.request.get(path);
     expect(icon.status(), path).toBe(200);
     expect(icon.headers()["content-type"], path).toContain("image/png");

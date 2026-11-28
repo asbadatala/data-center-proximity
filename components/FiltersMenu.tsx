@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { DATA_CENTER_STATUSES, STATUS_LABELS, type DataCenterStatus } from "@/lib/domain";
 import { iconButton } from "./SearchForm";
+import Tooltip from "./Tooltip";
 
 type Props = {
   selected: ReadonlySet<DataCenterStatus>;
@@ -29,28 +30,32 @@ export default function FiltersMenu({ selected, counts, disputedOnly, disputedCo
 
   return (
     <>
-      <button type="button" popoverTarget={panelId} title="Filters" className={`${iconButton} relative`}>
-        <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
-          <circle cx="16" cy="7" r="2" />
-          <circle cx="8" cy="17" r="2" />
-        </svg>
-        <span className="sr-only">Filters</span>
-        {changed > 0 && (
-          <span className="absolute top-1 right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-semibold text-white">
-            {changed}
-            <span className="sr-only"> changed</span>
-          </span>
-        )}
-      </button>
+      <Tooltip label="Filters">
+        <button type="button" popoverTarget={panelId} className={`${iconButton} relative`}>
+          <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+            <circle cx="16" cy="7" r="2" />
+            <circle cx="8" cy="17" r="2" />
+          </svg>
+          <span className="sr-only">Filters</span>
+          {changed > 0 && (
+            <span className="absolute top-1 right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-semibold text-white">
+              {changed}
+              <span className="sr-only"> changed</span>
+            </span>
+          )}
+        </button>
+      </Tooltip>
       <div id={panelId} popover="auto" aria-label="Filters" className={floatingPanel}>
         <div className="flex items-center justify-between pl-2 md:hidden">
           <p className="font-semibold">Filters</p>
-          <button type="button" popoverTarget={panelId} popoverTargetAction="hide" className={iconButton} aria-label="Done">
-            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
+          <Tooltip label="Done">
+            <button type="button" popoverTarget={panelId} popoverTargetAction="hide" className={iconButton} aria-label="Done">
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </Tooltip>
         </div>
         <fieldset>
           <legend className="px-2 pt-1 pb-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">Data center status</legend>

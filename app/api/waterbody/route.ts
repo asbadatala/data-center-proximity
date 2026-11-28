@@ -4,7 +4,7 @@ const DAY_S = 86400;
 // Ids are letters, digits and a few separators (some states use spaces and parentheses); anything else never reaches EPA.
 const ID = /^[A-Za-z0-9_.\-() &]{1,64}$/;
 
-const cache = (maxAge: number) => `public, max-age=0, s-maxage=${maxAge}, stale-while-revalidate=${7 * DAY_S}`;
+const cache = (maxAge: number) => `public, max-age=${maxAge}, s-maxage=${maxAge}, stale-while-revalidate=${7 * DAY_S}`;
 
 /**
  * One assessment unit's newest and newest EPA-approved assessment. Always 200 once the input is valid: with no

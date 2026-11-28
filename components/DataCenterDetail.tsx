@@ -16,6 +16,7 @@ import AirPermitLine from "./AirPermitLine";
 import { ApproxMark, DistanceLabel } from "./DistanceLabel";
 import EnvironmentalContext from "./EnvironmentalContext";
 import { useSiteDetail } from "./use-site-detail";
+import Tooltip from "./Tooltip";
 
 type Props = { site: SitePin; milesFromHome: number | null; onClose: () => void };
 
@@ -118,16 +119,18 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
             <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-200">{statusSentence(dc)}</p>
             <AirPermitLine dc={dc} className="mt-0.5 block text-sm text-neutral-600 dark:text-neutral-300" />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
-          >
-            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
+          <Tooltip label="Close">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+            >
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </Tooltip>
         </div>
       </header>
 

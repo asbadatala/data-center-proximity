@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { restoreShare } from "../lib/share";
 import {
   approximateNote,
   FALLBACK_OPTIONS,
@@ -9,6 +10,7 @@ import {
   locationErrorMessage,
   locationResult,
   PRECISE_OPTIONS,
+  shouldAutoLocate,
 } from "../lib/locate";
 
 const DENIED = 1;
@@ -33,6 +35,40 @@ const position = (accuracy: number) =>
   ({ coords: { latitude: 39.1135, longitude: -77.564, accuracy }, timestamp: 0 }) as GeolocationPosition;
 
 const LEESBURG = [39.1135, -77.564] as const;
+
+const shared = (search: string) => restoreShare(search).action !== "clear";
+
+describe("shouldAutoLocate", () => {
+  it("asks on a bare page when location is already allowed or still a prompt", () => {
+    expect(shouldAutoLocate({ hasSharedPlace: shared(""), permission: "granted", attempted: false })).toBe(true);
+    expect(shouldAutoLocate({ hasSharedPlace: false, permission: "prompt", attempted: false })).toBe(true);
+    expect(shouldAutoLocate({ hasSharedPlace: false, permission: "unknown", attempted: false })).toBe(true);
+  });
+
+  it("skips a shared location or a search so the link restores exactly", () => {
+    expect(
+      shouldAutoLocate({
+        hasSharedPlace: shared("/?q=Your+location&lat=39.1135&lon=-77.564"),
+        permission: "granted",
+        attempted: false,
+      }),
+    ).toBe(false);
+    expect(shouldAutoLocate({ hasSharedPlace: shared("?q=1+Main+St"), permission: "prompt", attempted: false })).toBe(false);
+    expect(shouldAutoLocate({ hasSharedPlace: shared("?q=Your+location"), permission: "granted", attempted: false })).toBe(false);
+  });
+
+  it("skips when the site is already denied", () => {
+    expect(shouldAutoLocate({ hasSharedPlace: false, permission: "denied", attempted: false })).toBe(false);
+    expect(shouldAutoLocate({ hasSharedPlace: shared(""), permission: "denied", attempted: false })).toBe(false);
+  });
+
+  it("tries only once per page load", () => {
+    const input = { hasSharedPlace: false, permission: "granted" as const, attempted: false };
+    expect(shouldAutoLocate(input)).toBe(true);
+    expect(shouldAutoLocate({ ...input, attempted: true })).toBe(false);
+    expect(shouldAutoLocate({ hasSharedPlace: false, permission: "prompt", attempted: true })).toBe(false);
+  });
+});
 
 describe("locationResult", () => {
   it("labels the point as the user's location and keeps the coordinates", () => {

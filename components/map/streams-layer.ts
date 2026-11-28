@@ -1,10 +1,10 @@
-import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent, Popup, PointLike } from "maplibre-gl";
-import { dedupeStreamFeatures, type Waterbody } from "@/lib/attains";
+import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent, PointLike } from "maplibre-gl";
+import { dedupeStreamFeatures } from "@/lib/attains";
 import type { StreamProperties } from "@/lib/environment";
 import { milesToLines } from "@/lib/geo";
 import type { StreamAssessment } from "@/lib/stream-assessments";
+import type { StreamClick } from "@/lib/stream-popup-state";
 import { MIN_STREAMS_ZOOM, tilesIn } from "@/lib/stream-tiles";
-import { streamPopupContent } from "../stream-popup";
 
 const STREAM_COLORS = { light: "#0d9488", dark: "#2dd4bf" };
 
@@ -18,39 +18,19 @@ const MAX_TILES = 400;
 type Stream = GeoJSON.Feature<GeoJSON.MultiLineString, StreamProperties>;
 type LatLon = { lat: number; lon: number };
 
-/** What the Read more dialog shows. */
+/** What the Details dialog shows. */
 export type StreamOpen = { props: StreamProperties; miles: number | null; assessment: StreamAssessment; org: string; asOf: string };
 
 type Options = {
   dark: boolean;
   /** Brighter line so the streams stay visible over imagery. */
   satellite?: boolean;
-  /** The maplibre-gl module, which MapView loads on demand. */
-  Popup: typeof Popup;
   /** A tap the map already handled, such as one on a data center dot. The stream popup closes. */
   claimsClick?: (e: MapMouseEvent) => boolean;
   home: () => LatLon | null;
-  /** Opens `popup` at the point, clear of the floating UI. Called again after the popup's content changes. */
-  place: (popup: Popup, lngLat: [number, number]) => void;
-  onDetail: (open: StreamOpen) => void;
+  /** A stream tap, in the same turn as the click, or null when the popup should close. The card fills in later. */
+  onStream: (click: StreamClick | null) => void;
 };
-
-const lookups = new Map<string, Promise<Waterbody>>();
-
-/** One assessment unit's newest and newest EPA-approved assessment, from our own route. Rejects only when the request itself fails. */
-function lookup(org: string, id: string): Promise<Waterbody> {
-  const key = `${org}/${id}`;
-  let request = lookups.get(key);
-  if (!request) {
-    request = fetch(`/api/waterbody?${new URLSearchParams({ org, id })}`).then((res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json() as Promise<Waterbody>;
-    });
-    request.catch(() => lookups.delete(key));
-    lookups.set(key, request);
-  }
-  return request;
-}
 
 function createHint(map: MapLibreMap) {
   const el = document.createElement("p");
@@ -78,10 +58,7 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
   const failed = new Set<string>();
   const abort = new AbortController();
   const hint = createHint(map);
-  let popup: Popup | null = null;
   let stopped = false;
-  // A lookup only opens the popup it started. A later tap, or a tap that closes one, bumps this.
-  let popupEpoch = 0;
 
   map.addSource(ID, { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Impaired streams: EPA ATTAINS" });
   map.addLayer(
@@ -140,58 +117,25 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
 
   const find = (id: string) => dedupeStreamFeatures([...tiles.values()].flat()).filter((f) => f.properties.id === id);
 
-  function dismissPopup() {
-    popupEpoch += 1;
-    popup?.remove();
-    popup = null;
-  }
-
-  /** One popup, already in its final form. The tile summary is only what we show when the lookup has no assessment. */
-  function openStream(props: StreamProperties, miles: number | null, lngLat: [number, number], found: Waterbody | null) {
-    const content =
-      found?.status === "ok"
-        ? streamPopupContent(props, miles, found.assessment, () =>
-            opts.onDetail({ props, miles, assessment: found.assessment, org: found.org, asOf: found.asOf }),
-          )
-        : streamPopupContent(props, miles);
-    popup?.remove();
-    popup = new opts.Popup({ maxWidth: "280px" }).setDOMContent(content);
-    opts.place(popup, lngLat);
-  }
-
   function onClick(e: MapMouseEvent) {
     // A button pin handles its own tap.
     if ((e.originalEvent.target as Element).closest("button")) return;
     // A canvas dot, or a tap on empty map: the stream popup goes away.
     if (opts.claimsClick?.(e)) {
-      dismissPopup();
+      opts.onStream(null);
       return;
     }
     const { x, y } = e.point;
     const box: [PointLike, PointLike] = [[x - TAP_SLOP_PX, y - TAP_SLOP_PX], [x + TAP_SLOP_PX, y + TAP_SLOP_PX]];
     const [hit] = map.queryRenderedFeatures(box, { layers: [ID] });
     if (!hit) {
-      dismissPopup();
+      opts.onStream(null);
       return;
     }
     const props = hit.properties as StreamProperties;
     const h = opts.home();
     const miles = h ? milesToLines(h.lat, h.lon, find(props.id).flatMap((f) => f.geometry.coordinates)) : null;
-    const lngLat: [number, number] = [e.lngLat.lng, e.lngLat.lat];
-
-    const epoch = ++popupEpoch;
-    popup?.remove();
-    popup = null;
-    // Wait for the lookup before painting. Opening the tile summary first, then swapping in Read more, flashes the long card.
-    lookup(props.org, props.id)
-      .then((found) => {
-        if (stopped || epoch !== popupEpoch) return;
-        openStream(props, miles, lngLat, found);
-      })
-      .catch(() => {
-        if (stopped || epoch !== popupEpoch) return;
-        openStream(props, miles, lngLat, null);
-      });
+    opts.onStream({ props, miles, lngLat: [e.lngLat.lng, e.lngLat.lat] });
   }
 
   const pointer = () => (map.getCanvas().style.cursor = "pointer");
@@ -205,7 +149,7 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
   return () => {
     stopped = true;
     abort.abort();
-    popup?.remove();
+    opts.onStream(null);
     hint.remove();
     map.off("moveend", onMove);
     map.off("click", onClick);

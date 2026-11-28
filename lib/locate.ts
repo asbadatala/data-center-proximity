@@ -4,6 +4,33 @@ import { inCoverage } from "./geo";
 
 const OUTSIDE_US_MESSAGE = "How Close covers the US only.";
 
+export type GeolocationPermissionState = "granted" | "denied" | "prompt" | "unknown";
+
+/**
+ * Whether this page load should ask for the device location on its own.
+ * A shared link wins, a denied permission is left alone, and a second try does not happen.
+ */
+export function shouldAutoLocate(input: {
+  hasSharedPlace: boolean;
+  permission: GeolocationPermissionState;
+  attempted: boolean;
+}): boolean {
+  return !input.attempted && !input.hasSharedPlace && input.permission !== "denied";
+}
+
+type PermissionsLike = { query?: (desc: { name: "geolocation" }) => Promise<{ state: string }> };
+
+/** The Permissions API state, or "unknown" when the browser can't answer. */
+export async function readGeolocationPermission(permissions: PermissionsLike | null | undefined): Promise<GeolocationPermissionState> {
+  try {
+    const status = await permissions?.query?.({ name: "geolocation" });
+    if (status?.state === "granted" || status?.state === "denied" || status?.state === "prompt") return status.state;
+    return "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
 export const LOCATION_LABEL = "Your location";
 
 // Desktops without GPS often fail or stall when asked for high accuracy, so a failed precise attempt

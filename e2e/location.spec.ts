@@ -86,6 +86,22 @@ async function scriptGeolocation(page: Page, outcomes: Outcome[], platform?: str
       const calls: PositionOptions[] = [];
       (window as unknown as { geoCalls: PositionOptions[] }).geoCalls = calls;
       if (platform) Object.defineProperty(Navigator.prototype, "platform", { get: () => platform });
+      // The page asks for location on its own unless permission is denied. These tests script the click.
+      const query = navigator.permissions.query.bind(navigator.permissions);
+      navigator.permissions.query = (desc) => {
+        if ((desc as { name?: string }).name === "geolocation") {
+          return Promise.resolve({
+            state: "denied",
+            onchange: null,
+            addEventListener() {},
+            removeEventListener() {},
+            dispatchEvent() {
+              return false;
+            },
+          } as unknown as PermissionStatus);
+        }
+        return query(desc);
+      };
       Object.defineProperty(Geolocation.prototype, "getCurrentPosition", {
         value(ok: PositionCallback, fail: PositionErrorCallback, options: PositionOptions) {
           calls.push(options);

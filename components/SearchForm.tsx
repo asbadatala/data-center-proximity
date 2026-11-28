@@ -1,7 +1,17 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { approximateNote, isMac, locateDevice, locationBlocker, locationErrorMessage } from "@/lib/locate";
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
+import {
+  approximateNote,
+  isMac,
+  locateDevice,
+  locationBlocker,
+  locationErrorMessage,
+  readGeolocationPermission,
+  shouldAutoLocate,
+  type GeolocationPermissionState,
+} from "@/lib/locate";
+import Tooltip from "./Tooltip";
 import {
   SUGGEST_DEBOUNCE_MS,
   SUGGEST_MIN_CHARS,
@@ -21,6 +31,12 @@ type Props = {
   /** An address search is running. */
   loading: boolean;
   onLocate: (lat: number, lon: number) => void;
+  /** The geolocated point is the result on screen. */
+  usingLocation: boolean;
+  /** Ask for the device location once, the same way the button does. */
+  autoLocate: boolean;
+  /** Bumps when a search, a shared link, or a cleared result takes over. */
+  searchGeneration: () => number;
   /** Map center, or the device position when location was already allowed. */
   bias: SuggestBias;
   /** A suggestion was chosen; its coordinates are the search. */
@@ -30,15 +46,42 @@ type Props = {
   end?: ReactNode;
 };
 
-export const iconButton =
-  "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60 motion-reduce:transition-none dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-50";
+const iconShape =
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60 motion-reduce:transition-none";
+
+/** Warm paper wash an icon button shows on hover. The pressed location button keeps it. */
+const iconHighlight = "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-50";
+const iconHighlightHover = "hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-50";
+
+export const iconButton = `${iconShape} text-neutral-600 dark:text-neutral-300 ${iconHighlightHover}`;
+
+/** The hover wash, held while the result is the device location. */
+const locateActive = `${iconShape} ${iconHighlight} ${iconHighlightHover}`;
+
+/** Survives a strict-mode remount so the automatic request happens once per page load. */
+let autoAttempted = false;
 
 /** A floating search bar: address, Search and Use my location, plus whatever the caller puts at either end. */
-export default function SearchForm({ address, onAddressChange, onSubmit, loading, onLocate, bias, onPick, start, end }: Props) {
+export default function SearchForm({
+  address,
+  onAddressChange,
+  onSubmit,
+  loading,
+  onLocate,
+  usingLocation,
+  autoLocate,
+  searchGeneration,
+  bias,
+  onPick,
+  start,
+  end,
+}: Props) {
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const inflight = useRef<{ query: string; promise: Promise<Suggestion[]> } | null>(null);
   const [locating, setLocating] = useState(false);
+  // The status line is for a click. An automatic try only marks the button, so a failure doesn't move the map.
+  const [announce, setAnnounce] = useState(false);
   const locatingRef = useRef(false);
   const [note, setNote] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -157,28 +200,54 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
     setActive((i) => (e.key === "ArrowDown" ? (i + 1) % suggestions.length : i <= 0 ? suggestions.length - 1 : i - 1));
   }
 
-  async function locate() {
+  async function locate(quiet = false) {
     if (locatingRef.current) return;
+    const token = searchGeneration();
     const blocker = locationBlocker({ isSecureContext: window.isSecureContext, hasGeolocation: "geolocation" in navigator });
     if (blocker) {
-      setNote(blocker);
+      if (!quiet) setNote(blocker);
       return;
     }
     locatingRef.current = true;
     setLocating(true);
+    setAnnounce(!quiet);
     setNote(null);
     setOpen(false);
     try {
       const pos = await locateDevice(navigator.geolocation);
+      if (quiet && token !== searchGeneration()) return;
       setNote(approximateNote(pos.coords.accuracy));
       onLocate(pos.coords.latitude, pos.coords.longitude);
     } catch (err) {
-      setNote(locationErrorMessage((err as GeolocationPositionError).code, isMac(navigator)));
+      // An automatic try that is denied, times out, or fails keeps the default map and stays silent.
+      if (!quiet) setNote(locationErrorMessage((err as GeolocationPositionError).code, isMac(navigator)));
     } finally {
       locatingRef.current = false;
       setLocating(false);
     }
   }
+
+  // Permission is read outside the click path. setState waits for that answer, and only one try is kept.
+  const onAutoPermission = useEffectEvent((permission: GeolocationPermissionState, token: number, stillCurrent: () => boolean) => {
+    if (!stillCurrent() || token !== searchGeneration()) return;
+    if (!shouldAutoLocate({ hasSharedPlace: false, permission, attempted: autoAttempted })) return;
+    autoAttempted = true;
+    void locate(true);
+  });
+
+  const readToken = useEffectEvent(() => searchGeneration());
+  useEffect(() => {
+    if (!autoLocate) return;
+    let cancel = false;
+    const token = readToken();
+    void readGeolocationPermission(navigator.permissions).then((permission) => {
+      if (cancel) return;
+      onAutoPermission(permission, token, () => !cancel);
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [autoLocate]);
 
   const expanded = open && suggestions.length > 0;
 
@@ -219,48 +288,54 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
           className="search-input h-11 min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
         />
         {address && (
-          <button type="button" onClick={clearQuery} aria-label="Clear address" className={iconButton}>
-            <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6L6 18" />
+          <Tooltip label="Clear address">
+            <button type="button" onClick={clearQuery} aria-label="Clear address" className={iconButton}>
+              <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </Tooltip>
+        )}
+        <Tooltip label={loading ? "Searching…" : "Search"}>
+          <button type="submit" disabled={loading} aria-label={loading ? "Searching…" : "Search"} className={iconButton}>
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              className={`size-5 ${loading ? "animate-pulse motion-reduce:animate-none" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" />
             </svg>
           </button>
-        )}
-        <button type="submit" disabled={loading} aria-label={loading ? "Searching…" : "Search"} className={iconButton}>
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            className={`size-5 ${loading ? "animate-pulse motion-reduce:animate-none" : ""}`}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <circle cx="11" cy="11" r="6.5" />
-            <path d="M16 16l4.5 4.5" />
-          </svg>
-        </button>
+        </Tooltip>
         <span aria-hidden className="mx-0.5 h-6 w-px shrink-0 bg-neutral-200 dark:bg-neutral-700" />
-        <button
-          type="button"
-          onClick={locate}
-          disabled={locating}
-          aria-label={locating ? "Finding your location" : "Use my location"}
-          title="Use my location"
-          className={`${iconButton} text-blue-700 dark:text-blue-300`}
-        >
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            className={`size-5 ${locating ? "animate-pulse motion-reduce:animate-none" : ""}`}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
+        <Tooltip label={locating ? "Finding your location" : "Use my location"}>
+          <button
+            type="button"
+            onClick={() => void locate()}
+            disabled={locating}
+            aria-pressed={usingLocation}
+            aria-label={locating ? "Finding your location" : "Use my location"}
+            className={usingLocation ? locateActive : `${iconButton} text-blue-700 dark:text-blue-300`}
           >
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-          </svg>
-        </button>
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              className={`size-5 ${locating ? "animate-pulse motion-reduce:animate-none" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+            </svg>
+          </button>
+        </Tooltip>
         {end}
       </form>
       {expanded && (
@@ -287,12 +362,12 @@ export default function SearchForm({ address, onAddressChange, onSubmit, loading
           ))}
         </ul>
       )}
-      {(locating || note) && (
+      {((locating && announce) || note) && (
         <p
           role="status"
           className="mt-2 w-fit max-w-full rounded-full bg-white px-3 py-1.5 text-xs text-neutral-600 shadow-md ring-1 ring-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-white/10"
         >
-          {locating ? "Finding your location…" : note}
+          {locating && announce ? "Finding your location…" : note}
         </p>
       )}
     </div>

@@ -98,7 +98,7 @@ test("tapping a Texas stream shows its name and causes, and turning the layer of
   );
   await expect(popup.getByText("Source: EPA ATTAINS.")).toBeVisible();
   await expect(popup).not.toContainText(/impact|data center/i);
-  await expect(popup.getByRole("button", { name: "Read more" })).toHaveCount(0);
+  await expect(popup.getByRole("button", { name: /^Details about / })).toHaveCount(0);
   await expect.poll(() => popupCovered(page)).toEqual([]);
 
   await openMapLayers(page);
@@ -119,7 +119,7 @@ test("without the newest assessment, Read more shows the EPA-approved one alone"
   const popup = page.getByTestId("stream-popup");
   await expect(popup.getByText("Aquatic life impaired · Not safe for swimming")).toBeVisible();
   await expect(popup.getByText("Awaiting EPA approval")).toHaveCount(0);
-  await popup.getByRole("button", { name: "Read more" }).click();
+  await popup.getByRole("button", { name: /^Details about / }).click();
 
   const dialog = page.getByRole("dialog", { name: "Unnamed Non-Tidal Tributary of Buffalo Bayou Tidal" });
   await expect(dialog).toBeVisible();

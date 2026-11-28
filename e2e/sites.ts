@@ -42,6 +42,32 @@ export async function mockGeocode(page: Page, home: { lat: number; lon: number }
   );
 }
 
+/**
+ * Tests that start from an empty map. A permission of "prompt" would ask for the device on open.
+ * Granted stays granted, so a test that allows location still locates.
+ */
+export async function keepDeviceLocationOff(page: Page) {
+  await page.addInitScript(() => {
+    const query = navigator.permissions.query.bind(navigator.permissions);
+    navigator.permissions.query = (desc) => {
+      if ((desc as { name?: string }).name !== "geolocation") return query(desc);
+      return query(desc).then((status) =>
+        status.state === "prompt"
+          ? ({
+              state: "denied",
+              onchange: null,
+              addEventListener() {},
+              removeEventListener() {},
+              dispatchEvent() {
+                return false;
+              },
+            } as unknown as PermissionStatus)
+          : status,
+      );
+    };
+  });
+}
+
 /** Keeps typed searches on the Census path. Suggestion tests mock `/api/suggest` themselves. */
 export async function silenceSuggestions(page: Page) {
   await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));

@@ -16,7 +16,7 @@ import { SATELLITE_ATTRIBUTION } from "@/lib/map-layers";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: `Methodology and sources: ${SITE_NAME}`,
+  title: "Methodology and sources",
   description: "How distances are measured, where the data comes from, and what it can't tell you.",
   alternates: { canonical: "/methodology" },
 };
@@ -309,7 +309,7 @@ export default function MethodologyPage() {
         <p>
           States send EPA a new assessment every two years, and EPA takes months to approve it. For streams with
           newer data, the popup shows the state&apos;s newest assessment with an &ldquo;Awaiting EPA approval&rdquo;
-          tag when EPA hasn&apos;t approved it yet. &ldquo;Read more&rdquo; sets it beside the newest EPA-approved
+          tag when EPA hasn&apos;t approved it yet. &ldquo;Details&rdquo; sets it beside the newest EPA-approved
           assessment, marks the uses whose status changed, and lists the causes with the year each was first listed,
           the cleanup plan, the likely sources and the assessment dates. This comes from the{" "}
           <a href="https://www.epa.gov/waterdata/attains" className={linkClass}>

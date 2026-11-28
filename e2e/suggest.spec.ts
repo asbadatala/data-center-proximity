@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectResultReady } from "./sites";
+import { expectResultReady, keepDeviceLocationOff } from "./sites";
 
 const PERMIAN = {
   id: "W:956631941",
@@ -13,6 +13,7 @@ const PERMIAN = {
 let geocoded: string[] = [];
 
 test.beforeEach(async ({ page, isMobile }) => {
+  await keepDeviceLocationOff(page);
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
   geocoded = [];
   await page.route("**/api/geocode**", (route) => {

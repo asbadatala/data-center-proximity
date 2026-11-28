@@ -11,7 +11,7 @@ import {
 import { lookupAddress, type GeocodeResult } from "@/lib/geocode";
 import { FIT_MAX_ZOOM, US_BOUNDS, type Covered } from "@/lib/camera";
 import { haversineMiles, nearest } from "@/lib/geo";
-import { locationResult } from "@/lib/locate";
+import { LOCATION_LABEL, locationResult } from "@/lib/locate";
 import { DEFAULT_MAP_LAYERS, readMapLayers, subscribeMapLayers, writeMapLayers, type MapLayers } from "@/lib/map-layers";
 import { restoreShare, shareHref } from "@/lib/share";
 import { SITE_NAME } from "@/lib/site";
@@ -50,6 +50,7 @@ export default function ProximityApp() {
   const layers = useSyncExternalStore(subscribeMapLayers, readMapLayers, () => DEFAULT_MAP_LAYERS);
   const [mapCenter, setMapCenter] = useState<SuggestBias>(INITIAL_CENTER);
   const [deviceBias, setDeviceBias] = useState<SuggestBias | null>(null);
+  const [autoLocate, setAutoLocate] = useState(false);
   const columnRef = useRef<HTMLDivElement>(null);
 
   const shown = useCallback(
@@ -211,10 +212,22 @@ export default function ProximityApp() {
     await lookup(restored.address, { push: false });
   });
   useEffect(() => {
-    queueMicrotask(() => void syncFromUrl());
+    let cancel = false;
+    queueMicrotask(() => {
+      void (async () => {
+        if (cancel) return;
+        await syncFromUrl();
+        // A shared place or a search in the URL restores as-is. Only a bare page asks for location.
+        if (cancel || restoreShare(location.search).action !== "clear") return;
+        setAutoLocate(true);
+      })();
+    });
     const onPopState = () => void syncFromUrl();
     window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
+    return () => {
+      cancel = true;
+      window.removeEventListener("popstate", onPopState);
+    };
   }, []);
 
   const onCenter = useCallback((center: SuggestBias) => {
@@ -246,6 +259,9 @@ export default function ProximityApp() {
             setAddress("");
             show(locationResult(lat, lon));
           }}
+          usingLocation={geocode?.status === "ok" && geocode.address === LOCATION_LABEL}
+          autoLocate={autoLocate}
+          searchGeneration={() => searchSeq.current}
           start={<AppMenu siteCount={dataCenters?.length ?? null} basemap={layers.basemap} />}
           end={
             <FiltersMenu

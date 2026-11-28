@@ -2,6 +2,7 @@ import { previewFacts, showsApproxDistance, type SitePin } from "@/lib/domain";
 import { formatMiles } from "@/lib/format";
 import AirPermitLine from "./AirPermitLine";
 import { ApproxMark } from "./DistanceLabel";
+import { popupCard, popupDetails, popupMeta, popupTitle } from "./MapPopup";
 import PrecisionNote from "./PrecisionNote";
 import { useSiteDetail } from "./use-site-detail";
 
@@ -12,7 +13,7 @@ function FactLine({ site }: { site: SitePin }) {
   const detail = useSiteDetail(site);
   const facts = previewFacts(detail.status === "ok" ? detail.dc : site);
   return (
-    <p data-testid="preview-facts" className="mt-1 text-sm leading-snug text-neutral-600 dark:text-neutral-300">
+    <p data-testid="preview-facts" className={`mt-1 ${popupMeta}`}>
       {facts || "\u00a0"}
     </p>
   );
@@ -24,7 +25,7 @@ export default function PinPreview({ sites, milesFrom, onOpen }: Props) {
     <div
       data-testid="pin-preview"
       style={{ maxHeight: "var(--dc-preview-max, min(60dvh, 28rem))" }}
-      className="w-[min(17rem,calc(100vw-4rem))] divide-y divide-neutral-100 overflow-y-auto overscroll-contain dark:divide-neutral-800"
+      className={`${popupCard} divide-y divide-neutral-100 overflow-y-auto overscroll-contain pr-11 dark:divide-neutral-800`}
     >
       {sites.length > 1 && (
         <p className="pb-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">{sites.length} data centers at this point</p>
@@ -42,15 +43,11 @@ export default function PinPreview({ sites, milesFrom, onOpen }: Props) {
                 <span className="sr-only"> from your search</span>
               </p>
             )}
-            <p className={`${miles !== null ? "mt-0.5" : ""} leading-snug font-semibold text-balance`}>{site.name}</p>
+            <p className={`${miles !== null ? "mt-0.5" : ""} ${popupTitle}`}>{site.name}</p>
             <FactLine site={site} />
             <PrecisionNote precision={site.precision} className="mt-1.5" />
             <AirPermitLine dc={site} className="mt-1 block text-sm text-neutral-600 dark:text-neutral-300" />
-            <button
-              type="button"
-              onClick={() => onOpen(site.id)}
-              className="mt-1 inline-flex min-h-10 items-center text-sm font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300"
-            >
+            <button type="button" onClick={() => onOpen(site.id)} className={popupDetails}>
               Details<span className="sr-only"> about {site.name}</span>
             </button>
           </div>
