@@ -62,12 +62,15 @@ export default function NearestMonitor({
   lon,
   live: allowLive = true,
   approximate = false,
+  heading = true,
 }: {
   lat: number;
   lon: number;
   live?: boolean;
   /** The searched point is a ZIP centroid or another approximate origin, so the monitor distance is too. */
   approximate?: boolean;
+  /** Off when a disclosure around it already says "Air quality nearby". */
+  heading?: boolean;
 }) {
   const live = useLiveAqi(lat, lon, allowLive);
   const airMonitors = useMonitors();
@@ -77,10 +80,10 @@ export default function NearestMonitor({
     if (!airMonitors) return null;
     return (
       <div
-        className="border-t border-neutral-100 pt-3 text-xs leading-snug text-neutral-500 dark:border-neutral-800 dark:text-neutral-400"
+        className={`${heading ? "border-t border-neutral-100 pt-3 dark:border-neutral-800" : ""} text-xs leading-snug text-neutral-500 dark:text-neutral-400`}
         data-testid="nearest-monitor"
       >
-        <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-200">Air quality nearby</h3>
+        {heading && <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-200">Air quality nearby</h3>}
         <p className="mt-1">No monitor within {MONITOR_NEARBY_MILES} miles</p>
       </div>
     );
@@ -91,10 +94,10 @@ export default function NearestMonitor({
     .join(" and ");
   return (
     <div
-      className="border-t border-neutral-100 pt-3 text-xs leading-snug text-neutral-500 dark:border-neutral-800 dark:text-neutral-400"
+      className={`${heading ? "border-t border-neutral-100 pt-3 dark:border-neutral-800" : ""} text-xs leading-snug text-neutral-500 dark:text-neutral-400`}
       data-testid="nearest-monitor"
     >
-      <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-200">Air quality nearby</h3>
+      {heading && <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-200">Air quality nearby</h3>}
       <div className="mt-1 space-y-1">
         {live && (
           <p data-testid="live-aqi">

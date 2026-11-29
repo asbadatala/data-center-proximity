@@ -35,23 +35,23 @@ export const RECEPTION_LABELS: Record<Reception, string> = {
   litigation: "In litigation",
 };
 
-export function isDisputed(reception: Reception | null): boolean {
-  return reception === "contested" || reception === "opposed" || reception === "litigation";
-}
-
 /** The registry's `coordinate_precision` values. Only "exact" is a site's own location. */
 export const COORDINATE_PRECISIONS = ["exact", "address", "approximate", "representative_multi_site"] as const;
 export type CoordinatePrecision = (typeof COORDINATE_PRECISIONS)[number];
 
-const PRECISION_NOTES: Record<Exclude<CoordinatePrecision, "exact">, string> = {
-  approximate: "This data center is listed at city or county level",
-  address: "This data center was placed from a street address",
-  representative_multi_site: "This point stands for several data centers",
+/**
+ * What the map point is, under the site's Location. The registry marks a point approximate without saying how rough
+ * it is, so neither does this.
+ */
+const POINT_NOTES: Record<CoordinatePrecision, string> = {
+  exact: "Map point is the exact site",
+  approximate: "Map point is approximate",
+  address: "Map point is from a street address",
+  representative_multi_site: "Map point is shared by several sites",
 };
 
-/** Why a distance to this site is approximate, or null when the site's map point is its own location. */
-export function precisionNote(precision: CoordinatePrecision): string | null {
-  return precision === "exact" ? null : PRECISION_NOTES[precision];
+export function pointNote(precision: CoordinatePrecision): string {
+  return POINT_NOTES[precision];
 }
 
 /** City-level and multi-site points get a ≈ before the distance. Exact and street-address points show the number alone. */
@@ -59,38 +59,10 @@ export function showsApproxDistance(precision: CoordinatePrecision): boolean {
   return precision === "approximate" || precision === "representative_multi_site";
 }
 
-/** The end of "in a straight line from the address you searched". A street address is a specific point, not an approximate one. */
-export function distanceEnding(precision: CoordinatePrecision): string {
-  return showsApproxDistance(precision) ? ", to an approximate location." : ".";
-}
-
-/** How far that approximate point can be from the building. Address placements are much closer than a city center. */
-export function precisionDistanceSentence(precision: CoordinatePrecision): string | null {
-  if (precision === "exact") return null;
-  if (precision === "address") return "Usually within a few hundred feet of the building.";
-  return "Distances to it can be off by miles.";
-}
-
-/** The distance line. It names the address you searched, and calls the data center approximate only when the pin is rough. */
-export function distanceFromSearchSentence(precision: CoordinatePrecision): string {
-  if (showsApproxDistance(precision)) {
-    return "in a straight line from the address you searched to this data center's approximate location.";
-  }
-  return "in a straight line from the address you searched.";
-}
-
 /** "Operating" or "Proposed · Contested". A label, not a sentence, so it has no trailing period. */
 export function statusSentence(dc: Pick<DataCenter, "status" | "reception">): string {
   const status = STATUS_LABELS[dc.status];
   return dc.reception ? `${status} · ${RECEPTION_LABELS[dc.reception]}` : status;
-}
-
-/** "Exact site location." or the precision note plus how far that point can be from the building. */
-export function pointSentence(precision: CoordinatePrecision): string {
-  const note = precisionNote(precision);
-  if (!note) return "Exact site location.";
-  const distance = precisionDistanceSentence(precision);
-  return distance ? `${note}. ${distance}` : note;
 }
 
 /** "144 MW", or "Not stated in source" when the registry leaves capacity blank. */

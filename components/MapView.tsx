@@ -41,7 +41,6 @@ const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 const CONTROL_TIPS: { selector: string; label: string; side: TooltipSide }[] = [
   { selector: ".maplibregl-ctrl-zoom-in", label: "Zoom in", side: "left" },
   { selector: ".maplibregl-ctrl-zoom-out", label: "Zoom out", side: "left" },
-  { selector: ".maplibregl-popup-close-button", label: "Close popup", side: "bottom" },
 ];
 
 /** Tooltips for the map library's own icon buttons, including ones it adds later (a popup's close). */
@@ -233,6 +232,12 @@ export default function MapView({
   const streamToken = useRef(0);
   const [streamNode] = useState(() => document.createElement("div"));
   const onStreamRef = useRef<(click: StreamClick | null) => void>(() => {});
+  const onStreamHoverRef = useRef<(hover: StreamClick | null) => void>(() => {});
+  // True while the mouse owns the stream popup: it closes when the mouse leaves the line and the popup, like a pin's
+  // preview, and opening it doesn't pan. A tap, or Details, keeps it until it's closed.
+  const streamHoverRef = useRef(false);
+  // A device that hovers. There a click previews like a hover; on touch a tap pins the popup open.
+  const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const streamMapPopup = useRef<MapLibrePopup | null>(null);
   const pinsRef = useRef(new Map<string, SitePin[]>());
   const byIdRef = useRef(new Map<string, SitePin>());
@@ -263,19 +268,73 @@ export default function MapView({
     coveredRef.current = covered;
   }, [onOpen, onCenter, onZoom, home, covered]);
 
+  // The open popup, read by the hover handlers. They decide outside setState, because React may run an updater twice.
+  const streamPopupRef = useRef<StreamPopupModel | null>(null);
   useEffect(() => {
+    streamPopupRef.current = streamPopup;
+  }, [streamPopup]);
+
+  useEffect(() => {
+    const root = container.current!;
+    let hideTimer = 0;
+    const cancelHide = () => clearTimeout(hideTimer);
+    const hideSoon = () => {
+      clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        if (streamHoverRef.current) setStreamPopup(null);
+      }, HOVER_GRACE_MS);
+    };
+    const open = (click: StreamClick) => {
+      const current = streamPopupRef.current;
+      // The same stream stays as it is, so a hover then a click doesn't reload the card. A failed one retries.
+      if (current?.click.props.id === click.props.id && current.phase !== "error") return;
+      const next = beginStreamPopup(current, click, streamToken.current);
+      streamToken.current = next.token;
+      streamPopupRef.current = next;
+      setStreamPopup(next);
+    };
     onStreamRef.current = (click) => {
+      cancelHide();
+      // With a mouse, a click is the same preview as hovering: it goes when the mouse moves away, as a pin's does.
+      streamHoverRef.current = click !== null && canHover();
       if (!click) {
+        streamPopupRef.current = null;
         setStreamPopup(null);
         return;
       }
-      setStreamPopup((current) => {
-        const next = beginStreamPopup(current, click, streamToken.current);
-        streamToken.current = next.token;
-        return next;
-      });
+      open(click);
     };
-  }, []);
+    // Hover previews a stream the way it previews a pin. A popup opened by a click stays until it's closed.
+    onStreamHoverRef.current = (hover) => {
+      const current = streamPopupRef.current;
+      if (current && !streamHoverRef.current) return;
+      if (!hover) {
+        if (current) hideSoon();
+        return;
+      }
+      cancelHide();
+      streamHoverRef.current = true;
+      open(hover);
+    };
+    // The whole popup, padding included, counts as still pointing at the stream.
+    const inPopup = (t: EventTarget | null) =>
+      t instanceof Element && streamNode.isConnected && (t.closest(".maplibregl-popup")?.contains(streamNode) ?? false);
+    const onOver = (e: PointerEvent) => {
+      if (inPopup(e.target)) cancelHide();
+    };
+    const onOut = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !streamHoverRef.current) return;
+      // Back onto the line, the map's own hover takes over and keeps the popup.
+      if (inPopup(e.target) && !inPopup(e.relatedTarget)) hideSoon();
+    };
+    root.addEventListener("pointerover", onOver);
+    root.addEventListener("pointerout", onOut);
+    return () => {
+      clearTimeout(hideTimer);
+      root.removeEventListener("pointerover", onOver);
+      root.removeEventListener("pointerout", onOut);
+    };
+  }, [streamNode]);
 
   // The lookup starts after the loading card is on screen. A newer tap, or a closed popup, drops the answer.
   useEffect(() => {
@@ -631,6 +690,7 @@ export default function MapView({
       claimsClick: (e) => pinHit(map, byIdRef.current, e.point) !== null,
       home: () => homeRef.current,
       onStream: (click) => onStreamRef.current(click),
+      onHover: (hover) => onStreamHoverRef.current(hover),
     });
   }, [ready, showStreams, dark, basemap]);
 
@@ -654,7 +714,8 @@ export default function MapView({
     }).setDOMContent(streamNode);
     streamMapPopup.current = popup;
     openPopup(map, popup, streamAt, coveredRef.current);
-    panIntoFrame(map, popup, coveredRef.current);
+    // A hover preview mustn't move the map out from under the mouse.
+    if (!streamHoverRef.current) panIntoFrame(map, popup, coveredRef.current);
     const frame = requestAnimationFrame(() => clampPopup(popup));
     return () => {
       cancelAnimationFrame(frame);
@@ -668,7 +729,7 @@ export default function MapView({
     const popup = streamMapPopup.current;
     if (!map || !popup || streamKey === undefined || !streamAt) return;
     openPopup(map, popup, streamAt, coveredRef.current);
-    panIntoFrame(map, popup, coveredRef.current);
+    if (!streamHoverRef.current) panIntoFrame(map, popup, coveredRef.current);
     const frame = requestAnimationFrame(() => clampPopup(popup));
     return () => cancelAnimationFrame(frame);
   }, [streamPhase, streamKey, streamAt]);
@@ -701,12 +762,14 @@ export default function MapView({
         )}
       {streamPopup &&
         createPortal(
-          <PopupFrame onClose={() => setStreamPopup(null)}>
+          <PopupFrame onClose={() => onStreamRef.current(null)}>
             <StreamPopup
               model={streamPopup}
               onDetails={() => {
                 const found = streamPopup.found;
                 if (streamPopup.phase !== "ready" || found?.status !== "ok") return;
+                // Details came from this popup, so it stays to take focus back when they close.
+                streamHoverRef.current = false;
                 setStreamDetail({
                   props: streamPopup.click.props,
                   miles: streamPopup.click.miles,

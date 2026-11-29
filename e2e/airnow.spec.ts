@@ -95,16 +95,16 @@ test("falls back to the AQS monitor when the route fails outright", async ({ pag
   await expect(dialog.getByTestId("nearest-monitor").getByText(/^Nearest air monitor: Broad Run High School/)).toBeVisible();
 });
 
-test("the phone sheet shows the live reading without clipping it", async ({ page, isMobile }) => {
+test("on a phone the live reading opens on the answer card without clipping it", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Phone layout");
   const { monitor, dialog } = await search(page, LIVE);
   const live = monitor.getByTestId("live-aqi");
   await expect(live).toContainText("AQI 21 (Good)");
   await expect(live).toContainText(/Observed \d{1,2} [AP]M [A-Z]{2,5}/);
   await expect(monitor.getByText(/^Nearest air monitor: Broad Run High School/)).toBeVisible();
+  // It opens in place on the answer card, without widening the page.
   expect(await dialog.evaluate((n) => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(1);
-  const box = (await dialog.boundingBox())!;
-  expect(Math.round(box.y + box.height)).toBe(page.viewportSize()!.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
 const PHOENIX = { lat: 33.4484, lon: -112.074, countyFips: "04013", countyName: "Maricopa County" };
@@ -196,7 +196,7 @@ test.describe("device location", () => {
     await expectResultReady(page);
     const dialog = await openResultDetails(page);
     const monitor = dialog.getByTestId("nearest-monitor");
-    await expect(monitor.getByRole("heading", { name: "Air quality nearby" })).toBeVisible();
+    await expect(monitor.getByText(/^Nearest air monitor/)).toBeVisible();
     await page.waitForTimeout(500);
     expect(aqiRequests).toEqual([]);
     await expect(monitor.getByTestId("live-aqi")).toHaveCount(0);

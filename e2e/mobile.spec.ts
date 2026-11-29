@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import dataCenters from "@/data/data-centers.json";
-import { STATUS_LABELS, type DataCenter } from "@/lib/domain";
-import { formatMiles, withinSummary } from "@/lib/format";
+import { type DataCenter } from "@/lib/domain";
+import { formatMiles } from "@/lib/format";
 import { nearest } from "@/lib/geo";
 import { openSite, pinFor } from "./sites";
 
@@ -26,19 +26,20 @@ test("the map fills the screen under a floating search bar", async ({ page }) =>
   expect(map).toEqual({ x: 0, y: 0, width: viewport.width, height: viewport.height });
   await expect(page.getByRole("search")).toBeInViewport();
   await expect(page.getByRole("button", { name: "Use my location" })).toBeInViewport();
-  await expect(page.getByRole("button", { name: "Filters" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Map layers" })).toBeInViewport();
   const touchesMap = await page.evaluate(
     () => document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)?.closest('[aria-label="Map of data centers"]') != null,
   );
   expect(touchesMap).toBe(true);
 });
 
-test("Filters open as a sheet from the bottom of the screen", async ({ page }) => {
+test("the status filters open in the Layers sheet, from the bottom of the screen", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Filters" }).click();
+  await page.getByRole("button", { name: "Map layers" }).click();
+  await page.getByRole("button", { name: "Data center statuses" }).click();
   const box = (await page.getByRole("checkbox", { name: /^Operating/ }).locator("xpath=ancestor::*[@popover]").boundingBox())!;
   expect(box.y + box.height).toBeCloseTo(page.viewportSize()!.height, 0);
-  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Close layers" }).click();
   await expect(page.getByRole("checkbox", { name: /^Operating/ })).toBeHidden();
 });
 
@@ -92,51 +93,40 @@ test("a search result stays a short distance answer", async ({ page }) => {
   await page.getByRole("button", { name: "Search" }).click();
 
   const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
-  await expect(card.getByText("Distance", { exact: true })).toBeVisible();
-  await expect(card.getByText(formatMiles(first.miles), { exact: true }).first()).toBeVisible();
-  await expect(card.getByText("≈", { exact: true }).first()).toBeVisible();
-  await expect(card.getByText(first.site.name, { exact: true })).toBeVisible();
-  await expect(card.getByText(withinSummary(ranked.map((r) => r.miles)))).toBeVisible();
+  const list = card.getByRole("list", { name: "Nearest data centers" });
+  await expect(list).toBeVisible();
+  // Closest first: the first row is the nearest site, with its distance and the ≈ for an approximate pin.
+  const rows = list.getByRole("listitem");
+  await expect(rows.first()).toContainText(first.site.name);
+  await expect(rows.first()).toContainText(formatMiles(first.miles));
+  await expect(rows.first().getByText("≈", { exact: true })).toBeVisible();
+  await expect(rows).toHaveCount(Math.min(5, ranked.length));
+  // No "within 1 mile" summary: the list is the answer.
+  await expect(card.getByText(/within \d+ miles?/)).toHaveCount(0);
 
-  const nameBox = (await card.getByText(first.site.name, { exact: true }).boundingBox())!;
-  const statusBox = (await card.getByText(STATUS_LABELS[first.site.status]).boundingBox())!;
-  // The name sits on its own line; the status starts just under it.
-  expect(statusBox.y).toBeGreaterThan(nameBox.y);
-  expect(statusBox.y).toBeLessThan(nameBox.y + nameBox.height + 8);
-
-  await expect(card.getByTestId("precision-note")).toHaveCount(0);
-  await expect(card.getByText("Approximate location")).toHaveCount(0);
   const heading = page.locator("#result-heading");
-  await expect(heading).toBeVisible();
   await expect(heading).toHaveText("1 Harrison St SE, Leesburg, VA 20175");
-  const headingBox = (await heading.boundingBox())!;
-  expect(headingBox.height).toBeGreaterThan(16);
-  expect(headingBox.height).toBeLessThan(52);
-  await expect(card.getByRole("heading", { name: "Next closest" })).toHaveCount(0);
-  await expect(card.getByTestId("air-permit-line")).toHaveCount(0);
+  await expect(card.getByRole("button", { name: "Show distance details" })).toHaveCount(0);
   await expect(card.getByTestId("nearest-monitor")).toHaveCount(0);
-  await expect(card.getByRole("button")).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 
   const wording = await card.evaluate((el) => el.textContent ?? "");
-  expect(wording).toContain("Distance");
-  expect(wording).not.toContain("DTDC");
-  expect(wording).not.toContain("Distance To Data Center");
   expect(wording).toContain("approximately");
-  expect(wording).not.toContain("Distance to nearest data center");
-  expect(wording).not.toContain("Approximate location");
+  expect(wording).not.toContain("DTDC");
   expect(wording).not.toMatch(/\babout\s+\d/);
   expect(wording).not.toMatch(/\b(grade|score|safe|risky)\b/i);
 
-  await card.getByRole("button", { name: "Show distance details" }).click();
-  await expect(page.getByRole("dialog").getByTestId("precision-note")).toContainText("Distances to it can be off by miles.");
+  // A row opens that site; there is no sheet in between.
+  await rows.first().getByRole("button").click();
+  await expect(page.getByRole("dialog", { name: first.site.name })).toBeVisible();
 });
 
 for (const width of [375, 390]) {
   test(`no horizontal scroll and 44px tap targets at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
-    await page.getByRole("button", { name: "Filters" }).click();
+    await page.getByRole("button", { name: "Map layers" }).click();
+    await page.getByRole("button", { name: "Data center statuses" }).click();
     await expect(page.getByRole("checkbox", { name: /^Operating/ })).toBeVisible();
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

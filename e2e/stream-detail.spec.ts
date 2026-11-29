@@ -3,7 +3,7 @@ import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
 import { closeMapLayers, openMapLayers } from "./layers-menu";
 import { showSite } from "./sites";
-import { VIRGINIA, find, mockStreamApi, tapStream, waterbody } from "./stream-mocks";
+import { VIRGINIA, find, mockStreamApi, showStream, tapStream, waterbody } from "./stream-mocks";
 
 // South Fork Broad Run: Virginia's 2026 assessment (awaiting EPA approval) beside its EPA-approved 2024 one.
 const SFBR = find(VIRGINIA, "VAN-A09R_SOR01A04");
@@ -14,7 +14,7 @@ test.beforeEach(async ({ page, isMobile }) => {
   await mockStreamApi(page);
   await page.goto("/");
   await openMapLayers(page);
-  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await page.getByRole("checkbox", { name: "Impaired waters" }).check();
   await closeMapLayers(page);
 });
 
@@ -35,7 +35,7 @@ test("the first paint after a stream click is the compact popup", async ({ page 
 
   await tapStream(page, SFBR);
 
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __streamPaints: string[] }).__streamPaints[0] ?? "")).toMatch(/Loading stream details/);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __streamPaints: string[] }).__streamPaints[0] ?? "")).toMatch(/Loading details/);
   const paints = await page.evaluate(() => (window as unknown as { __streamPaints: string[] }).__streamPaints);
   expect(paints[0]).toMatch(/South Fork Broad Run/);
   expect(paints[0]).not.toMatch(/Details|Causes:|EPA waterbody report|What the water is used for|When it was assessed/);
@@ -50,7 +50,10 @@ test("the popup stays short: name, headline, approval tag and a Read more button
   const popup = page.getByTestId("stream-popup");
   await expect(popup.getByText("South Fork Broad Run", { exact: true })).toBeVisible();
   await expect(popup.getByText(`Segment ${SFBR_ID}`)).toBeVisible();
-  await expect(popup.getByText("Not safe for swimming (E. coli) · Aquatic life impaired")).toBeVisible();
+  // One problem per line, so a glance shows how many there are.
+  const problems = popup.getByRole("list", { name: "Problems" }).getByRole("listitem");
+  await expect(problems).toHaveText(["Not safe for swimming (E. coli)", "Aquatic life impaired"]);
+  await expect(popup).not.toContainText("from the address you searched");
   const chip = popup.getByText("Awaiting EPA approval");
   const readMore = popup.getByRole("button", { name: "Details about South Fork Broad Run", exact: true });
   await expect(chip).toBeVisible();
@@ -90,7 +93,7 @@ test("Read more opens the comparison of the 2026 and 2024 assessments, and Escap
   await expect(swimming.getByRole("cell").nth(0)).toHaveText("Impaired");
   await expect(swimming.getByRole("cell").nth(1)).toHaveText("Impaired");
   await expect(dialog.getByText(/use changed between the two assessments/)).toHaveCount(0);
-  await expect(dialog.getByText("EPA category 5 in 2026, 5 in 2024.")).toBeVisible();
+  await expect(dialog.getByText(/^EPA category/)).toHaveCount(0);
 
   await expect(dialog.getByText("E. coli bacteria")).toBeVisible();
   await expect(dialog.getByText(/Stream insect \(benthic\) community is unhealthy/)).toBeVisible();
@@ -181,7 +184,7 @@ test("a stream click shows the popup immediately, then fills in the details", as
   await expect(popup).toBeVisible();
   await expect(popup.getByText("South Fork Broad Run", { exact: true })).toBeVisible();
   await expect(popup.getByTestId("stream-popup-loading")).toBeVisible();
-  await expect(popup.getByText("Loading stream details")).toBeAttached();
+  await expect(popup.getByText("Loading details")).toBeAttached();
   await expect(popup.getByRole("button", { name: "Details about South Fork Broad Run", exact: true })).toHaveCount(0);
 
   release(waterbody.rest(SFBR_ID));
@@ -218,4 +221,47 @@ test("when EPA has no assessment to compare, the stream keeps its map service po
   await expect(popup.getByText("South Fork Broad Run", { exact: true })).toBeVisible();
   await expect(popup.getByRole("link", { name: "EPA waterbody report" })).toBeVisible();
   await expect(popup.getByRole("button", { name: "Details about South Fork Broad Run", exact: true })).toHaveCount(0);
+});
+
+test("hovering a stream previews it like a pin, and moving away closes the preview", async ({ page, isMobile }) => {
+  test.skip(isMobile, "A touch screen has no hover.");
+  const { x, y } = await showStream(page, SFBR);
+  await page.mouse.move(x, y);
+  const popup = page.getByTestId("stream-popup");
+  await expect(popup.getByText("South Fork Broad Run", { exact: true })).toBeVisible();
+
+  // Moving across to Details the way a hand does, through the gap and the popup's padding, keeps it open.
+  const details = popup.getByRole("button", { name: "Details about South Fork Broad Run", exact: true });
+  const target = (await details.boundingBox())!;
+  await page.mouse.move(target.x + 10, target.y + target.height / 2, { steps: 25 });
+  await page.waitForTimeout(400);
+  await expect(popup).toBeVisible();
+  await details.click();
+  await expect(page.getByTestId("stream-detail")).toBeVisible();
+  await page.keyboard.press("Escape");
+  // Details came from this popup, so it stays until it's closed.
+  await expect(popup).toBeVisible();
+  await page.locator(".dc-preview [data-popup-close]").click();
+  await expect(popup).toHaveCount(0);
+
+  await page.mouse.move(x, y, { steps: 5 });
+  await expect(popup).toBeVisible();
+
+  // Off the line and the popup, the preview closes.
+  await page.mouse.move(5, 300);
+  await expect(popup).toHaveCount(0);
+
+  // A click is the same preview: like a data center pin's, it closes once the mouse moves away.
+  await page.mouse.move(x, y);
+  await page.mouse.click(x, y);
+  await expect(popup).toBeVisible();
+  await page.mouse.move(5, 300, { steps: 10 });
+  await expect(popup).toHaveCount(0);
+});
+
+test("the close buttons have no tooltip", async ({ page }) => {
+  await tapStream(page, SFBR);
+  await page.locator(".dc-preview [data-popup-close]").hover();
+  await page.waitForTimeout(200);
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
 });

@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import DataCenterDetail from "../components/DataCenterDetail";
-import { distanceFromSearchSentence, pointSentence, type SitePin } from "../lib/domain";
+import type { SitePin } from "../lib/domain";
 
 const site = (precision: SitePin["precision"]): SitePin => ({
   id: "iad14",
@@ -24,24 +24,19 @@ const html = (precision: SitePin["precision"], miles: number | null) =>
   );
 
 describe("DataCenterDetail", () => {
-  it("says the searched address and the data center in separate lines", () => {
-    const address = html("address", 1.2);
-    expect(address).toContain(distanceFromSearchSentence("address"));
-    expect(address).toContain(pointSentence("address"));
-    expect(address).not.toContain("to an approximate location");
-    expect(address).not.toContain("Placed from a street address.");
+  it("shows the distance as a number alone, with no sentence under it", () => {
+    for (const precision of ["exact", "address", "approximate"] as const) {
+      const page = html(precision, 1.2);
+      expect(page).toContain("1.2 mi");
+      expect(page).not.toContain("in a straight line");
+      expect(page).not.toContain("address you searched");
+    }
+    expect(html("approximate", 4)).toContain("≈");
+    expect(html("exact", 4)).not.toContain("≈");
   });
 
-  it("calls a city or county pin this data center's approximate location", () => {
-    const rough = html("approximate", 4);
-    expect(rough).toContain(distanceFromSearchSentence("approximate"));
-    expect(rough).toContain("This data center is listed at city or county level.");
-  });
-
-  it("points a searched pin at the distance card for air quality and the next sites", () => {
-    expect(html("exact", 0.4)).toContain(
-      "Air quality at your address and the next closest data centers are on the distance card.",
-    );
-    expect(html("exact", null)).not.toContain("distance card");
+  it("doesn't point back at the distance card, since the list already is the way here", () => {
+    expect(html("exact", 0.4)).not.toContain("distance card");
+    expect(html("exact", null)).not.toContain("Distance");
   });
 });

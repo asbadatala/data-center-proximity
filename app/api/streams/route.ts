@@ -4,7 +4,7 @@ import { parseTileIndex } from "@/lib/stream-tiles";
 const DAY_S = 86400;
 const CACHE = `public, max-age=0, s-maxage=${DAY_S}, stale-while-revalidate=${7 * DAY_S}`;
 
-/** Impaired streams in one z12 web-map tile, from EPA's ATTAINS map service. `?x=&y=` is the only accepted form, so each tile has one cache key. */
+/** Impaired waters (lines, areas and points) in one z12 web-map tile, from EPA's ATTAINS map service. `?x=&y=` is the only accepted form, so each tile has one cache key. */
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const x = parseTileIndex(params.get("x"));

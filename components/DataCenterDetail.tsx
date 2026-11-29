@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   capacityText,
-  distanceFromSearchSentence,
-  pointSentence,
+  pointNote,
   showsApproxDistance,
   STATUS_LABELS,
   statusSentence,
@@ -51,7 +50,12 @@ function RecordFields({ dc }: { dc: DataCenter }) {
       <dt className={term}>Site capacity</dt>
       <dd>{capacityText(dc.capacityMw)}</dd>
       <dt className={term}>Location</dt>
-      <dd>{placeName(dc) || "Not stated in source"}</dd>
+      <dd>
+        {placeName(dc) || "Not stated in source"}
+        <span data-testid="precision-note" className={`block text-xs ${term}`}>
+          {pointNote(dc.precision)}
+        </span>
+      </dd>
       {dc.locationSource && <LocationSourceLine source={dc.locationSource} />}
     </>
   );
@@ -131,14 +135,7 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
             <span className="mt-1 flex items-baseline text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
               {showsApproxDistance(dc.precision) && <ApproxMark className="mr-1 font-normal text-neutral-500 dark:text-neutral-400" />}
               <span>{formatMiles(milesFromHome)}</span>
-            </span>{" "}
-            {distanceFromSearchSentence(dc.precision)}
-          </p>
-        )}
-        <p className="text-sm text-neutral-600 dark:text-neutral-300">{pointSentence(dc.precision)}</p>
-        {milesFromHome !== null && (
-          <p data-testid="search-context-note" className="text-sm text-neutral-600 dark:text-neutral-300">
-            Air quality at your address and the next closest data centers are on the distance card.
+            </span>
           </p>
         )}
 

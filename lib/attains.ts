@@ -3,7 +3,15 @@ import type { ApprovedCycle, Cause, Cycle, StreamAssessment, Tmdl, TmdlAction, U
 import { tileBounds, type Bounds } from "./stream-tiles";
 
 // EPA ATTAINS assessed waters, through its public map service. The ATTAINS REST API needs a key; this doesn't.
-export const ATTAINS_LINES_URL = "https://gispub.epa.gov/arcgis/rest/services/OW/ATTAINS_Assessment/MapServer/1";
+export const ATTAINS_MAP_URL = "https://gispub.epa.gov/arcgis/rest/services/OW/ATTAINS_Assessment/MapServer";
+export const ATTAINS_LINES_URL = `${ATTAINS_MAP_URL}/1`;
+/**
+ * States report each impaired water as a line (streams and rivers), an area (lakes, bays, estuaries) or a point
+ * (a monitoring station). Florida and New Jersey report only areas and South Carolina only points, so the layer
+ * draws all three.
+ */
+export const ATTAINS_LAYERS = { points: `${ATTAINS_MAP_URL}/0`, lines: ATTAINS_LINES_URL, areas: `${ATTAINS_MAP_URL}/2` } as const;
+export type AttainsLayer = keyof typeof ATTAINS_LAYERS;
 
 // EPA's cause groups, as columns whose value is "Cause" when the group impairs the water.
 const CAUSES: Record<string, string> = {
@@ -49,13 +57,13 @@ const FIELDS = ["assessmentunitidentifier", "assessmentunitname", "ircategory", 
 
 const IMPAIRED = "(ircategory LIKE '4%' OR ircategory LIKE '5%')";
 
-/** Category 4 and 5 (impaired) stream segments touching `bounds`, optionally in one state, simplified to `offset` degrees. */
+/** Category 4 and 5 (impaired) waters in one layer touching `bounds`, optionally in one state, simplified to `offset` degrees. */
 export function attainsQueryUrl(
   [[west, south], [east, north]]: Bounds,
-  { state, offset = 0.0005 }: { state?: string; offset?: number } = {},
+  { state, offset = 0.0005, layer = "lines" }: { state?: string; offset?: number; layer?: AttainsLayer } = {},
 ): string {
   return (
-    `${ATTAINS_LINES_URL}/query?` +
+    `${ATTAINS_LAYERS[layer]}/query?` +
     new URLSearchParams({
       where: state ? `state = '${state}' AND ${IMPAIRED}` : IMPAIRED,
       geometry: [west, south, east, north].join(","),
@@ -74,12 +82,15 @@ export function attainsQueryUrl(
 }
 
 /** About 20 m: tiles are drawn from neighborhood level up, so they are simplified less than the static layer was. */
-export const tileQueryUrl = (x: number, y: number) => attainsQueryUrl(tileBounds(x, y), { offset: 0.0002 });
+export const tileQueryUrl = (x: number, y: number, layer: AttainsLayer = "lines") =>
+  attainsQueryUrl(tileBounds(x, y), { offset: 0.0002, layer });
+
+type EsriGeometry = { paths?: number[][][]; rings?: number[][][]; points?: number[][] };
 
 type EsriResponse = {
   error?: { message?: string };
   exceededTransferLimit?: boolean;
-  features: { attributes: Record<string, string | null>; geometry: { paths: number[][][] } | null }[];
+  features: { attributes: Record<string, string | null>; geometry: EsriGeometry | null }[];
 };
 
 /** Two drawings of one stream: this many of one path's points sit within {@link SAME_STREAM_DEG} of the other. */
@@ -119,6 +130,10 @@ export function dedupePaths(paths: number[][][]): number[][][] {
 }
 
 type StreamFeature = GeoJSON.Feature<GeoJSON.MultiLineString, StreamProperties>;
+/** A lake, bay or estuary, or a monitoring station: drawn as reported, without the line deduplication. */
+export type WaterShapeFeature = GeoJSON.Feature<GeoJSON.MultiPolygon | GeoJSON.MultiPoint, StreamProperties>;
+/** One impaired water as the map draws it. */
+export type WaterFeature = StreamFeature | WaterShapeFeature;
 
 /** One feature per assessment unit, with repeated drawings of the same segment removed. */
 export function dedupeStreamFeatures(features: StreamFeature[]): StreamFeature[] {
@@ -177,26 +192,14 @@ const pathKey = (path: number[][]) => path.join(";");
  * hundred meters apart, so repeated drawings of one segment are kept once.
  */
 export function toImpairedStreams(body: EsriResponse): GeoJSON.FeatureCollection<GeoJSON.MultiLineString, StreamProperties> {
-  if (body.error) throw new Error(`ATTAINS: ${body.error.message ?? "the map service returned an error"}`);
-  if (body.exceededTransferLimit) throw new Error("ATTAINS: more features than one query returns");
+  checkResponse(body);
   const units = new Map<string, { props: StreamProperties; causes: Set<string>; paths: number[][][] }>();
   for (const { attributes: a, geometry } of body.features) {
     const id = a.assessmentunitidentifier ?? "";
-    if (!id || !geometry?.paths.length) continue;
-    const unit = units.get(id) ?? {
-      props: {
-        id,
-        name: (a.assessmentunitname ?? id).trim(),
-        org: a.organizationid ?? "",
-        category: a.ircategory ?? "",
-        causes: "",
-        cycle: Number(a.reportingcycle),
-      },
-      causes: new Set<string>(),
-      paths: [],
-    };
+    if (!id || !geometry?.paths?.length) continue;
+    const unit = units.get(id) ?? { props: unitProps(id, a), causes: new Set<string>(), paths: [] };
     units.set(id, unit);
-    for (const [field, label] of Object.entries(CAUSES)) if (a[field] === "Cause") unit.causes.add(label);
+    addCauses(unit.causes, a);
     for (const path of geometry.paths) if (path.length > 1) unit.paths.push(path);
   }
   return {
@@ -208,6 +211,66 @@ export function toImpairedStreams(body: EsriResponse): GeoJSON.FeatureCollection
         geometry: { type: "MultiLineString", coordinates: paths },
       })),
     ),
+  };
+}
+
+function checkResponse(body: EsriResponse) {
+  if (body.error) throw new Error(`ATTAINS: ${body.error.message ?? "the map service returned an error"}`);
+  if (body.exceededTransferLimit) throw new Error("ATTAINS: more features than one query returns");
+}
+
+const unitProps = (id: string, a: Record<string, string | null>): StreamProperties => ({
+  id,
+  name: (a.assessmentunitname ?? id).trim(),
+  org: a.organizationid ?? "",
+  category: a.ircategory ?? "",
+  causes: "",
+  cycle: Number(a.reportingcycle),
+});
+
+function addCauses(causes: Set<string>, a: Record<string, string | null>) {
+  for (const [field, label] of Object.entries(CAUSES)) if (a[field] === "Cause") causes.add(label);
+}
+
+/**
+ * Impaired lakes, bays and estuaries (polygons) or monitoring stations (points), one feature per assessment
+ * unit. EPA draws a unit in several pieces, so the pieces are gathered; a piece repeated exactly is kept once.
+ */
+export function toImpairedShapes(body: EsriResponse, kind: "areas" | "points"): WaterShapeFeature[] {
+  checkResponse(body);
+  const units = new Map<string, { props: StreamProperties; causes: Set<string>; parts: Map<string, number[][][] | number[]> }>();
+  for (const { attributes: a, geometry } of body.features) {
+    const id = a.assessmentunitidentifier ?? "";
+    const parts: (number[][][] | number[])[] =
+      kind === "areas" ? (geometry?.rings?.length ? [geometry.rings.filter((r) => r.length > 3)] : []) : (geometry?.points ?? []);
+    if (!id || !parts.length || (kind === "areas" && !(parts[0] as number[][][]).length)) continue;
+    const unit = units.get(id) ?? { props: unitProps(id, a), causes: new Set<string>(), parts: new Map() };
+    units.set(id, unit);
+    addCauses(unit.causes, a);
+    for (const part of parts) unit.parts.set(JSON.stringify(part), part);
+  }
+  return [...units.values()].map(({ props, causes, parts }) => ({
+    type: "Feature",
+    properties: { ...props, causes: [...causes].join(", ") },
+    geometry:
+      kind === "areas"
+        ? { type: "MultiPolygon", coordinates: [...parts.values()] as number[][][][] }
+        : { type: "MultiPoint", coordinates: [...parts.values()] as number[][] },
+  }));
+}
+
+/**
+ * Every impaired water in a tile: the deduplicated stream lines, then areas and points. A unit EPA publishes in
+ * more than one layer keeps each shape, so a river drawn as both a line and a polygon shows both.
+ */
+export function toImpairedWaters(bodies: Record<AttainsLayer, EsriResponse>): GeoJSON.FeatureCollection<GeoJSON.Geometry, StreamProperties> {
+  return {
+    type: "FeatureCollection",
+    features: [
+      ...toImpairedStreams(bodies.lines).features,
+      ...toImpairedShapes(bodies.areas, "areas"),
+      ...toImpairedShapes(bodies.points, "points"),
+    ],
   };
 }
 
@@ -447,15 +510,104 @@ export async function fetchStreamAssessments(
 
 const TIMEOUT_MS = 8000;
 
-async function mapServiceJson(url: string, fetchImpl: typeof fetch): Promise<unknown> {
-  const res = await fetchImpl(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+/** GETs `url`, or POSTs `form` to it: a long `IN (...)` list would be past the service's URL limit. */
+async function mapServiceJson(url: string, fetchImpl: typeof fetch, form?: URLSearchParams): Promise<unknown> {
+  const init: RequestInit = { signal: AbortSignal.timeout(TIMEOUT_MS) };
+  if (form) Object.assign(init, { method: "POST", body: form, headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+  const res = await fetchImpl(url, init);
   if (!res.ok) throw new Error(`ATTAINS map service HTTP ${res.status}`);
   return res.json();
 }
 
-/** The impaired streams in web-map tile x, y at {@link TILE_ZOOM}. Rejects when EPA's map service fails. */
+/** How many distinct impaired assessment units EPA's line layer holds: the same filter the layer draws. */
+export function impairedCountUrl(): string {
+  return (
+    `${ATTAINS_LINES_URL}/query?` +
+    new URLSearchParams({
+      where: IMPAIRED,
+      returnDistinctValues: "true",
+      returnCountOnly: "true",
+      returnGeometry: "false",
+      outFields: "assessmentunitidentifier",
+      f: "json",
+    })
+  );
+}
+
+/** EPA's map service returns at most this many rows a page. */
+const ID_PAGE = 10000;
+/** Ids per `IN (...)` lookup: well inside the service's query length. */
+const ID_BATCH = 2000;
+
+/** One page of distinct impaired unit ids in an area or point layer. */
+export function impairedIdsUrl(layer: "areas" | "points", offset: number): string {
+  return (
+    `${ATTAINS_LAYERS[layer]}/query?` +
+    new URLSearchParams({
+      where: IMPAIRED,
+      returnDistinctValues: "true",
+      returnGeometry: "false",
+      outFields: "assessmentunitidentifier",
+      orderByFields: "assessmentunitidentifier",
+      resultOffset: String(offset),
+      resultRecordCount: String(ID_PAGE),
+      f: "json",
+    })
+  );
+}
+
+/** The form, POSTed to the line layer's query, that counts how many of `ids` that layer also holds as impaired. */
+export function impairedLineOverlapForm(ids: readonly string[]): URLSearchParams {
+  const list = ids.map((id) => `'${id.replaceAll("'", "''")}'`).join(",");
+  return new URLSearchParams({
+    where: `${IMPAIRED} AND assessmentunitidentifier IN (${list})`,
+    returnDistinctValues: "true",
+    returnCountOnly: "true",
+    returnGeometry: "false",
+    outFields: "assessmentunitidentifier",
+    f: "json",
+  });
+}
+
+const countOf = (body: unknown): number => {
+  const count = (body as { count?: unknown }).count;
+  if (typeof count !== "number" || !Number.isFinite(count)) throw new Error("ATTAINS: no count in response");
+  return count;
+};
+
+async function impairedIds(layer: "areas" | "points", fetchImpl: typeof fetch): Promise<string[]> {
+  const ids: string[] = [];
+  for (let offset = 0; ; offset += ID_PAGE) {
+    const body = (await mapServiceJson(impairedIdsUrl(layer, offset), fetchImpl)) as EsriResponse;
+    if (body.error) throw new Error(`ATTAINS: ${body.error.message ?? "the map service returned an error"}`);
+    for (const f of body.features ?? []) if (f.attributes.assessmentunitidentifier) ids.push(f.attributes.assessmentunitidentifier);
+    if (!body.exceededTransferLimit && (body.features?.length ?? 0) < ID_PAGE) return ids;
+  }
+}
+
+/**
+ * Distinct impaired waters across EPA's line, area and point layers. A unit in more than one layer is counted once:
+ * the area and point ids are listed, and those the line layer also holds are subtracted.
+ */
+export async function fetchImpairedCount(fetchImpl: typeof fetch = fetch): Promise<number> {
+  const [lines, areas, points] = await Promise.all([
+    mapServiceJson(impairedCountUrl(), fetchImpl).then(countOf),
+    impairedIds("areas", fetchImpl),
+    impairedIds("points", fetchImpl),
+  ]);
+  const others = [...new Set([...areas, ...points])].sort();
+  const batches: string[][] = [];
+  for (let i = 0; i < others.length; i += ID_BATCH) batches.push(others.slice(i, i + ID_BATCH));
+  const shared = await Promise.all(batches.map((b) => mapServiceJson(`${ATTAINS_LINES_URL}/query`, fetchImpl, impairedLineOverlapForm(b)).then(countOf)));
+  return lines + others.length - shared.reduce((a, b) => a + b, 0);
+}
+
+/** The impaired waters in web-map tile x, y at {@link TILE_ZOOM}: lines, areas and points. Rejects when any layer fails. */
 export async function fetchStreamTile(x: number, y: number, fetchImpl: typeof fetch = fetch) {
-  return toImpairedStreams((await mapServiceJson(tileQueryUrl(x, y), fetchImpl)) as Parameters<typeof toImpairedStreams>[0]);
+  const [lines, areas, points] = await Promise.all(
+    (["lines", "areas", "points"] as const).map((layer) => mapServiceJson(tileQueryUrl(x, y, layer), fetchImpl) as Promise<EsriResponse>),
+  );
+  return toImpairedWaters({ lines, areas, points });
 }
 
 /** An {@link Api} for a web request: one attempt with a timeout, and the key scrubbed from any error. */
@@ -482,10 +634,10 @@ const MAP_USES: Record<string, string> = {
 };
 
 /** One assessment unit's map service attributes: all that is known when the ATTAINS API is unavailable. */
-export function unitQueryUrl(org: string, id: string): string {
+export function unitQueryUrl(org: string, id: string, layer: AttainsLayer = "lines"): string {
   const quote = (v: string) => `'${v.replaceAll("'", "''")}'`;
   return (
-    `${ATTAINS_LINES_URL}/query?` +
+    `${ATTAINS_LAYERS[layer]}/query?` +
     new URLSearchParams({
       where: `organizationid = ${quote(org)} AND assessmentunitidentifier = ${quote(id)}`,
       outFields: ["reportingcycle", "ircategory", "overallstatus", ...Object.keys(MAP_USES), ...Object.keys(CAUSES)].join(","),
@@ -537,8 +689,12 @@ export async function lookupWaterbody(org: string, id: string, key: string | und
     }
   }
   try {
-    const cycle = assessmentFromMapService((await mapServiceJson(unitQueryUrl(org, id), fetchImpl)) as Parameters<typeof assessmentFromMapService>[0]);
-    if (cycle) return { status: "ok", source: "map-service", asOf, org, assessment: { latest: cycle } };
+    // Most units are lines; a lake or bay is only in the area layer and a monitoring station only in the point layer.
+    for (const layer of ["lines", "areas", "points"] as const) {
+      const body = await mapServiceJson(unitQueryUrl(org, id, layer), fetchImpl);
+      const cycle = assessmentFromMapService(body as Parameters<typeof assessmentFromMapService>[0]);
+      if (cycle) return { status: "ok", source: "map-service", asOf, org, assessment: { latest: cycle } };
+    }
   } catch (err) {
     console.error("waterbody: map service failed;", (err as Error).message);
   }

@@ -38,9 +38,9 @@ async function typePartial(page: import("@playwright/test").Page) {
 
 test("typing a partial address offers a suggestion, and picking it searches that point", async ({ page }) => {
   await typePartial(page);
-  const gear = await page.getByRole("button", { name: "Settings" }).boundingBox();
+  const bar = await page.getByRole("search").boundingBox();
   const list = await page.getByRole("listbox", { name: "Address suggestions" }).boundingBox();
-  expect(gear!.y + gear!.height).toBeLessThanOrEqual(list!.y + 1);
+  expect(bar!.y + bar!.height).toBeLessThanOrEqual(list!.y + 1);
 
   await option(page).click();
   const result = page.getByRole("region", { name: "Search result" });
@@ -250,4 +250,24 @@ test("a place outside the US and an unknown ZIP say so", async ({ page }) => {
   await input.fill("00000");
   await page.keyboard.press("Enter");
   await expect(page.getByText(/couldn't find that ZIP code/i)).toBeVisible();
+});
+
+test("typing a new address hides the last result, so its suggestions are the only list; Escape twice brings it back", async ({ page }) => {
+  await typePartial(page);
+  await option(page).click();
+  const results = page.getByRole("list", { name: "Nearest data centers" });
+  await expect(results).toBeVisible();
+  const input = page.getByLabel("US street address");
+  await expect(input).toHaveValue("");
+
+  await input.pressSequentially("24444 Permian");
+  await expect(option(page)).toBeVisible();
+  await expect(results).toHaveCount(0);
+
+  await page.keyboard.press("Escape");
+  await expect(option(page)).toHaveCount(0);
+  await expect(results).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(input).toHaveValue("");
+  await expect(results).toBeVisible();
 });

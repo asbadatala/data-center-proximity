@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
-import { assessmentFromMapService, toImpairedStreams, type Waterbody } from "@/lib/attains";
+import { assessmentFromMapService, toImpairedShapes, toImpairedStreams, type WaterFeature, type Waterbody } from "@/lib/attains";
 import type { StreamProperties } from "@/lib/environment";
 import type { StreamAssessments } from "@/lib/stream-assessments";
 
@@ -11,15 +11,22 @@ const fixture = (...parts: string[]) => readFileSync(path.join(__dirname, "..", 
 export type Stream = GeoJSON.Feature<GeoJSON.MultiLineString, StreamProperties>;
 const tile = (name: string) => toImpairedStreams(JSON.parse(fixture("attains-map", name)));
 
-// z12 tiles with recorded streams: Houston, Atlanta, and Virginia's South Fork Broad Run.
-const TILES: Record<string, string> = {
-  "962/1693": "tile-tx-houston.json",
-  "1087/1639": "tile-ga-atlanta.json",
-  "1165/1566": "tile-va-sfbr.json",
+const shapes = (name: string, kind: "areas" | "points") => toImpairedShapes(JSON.parse(fixture("attains-map", name)), kind);
+
+// z12 tiles with recorded waters: Houston, Atlanta and Virginia's South Fork Broad Run (lines), Miami (areas only)
+// and Greenville, South Carolina (points only).
+const TILES: Record<string, () => { type: "FeatureCollection"; features: WaterFeature[] }> = {
+  "962/1693": () => tile("tile-tx-houston.json"),
+  "1087/1639": () => tile("tile-ga-atlanta.json"),
+  "1165/1566": () => tile("tile-va-sfbr.json"),
+  "1135/1744": () => ({ type: "FeatureCollection", features: shapes("tile-fl-miami-areas.json", "areas") }),
+  "1110/1624": () => ({ type: "FeatureCollection", features: shapes("tile-sc-greenville-points.json", "points") }),
 };
 export const TEXAS = tile("tile-tx-houston.json").features;
 export const GEORGIA = tile("tile-ga-atlanta.json").features;
 export const VIRGINIA = tile("tile-va-sfbr.json").features;
+export const MIAMI_AREAS = shapes("tile-fl-miami-areas.json", "areas");
+export const GREENVILLE_POINTS = shapes("tile-sc-greenville-points.json", "points");
 export const find = (streams: Stream[], id: string) => streams.find((f) => f.properties.id === id)!;
 
 const SAMPLE = JSON.parse(fixture("attains-rest", "stream-assessments-sample.json")) as StreamAssessments;
@@ -51,8 +58,8 @@ export async function mockStreamApi(page: Page, { waterbody: answer = waterbody.
     const { searchParams } = new URL(route.request().url());
     requests.push(`${searchParams.get("x")}/${searchParams.get("y")}`);
     if (streamsDown()) return route.fulfill({ status: 502, json: { status: "unavailable" } });
-    const name = TILES[requests.at(-1)!];
-    return route.fulfill({ json: name ? tile(name) : { type: "FeatureCollection", features: [] } });
+    const recorded = TILES[requests.at(-1)!];
+    return route.fulfill({ json: recorded ? recorded() : { type: "FeatureCollection", features: [] } });
   });
   await page.route("**/api/waterbody?*", (route) => {
     const id = new URL(route.request().url()).searchParams.get("id")!;
@@ -99,4 +106,28 @@ export async function showStream(page: Page, stream: Stream) {
 export async function tapStream(page: Page, stream: Stream) {
   const { x, y } = await showStream(page, stream);
   await page.mouse.click(x, y);
+}
+
+/** Centers the map on [lon, lat] at street level, waits for `layer` to draw there, and taps it. */
+export async function tapWaterAt(page: Page, [lon, lat]: number[], layer: string) {
+  await expect.poll(() => page.evaluate((sel) => Boolean(document.querySelector<MapContainer>(sel)?.maplibreMap), MAP)).toBe(true);
+  const point = await page.evaluate(
+    ({ sel, lon, lat }) => {
+      const el = document.querySelector<MapContainer>(sel)!;
+      el.maplibreMap!.jumpTo({ center: [lon, lat], zoom: 14 });
+      const box = el.getBoundingClientRect();
+      const p = el.maplibreMap!.project([lon, lat]);
+      return { x: box.left + p.x, y: box.top + p.y, local: [p.x, p.y] as [number, number] };
+    },
+    { sel: MAP, lon, lat },
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(
+        ({ sel, local, layer }) => document.querySelector<MapContainer>(sel)!.maplibreMap!.queryRenderedFeatures(local, { layers: [layer] }).length,
+        { sel: MAP, local: point.local, layer },
+      ),
+    )
+    .toBeGreaterThan(0);
+  await page.mouse.click(point.x, point.y);
 }

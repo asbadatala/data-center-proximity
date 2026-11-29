@@ -4,13 +4,12 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   DATA_CENTER_STATUSES,
-  isDisputed,
   type DataCenterStatus,
   type SitePin,
 } from "@/lib/domain";
 import { lookupAddress, type GeocodeResult } from "@/lib/geocode";
 import { FIT_MAX_ZOOM, US_BOUNDS, type Covered } from "@/lib/camera";
-import { dropCancelledUnlessOnly, excludedCancelledMiles, haversineMiles, nearest } from "@/lib/geo";
+import { dropCancelledUnlessOnly, haversineMiles, nearest } from "@/lib/geo";
 import { LOCATION_LABEL, locationResult } from "@/lib/locate";
 import { MIN_STREAMS_ZOOM } from "@/lib/stream-tiles";
 import { DEFAULT_MAP_LAYERS, readMapLayers, subscribeMapLayers, writeMapLayers, type MapLayers } from "@/lib/map-layers";
@@ -18,10 +17,9 @@ import { restoreShare, shareHref } from "@/lib/share";
 import { SITE_NAME } from "@/lib/site";
 import { resultFromSuggestion, type SuggestBias, type Suggestion } from "@/lib/suggest";
 import { loadPins } from "@/lib/sites";
-import AppMenu from "./AppMenu";
+import MapCredit from "./MapCredit";
 import DataCenterDetail from "./DataCenterDetail";
 import LayersMenu from "./LayersMenu";
-import FiltersMenu from "./FiltersMenu";
 import type { MapFocus } from "./MapView";
 import PinPreview from "./PinPreview";
 import ResultCard from "./ResultCard";
@@ -40,7 +38,6 @@ export default function ProximityApp() {
   const [dataCenters, setDataCenters] = useState<SitePin[] | null>(null);
   const [sitesError, setSitesError] = useState(false);
   const [statuses, setStatuses] = useState<Set<DataCenterStatus>>(() => new Set(DATA_CENTER_STATUSES));
-  const [disputedOnly, setDisputedOnly] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [geocode, setGeocode] = useState<GeocodeResult | null>(null);
   const [address, setAddress] = useState("");
@@ -58,8 +55,8 @@ export default function ProximityApp() {
   const columnRef = useRef<HTMLDivElement>(null);
 
   const shown = useCallback(
-    (d: SitePin) => statuses.has(d.status) && (!disputedOnly || isDisputed(d.reception)),
-    [statuses, disputedOnly],
+    (d: SitePin) => statuses.has(d.status),
+    [statuses],
   );
   const visible = useMemo(() => dataCenters?.filter(shown) ?? [], [dataCenters, shown]);
 
@@ -68,14 +65,9 @@ export default function ProximityApp() {
     for (const d of dataCenters ?? []) c[d.status]++;
     return c;
   }, [dataCenters]);
-  const disputedCount = useMemo(() => (dataCenters ?? []).filter((d) => isDisputed(d.reception)).length, [dataCenters]);
 
   const home = useMemo(() => (geocode?.status === "ok" ? { lat: geocode.lat, lon: geocode.lon } : null), [geocode]);
   const rankedPool = useMemo(() => dropCancelledUnlessOnly(visible), [visible]);
-  const cancelledMiles = useMemo(
-    () => (home ? excludedCancelledMiles(home.lat, home.lon, visible) : []),
-    [home, visible],
-  );
   // Null until the sites have loaded, so a result never says "no sites" while they are on their way.
   const ranked = useMemo(
     () => (home && dataCenters ? nearest(home.lat, home.lon, rankedPool, visible.length) : null),
@@ -161,6 +153,9 @@ export default function ProximityApp() {
     if (focused instanceof HTMLElement && focused.classList.contains("dc-pin")) focused.blur();
     setGeocode(result);
     if (result.status !== "ok") return;
+    // The card under the box names the place, so the box goes back to its placeholder, ready for the next search.
+    // A miss keeps what was typed, so it can be fixed.
+    setAddress("");
     const home = { lat: result.lat, lon: result.lon };
     const frame = (pins: SitePin[]) => {
       const closest = nearest(home.lat, home.lon, dropCancelledUnlessOnly(pins.filter(shown)), 1)[0];
@@ -213,7 +208,6 @@ export default function ProximityApp() {
     if (restored.action === "show") {
       searchSeq.current++;
       setSearching(false);
-      setAddress(restored.address);
       onSearchResult(restored.result);
       return;
     }
@@ -271,28 +265,14 @@ export default function ProximityApp() {
           usingLocation={geocode?.status === "ok" && geocode.address === LOCATION_LABEL}
           autoLocate={autoLocate}
           searchGeneration={() => searchSeq.current}
-          start={<AppMenu siteCount={dataCenters?.length ?? null} basemap={layers.basemap} />}
-          end={
-            <FiltersMenu
-              selected={statuses}
-              counts={counts}
-              disputedOnly={disputedOnly}
-              disputedCount={disputedCount}
-              onToggle={toggleStatus}
-              onDisputedOnlyChange={setDisputedOnly}
-              onReset={() => {
-                setStatuses(new Set(DATA_CENTER_STATUSES));
-                setDisputedOnly(false);
-              }}
-            />
-          }
         />
+        {/* While a new address is being typed, its suggestions are the only list on screen. The result comes back
+            when the box is cleared or the search lands. A miss keeps its text and its notice, so the notice stays. */}
         <div role="region" aria-label="Search result" className="contents">
-          {geocode && (
+          {geocode && !(address.trim() !== "" && geocode.status === "ok") && (
             <ResultCard
               result={geocode}
               ranked={ranked}
-              excludedCancelledMiles={cancelledMiles}
               onOpen={setOpenId}
               onDismiss={() => show(null)}
             />
@@ -323,7 +303,18 @@ export default function ProximityApp() {
         onCenter={onCenter}
         onZoom={onZoom}
       />
-      <LayersMenu layers={layers} onChange={setLayers} streamsTooFar={streamsTooFar} />
+      <MapCredit basemap={layers.basemap} />
+      <LayersMenu
+        layers={layers}
+        onChange={setLayers}
+        streamsTooFar={streamsTooFar}
+        filters={{
+          shown: visible.length,
+          selected: statuses,
+          counts,
+          onToggle: toggleStatus,
+        }}
+      />
 
       {opened && <DataCenterDetail site={opened} milesFromHome={milesFromHome(opened)} onClose={() => setOpenId(null)} />}
     </main>

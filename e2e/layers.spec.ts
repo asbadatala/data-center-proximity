@@ -38,12 +38,12 @@ async function box(page: Page, locator: ReturnType<Page["locator"]>): Promise<Bo
 
 test("map layers open from one button and there is no air-monitor toggle", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("checkbox", { name: "Impaired streams" })).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: "Impaired waters" })).toHaveCount(0);
   await openMapLayers(page);
   await expect(page.getByRole("radio", { name: "Default" })).toBeChecked();
   await expect(page.getByRole("radio", { name: "Satellite" })).not.toBeChecked();
   await expect(page.getByRole("checkbox", { name: "Data centers" })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "Impaired streams" })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Impaired waters" })).not.toBeChecked();
   await expect(page.getByRole("checkbox", { name: /air monitor/i })).toHaveCount(0);
   await closeMapLayers(page);
   await expect(page.getByRole("checkbox", { name: "Data centers" })).toBeHidden();
@@ -55,23 +55,23 @@ test("data centers and impaired streams toggle the map, and the choice survives 
   await openMapLayers(page);
   await page.getByRole("checkbox", { name: "Data centers" }).uncheck();
   await expect.poll(async () => (await map(page))?.sites).toBe(false);
-  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await page.getByRole("checkbox", { name: "Impaired waters" }).check();
   await expect.poll(async () => (await map(page))?.streams).toBe(true);
   await page.getByRole("radio", { name: "Satellite" }).check();
   await expect.poll(async () => (await map(page))?.satellite).toBe(true);
-  await expect(page.getByRole("button", { name: /Esri, Maxar, Earthstar Geographics/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Esri, Maxar, Earthstar Geographics/ })).toBeVisible();
 
   await page.reload();
   await openMapLayers(page);
   await expect(page.getByRole("checkbox", { name: "Data centers" })).not.toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "Impaired streams" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Impaired waters" })).toBeChecked();
   await expect(page.getByRole("radio", { name: "Satellite" })).toBeChecked();
   await expect.poll(async () => (await map(page))?.satellite).toBe(true);
   await expect.poll(async () => (await map(page))?.streams).toBe(true);
   await expect.poll(async () => (await map(page))?.sites).toBe(false);
 
   await page.getByRole("checkbox", { name: "Data centers" }).check();
-  await page.getByRole("checkbox", { name: "Impaired streams" }).uncheck();
+  await page.getByRole("checkbox", { name: "Impaired waters" }).uncheck();
   await expect.poll(async () => (await map(page))?.sites).toBe(true);
   await expect.poll(async () => (await map(page))?.streams).toBe(false);
 });
@@ -96,7 +96,6 @@ test("the layers button stays clear of search, settings, zoom, and the answer ca
   await expect(page.getByRole("region", { name: "Getting started" })).toHaveCount(0);
   const resting = await box(page, layers);
   expect(overlaps(resting, await box(page, page.getByRole("search")))).toBe(false);
-  expect(overlaps(resting, await box(page, page.getByRole("button", { name: "Settings" })))).toBe(false);
   expect(overlaps(resting, await box(page, page.locator(".maplibregl-ctrl-zoom-in")))).toBe(false);
   expect(overlaps(resting, await box(page, page.locator(".maplibregl-ctrl-zoom-out")))).toBe(false);
 
@@ -107,7 +106,6 @@ test("the layers button stays clear of search, settings, zoom, and the answer ca
   const withAnswer = await box(page, layers);
   expect(overlaps(withAnswer, await box(page, answer))).toBe(false);
   expect(overlaps(withAnswer, await box(page, page.locator(".maplibregl-ctrl-zoom-in")))).toBe(false);
-  expect(overlaps(withAnswer, await box(page, page.getByRole("button", { name: "Settings" })))).toBe(false);
 });
 
 test("390x844 layers screenshots", async ({ page, isMobile }) => {
@@ -133,9 +131,9 @@ test("390x844 layers screenshots", async ({ page, isMobile }) => {
   await page.screenshot({ path: "/opt/cursor/artifacts/layers-satellite.png" });
 
   await openMapLayers(page);
-  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await page.getByRole("checkbox", { name: "Impaired waters" }).check();
   await expect.poll(async () => (await map(page))?.streams).toBe(true);
-  await page.getByRole("checkbox", { name: "Impaired streams" }).uncheck();
+  await page.getByRole("checkbox", { name: "Impaired waters" }).uncheck();
   await expect.poll(async () => (await map(page))?.streams).toBe(false);
   await page.screenshot({ path: "/opt/cursor/artifacts/layers-streams-off.png" });
 });

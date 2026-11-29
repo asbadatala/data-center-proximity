@@ -121,15 +121,23 @@ const impairedPhrase = (use: string, causes: string): string => {
   }
 };
 
-/** One line on what is wrong with the water in this cycle, e.g. "Not safe for swimming (E. coli) · Aquatic life impaired". */
-export function headline(c: Cycle): string {
-  const parts = c.uses
+/**
+ * What is wrong with the water in this cycle, one short phrase per impaired use, e.g. ["Not safe for swimming (E. coli)",
+ * "Aquatic life impaired"]. Empty when no use is impaired.
+ */
+export function problems(c: Cycle): string[] {
+  return c.uses
     .filter((u) => u.status === "N")
     .map((u) => {
       // Causes are named only for swimming: they are what a buyer wants to know there.
       const named = u.use.toLowerCase() === "recreation" ? c.causes.filter((x) => x.uses.includes(u.use)) : [];
       return impairedPhrase(u.use, named.length ? ` (${named.map((x) => shortCause(x.name)).join(", ")})` : "");
     });
+}
+
+/** The same as one line, e.g. "Not safe for swimming (E. coli) · Aquatic life impaired". */
+export function headline(c: Cycle): string {
+  const parts = problems(c);
   if (parts.length === 0) return `Listed as impaired by EPA (category ${c.category})`;
   return parts.length > 2 ? `${parts.slice(0, 2).join(" · ")} · +${parts.length - 2} more` : parts.join(" · ");
 }

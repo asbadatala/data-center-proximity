@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { closeMapLayers, openMapLayers } from "./layers-menu";
 
 const isDarkPage = (page: Page) => page.evaluate(() => document.documentElement.classList.contains("dark"));
 const mapStyleIsDark = (page: Page) =>
@@ -27,9 +28,9 @@ const bodyBg = (page: Page) => page.evaluate(() => getComputedStyle(document.bod
 const expectMapDark = (page: Page, dark: boolean) => expect.poll(() => mapStyleIsDark(page), { timeout: 20_000 }).toBe(dark);
 
 async function pick(page: Page, label: "System" | "Light" | "Dark") {
-  await page.getByRole("button", { name: "Settings" }).click();
+  await openMapLayers(page);
   await page.getByRole("radio", { name: label }).check();
-  await page.keyboard.press("Escape");
+  await closeMapLayers(page);
 }
 
 test("a first visit stays light when the OS is dark, and System still follows it", async ({ page }) => {
@@ -37,9 +38,9 @@ test("a first visit stays light when the OS is dark, and System still follows it
   await page.goto("/");
   expect(await isDarkPage(page)).toBe(false);
   await expectMapDark(page, false);
-  await page.getByRole("button", { name: "Settings" }).click();
+  await openMapLayers(page);
   await expect(page.getByRole("radio", { name: "Light" })).toBeChecked();
-  await page.keyboard.press("Escape");
+  await closeMapLayers(page);
   // Nothing is saved, so a later OS change does not restyle the page.
   await page.emulateMedia({ colorScheme: "light" });
   expect(await isDarkPage(page)).toBe(false);
@@ -67,7 +68,7 @@ test("picking Dark darkens the page and map, survives a reload, and beats a ligh
   expect(await isDarkPage(page)).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("dark");
   await expectMapDark(page, true);
-  await page.getByRole("button", { name: "Settings" }).click();
+  await openMapLayers(page);
   await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
 });
 

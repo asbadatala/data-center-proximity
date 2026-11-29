@@ -25,8 +25,8 @@ const broadRun = (id: string): StreamProperties => ({
   cycle: 2026,
 });
 
-function popupText(props: StreamProperties, assessment: typeof sfbr | null = sfbr): string {
-  const click = { props, miles: null, lngLat: [0, 0] as [number, number] };
+function popupText(props: StreamProperties, assessment: typeof sfbr | null = sfbr, miles: number | null = null): string {
+  const click = { props, miles, lngLat: [0, 0] as [number, number] };
   const opened = beginStreamPopup(null, click);
   const found: Waterbody = assessment
     ? { status: "ok", source: "rest", asOf: "2026-11-24", org: props.org, assessment }
@@ -82,18 +82,19 @@ describe("the stream popup behind the detail dialog", () => {
   });
 });
 
-describe("finding the impaired streams layer", () => {
+describe("finding the impaired waters layer", () => {
   it("leaves streams off, with no hint on the map", () => {
     const html = layers(false);
     expect(html).not.toContain("Impaired streams are in Layers");
-    expect(html).toContain("Impaired streams");
+    expect(html).toContain("Impaired waters");
   });
 
-  it("says streams show at neighborhood level once the layer is on", () => {
+  it("keeps the explanation behind an info icon once the layer is on, not in a paragraph", () => {
     const html = layers(true);
     expect(html).not.toContain("Impaired streams are in Layers");
-    expect(html).toContain("shown at neighborhood level");
-    expect(html).not.toContain("shown when you zoom in");
+    expect(html).toContain('aria-label="About impaired waters"');
+    expect(html).toContain('href="/methodology#impaired-waters"');
+    expect(html).not.toContain("shown at neighborhood level");
     expect(html).not.toContain("street level");
   });
 
@@ -108,12 +109,27 @@ describe("the streams zoom note", () => {
   const panel = (streams: boolean, streamsTooFar: boolean) =>
     renderToStaticMarkup(createElement(LayersMenu, { layers: { basemap: "default", sites: true, streams }, onChange: () => {}, streamsTooFar }));
 
-  it("sits under the Impaired streams toggle when the layer is on and the map is too far out", () => {
+  it("sits under the Impaired waters toggle when the layer is on and the map is too far out", () => {
     expect(panel(true, true)).toContain("Zoom in closer to see them");
   });
 
   it("is gone once the map is close enough, or while the layer is off", () => {
     expect(panel(true, false)).not.toContain("Zoom in closer");
     expect(panel(false, true)).not.toContain("Zoom in closer");
+  });
+});
+
+describe("the stream popup", () => {
+  it("leads with the distance as a number, and lists each problem on its own line", () => {
+    const html = popupText(broadRun("VAN-A09R_BRB01A00"), sfbr, 4.1);
+    expect(html).toContain('data-testid="stream-distance"');
+    expect(html).toContain("4.1 miles away");
+    expect(html.indexOf("4.1 miles away")).toBeLessThan(html.indexOf("Broad Run"));
+    expect(html).not.toContain("from the address you searched");
+    expect(html).toContain('aria-label="Problems"');
+  });
+
+  it("has no distance when nothing was searched", () => {
+    expect(popupText(broadRun("VAN-A09R_BRB01A00"))).not.toContain('data-testid="stream-distance"');
   });
 });

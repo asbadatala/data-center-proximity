@@ -87,7 +87,7 @@ test("the status line names the permit for a matched site", async ({ page }) => 
 });
 
 for (const status of ["proposed", "operational"] as const) {
-  test(`the distance details carry a ${status} unmatched site's status line`, async ({ page }) => {
+  test(`the nearest ${status} unmatched site's modal carries its status line`, async ({ page }) => {
     const site = unmatched(status);
     const closest = nearest(site.lat, site.lon, sites, 1)[0].site;
     await mockGeocode(page, { lat: site.lat, lon: site.lon });
@@ -96,8 +96,8 @@ for (const status of ["proposed", "operational"] as const) {
     const card = page.getByRole("region", { name: "Search result" });
     await expect(card).toContainText(closest.name);
     await expect(card.getByTestId("air-permit-line")).toHaveCount(0);
-    await page.getByRole("button", { name: "Show distance details" }).click();
-    const line = page.getByRole("dialog").getByTestId("air-permit-line");
+    await card.getByRole("list", { name: "Nearest data centers" }).getByRole("button", { name: new RegExp(closest.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }).first().click();
+    const line = page.getByRole("dialog", { name: closest.name }).getByTestId("air-permit-line");
     await expect(line).toBeVisible();
     await expect(line).toHaveText(airPermitLine(airPermitStatus(closest.status, records[closest.id]))!);
   });

@@ -77,19 +77,17 @@ export async function silenceSuggestions(page: Page) {
 export const isPhoneLayout = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
 
 /** The distance answer is on screen, on a phone and on a wide screen. */
+/** The search answer is on screen: the list of nearest data centers. */
 export async function expectResultReady(page: Page) {
-  await expect(page.getByText("Distance", { exact: true })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Nearest data centers" })).toBeVisible();
 }
 
-/** Opens the distance card's details, where the precision note and air quality live. */
+/** Opens Air quality nearby on the search answer and returns that section, where the monitor readings are. */
 export async function openResultDetails(page: Page) {
-  const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
-  if ((await page.getByRole("dialog").count()) === 0) {
-    await card.getByRole("button", { name: "Show distance details" }).click();
-  }
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  return dialog;
+  const air = page.getByTestId("air-quality");
+  if (!(await air.evaluate((el) => (el as HTMLDetailsElement).open))) await air.getByText("Air quality nearby").click();
+  await expect(air.getByTestId("nearest-monitor")).toBeVisible();
+  return air;
 }
 
 export async function search(page: Page, text = "1 Harrison St SE, Leesburg, VA") {

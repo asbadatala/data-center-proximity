@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
-import { capacityText, pointSentence, previewFacts, statusSentence } from "@/lib/domain";
-import { formatMiles } from "@/lib/format";
+import { capacityText, pointNote, previewFacts, statusSentence } from "@/lib/domain";
+import { formatMiles, milesAway } from "@/lib/format";
 import { nearest } from "@/lib/geo";
 import { mockGeocode, openSite, pinFor, search, showSite } from "./sites";
 
@@ -20,29 +20,26 @@ test("a search shows the answer under the search bar, which opens the nearest si
   await expect(page.getByRole("complementary")).toHaveCount(0);
   await search(page);
   const result = page.getByRole("region", { name: "Search result" });
-  await expect(result.getByText(formatMiles(CLOSEST.miles), { exact: true })).toBeVisible();
+  await expect(result.getByRole("listitem").first()).toContainText(formatMiles(CLOSEST.miles));
   await expect(result.getByText(CLOSEST.site.name)).toBeVisible();
-  await expect(result.getByTestId("nearest-capacity")).toHaveCount(0);
   await expect(result.getByText("≈", { exact: true }).first()).toBeVisible();
-  const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
-  await expect(card.getByRole("heading", { name: "Next closest" })).toHaveCount(0);
-  await expect(card.getByTestId("nearest-monitor")).toHaveCount(0);
+  // The answer is the list itself: the closest site first, each row opening that site. No sheet in between.
+  const list = result.getByRole("list", { name: "Nearest data centers" });
+  await expect(list.getByRole("listitem").first()).toContainText(CLOSEST.site.name);
+  await expect(result.getByRole("button", { name: "Show distance details" })).toHaveCount(0);
+  await expect(result.getByTestId("nearest-monitor")).toHaveCount(0);
 
-  await card.getByRole("button", { name: "Show distance details" }).click();
-  const details = page.getByRole("dialog");
-  await expect(details.getByRole("heading", { name: "Next closest" })).toBeVisible();
-  await expect(details.getByTestId("nearest-monitor").getByText(/^Nearest air monitor: /)).toBeVisible();
-  await details.getByRole("button", { name: new RegExp(CLOSEST.site.name) }).click();
+  await list.getByRole("button", { name: new RegExp(CLOSEST.site.name) }).click();
   const dialog = page.getByRole("dialog", { name: CLOSEST.site.name });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText(`${formatMiles(CLOSEST.miles)}`, { exact: true })).toBeVisible();
+  await expect(dialog.getByText(/in a straight line/)).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await page.keyboard.press("Escape");
-  await expect(details).toBeHidden();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await result.getByRole("button", { name: "Clear result" }).click();
-  await expect(page.getByText("Distance", { exact: true })).toHaveCount(0);
+  await expect(list).toHaveCount(0);
 });
 
 test("hovering a pin previews the site, and Details opens every detail", async ({ page, isMobile }) => {
@@ -54,19 +51,20 @@ test("hovering a pin previews the site, and Details opens every detail", async (
   const preview = page.getByTestId("pin-preview");
   await expect(preview.getByText(CLOSEST.site.name, { exact: true })).toBeVisible();
   await expect(preview.getByTestId("preview-facts")).toHaveText(previewFacts(CLOSEST.site));
-  await expect(preview.getByTestId("preview-distance")).toContainText(formatMiles(CLOSEST.miles));
+  await expect(preview.getByTestId("preview-distance")).toContainText(milesAway(CLOSEST.miles));
   await expect(preview.getByTestId("preview-distance").getByText("≈", { exact: true })).toBeVisible();
-  await expect(preview.getByTestId("precision-note")).toBeVisible();
+  // The hollow dot and the ≈ say it's approximate; the popup has no sentence for it.
+  await expect(preview.getByTestId("precision-note")).toHaveCount(0);
 
   await preview.getByRole("button", { name: `Details about ${CLOSEST.site.name}` }).click();
   const dialog = page.getByRole("dialog", { name: CLOSEST.site.name });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText(statusSentence(CLOSEST.site))).toBeVisible();
-  await expect(dialog.getByText(pointSentence(CLOSEST.site.precision))).toBeVisible();
+  await expect(dialog.getByTestId("precision-note")).toHaveText(pointNote(CLOSEST.site.precision));
   await expect(dialog.getByText("Site capacity", { exact: true })).toBeVisible();
   await expect(dialog.getByText(capacityText(CLOSEST.site.capacityMw))).toBeVisible();
   await expect(dialog.getByText("Deep data")).toHaveCount(0);
-  await expect(dialog.getByText("Map point")).toHaveCount(0);
+  await expect(dialog.getByText("Map point", { exact: true })).toHaveCount(0);
   await expect(dialog.getByRole("region", { name: "Environmental context" })).toBeVisible();
 
   await page.keyboard.press("Escape");
@@ -109,17 +107,17 @@ test("a click shows the preview with no distance, and Details opens the sheet", 
   await preview.getByRole("button", { name: `Details about ${site.name}` }).click();
   const dialog = page.getByRole("dialog", { name: site.name });
   await expect(dialog.getByText(statusSentence(site), { exact: true })).toBeVisible();
-  await expect(dialog.getByText("Exact site location.")).toBeVisible();
+  await expect(dialog.getByTestId("precision-note")).toHaveText("Map point is the exact site");
   await expect(dialog.getByText("144 MW")).toBeVisible();
   await page.keyboard.press("Escape");
 });
 
-test("the answer card shows the nearest site's capacity when it is known", async ({ page, isMobile }) => {
+test("searching at a site lists it first at 0 mi, and its pin opens the same distance", async ({ page, isMobile }) => {
   const site = sites.find((d) => d.id === "cloudhq-lc1-va")!;
   await mockGeocode(page, { lat: site.lat, lon: site.lon });
   await page.goto("/");
   await search(page);
-  await expect(page.getByRole("region", { name: "Search result" }).getByTestId("nearest-capacity")).toHaveText("144 MW");
+  await expect(page.getByRole("list", { name: "Nearest data centers" }).getByRole("listitem").first()).toContainText(formatMiles(0));
 
   const pin = pinFor(page, site.id);
   if (isMobile) {
@@ -129,7 +127,7 @@ test("the answer card shows the nearest site's capacity when it is known", async
   } else {
     await pin.hover();
     const distance = page.getByTestId("pin-preview").getByTestId("preview-distance");
-    await expect(distance).toContainText(formatMiles(0));
+    await expect(distance).toContainText(milesAway(0));
     await expect(distance).not.toContainText("about");
   }
 });
@@ -208,26 +206,36 @@ test("the detail closes from its close button and from the backdrop", async ({ p
   await expect(dialog).toHaveCount(0);
 });
 
-test("settings holds the theme, the explainer and the sources", async ({ page }) => {
+test("there is no Settings button: the theme and an About link are in Layers, and the credit links to the sources", async ({ page }) => {
   await expect(page.locator(".maplibregl-ctrl-attrib")).toHaveCount(0);
-  const sheet = page.locator("[popover][aria-label='Settings']");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("button", { name: "Settings" })).toHaveCount(0);
+  const sheet = page.locator("[popover][aria-label='Map layers']");
+  await page.getByRole("button", { name: "Map layers" }).click();
   await expect(sheet.getByRole("radio", { name: "System" })).toBeVisible();
-  await expect(sheet.getByRole("heading", { name: "How far is this home from a data center?" })).toBeVisible();
-  await expect(sheet.getByText("Those sites are hollow dots.")).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "SueDataCenters.org" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "OpenFreeMap" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "OpenMapTiles" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "OpenStreetMap contributors" })).toBeVisible();
-  await expect(sheet.getByText("EPA AirNow")).toBeVisible();
-  await expect(sheet.getByText("Air Quality System")).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "ATTAINS" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Methodology and sources" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "About this map" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(sheet.getByRole("link", { name: "Methodology and sources" })).toBeHidden();
 
-  await page.getByRole("button", { name: "How Close · © OpenStreetMap · Sue registry" }).click();
-  await expect(sheet.getByRole("heading", { name: "Sources and credits" })).toBeInViewport();
+  await page.getByRole("link", { name: /How Close · © OpenStreetMap · Sue registry/ }).click();
+  await expect(page).toHaveURL(/\/methodology#sources$/);
+  const sources = page.getByRole("heading", { name: "Sources and credits" });
+  await expect(sources).toBeInViewport();
+  for (const name of ["SueDataCenters.org", "OpenFreeMap", "OpenMapTiles", "ATTAINS", "Photon"]) {
+    await expect(page.getByRole("link", { name, exact: true }).first()).toBeVisible();
+  }
+});
+
+test("the streams note opens from its info icon, and keeps its link reachable", async ({ page }) => {
+  await page.getByRole("button", { name: "Map layers" }).click();
+  const sheet = page.locator("[popover][aria-label='Map layers']");
+  const streams = sheet.getByRole("checkbox", { name: /Impaired waters/ });
+  const info = sheet.getByRole("button", { name: "About impaired waters" });
+  await info.click();
+  // The icon sits in the row's label, but tapping it opens the note instead of toggling the layer.
+  await expect(streams).not.toBeChecked();
+  const link = sheet.getByRole("link", { name: "About this layer" });
+  await expect(link).toBeVisible();
+  await link.hover();
+  await expect(link).toBeVisible();
 });
 
 test("every pin is one circle layer, and the open site's status is plain text in the details", async ({ page }) => {

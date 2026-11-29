@@ -1,9 +1,8 @@
 import { previewFacts, showsApproxDistance, type SitePin } from "@/lib/domain";
-import { formatMiles } from "@/lib/format";
+import { milesAway } from "@/lib/format";
 import AirPermitLine from "./AirPermitLine";
 import { ApproxMark } from "./DistanceLabel";
 import { popupCard, popupDetails, popupMeta, popupTitle } from "./MapPopup";
-import PrecisionNote from "./PrecisionNote";
 import { useSiteDetail } from "./use-site-detail";
 
 type Props = { sites: SitePin[]; milesFrom: (site: SitePin) => number | null; onOpen: (id: string) => void };
@@ -35,17 +34,16 @@ export default function PinPreview({ sites, milesFrom, onOpen }: Props) {
         return (
           <div key={site.id} className="py-2 first:pt-0 last:pb-0">
             {miles !== null && (
-              <p data-testid="preview-distance" className="text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
+              <p data-testid="preview-distance" className="text-2xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
                 {showsApproxDistance(site.precision) && (
                   <ApproxMark className="mr-1 text-lg font-normal tracking-normal text-neutral-500 dark:text-neutral-400" />
                 )}
-                <span>{formatMiles(miles)}</span>
+                <span>{milesAway(miles)}</span>
                 <span className="sr-only"> from your search</span>
               </p>
             )}
             <p className={`${miles !== null ? "mt-0.5" : ""} ${popupTitle}`}>{site.name}</p>
             <FactLine site={site} />
-            <PrecisionNote precision={site.precision} className="mt-1.5" />
             <AirPermitLine dc={site} className="mt-1 block text-sm text-neutral-600 dark:text-neutral-300" />
             <button type="button" onClick={() => onOpen(site.id)} className={popupDetails}>
               Details<span className="sr-only"> about {site.name}</span>

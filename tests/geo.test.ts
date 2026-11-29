@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import dataCenters from "../data/data-centers.json";
 import { withinSummary } from "../lib/format";
-import { distanceBand, dropCancelledUnlessOnly, EARTH_RADIUS_MILES, excludedCancelledMiles, haversineMiles, inCoverage, milesToLines, nearest, nearestMiles } from "../lib/geo";
+import { distanceBand, dropCancelledUnlessOnly, EARTH_RADIUS_MILES, excludedCancelledMiles, haversineMiles, inCoverage, milesToLines, milesToWater, nearest, nearestMiles } from "../lib/geo";
 
 const WASHINGTON_DC = [38.9072, -77.0369] as const;
 const NEW_YORK_CITY = [40.7128, -74.006] as const;
@@ -176,5 +176,37 @@ describe("milesToLines", () => {
   it("is zero on the line and takes the closest of several lines", () => {
     expect(milesToLines(39.05, -77.5, line)).toBeCloseTo(0, 6);
     expect(milesToLines(39.05, -77.3, [...line, [[-77.31, 39.0], [-77.31, 39.1]]])).toBeCloseTo(0.54, 1);
+  });
+});
+
+describe("milesToWater", () => {
+  // A square lake from -77.5 to -77.4 and 39.0 to 39.1, with a square island in the middle.
+  const lake = {
+    type: "MultiPolygon" as const,
+    coordinates: [
+      [
+        [[-77.5, 39.0], [-77.4, 39.0], [-77.4, 39.1], [-77.5, 39.1], [-77.5, 39.0]],
+        [[-77.46, 39.04], [-77.44, 39.04], [-77.44, 39.06], [-77.46, 39.06], [-77.46, 39.04]],
+      ],
+    ],
+  };
+
+  it("is zero from inside a lake", () => {
+    expect(milesToWater(39.02, -77.48, lake)).toBe(0);
+  });
+
+  it("measures to the nearest shore from outside, including from an island", () => {
+    expect(milesToWater(39.05, -77.3, lake)).toBeCloseTo(haversineMiles(39.05, -77.3, 39.05, -77.4), 3);
+    expect(milesToWater(39.05, -77.45, lake)).toBeCloseTo(haversineMiles(39.05, -77.45, 39.05, -77.44), 2);
+  });
+
+  it("measures to the nearest monitoring point", () => {
+    const points = { type: "MultiPoint" as const, coordinates: [[-77.5, 39.0], [-77.3, 39.0]] };
+    expect(milesToWater(39.0, -77.31, points)).toBeCloseTo(haversineMiles(39.0, -77.31, 39.0, -77.3), 6);
+  });
+
+  it("measures a stream line the same way milesToLines does", () => {
+    const line = { type: "MultiLineString" as const, coordinates: [[[-77.5, 39.0], [-77.5, 39.1]]] };
+    expect(milesToWater(39.05, -77.49, line)).toBe(milesToLines(39.05, -77.49, line.coordinates));
   });
 });

@@ -47,23 +47,18 @@ test("a search outside Virginia labels a site placed from a street address", asy
   await expect(result.getByText("Stargate Abilene", { exact: true })).toBeVisible();
   const card = page.locator("#result-heading").locator("xpath=ancestor::section[1]");
   await expect(card.getByTestId("precision-note")).toHaveCount(0);
-  await expect(card.getByText("≈", { exact: true })).toHaveCount(0);
-  await expect(result.getByText("4.6 mi", { exact: true }).first()).toBeVisible();
+  const row = card.getByRole("listitem").filter({ hasText: "Stargate Abilene" });
+  await expect(row.getByText("≈", { exact: true })).toHaveCount(0);
+  await expect(row).toContainText("4.6 mi");
 
-  await card.getByRole("button", { name: "Show distance details" }).click();
-  const details = page.getByRole("dialog");
-  const note = details.getByTestId("precision-note");
-  await expect(note).toContainText("This data center was placed from a street address");
-  await expect(note).toContainText("Usually within a few hundred feet of the building.");
-
-  await details.getByRole("button", { name: /Stargate Abilene/ }).click();
+  await card.getByRole("button", { name: /Stargate Abilene/ }).click();
   const dialog = page.getByRole("dialog", { name: "Stargate Abilene" });
   await expect(dialog.getByText("615 FM 2404, Abilene, TX 79601 (permit source)")).toBeVisible();
   await expect(dialog.getByRole("link", { name: "615 FM 2404, Abilene, TX 79601" })).toHaveAttribute(
     "href",
     "https://www.tdlr.texas.gov/TABS/Search/Project/TABS2025011917",
   );
-  await expect(dialog.getByText("This data center was placed from a street address. Usually within a few hundred feet of the building.")).toBeVisible();
+  await expect(dialog.getByTestId("precision-note")).toHaveText("Map point is from a street address");
 });
 
 test("a Washington site drops the repeated district, the Location label, and the raw ISO date", async ({ page }) => {
@@ -74,7 +69,7 @@ test("a Washington site drops the repeated district, the Location label, and the
     lat: 38.903679,
     lon: -77.031877,
   });
-  await expect(dialog.getByText("Washington, DC", { exact: true })).toBeVisible();
+  await expect(dialog.getByText(/^Washington, DC/)).toBeVisible();
   await expect(dialog.getByText("District of Columbia")).toHaveCount(0);
   await expect(dialog.getByText(/^Location:/)).toHaveCount(0);
   await expect(dialog.getByRole("link", { name: "1099 14th St. NW, Washington, D.C. 20005" })).toBeVisible();

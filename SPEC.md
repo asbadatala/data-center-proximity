@@ -14,7 +14,7 @@ The map covers the SueDataCenters.org US Data Center Registry. The committed cop
 
 Distance is a straight line (haversine, Earth radius 3,958.8 miles) from the searched point to each site's map point. A picked suggestion uses that suggestion's coordinates. A typed search or a shared link uses the US Census geocoder. "Use my location" measures from the device and never sends that point to the Census geocoder, never stores it, and never puts it in a URL. A shared address is `/?q=...`.
 
-Air quality and impaired streams cover the country. Virginia DEQ air permits and the EPA ECHO records matched to them cover five Northern Virginia jurisdictions: Loudoun, Fairfax, Prince William, Manassas, and Manassas Park.
+Air quality and impaired waters cover the country. Virginia DEQ air permits and the EPA ECHO records matched to them cover five Northern Virginia jurisdictions: Loudoun, Fairfax, Prince William, Manassas, and Manassas Park.
 
 ## Non-goals
 
@@ -55,7 +55,7 @@ Hover, focus, or a tap on a dot opens a MapLibre popup. It lists each site at th
 
 ### Stream popup
 
-Impaired streams are off until Layers turns them on. They draw at neighborhood zoom from EPA ATTAINS. A tap shows the stream name, the segment id, and, when the newer assessment loads, a one-line status, an "Awaiting EPA approval" chip when that applies, the distance from the search, and Read more. Read more opens the stream dialog. If the newer assessment is missing, the popup shows the map service's cause groups, category, cycle, and a link to the EPA waterbody report.
+Impaired waters are off until Layers turns them on. They draw at neighborhood zoom from EPA ATTAINS: streams and rivers as lines, lakes, bays and estuaries as shaded areas, and monitoring stations as dots, because some states (Florida, New Jersey, South Carolina) report no lines. A tap shows the name, the segment id, and, when the newer assessment loads, a one-line status, an "Awaiting EPA approval" chip when that applies, the distance from the search, and Read more. Read more opens the stream dialog. If the newer assessment is missing, the popup shows the map service's cause groups, category, cycle, and a link to the EPA waterbody report.
 
 ### Detail modals
 
@@ -69,7 +69,7 @@ Three dialogs share one frame. On a phone each is a bottom sheet. From the `md` 
 
 Filters is a popover. It is a bottom sheet on a phone and a panel under the bar on a wider screen. It toggles the five statuses and "Only contested, opposed or in litigation". A count on the button is how many of those controls differ from the default. "Show all data centers" restores the default. The default is every status, with the reception filter off.
 
-Layers chooses Default or Satellite, and toggles Data centers and Impaired streams. The choice is saved on the device. Streams off is the default.
+Layers chooses Default or Satellite, and toggles Data centers and Impaired waters. The choice is saved on the device. Impaired waters off is the default.
 
 Settings, in the search bar and from the map credit, holds the theme control, a short explanation, the pin key, sources, and the link to methodology.
 
@@ -83,7 +83,7 @@ The kit is Tailwind tokens plus a few shared class strings in the components.
 
 ### Tokens
 
-`app/globals.css` sets the palette on Tailwind's theme. Neutrals are paper and ink, from `#fff8f1` to `#100e0c`. The blue scale is a spruce accent. `--color-blue-600` is `#185743`. Site dots use `PIN_COLOR`, `#E4572E`, in `lib/domain.ts`. Cancelled dots use `CANCELLED_PIN`, `#78716c`, in `components/data-center-layers.ts`. Page chrome is `#FFF8F1` in light and `#1C1612` in dark (`lib/theme.ts`). Impaired streams are teal. Body type is Geist Sans, then `system-ui`.
+`app/globals.css` sets the palette on Tailwind's theme. Neutrals are paper and ink, from `#fff8f1` to `#100e0c`. The blue scale is a spruce accent. `--color-blue-600` is `#185743`. Site dots use `PIN_COLOR`, `#E4572E`, in `lib/domain.ts`. Cancelled dots use `CANCELLED_PIN`, `#78716c`, in `components/data-center-layers.ts`. Page chrome is `#FFF8F1` in light and `#1C1612` in dark (`lib/theme.ts`). Impaired waters are teal. Body type is Geist Sans, then `system-ui`.
 
 ### Popup frames
 
@@ -125,7 +125,7 @@ The address list marks the keyboard or hover row with `aria-selected` and `bg-ne
 | Your location | The label when the search used the device. |
 | Possible match, not confirmed | A Virginia permit or ECHO facility matched by rule, but not by operator plus building code. |
 | Awaiting EPA approval | A stream assessment newer than the one EPA has approved. |
-| Impaired streams | Stream and river segments in EPA Integrated Report categories 4 and 5. |
+| Impaired waters | Streams, rivers, lakes, bays, estuaries and monitoring points in EPA Integrated Report categories 4 and 5. |
 
 ## Data sources
 
@@ -145,7 +145,7 @@ The address list marks the keyboard or hover row with `aria-selected` and `bg-ne
 | OpenFreeMap, OpenMapTiles, OpenStreetMap | Default basemap | Tile credits stay on the map and in Settings. |
 | Esri World Imagery | Satellite basemap | Attribution is on the map while satellite is selected. |
 
-`npm run data:refresh` rebuilds the committed files from Sue, DEQ, ECHO, and the AQS annual file. Impaired streams stay live and are not part of that refresh. The monthly GitHub Action opens a pull request. It does not merge.
+`npm run data:refresh` rebuilds the committed files from Sue, DEQ, ECHO, and the AQS annual file. Impaired waters stay live and are not part of that refresh. The monthly GitHub Action opens a pull request. It does not merge.
 
 ## Loading, empty, and error states
 
@@ -164,7 +164,7 @@ The address list marks the keyboard or hover row with `aria-selected` and `bg-ne
 | Site detail loading | "Loading…". One automatic retry, then "Couldn't load this site's details. Check your connection and try again." The pin popup still shows the facts it already has. |
 | No air monitor within 50 miles | "No monitor within 50 miles". While the monitor file is loading, that block is absent. |
 | No AirNow key, or no current reading | The annual mean alone. |
-| Streams service down | "Streams unavailable right now. Move the map to try again." |
+| Impaired waters service down | "Impaired waters unavailable right now. Move the map to try again." |
 | Unknown URL | The 404 page. |
 
 ## Aspirational

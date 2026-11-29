@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { formatDate, formatMiles } from "@/lib/format";
 import {
   STATUS_LABELS,
@@ -20,6 +20,7 @@ import {
   type UseStatus,
 } from "@/lib/stream-assessments";
 import { DialogClose } from "./CloseButton";
+import InfoTip from "./InfoTip";
 import { segmentLabel, setStreamPopupHidden } from "./stream-popup";
 
 type Props = {
@@ -57,9 +58,9 @@ function Status({ status }: { status: UseStatus | null }) {
 
 function Section({ title, info, children }: { title: string; info?: ReactNode; children: ReactNode }) {
   return (
-    <section className="space-y-2">
+    <section className="space-y-1.5">
       <div className="flex items-center gap-1">
-        <h3 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400">{title}</h3>
+        <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">{title}</h3>
         {info}
       </div>
       {children}
@@ -67,50 +68,6 @@ function Section({ title, info, children }: { title: string; info?: ReactNode; c
   );
 }
 
-/**
- * An info icon whose note opens on hover, keyboard focus, or a tap, since a phone has no hover. Escape closes the
- * note before it closes the dialog. The note describes the button even while hidden, so a screen reader hears it.
- */
-function InfoTip({ label, children }: { label: string; children: string }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  return (
-    <span className="relative inline-flex">
-      <button
-        type="button"
-        aria-label={label}
-        aria-describedby={id}
-        aria-expanded={open}
-        onClick={() => setOpen(true)}
-        onPointerEnter={(e) => e.pointerType !== "touch" && setOpen(true)}
-        onPointerLeave={(e) => e.pointerType !== "touch" && setOpen(false)}
-        onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOpen(true)}
-        onBlur={() => setOpen(false)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape" && open) {
-            e.preventDefault();
-            e.stopPropagation();
-            setOpen(false);
-          }
-        }}
-        className="-m-2 inline-flex size-8 items-center justify-center rounded-full text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-100"
-      >
-        <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <circle cx="8" cy="8" r="6.5" />
-          <path d="M8 7.25v4M8 4.75v.01" strokeLinecap="round" />
-        </svg>
-      </button>
-      <span
-        id={id}
-        role="tooltip"
-        hidden={!open}
-        className="absolute top-full left-0 z-10 mt-2 w-56 rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-50 shadow-md dark:bg-neutral-100 dark:text-neutral-900"
-      >
-        {children}
-      </span>
-    </span>
-  );
-}
 
 const heading = (c: Cycle) => `${c.cycle}${c.status === "awaiting" ? " (awaiting EPA approval)" : " (EPA-approved)"}`;
 
@@ -128,7 +85,7 @@ function wrapTab(e: KeyboardEvent<HTMLDialogElement>) {
   }
 }
 
-/** Everything EPA published on one impaired stream: the newest cycle beside the newest EPA-approved one. A modal from md up, a bottom sheet below that. */
+/** Everything EPA published on one impaired water: the newest cycle beside the newest EPA-approved one. A modal from md up, a bottom sheet below that. */
 export default function StreamDetail({ id, name, org, asOf, assessment, milesFromHome, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const hiding = useRef(false);
@@ -169,7 +126,7 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
       <header className="shrink-0 border-b border-neutral-100 px-5 pt-5 pb-4 md:px-7 md:pt-7 dark:border-neutral-800">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className={`text-xs font-medium ${MUTED}`}>Impaired stream</p>
+            <p className={`text-xs font-medium ${MUTED}`}>Impaired water</p>
             <h2 id="stream-name" className="mt-0.5 text-xl leading-snug font-semibold text-balance md:text-2xl">
               {name}
             </h2>
@@ -224,14 +181,13 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
               ))}
             </tbody>
           </table>
-          <p className={`text-xs ${MUTED}`}>EPA category {cycles.map((c) => `${c.category} in ${c.cycle}`).join(", ")}.</p>
         </div>
 
         <Section title="What is causing it">
           <ul className="space-y-2.5 text-sm">
             {causes.map((c) => (
               <li key={c.name}>
-                <span className="font-medium">{causeLabel(c.name)}</span>
+                <span className="text-neutral-800 dark:text-neutral-100">{causeLabel(c.name)}</span>
                 {c.isNew && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100">New in {latest.cycle}</span>}
                 <span className={`block ${MUTED}`}>
                   {[c.uses.length ? `Affects ${c.uses.map((u) => usageLabel(u).toLowerCase()).join(", ")}` : null, c.since ? `On the impaired list since ${c.since}` : null]
@@ -248,7 +204,7 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
         </Section>
 
         <Section title="Likely sources">
-          <p className="text-sm">{sources.length ? sources.join(", ") : "Not published"}</p>
+          <p className="text-sm text-neutral-800 dark:text-neutral-100">{sources.length ? sources.join(", ") : "Not published"}</p>
         </Section>
 
         <Section title="Cleanup plan (TMDL)" info={<InfoTip label="What is a TMDL?">A TMDL is the plan that limits how much pollution a stream can take in.</InfoTip>}>
@@ -286,7 +242,7 @@ function TmdlBlock({ cycle }: { cycle: Cycle }) {
   const { title, detail } = tmdlSummary(cycle);
   return (
     <div className="text-sm">
-      <p className="font-medium">{title}</p>
+      <p className="text-neutral-800 dark:text-neutral-100">{title}</p>
       {detail.map((d) => (
         <p key={d} className={MUTED}>
           {d}

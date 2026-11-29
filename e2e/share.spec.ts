@@ -25,15 +25,11 @@ async function geocodeAs(page: Page, places: Record<string, typeof ASHBURN>) {
 }
 
 const result = (page: Page) => page.getByRole("region", { name: "Search result" });
-const answer = (page: Page) => page.getByText("Distance", { exact: true });
+const answer = (page: Page) => page.getByRole("list", { name: "Nearest data centers" });
 
-/** The card text after the nearest site's capacity has filled in, when the record has one. */
+/** The card text once the list is on screen. */
 async function settledResult(page: Page) {
   await expect(answer(page)).toBeVisible();
-  await result(page)
-    .getByTestId("nearest-capacity")
-    .waitFor({ state: "visible", timeout: 3_000 })
-    .catch(() => undefined);
   return result(page).innerText();
 }
 const intro = (page: Page) => page.getByRole("region", { name: "Getting started" });
@@ -56,7 +52,7 @@ test("an empty map has no intro, and clearing a search stays that way", async ({
   await expect(intro(page)).toHaveCount(0);
 });
 
-test("a typed search fills the box and puts the address in the URL", async ({ page }) => {
+test("a typed search clears the box, shows the address on the card, and puts it in the URL", async ({ page }) => {
   const asked = await geocodeAs(page, { [ASHBURN_QUERY]: ASHBURN });
   await page.goto("/");
   await searchFor(page, ASHBURN_QUERY);
@@ -65,7 +61,7 @@ test("a typed search fills the box and puts the address in the URL", async ({ pa
   expect(asked).toEqual([ASHBURN_QUERY]);
   await expect(result(page)).toContainText(ASHBURN_QUERY);
   await expect(result(page)).toContainText("STACK NVA Loudoun");
-  await expect(input(page)).toHaveValue(ASHBURN_QUERY);
+  await expect(input(page)).toHaveValue("");
   await expect(intro(page)).toHaveCount(0);
   await expect(page).toHaveURL(`/?q=${encodeURIComponent(ASHBURN_QUERY).replace(/%20/g, "+")}&lat=39.0436&lon=-77.482`);
 });
@@ -110,15 +106,14 @@ test("a shared link shows the distance headline in view, and the address once", 
       const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
       if (!top) return false;
       if (top === el || el.contains(top)) return true;
-      // The card's details button covers the headline so a tap anywhere opens the dialog. A suggestion list would not.
-      const button = top.closest("button");
-      return button?.getAttribute("aria-label") === "Show distance details" && button.closest("section") === el.closest("section");
+      // A row of the list covers its own part of the answer. A suggestion list would not.
+      return top.closest("section") === el.closest("section");
     }),
   ).toBe(true);
-  // The box keeps the searched address, and the card states it once. A suggestion row would be a second copy.
+  // The card states the address once, and the box is back to its placeholder.
   await expect(result(page).getByRole("heading", { name: ASHBURN_QUERY })).toHaveCount(1);
   await expect(result(page)).toContainText("STACK NVA Loudoun");
-  await expect(input(page)).toHaveValue(ASHBURN_QUERY);
+  await expect(input(page)).toHaveValue("");
 });
 
 test("opening a result's link restores it without searching again by hand", async ({ page }) => {
@@ -127,7 +122,7 @@ test("opening a result's link restores it without searching again by hand", asyn
 
   await expect(answer(page)).toBeVisible();
   await expect(result(page)).toContainText("STACK NVA Loudoun");
-  await expect(input(page)).toHaveValue(ASHBURN_QUERY);
+  await expect(input(page)).toHaveValue("");
   await expect(intro(page)).toHaveCount(0);
   expect(asked).toEqual(["20686 Tally Ho Ct, Ashburn, VA 20147"]);
 
@@ -166,7 +161,7 @@ test("each search is a history entry: Back and Forward walk the results, and the
 
   await page.goBack();
   await expect(result(page)).toContainText("20686 Tally Ho Ct");
-  await expect(input(page)).toHaveValue("20686 Tally Ho Ct, Ashburn, VA 20147");
+  await expect(input(page)).toHaveValue("");
 
   await page.goBack();
   await expect(intro(page)).toHaveCount(0);
@@ -185,7 +180,8 @@ test("searching the same address again, or clearing the result, doesn't pile up 
   const start = await page.evaluate(() => history.length);
   await searchFor(page, ASHBURN_QUERY);
   await expect(answer(page)).toBeVisible();
-  await page.getByRole("button", { name: "Search" }).click();
+  await expect(input(page)).toHaveValue("");
+  await searchFor(page, ASHBURN_QUERY);
   await expect(answer(page)).toBeVisible();
   expect(await page.evaluate(() => history.length)).toBe(start + 1);
 
@@ -195,7 +191,7 @@ test("searching the same address again, or clearing the result, doesn't pile up 
   await expect(input(page)).toHaveValue("");
   await page.goBack();
   await expect(answer(page)).toBeVisible();
-  await expect(input(page)).toHaveValue(ASHBURN_QUERY);
+  await expect(input(page)).toHaveValue("");
 });
 
 test("Clear and Back empty the box, including after a ZIP result", async ({ page }) => {
@@ -203,7 +199,7 @@ test("Clear and Back empty the box, including after a ZIP result", async ({ page
   await page.goto("/");
   await searchFor(page, "20147");
   await expect(page.locator("#result-heading")).toHaveText("ZIP code 20147");
-  await expect(input(page)).toHaveValue("20147");
+  await expect(input(page)).toHaveValue("");
 
   await page.getByRole("button", { name: "Clear result" }).click();
   await expect(answer(page)).toHaveCount(0);
@@ -212,7 +208,7 @@ test("Clear and Back empty the box, including after a ZIP result", async ({ page
 
   await page.goBack();
   await expect(page.locator("#result-heading")).toHaveText("ZIP code 20147");
-  await expect(input(page)).toHaveValue("ZIP code 20147");
+  await expect(input(page)).toHaveValue("");
 
   await page.goBack();
   await expect(answer(page)).toHaveCount(0);

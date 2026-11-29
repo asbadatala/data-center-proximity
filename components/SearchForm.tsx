@@ -190,7 +190,14 @@ export default function SearchForm({
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Escape") {
-      if (!open) return;
+      if (!open) {
+        // With the list already closed, a second Escape drops the draft, so the result under it comes back.
+        if (address) {
+          e.preventDefault();
+          clearQuery();
+        }
+        return;
+      }
       e.preventDefault();
       setOpen(false);
       setActive(-1);
@@ -293,7 +300,7 @@ export default function SearchForm({
           aria-controls={listId}
           aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
           ref={inputRef}
-          placeholder="Address"
+          placeholder="Search address here"
           value={address}
           onChange={(e) => {
             editing.current = true;

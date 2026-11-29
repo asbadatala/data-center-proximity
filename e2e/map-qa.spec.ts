@@ -52,7 +52,7 @@ async function openTulsaCluster(page: Page) {
   await page.goto("/");
   await page.getByLabel("US street address").fill("74103");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByText("Distance", { exact: true })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Nearest data centers" })).toBeVisible();
   await expect
     .poll(() => page.evaluate((sel) => Boolean(document.querySelector<HTMLElement & { maplibreMap?: unknown }>(sel)?.maplibreMap), '[aria-label="Map of data centers"]'), {
       timeout: 20_000,

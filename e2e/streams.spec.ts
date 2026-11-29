@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { closeMapLayers, openMapLayers } from "./layers-menu";
-import { GEORGIA, MAP, TEXAS, find, mockStreamApi, showStream, tapStream, waterbody, type MapContainer } from "./stream-mocks";
+import { GEORGIA, GREENVILLE_POINTS, MAP, MIAMI_AREAS, TEXAS, find, mockStreamApi, showStream, tapStream, tapWaterAt, waterbody, type MapContainer } from "./stream-mocks";
 
 // Houston, Texas: a bayou the map service lists with low oxygen and bacteria.
 const BAYOU = find(TEXAS, "TX-1013C_01");
@@ -36,7 +36,7 @@ test("impaired streams are off by default, and zoomed out they ask for a closer 
   await page.goto("/");
   await expect(page.getByText("Impaired streams are in Layers")).toHaveCount(0);
   await openMapLayers(page);
-  const toggle = page.getByRole("checkbox", { name: "Impaired streams" });
+  const toggle = page.getByRole("checkbox", { name: "Impaired waters" });
   await expect(toggle).not.toBeChecked();
   await expect(page.locator(MAP)).toBeVisible();
   await page.waitForTimeout(1000);
@@ -48,8 +48,8 @@ test("impaired streams are off by default, and zoomed out they ask for a closer 
   // The panel says to zoom in, under the toggle; nothing is laid over the map.
   await expect(page.getByRole("status").filter({ hasText: "Zoom in closer to see them" })).toBeVisible();
   await expect(page.locator(MAP).getByRole("status")).toBeHidden();
-  await expect(page.getByText(/shown at neighborhood level/)).toBeVisible();
-  await expect(page.getByText(/^Streams that states reported to EPA as impaired/)).toBeVisible();
+  // The explanation sits behind the info icon beside the toggle, not in a paragraph.
+  await expect(page.getByRole("button", { name: "About impaired waters" })).toBeVisible();
   expect(tiles).toEqual([]);
 });
 
@@ -57,7 +57,7 @@ test("zooming in anywhere in the country loads that area's tiles, one request pe
   const tiles = await mockStreamApi(page);
   await page.goto("/");
   await openMapLayers(page);
-  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await page.getByRole("checkbox", { name: "Impaired waters" }).check();
   await closeMapLayers(page);
   const hint = page.getByRole("status", { includeHidden: true }).filter({ hasText: "Zoom in closer to see them" });
   await expect(hint).toBeAttached();
@@ -85,7 +85,7 @@ test("tapping a Texas stream shows its name and causes, and turning the layer of
   await mockStreamApi(page, { waterbody: waterbody.unavailable });
   await page.goto("/");
   await openMapLayers(page);
-  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await page.getByRole("checkbox", { name: "Impaired waters" }).check();
   await closeMapLayers(page);
   await expect.poll(() => streamsVisible(page)).toBe(true);
 
@@ -107,7 +107,7 @@ test("tapping a Texas stream shows its name and causes, and turning the layer of
   await expect.poll(() => popupCovered(page)).toEqual([]);
 
   await openMapLayers(page);
-  await page.getByRole("checkbox", { name: "Impaired streams" }).uncheck();
+  await page.getByRole("checkbox", { name: "Impaired waters" }).uncheck();
   await expect.poll(() => streamsVisible(page)).toBe(false);
   await expect(popup).toHaveCount(0);
 });
@@ -117,12 +117,12 @@ test("without the newest assessment, Read more shows the EPA-approved one alone"
   await mockStreamApi(page, { waterbody: waterbody.mapService });
   await page.goto("/");
   await openMapLayers(page);
-  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await page.getByRole("checkbox", { name: "Impaired waters" }).check();
   await closeMapLayers(page);
   await tapStream(page, BAYOU);
 
   const popup = page.getByTestId("stream-popup");
-  await expect(popup.getByText("Aquatic life impaired · Not safe for swimming")).toBeVisible();
+  await expect(popup.getByRole("list", { name: "Problems" }).getByRole("listitem")).toHaveText(["Aquatic life impaired", "Not safe for swimming"]);
   await expect(popup.getByText("Awaiting EPA approval")).toHaveCount(0);
   await popup.getByRole("button", { name: /^Details about / }).click();
 
@@ -144,15 +144,15 @@ test("when EPA's map service is down the layer says so, then recovers the next t
   const tiles = await mockStreamApi(page, { streamsDown: () => down });
   await page.goto("/");
   await openMapLayers(page);
-  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await page.getByRole("checkbox", { name: "Impaired waters" }).check();
   await closeMapLayers(page);
   await expect.poll(() => streamsVisible(page)).toBe(true);
   await flyTo(page, HOUSTON_LON, HOUSTON_LAT, 13);
-  const note = page.getByRole("status").filter({ hasText: "Streams unavailable right now" });
+  const note = page.getByRole("status").filter({ hasText: "Impaired waters unavailable right now" });
   await expect(note).toBeVisible();
   expect(tiles.length).toBeGreaterThan(0);
   await openMapLayers(page);
-  await expect(page.getByRole("checkbox", { name: "Impaired streams" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Impaired waters" })).toBeChecked();
   await closeMapLayers(page);
 
   down = false;
@@ -168,13 +168,13 @@ test("the layer comes back, in the dark color, when the map is rebuilt for the d
   await mockStreamApi(page);
   await page.goto("/");
   await openMapLayers(page);
-  await page.getByRole("checkbox", { name: "Impaired streams" }).check();
+  await page.getByRole("checkbox", { name: "Impaired waters" }).check();
   await closeMapLayers(page);
   await showStream(page, BAYOU);
 
-  await page.getByRole("button", { name: "Settings" }).click();
+  await openMapLayers(page);
   await page.getByRole("radio", { name: "Dark" }).check();
-  await page.keyboard.press("Escape");
+  await closeMapLayers(page);
   await expect
     .poll(() =>
       page.evaluate((sel) => {
@@ -188,4 +188,24 @@ test("the layer comes back, in the dark color, when the map is rebuilt for the d
     )
     .toBe("#2dd4bf");
   expect(errors).toEqual([]);
+});
+
+test("states that report lakes and bays as areas, or stations as points, show them and open the same popup", async ({ page }) => {
+  // Florida reports impaired water only as areas, and South Carolina only as points: neither has a stream line.
+  await mockStreamApi(page, { waterbody: waterbody.mapService });
+  await page.goto("/");
+  await openMapLayers(page);
+  await page.getByRole("checkbox", { name: "Impaired waters" }).check();
+  await closeMapLayers(page);
+
+  const runoff = MIAMI_AREAS.find((f) => f.properties.id === "FL3291")!;
+  // Inside Direct Runoff to Bay and no other Miami area.
+  await tapWaterAt(page, [-80.2366, 25.7372], "streams-areas-fill");
+  const popup = page.getByTestId("stream-popup");
+  await expect(popup.getByText(runoff.properties.name, { exact: true })).toBeVisible();
+  await expect(popup.getByText(`Segment ${runoff.properties.id}`)).toBeVisible();
+
+  const [station] = GREENVILLE_POINTS;
+  await tapWaterAt(page, station.geometry.coordinates[0] as number[], "streams-points");
+  await expect(popup.getByText(`Segment ${station.properties.id}`)).toBeVisible();
 });

@@ -4,7 +4,7 @@ How far is a U.S. address from the nearest data center?
 
 Live: <https://howclose.vercel.app>
 
-Search an address, or use your device location, and the map shows the straight-line distance to the nearest sites in the [SueDataCenters.org registry](https://suedatacenters.org/data-centers/data). The committed dataset has 2,535 sites in 55 states and territories. Most pins are not the building: 1,565 are placed at a city or county center, so those distances are marked ≈. 456 are placed from a published street address and are usually within a few hundred feet. 506 are labeled exact. Virginia DEQ air permits and EPA compliance are attached for Northern Virginia sites that match. Air quality and impaired streams cover the country.
+Search an address, or use your device location, and the map shows the straight-line distance to the nearest sites in the [SueDataCenters.org registry](https://suedatacenters.org/data-centers/data). The committed dataset has 2,535 sites in 55 states and territories. Most pins are not the building: 1,565 are placed at a city or county center, so those distances are marked ≈. 456 are placed from a published street address and are usually within a few hundred feet. 506 are labeled exact. Virginia DEQ air permits and EPA compliance are attached for Northern Virginia sites that match. Air quality and impaired waters (streams, lakes, bays and monitoring points) cover the country.
 
 A searched address can be shared as `/?q=...`. Opening that URL shows the same result. A device location is never put in a URL.
 
@@ -64,7 +64,7 @@ The MIT license covers the code. It does not cover the datasets. Credits are als
 
 `.github/workflows/monthly-data-refresh.yml` runs on the 1st of each month (05:17 UTC), or by hand from the Actions tab. It runs `npm run data:refresh`, the unit tests, and the type check, then opens a pull request. It does not push to the base branch and it does not merge. Merging is what deploys.
 
-`npm run data:refresh` refetches the Sue CSV, the DEQ permit table, ECHO, and the AQS annual file, then rebuilds the registry, permits, and monitors. Permit PDFs, OCR text, and geocodes are reused from `.cache/` when that URL was already downloaded. Impaired streams are loaded live and are not part of the refresh.
+`npm run data:refresh` refetches the Sue CSV, the DEQ permit table, ECHO, and the AQS annual file, then rebuilds the registry, permits, and monitors. Permit PDFs, OCR text, and geocodes are reused from `.cache/` when that URL was already downloaded. Impaired waters are loaded live and are not part of the refresh.
 
 The job opens no pull request when a regenerated file fails the schema checks, a source comes back empty, or a count drops past the bounds in `scripts/lib/refresh.ts`: sites −10%, DEQ permits −10%, permit PDFs read −10%, sites matched to a permit −15%, ECHO −10%, monitors −25%, more than a quarter of existing sites changing status, or the registry falling under 2,000 sites or 50 states and territories. The `skip_sanity_gates` input skips those bounds, not the schema checks. If the only difference is the day the sources were fetched, the committed files are restored and no pull request is opened.
 

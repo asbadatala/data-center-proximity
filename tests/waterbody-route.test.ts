@@ -100,6 +100,22 @@ describe("GET /api/waterbody with DATA_GOV_API_KEY", () => {
 });
 
 describe("GET /api/waterbody without DATA_GOV_API_KEY", () => {
+  it("finds a lake in the area layer when the line layer has no such unit", async () => {
+    vi.stubEnv("DATA_GOV_API_KEY", undefined);
+    const seen: string[] = [];
+    const lake = JSON.parse(mapTexas);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        seen.push(url);
+        return new Response(url.includes("/MapServer/2/") ? JSON.stringify(lake) : JSON.stringify({ features: [] }));
+      }),
+    );
+    const res = await call("?org=21FL303D&id=FL3226H3");
+    expect((await res.json()).status).toBe("ok");
+    expect(seen.map((u) => /MapServer\/(\d)\//.exec(u)![1])).toEqual(["1", "2"]);
+  });
+
   it.each([["unset", undefined], ["blank", "  "]])("never calls the API when the key is %s", async (_name, value) => {
     vi.stubEnv("DATA_GOV_API_KEY", value);
     const seen: Seen[] = [];

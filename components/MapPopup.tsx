@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import { CloseButton } from "./CloseButton";
-import Tooltip from "./Tooltip";
 
 /** Width and ink shared by the data-center pin card and the stream card. */
 export const popupCard = "w-[min(17rem,calc(100vw-4rem))] text-neutral-900 dark:text-neutral-100";
@@ -21,9 +20,9 @@ const closeButton =
 /** The circular close control on a map popup. */
 export function PopupClose({ onClose }: { onClose: () => void }) {
   return (
-    <Tooltip label="Close" side="left" className="absolute top-0 right-0 z-10">
+    <span className="absolute top-0 right-0 z-10 pointer-events-auto">
       <CloseButton onClose={onClose} popup className={closeButton} />
-    </Tooltip>
+    </span>
   );
 }
 

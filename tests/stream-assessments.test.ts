@@ -7,6 +7,7 @@ import {
   compareCauses,
   compareUses,
   headline,
+  problems,
   reportUrl,
   resolvedCauses,
   sourceLabels,
@@ -29,6 +30,16 @@ describe("stream assessment sidecar", () => {
 
   it("links How's My Waterway for each cycle", () => {
     expect(reportUrl(data.org, "VAN-A09R_SOR01A04", 2026)).toBe("https://mywaterway.epa.gov/waterbody-report/21VASWCB/VAN-A09R_SOR01A04/2026");
+  });
+});
+
+describe("problems", () => {
+  it("lists each impaired use as its own short phrase, the swimming cause named", () => {
+    expect(problems(sfbr.latest)).toEqual(["Not safe for swimming (E. coli)", "Aquatic life impaired"]);
+  });
+
+  it("is empty when no use is impaired", () => {
+    expect(problems({ ...sfbr.latest, uses: [{ use: "Wildlife", status: "F" }] })).toEqual([]);
   });
 });
 

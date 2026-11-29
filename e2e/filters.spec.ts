@@ -20,17 +20,21 @@ const pinCount = (page: import("@playwright/test").Page) =>
     return new Set(map.queryRenderedFeatures({ layers: ["data-centers"] }).map((f) => f.properties.id)).size;
   });
 
-test("hiding a status in the Filters menu removes its markers from the map", async ({ page }) => {
+test("hiding a status under Data centers in Layers removes its markers from the map", async ({ page }) => {
   await page.goto("/");
   await showAshburnPins(page);
   // Equinix Ashburn sits on its street address, south of this frame, so the alley shows five sites here.
   await expect.poll(() => pinCount(page), { timeout: 20_000 }).toBeGreaterThanOrEqual(5);
   const before = await pinCount(page);
 
-  const filters = page.getByRole("button", { name: /^Filters/ });
-  await filters.click();
+  await expect(page.getByRole("button", { name: /^Filters/ })).toHaveCount(0);
+  const layers = page.getByRole("button", { name: /^Map layers/ });
+  await layers.click();
+  // The statuses are folded away until opened from the Data centers row.
+  await expect(page.getByRole("checkbox", { name: /^Operating/ })).toBeHidden();
+  await page.getByRole("button", { name: "Data center statuses" }).click();
   await page.getByRole("checkbox", { name: /^Operating/ }).uncheck();
-  await expect(filters).toHaveAccessibleName("Filters 1 changed");
+  await expect(layers).toHaveAccessibleName("Map layers");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("checkbox", { name: /^Operating/ })).toBeHidden();
 

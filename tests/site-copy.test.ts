@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { capacityText, distanceFromSearchSentence, pointSentence, previewFacts, statusSentence, type DataCenter } from "../lib/domain";
+import { capacityText, pointNote, previewFacts, statusSentence, type DataCenter } from "../lib/domain";
 
 const site = (over: Partial<DataCenter>): Pick<DataCenter, "operator" | "status" | "reception" | "capacityMw"> => ({
   operator: "CloudHQ",
@@ -47,30 +47,12 @@ describe("capacityText", () => {
   });
 });
 
-describe("pointSentence", () => {
-  it("names the data center, so a street-address pin is not read as the searched address", () => {
-    expect(pointSentence("exact")).toBe("Exact site location.");
-    expect(pointSentence("approximate")).toBe(
-      "This data center is listed at city or county level. Distances to it can be off by miles.",
-    );
-    expect(pointSentence("address")).toBe(
-      "This data center was placed from a street address. Usually within a few hundred feet of the building.",
-    );
-    expect(pointSentence("representative_multi_site")).toBe(
-      "This point stands for several data centers. Distances to it can be off by miles.",
-    );
+describe("pointNote", () => {
+  it("says only what the registry says about the map point", () => {
+    expect(pointNote("exact")).toBe("Map point is the exact site");
+    expect(pointNote("approximate")).toBe("Map point is approximate");
+    expect(pointNote("address")).toBe("Map point is from a street address");
+    expect(pointNote("representative_multi_site")).toBe("Map point is shared by several sites");
   });
 });
 
-describe("distanceFromSearchSentence", () => {
-  it("keeps the searched address and a rough data center in separate roles", () => {
-    expect(distanceFromSearchSentence("exact")).toBe("in a straight line from the address you searched.");
-    expect(distanceFromSearchSentence("address")).toBe("in a straight line from the address you searched.");
-    expect(distanceFromSearchSentence("approximate")).toBe(
-      "in a straight line from the address you searched to this data center's approximate location.",
-    );
-    expect(distanceFromSearchSentence("representative_multi_site")).toBe(
-      "in a straight line from the address you searched to this data center's approximate location.",
-    );
-  });
-});

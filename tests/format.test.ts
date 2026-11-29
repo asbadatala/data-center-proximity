@@ -9,6 +9,7 @@ import {
   formatMonitorName,
   formatSourceAddress,
   isApproximateOrigin,
+  milesAway,
   placeName,
   withinSummary,
 } from "../lib/format";
@@ -70,6 +71,15 @@ describe("isApproximateOrigin", () => {
 describe("placeName", () => {
   it("keeps city, county and state when they name different places", () => {
     expect(placeName({ city: "Leesburg", county: "Loudoun", state: "VA" })).toBe("Leesburg, Loudoun County, VA");
+  });
+
+  it("doesn't add County to a borough, census area, municipality or parish", () => {
+    expect(placeName({ city: "", county: "North Slope Borough", state: "AK" })).toBe("North Slope Borough, AK");
+    expect(placeName({ city: "", county: "Chugach Census Area", state: "AK" })).toBe("Chugach Census Area, AK");
+    expect(placeName({ city: "Anchorage", county: "Municipality of Anchorage", state: "AK" })).toBe("Anchorage, Municipality of Anchorage, AK");
+    expect(placeName({ city: "", county: "Caddo Parish", state: "LA" })).toBe("Caddo Parish, LA");
+    // A bare name still gets it, including one that only contains a kind word.
+    expect(placeName({ city: "", county: "Hillsborough", state: "FL" })).toBe("Hillsborough County, FL");
   });
 
   it("drops the district name when the state is already DC", () => {
@@ -163,5 +173,14 @@ describe("withinSummary", () => {
     expect(ranked.filter((r) => r.miles <= 3).map((r) => r.site.id)).toEqual([site.id]);
     expect(excluded.some((miles) => miles <= 1)).toBe(false);
     expect(withinSummary(ranked.map((r) => r.miles), excluded)).toBe("None within 1 mile, 1 within 3 miles");
+  });
+});
+
+describe("milesAway", () => {
+  it("spells out the unit for the popup headline, singular for exactly one", () => {
+    expect(milesAway(781.2)).toBe("781 miles away");
+    expect(milesAway(0.88)).toBe("0.88 miles away");
+    expect(milesAway(1, true)).toBe("1 mile away");
+    expect(milesAway(1.04)).toBe("1.0 miles away");
   });
 });

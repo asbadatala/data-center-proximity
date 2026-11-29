@@ -48,39 +48,42 @@ function section(html: string) {
 }
 
 describe("ResultCard", () => {
-  it("keeps the distance answer on one button and leaves the rest closed", () => {
+  it("lists the nearest sites closest first, each a name and a distance that opens it", () => {
     const html = markup("approximate");
     const card = section(html);
-    expect(card.match(/<button/g)).toHaveLength(1);
-    expect(card).toContain('aria-label="Show distance details"');
-    expect(card).toContain("Distance");
-    expect(card).not.toContain("DTDC");
-    expect(card).not.toContain("Distance To Data Center");
+    expect(html).toContain('aria-label="Nearest data centers"');
+    expect(card.indexOf("Near Campus")).toBeLessThan(card.indexOf("Far Campus"));
+    expect(card.match(/<button/g)).toHaveLength(2);
+    expect(card).toContain("1.2 mi");
+    expect(card).toContain("4.0 mi");
     expect(card).toContain("≈");
     expect(card).toContain("approximately");
-    expect(card).toContain("Near Campus");
-    expect(card).toContain('data-testid="result-name"');
-    expect(card).toMatch(/data-testid="result-name" class="[^"]*line-clamp-2/);
-    expect(card).not.toContain("truncate font-medium");
-    expect(card).toContain('data-testid="result-capacity"');
-    expect(card).toMatch(/data-testid="result-capacity" class="[^"]*\bblock\b/);
-    expect(card).toContain('data-testid="result-details-arrow"');
-    expect(card).toMatch(/data-testid="result-details-arrow" class="[^"]*\bsize-11\b/);
-    expect(card).toContain("M9 6l6 6-6 6");
+    // No second step: no details button, no status or capacity, no Next closest heading.
+    expect(card).not.toContain("Show distance details");
+    expect(card).not.toContain("Next closest");
+    expect(card).not.toContain("Operating");
+    expect(card).not.toContain("nearest-capacity");
+    expect(html).not.toContain("result-details-title");
     const heading = html.slice(html.indexOf('id="result-heading"'), html.indexOf("</h2>"));
     expect(heading).toContain("1 Harrison St SE, Leesburg, VA 20175");
-    expect(heading).toContain("truncate");
-    expect(heading).not.toContain("sr-only");
-    expect(card).not.toContain("M6 9l6 6 6-6");
-    expect(card).not.toContain("Air quality nearby");
-    expect(card).not.toContain("Approximate location");
-    expect(card).not.toContain("precision-note");
-    expect(card).not.toContain("nearest-monitor");
-    expect(card).not.toContain("air-quality-toggle");
-    expect(card).not.toContain("Next closest");
-    expect(card).not.toContain("air-permit-line");
     expect(html).toContain('aria-label="Clear result"');
-    expect(html).not.toContain("result-details-title");
+    // No radius summary, and each row ends in a chevron that says it opens.
+    expect(card).not.toMatch(/within \d+ miles?/);
+    expect(card.match(/M9 6l6 6-6 6/g)).toHaveLength(2);
+  });
+
+  it("keeps air quality folded away, not loaded until opened", () => {
+    const card = section(markup("exact"));
+    expect(card).toMatch(/<details[^>]*data-testid="air-quality"/);
+    expect(card).toContain("Air quality nearby");
+    expect(card).not.toContain("nearest-monitor");
+  });
+
+  it("shows at most five sites", () => {
+    const many = Array.from({ length: 8 }, (_, i) => ({ site: pin("exact", `Site ${i}`), miles: i + 1 }));
+    const html = renderToStaticMarkup(createElement(ResultCard, { result, ranked: many, onOpen: () => {}, onDismiss: () => {} }));
+    expect(html).toContain("Site 4");
+    expect(html).not.toContain("Site 5");
   });
 
   it("says a ZIP result is a ZIP on the same visible line as any other address", () => {
@@ -101,7 +104,6 @@ describe("ResultCard", () => {
     );
     const heading = html.slice(html.indexOf('id="result-heading"'), html.indexOf("</h2>"));
     expect(heading).toContain("ZIP code 20147");
-    expect(heading).not.toContain("sr-only");
   });
 
   it("rounds a ZIP centroid to a tenth and marks the distance approximate even for an exact site", () => {
@@ -122,18 +124,15 @@ describe("ResultCard", () => {
     );
     const card = section(html);
     expect(card).toContain("≈");
-    expect(card).toContain("approximately");
     expect(card).toContain("0.2");
     expect(card).not.toContain("0.15");
   });
 
   it("drops the approx mark for an exact pin and an address pin", () => {
     for (const precision of ["exact", "address"] as const) {
-      const card = section(markup(precision));
-      expect(card).not.toContain("≈");
-      expect(card).not.toContain("Approximate location");
-      expect(card).not.toContain("Placed from a street address");
-      expect(card).not.toContain("Exact site location");
+      const row = section(markup(precision));
+      const first = row.slice(row.indexOf("Near Campus"), row.indexOf("Far Campus"));
+      expect(first).not.toContain("≈");
     }
   });
 });

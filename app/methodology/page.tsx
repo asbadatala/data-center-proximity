@@ -66,10 +66,10 @@ export default function MethodologyPage() {
           This is a screening tool, not a survey. Distances are straight lines to a single point for each data center,
           not to the building or property line, and not driving distance.{" "}
           {(notExact.approximate + notExact.representative_multi_site).toLocaleString()} of the {dc.kept.toLocaleString()} sites
-          are placed at the center of a city or county, or as one point for several sites, so the distance to those
-          can be off by several miles. {notExact.address.toLocaleString()} are placed from a published street address
-          and are usually within a few hundred feet. Distances to a city or county center, or to one point standing
-          for several sites, are marked approximate. Records can lag behind permits, sales and cancellations. Check county
+          have a location the registry marks as approximate, or share one point with other sites. The registry
+          doesn&apos;t say how approximate, so a distance to one of those is marked &ldquo;≈&rdquo;.{" "}
+          {notExact.address.toLocaleString()} are placed from a published street address and are usually within a few
+          hundred feet. Records can lag behind permits, sales and cancellations. Check county
           records and visit the area before making a decision.
         </p>
       </div>
@@ -92,10 +92,9 @@ export default function MethodologyPage() {
         </p>
         <p>
           Searches work for any U.S. address the Census geocoder can match, including D.C., Puerto Rico and the other
-          territories. The result shows the nearest site and the four after it. A city or county center (
-          {notExact.approximate.toLocaleString()} sites) or one point for several sites (
-          {notExact.representative_multi_site.toLocaleString()}) is marked &ldquo;≈&rdquo;, because that distance can
-          be off by miles. A street address ({notExact.address.toLocaleString()} sites) is usually within a few hundred
+          territories. The result shows the nearest site and the four after it. A site whose location the registry marks
+          approximate ({notExact.approximate.toLocaleString()} sites) or one point for several sites (
+          {notExact.representative_multi_site.toLocaleString()}) is marked &ldquo;≈&rdquo;. A street address ({notExact.address.toLocaleString()} sites) is usually within a few hundred
           feet and is shown as a number. We still show the rough locations, because a nearby project is more useful to
           know about than to hide.
         </p>
@@ -105,7 +104,7 @@ export default function MethodologyPage() {
         </p>
         <p>
           Air permits from the Virginia Department of Environmental Quality, and the EPA compliance records matched to
-          them, are Virginia only. Those permits appear on the site&apos;s detail view. Air quality and impaired streams
+          them, are Virginia only. Those permits appear on the site&apos;s detail view. Air quality and impaired waters
           cover the whole country.
         </p>
       </Section>
@@ -139,7 +138,7 @@ export default function MethodologyPage() {
         </p>
         <p>
           The registry&apos;s community reception fields (contested, opposed, in litigation) are shown as published. We
-          don&apos;t add or remove sites. Where the registry only places a site at a city or county, Exa
+          don&apos;t add or remove sites. Where the registry marks a site&apos;s location approximate, Exa
           looks for one numbered street address on a page from the operator, a permit, a zoning decision, or county GIS.
           Exa returns the address and a link to that page, not coordinates. The U.S. Census Bureau geocoder places the
           address. The point is kept only when it falls in the same state and county as the registry record and within
@@ -295,24 +294,28 @@ export default function MethodologyPage() {
           current reading, the row shows the {airMonitors.year} annual monitor average alone, labeled as one. Live air quality is looked up only for a searched address, which is already sent to a server;
           it is skipped for &ldquo;Use my location&rdquo;, so that precise position isn&apos;t sent for air quality.
         </p>
-        <h3 id="impaired-streams" className="font-semibold">
-          Impaired streams: EPA ATTAINS
+        <h3 id="impaired-waters" className="font-semibold">
+          {/* The old anchor, so links to #impaired-streams still land here. */}
+          <span id="impaired-streams" />
+          Impaired waters: EPA ATTAINS
         </h3>
         <p>
-          The optional &ldquo;Impaired streams&rdquo; map layer covers the whole country. Zoom in to neighborhood level and it
-          shows the stream and river segments that states and tribes reported to EPA as impaired (Integrated Report
-          categories 4 and 5) in their latest EPA-approved assessment. Each map tile is looked up live from EPA&apos;s{" "}
+          The optional &ldquo;Impaired waters&rdquo; map layer covers the whole country. Zoom in to neighborhood level and it
+          shows the waters that states and tribes reported to EPA as impaired (Integrated Report categories 4 and 5) in
+          their latest EPA-approved assessment. States report each water one of three ways, and the layer draws all
+          three: streams and rivers as lines, lakes, reservoirs, bays and estuaries as shaded areas, and some waters as
+          a monitoring point (South Carolina reports only points, and Florida and New Jersey only areas). Each map tile is looked up live from EPA&apos;s{" "}
           <a href={ATTAINS_LINES_URL} className={linkClass}>
             ATTAINS assessment map service
           </a>{" "}
-          and kept for a day. Lakes and reservoirs aren&apos;t included. Lines are simplified to about 20 meters, so they
-          can sit slightly off the mapped stream. If EPA&apos;s service is down, the layer shows an
-          &ldquo;unavailable&rdquo; note instead of streams. EPA data is in the public domain.
+          and kept for a day. Shapes are simplified to about 20 meters, so they can sit slightly off the mapped water. A
+          point marks where a state assessed the water, not its full extent. If EPA&apos;s service is down, the layer
+          shows an &ldquo;unavailable&rdquo; note instead. EPA data is in the public domain.
         </p>
         <p>
-          Tapping a stream shows its name, the groups of causes EPA lists for it (such as &ldquo;bacteria&rdquo; or
+          Tapping a stream, lake or point shows its name, the groups of causes EPA lists for it (such as &ldquo;bacteria&rdquo; or
           &ldquo;impaired aquatic life, cause unknown&rdquo;), its category, and its distance from the searched
-          address. The map service only publishes these cause groups; each stream&apos;s EPA waterbody report, linked
+          address (zero from inside a lake or bay). The map service only publishes these cause groups; each stream&apos;s EPA waterbody report, linked
           from the popup, names the specific causes and their likely sources. Category 4A means a cleanup plan (TMDL)
           is approved, and category 5 means one is still needed.
         </p>
@@ -330,8 +333,23 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section id="other-sources" title="Other sources">
+      <Section id="sources" title="Sources and credits">
         <ul className="list-disc space-y-2 pl-5">
+          <li>
+            Data centers:{" "}
+            <a href="https://suedatacenters.org/data-centers/data" className={linkClass}>
+              SueDataCenters.org
+            </a>
+            , US Data Center Registry (CC BY 4.0).
+          </li>
+          <li>Air quality: EPA AirNow and the EPA Air Quality System.</li>
+          <li>
+            Impaired waters: EPA{" "}
+            <a href="https://www.epa.gov/waterdata/attains" className={linkClass}>
+              ATTAINS
+            </a>
+            .
+          </li>
           <li>
             Address suggestions:{" "}
             <a href="https://photon.komoot.io" className={linkClass}>

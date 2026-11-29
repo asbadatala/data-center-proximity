@@ -29,14 +29,28 @@ async function expectLocationLabel(page: Page) {
 test.describe("inside coverage", () => {
   test.use({ geolocation: LEESBURG, permissions: ["geolocation"] });
 
+  test("the search box keeps its placeholder after using location, and after a reload", async ({ page }) => {
+    await useMyLocation(page);
+    const heading = page.locator("#result-heading");
+    const box = page.getByRole("combobox");
+    await expect(heading).toHaveText("Your location");
+    await expect(box).toHaveValue("");
+    // The link says q=Your location; reloading it must not type that into the box.
+    await page.reload();
+    await expect(heading).toHaveText("Your location");
+    await expect(box).toHaveValue("");
+    await expect(box).toHaveAttribute("placeholder", "Search address here");
+  });
+
   test("shows the nearest site to the device location without sending it anywhere", async ({ page }) => {
     const requests = recordRequests(page);
     await useMyLocation(page);
     const [closest] = nearest(LEESBURG.latitude, LEESBURG.longitude, dataCenters as DataCenter[], 1);
     const panel = page.getByRole("region", { name: "Search result" });
     await expectLocationLabel(page);
-    await expect(panel.getByText(formatMiles(closest.miles), { exact: true }).first()).toBeVisible();
-    await expect(panel.getByText(closest.site.name).first()).toBeVisible();
+    const first = panel.getByRole("listitem").first();
+    await expect(first).toContainText(closest.site.name);
+    await expect(first).toContainText(formatMiles(closest.miles));
     expect(requests.filter((u) => u.includes("/api/geocode"))).toEqual([]);
     expect(requests.filter((u) => /39\.11|77\.56/.test(u))).toEqual([]);
     // A precise fix. A site whose own map point is approximate is a different note, and still shown.
@@ -48,14 +62,11 @@ test.describe("inside coverage", () => {
     await expectLocationLabel(page);
     const read = async (p: Page) => {
       const text = await p.getByRole("region", { name: "Search result" }).innerText();
-      return {
-        miles: text.match(/\d+(?:\.\d+)? mi/)?.[0] ?? "",
-        summary: text.split("\n").find((line) => line.includes("within")) ?? "",
-      };
+      // The whole list, in order: every name and distance must come back the same.
+      return { miles: text.match(/\d+(?:\.\d+)? mi/)?.[0] ?? "", list: text };
     };
     const first = await read(page);
     expect(first.miles).not.toBe("");
-    expect(first.summary).not.toBe("");
     await expect(page).toHaveURL(/q=Your\+location&lat=39\.1135&lon=-77\.564$/);
 
     const fresh = await context.newPage();
@@ -165,8 +176,9 @@ test.describe("outside Northern Virginia", () => {
     const [closest] = nearest(WASHINGTON_DC.latitude, WASHINGTON_DC.longitude, dataCenters as DataCenter[], 1);
     const panel = page.getByRole("region", { name: "Search result" });
     await expectLocationLabel(page);
-    await expect(panel.getByText(closest.site.name).first()).toBeVisible();
-    await expect(panel.getByText(formatMiles(closest.miles), { exact: true }).first()).toBeVisible();
+    const first = panel.getByRole("listitem").first();
+    await expect(first).toContainText(closest.site.name);
+    await expect(first).toContainText(formatMiles(closest.miles));
     await expect(page.getByText(/outside the area this tool covers/)).toHaveCount(0);
   });
 });

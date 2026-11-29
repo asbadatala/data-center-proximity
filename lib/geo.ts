@@ -97,3 +97,32 @@ export function milesToLines(lat: number, lon: number, lines: readonly (readonly
   }
   return best;
 }
+
+/** True when [lon, lat] is inside a polygon's outer ring and outside its holes (even-odd rule over every ring). */
+function insidePolygon(lon: number, lat: number, rings: readonly (readonly number[])[][]): boolean {
+  let inside = false;
+  for (const ring of rings) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+type WaterGeometry =
+  | { type: "MultiLineString"; coordinates: number[][][] }
+  | { type: "MultiPolygon"; coordinates: number[][][][] }
+  | { type: "MultiPoint"; coordinates: number[][] };
+
+/**
+ * Shortest distance in miles from a point to an impaired water: a stream line, the shore of a lake or bay (zero
+ * from inside it), or the nearest monitoring station.
+ */
+export function milesToWater(lat: number, lon: number, geometry: WaterGeometry): number {
+  if (geometry.type === "MultiLineString") return milesToLines(lat, lon, geometry.coordinates);
+  if (geometry.type === "MultiPoint") return nearestMiles(lat, lon, geometry.coordinates.map(([x, y]) => ({ lat: y, lon: x })));
+  if (geometry.coordinates.some((rings) => insidePolygon(lon, lat, rings))) return 0;
+  return milesToLines(lat, lon, geometry.coordinates.flat());
+}

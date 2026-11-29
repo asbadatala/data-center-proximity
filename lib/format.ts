@@ -8,6 +8,12 @@ export function distanceHeadline(milesText: string): string {
  * Straight-line miles. An approximate origin (a ZIP centroid, or any other point that isn't a
  * street address) uses tenth-of-a-mile steps under 10 miles and whole miles after that.
  */
+/** The popup headline: "781 miles away", "1 mile away", "0.88 miles away". Same rounding as {@link formatMiles}. */
+export function milesAway(miles: number, approximate = false): string {
+  const value = formatMiles(miles, approximate).replace(/ mi$/, "");
+  return `${value} ${value === "1" ? "mile" : "miles"} away`;
+}
+
 export function formatMiles(miles: number, approximate = false): string {
   if (approximate) {
     if (miles < 0.05) return "0 mi";
@@ -78,11 +84,17 @@ function samePlace(a: string, b: string): boolean {
   return left === right || (DISTRICT.test(a.trim()) && DISTRICT.test(b.trim()));
 }
 
-/** "Leesburg, Loudoun County, VA". Drops a state that repeats the city, and "District of Columbia" when the state is already DC. */
+// County equivalents that already name their kind: Alaska's boroughs, census areas and municipalities, Louisiana's parishes.
+const NAMED_KIND = /\b(county|city|columbia|borough|census area|municipality|parish)\b/i;
+
+/**
+ * "Leesburg, Loudoun County, VA". "County" is added only to a bare name, so "North Slope Borough" stays as it is.
+ * Drops a state that repeats the city, and "District of Columbia" when the state is already DC.
+ */
 export function placeName(d: { city: string; county: string; state: string }): string {
   const county = samePlace(d.county, d.state)
     ? ""
-    : d.county && !/county|city|columbia/i.test(d.county)
+    : d.county && !NAMED_KIND.test(d.county)
       ? `${d.county} County`
       : d.county;
   const state = samePlace(d.city, d.state) ? "" : d.state;
