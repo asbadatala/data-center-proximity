@@ -64,9 +64,11 @@ export default function LayersMenu({ layers, onChange, filters, streamsTooFar = 
             data-map-overlay
             className={trigger}
           >
-            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="7" width="12" height="12" rx="2" />
-              <rect x="9" y="3" width="12" height="12" rx="2" />
+            {/* Three flat squares stacked, seen at an angle: the usual map-layers mark, not two offset squares (copy). */}
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3 21 8l-9 5-9-5 9-5z" />
+              <path d="m3 12 9 5 9-5" />
+              <path d="m3 16 9 5 9-5" />
             </svg>
           </button>
         </Tooltip>
