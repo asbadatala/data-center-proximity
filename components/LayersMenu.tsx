@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { CANCELLED_PIN, DENIED_PIN } from "@/components/data-center-layers";
@@ -8,6 +9,9 @@ import { type MapBasemap, type MapLayers } from "@/lib/map-layers";
 import InfoTip from "./InfoTip";
 import ThemeToggle from "./ThemeToggle";
 import Tooltip from "./Tooltip";
+
+// The context layer rows, their legends and their labels load with the open panel, not with the page.
+const ContextLayerRows = dynamic(() => import("./ContextLayerRows"));
 
 /** Which data centers are drawn, by status. */
 export type SiteFilters = {
@@ -162,6 +166,8 @@ export default function LayersMenu({ layers, onChange, filters, streamsTooFar = 
           </span>
           {streamCount !== null && <span className={count}>{streamCount.toLocaleString("en-US")}</span>}
         </label>
+        {/* The three context layers load with the open panel, not with the page. */}
+        {panelOpen && <ContextLayerRows />}
         <div className="mx-2 my-2 border-t border-neutral-100 dark:border-neutral-800" />
         <div className="px-1">
           <ThemeToggle />

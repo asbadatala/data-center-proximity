@@ -16,12 +16,14 @@
     "data": "tsx scripts/build-data.ts",
     "data:locations": "tsx scripts/apply-location-overrides.ts",
     "data:environment": "tsx scripts/build-environment.ts",
-    "data:refresh": "tsx scripts/refresh-data.ts"
+    "data:refresh": "tsx scripts/refresh-data.ts",
+    "data:layers": "tsx scripts/build-layers.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
     "maplibre-gl": "^6.19.0",
     "next": "16.4.6",
+    "pmtiles": "4.4.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

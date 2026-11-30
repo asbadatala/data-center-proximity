@@ -71,10 +71,28 @@ Layers is a bottom sheet on a phone and a panel above its button on a wider scre
 - Default or Satellite.
 - Data centers, with the number of sites the filters keep. A chevron opens the statuses, collapsed by default, each with its count and the dot it draws, and a line saying a hollow dot is an approximate location. The default is every status.
 - Impaired waters, with EPA's nationwide count of impaired segments and an info icon for what the layer is. Zoomed out too far, it says "Zoom in closer to see them".
+- Hazard risk (FEMA), Water stress (WRI), and Transmission lines (345 kV+). Each has an info icon for its definition and source, and, while on, a compact legend of its class colors and labels. Hazard risk and water stress are both shaded areas: turning one on turns the other off. The lines can sit over either.
 - System, Light, or Dark.
 - About this map, which opens the methodology page.
 
-The layer and basemap choices are saved on the device. Impaired waters off is the default. There is no Settings or Filters button.
+The layer and basemap choices are saved on the device. Impaired waters and the three context layers are off by default. There is no Settings or Filters button. The panel never grows past its cap (70dvh on a phone); it scrolls inside.
+
+### Context layers
+
+Three optional layers give context around a place. They are not a score, and there is no per-address readout of them.
+
+| Layer | Source | Classes, the source's own words | File |
+| --- | --- | --- | --- |
+| Hazard risk (FEMA) | FEMA National Risk Index v1.20 (December 2025), RISK_RATNG, 3232 counties | Very High, Relatively High, Relatively Moderate, Relatively Low, Very Low, Insufficient Data, Not Applicable | `hazard-risk.pmtiles`, 2.3 MB |
+| Water stress (WRI) | WRI Aqueduct 4.0 baseline annual, bws_cat and bws_label, 3433 basins in the 50 states and D.C. | Extremely High (>80%), High (40-80%), Medium - High (20-40%), Low - Medium (10-20%), Low (<10%), Arid and Low Water Use, No Data | `water-stress.pmtiles`, 3.3 MB |
+| Transmission lines (345 kV+) | HIFLD Electric Power Transmission Lines, February 2025 snapshot via ICPSR DataLumos, 3,467 lines | 345 kV, 500 kV, 735 kV and above, DC | `transmission.pmtiles`, 2.2 MB |
+
+- Both area layers share one sequential blue at 50% opacity, darkest for the highest class on a light map and lightest on a dark one. The two classes outside the scale are gray. Lines are thin and neutral, heavier for a higher class.
+- Every layer draws under impaired waters, the search line and the data center pins. A shaded area also draws under the transmission lines, in whichever order the two were turned on.
+- A tap shows a tiny popup: the class label and the county (hazard), "Basin in" the state (water), or the voltage and owner (lines). No number beyond a line's voltage, and no sentence. A tap on a pin or a stream opens that instead.
+- While a layer is on, its source is credited on a short line of its own just above the map credit, linking to the methodology. It stops short of the zoom buttons and wraps at phone width, so the base credit never grows.
+- A layer left on comes back on the next visit, with its legend ready when Layers opens. The choice is saved under its own key (`context-layers`), apart from the other map layers, so the first page load never reads it.
+- Each file is fetched by HTTP range request from `public/data/layers/` the first time its layer turns on, and the pmtiles reader loads with it. Nothing is added to the first load.
 
 ### Methodology
 
@@ -151,6 +169,9 @@ The address list marks the keyboard or hover row with `aria-selected` and `bg-ne
 | EPA ATTAINS map service and web services | Impaired-stream tiles, the popup, and the stream dialog | Tiles are simplified to about 20 meters and cached for a day. The newest unapproved assessment is labeled. If the web services fail, the dialog keeps the approved assessment from the map service. |
 | Photon (OpenStreetMap) | Address suggestions | Live. Not stored as the dataset. |
 | US Census Bureau geocoder | Typed addresses, shared links, and address-level pins | Public domain coordinates. |
+| FEMA National Risk Index v1.20, public domain | Hazard risk layer | FEMA's own county feature layer (the data download page now redirects), generalized to about 500 m by FEMA's server. A live service has no file checksum, so the build pins what it can: FEMA's own count must be 3,232, paging moves by what each page returned and stops only on an empty page, every county must arrive exactly once, and the SHA-256 of the sorted county FIPS list must match v1.20's. It also fails on a missing field, a class label not in the list above, zero features, or a file over its budget (4.5 MB). |
+| WRI Aqueduct 4.0, CC BY 4.0 | Water stress layer | The pinned `aqueduct-4-0-water-risk-data.zip`, checked by SHA-256. US basins only, simplified to about 500 m. Same checks; budget 6 MB. |
+| HIFLD transmission lines, public domain, February 2025 snapshot via ICPSR DataLumos | Transmission layer | DataLumos needs a browser, so the zip is downloaded by hand and checked by SHA-256. VOLTAGE 345 and up; -999 and unknown dropped. Same checks; budget 2.6 MB. |
 | OpenFreeMap, OpenMapTiles, OpenStreetMap | Default basemap | Tile credits stay on the map and on the methodology page. |
 | Esri World Imagery | Satellite basemap | Attribution is on the map while satellite is selected. |
 

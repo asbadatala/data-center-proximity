@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import airMonitorsJson from "@/public/data/air-monitors.json";
 import manifest from "@/data/manifest.json";
+import layersManifest from "@/data/layers-manifest.json";
 import {
   ENVIRONMENT_NOTE,
   MONITOR_NEARBY_MILES,
@@ -309,6 +310,40 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
+      <Section id="context-layers" title="Hazard risk, water stress and transmission lines">
+        <p>
+          Three optional layers, off by default, add context around a place. Each shows its source&apos;s own classes and
+          labels; we don&apos;t rename, re-bin or score them, and none of them is about a data center. Only one shaded
+          layer shows at a time.
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            Hazard risk:{" "}
+            <a href={layersManifest.hazard.page} className={linkClass}>
+              FEMA National Risk Index
+            </a>{" "}
+            {layersManifest.hazard.version}, the composite Risk Index rating (RISK_RATNG) for each of{" "}
+            {layersManifest.hazard.features.toLocaleString()} counties, from FEMA&apos;s county layer, downloaded{" "}
+            {layersManifest.hazard.fetchedAt}. Public domain. County, not census tract.
+          </li>
+          <li>
+            Water stress:{" "}
+            <a href={layersManifest.water.page} className={linkClass}>
+              WRI Aqueduct 4.0
+            </a>{" "}
+            baseline annual water stress (bws_cat, bws_label) for {layersManifest.water.features.toLocaleString()} basins in the
+            50 states and D.C., downloaded {layersManifest.water.fetchedAt}. Kuzma, S. et al. 2023. &ldquo;Aqueduct 4.0: Updated
+            decision-relevant global water risk indicators.&rdquo; World Resources Institute. CC BY 4.0.
+          </li>
+          <li>
+            Transmission lines: HIFLD Electric Power Transmission Lines, the February 2025 snapshot archived on ICPSR
+            DataLumos after HIFLD Open was retired. {layersManifest.transmission.features.toLocaleString()} lines of 345 kV and
+            up, with their voltage class and owner; lines of unknown voltage are left out. Public domain.
+          </li>
+        </ul>
+        <p>Outlines are simplified to about 500 m for the areas and 50 m for the lines, so an edge can sit slightly off.</p>
+      </Section>
+
       <Section id="sources" title="Sources and credits">
         <ul className="list-disc space-y-2 pl-5">
           <li>
@@ -349,6 +384,10 @@ export default function MethodologyPage() {
               U.S. Census Bureau Geocoder
             </a>
             , current benchmark and vintage.
+          </li>
+          <li>
+            Hazard risk: FEMA National Risk Index v1.20 (public domain). Water stress: WRI Aqueduct 4.0 (CC BY 4.0), World
+            Resources Institute. Transmission lines: HIFLD (public domain), February 2025 snapshot via ICPSR DataLumos.
           </li>
           <li>
             Satellite imagery: Esri World Imagery ({SATELLITE_ATTRIBUTION}).{" "}

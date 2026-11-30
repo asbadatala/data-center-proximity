@@ -2,6 +2,19 @@
 
 Choices already visible in git history. The date is the day of the commit or pull request that made the choice.
 
+## 2026-11-30. Three context layers, off by default
+
+Hazard risk, water stress and high-voltage transmission lines are the overlays other data center maps already show. They are here to give context, so they are quiet, off by default, labeled in their sources' own words, and carry no score. A per-address readout is Phase 3 and needs Ankit's OK first.
+
+- **Why these sources.** Each is public and openly licensed, and national. FEMA's National Risk Index v1.20 is the federal composite of 18 natural hazards (public domain). WRI Aqueduct 4.0 is the standard basin-level water stress dataset (CC BY 4.0). HIFLD is the federal transmission line inventory (public domain).
+- **PMTiles, not GeoJSON.** Simplified GeoJSON came to 6.4 MB (counties), 6.5 MB (basins) and 7.3 MB (lines), all past the 2 MB point where plain GeoJSON is simpler. All three are PMTiles built by tippecanoe, read by the `pmtiles` MapLibre protocol, and served from `public/`. They are 2.3, 3.3 and 2.2 MB, well inside Vercel's static file limits, and the browser fetches only the tiles in view by range request, so Blob storage isn't needed. tippecanoe writes its file name and command into the archive, so the build runs it in a fixed folder with fixed names and the output is byte-identical between runs.
+- **County-level NRI for now.** Census tracts (about 85,000) are too heavy for a map layer, and tract detail belongs with a per-address readout in Phase 3.
+- **The HIFLD snapshot is February 2025.** HIFLD Open was retired. The copy used is the one archived on ICPSR DataLumos, published February 2025; its newest SOURCEDATE is 2024-09-26. DataLumos sits behind a browser check, so the zip is downloaded by hand and pinned by SHA-256. The FEMA data download page now redirects, so NRI comes from FEMA's own ArcGIS Online county layer (owner FEMA_NationalRiskIndex, "December 2025 (1.20.0)").
+- **One polygon layer at a time.** Two shaded layers at once can't both be read. The lines always sit over either, whichever was turned on first.
+- **Nothing in the first load.** The context layers' on/off state is saved under its own key and read only by the lazy chunks: the map, the Layers rows (loaded when Layers opens), and the layer credit (drawn by the map). The first page load is 42 B smaller gzipped than before this change, not larger.
+- **FEMA is a live service.** It has no file to checksum, so the build pins FEMA's county count (3,232) and a SHA-256 of the county FIPS list, and pages by what each page returns, so a change in FEMA's page size can't silently drop counties.
+- **Not used.** datacentermap.com, dcmap.us, aidatacentermap.org, Civitar and Cleanview, or any layer, styling or derived data from them.
+
 ## 2026-11-30. Merge open sources; the dataset is ODbL
 
 Sue stays the base. Data Centers Near Me (ODbL 1.0), Epoch AI (CC BY 4.0) and OpenStreetMap (ODbL) are merged in that order by `scripts/lib/merge.ts`. The build is deterministic: the same downloads give byte-identical files.

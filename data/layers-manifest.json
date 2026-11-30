@@ -1,0 +1,64 @@
+{
+  "hazard": {
+    "source": "FEMA National Risk Index, Counties",
+    "url": "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Counties/FeatureServer/0",
+    "page": "https://hazards.fema.gov/nri/data-resources",
+    "version": "v1.20 (December 2025)",
+    "license": "Public domain (U.S. government work)",
+    "fetchedAt": "2026-11-30",
+    "field": "RISK_RATNG",
+    "features": 3232,
+    "classes": {
+      "Very High": 17,
+      "Relatively High": 162,
+      "Relatively Moderate": 420,
+      "Relatively Low": 1200,
+      "Very Low": 1345,
+      "Insufficient Data": 88,
+      "Not Applicable": 0
+    },
+    "bytes": 2293145,
+    "budget": 4500000
+  },
+  "water": {
+    "source": "WRI Aqueduct 4.0, baseline annual water stress",
+    "url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip",
+    "page": "https://www.wri.org/data/aqueduct-global-maps-40-data",
+    "version": "4.0 (Y2023M07D05)",
+    "license": "CC BY 4.0",
+    "sha256": "bd3ed2bce88d6ff1b89191632ad134a2436e1e1d49599382f23a04d513624fc3",
+    "fetchedAt": "2026-11-30",
+    "field": "bws_cat, bws_label",
+    "features": 3433,
+    "classes": {
+      "Extremely High (>80%)": 456,
+      "High (40-80%)": 273,
+      "Medium - High (20-40%)": 459,
+      "Low - Medium (10-20%)": 343,
+      "Low (<10%)": 1566,
+      "Arid and Low Water Use": 209,
+      "No Data": 127
+    },
+    "bytes": 3258726,
+    "budget": 6000000
+  },
+  "transmission": {
+    "source": "HIFLD Electric Power Transmission Lines (archived copy, ICPSR DataLumos)",
+    "page": "https://www.datalumos.org/datalumos/search/studies?q=HIFLD%20Electric%20Power%20Transmission%20Lines",
+    "file": "transmission-lines-1-shapefile.zip",
+    "sha256": "19118a348f106fe99029944924f4df0601c31dae0f275eccffc68c7d0730383b",
+    "version": "February 2025 snapshot (newest SOURCEDATE 2024-09-26)",
+    "license": "Public domain (U.S. government work)",
+    "fetchedAt": "2026-11-30",
+    "filter": "VOLTAGE >= 345; unknown voltage dropped",
+    "features": 3467,
+    "classes": {
+      "345": 2600,
+      "500": 813,
+      "735 AND ABOVE": 46,
+      "DC": 8
+    },
+    "bytes": 2172042,
+    "budget": 2600000
+  }
+}

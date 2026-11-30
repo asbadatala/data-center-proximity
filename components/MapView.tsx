@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import type {
   GeoJSONSource,
@@ -11,13 +12,16 @@ import type {
 } from "maplibre-gl";
 import { STATUS_LABELS, type SitePin } from "@/lib/domain";
 import { boundsOf, fitPadding, initialCamera, insetShift, previewCovered, previewMaxHeight, MAX_BOUNDS, US_BOUNDS, type Covered } from "@/lib/camera";
+import { DEFAULT_CONTEXT_STATE, readContextState, subscribeContextState } from "@/lib/context-state";
 import { SATELLITE_ATTRIBUTION, SATELLITE_TILES, type MapBasemap } from "@/lib/map-layers";
 import { applyStreamResult, beginStreamPopup, type StreamClick, type StreamPopupModel } from "@/lib/stream-popup-state";
 import { fetchWaterbody } from "@/lib/waterbody-client";
 import { addDataCenterLayers, LAYERS, pinHit, pinRadiusPaint, renderedPins, ringFilter, SOURCE, siteFeatures } from "./data-center-layers";
-import { PopupFrame } from "./MapPopup";
+import { PopupFrame, popupCard, popupMeta, popupTitle } from "./MapPopup";
 import StreamDetail from "./StreamDetail";
 import StreamPopup from "./StreamPopup";
+import { CONTEXT_CREDITS } from "@/lib/context-layers";
+import { addPolygonLayer, addTransmissionLayer, contextHit, type ContextHit } from "./map/context-layers";
 import { registerStreamsLayer, type StreamOpen } from "./map/streams-layer";
 import { bindTooltip, type TooltipSide } from "./Tooltip";
 
@@ -228,6 +232,11 @@ export default function MapView({
   const homeRef = useRef(home);
   const coveredRef = useRef(covered);
   const [streamDetail, setStreamDetail] = useState<StreamOpen | null>(null);
+  const [contextPopup, setContextPopup] = useState<ContextHit | null>(null);
+  // Saved apart from the other layers so the first page load never reads it; this chunk loads after the page.
+  const { area, transmission: showTransmission } = useSyncExternalStore(subscribeContextState, readContextState, () => DEFAULT_CONTEXT_STATE);
+  const [contextNode] = useState(() => document.createElement("div"));
+  const streamClaimedRef = useRef(false);
   const [streamPopup, setStreamPopup] = useState<StreamPopupModel | null>(null);
   const streamToken = useRef(0);
   const [streamNode] = useState(() => document.createElement("div"));
@@ -538,9 +547,14 @@ export default function MapView({
           if (hit) {
             // A phone popup is tall. Slide it into the gap under the search card so it does not cover the controls.
             setPreview({ key: hit.key, sites: hit.sites, pan: narrowMap() });
+            setContextPopup(null);
             return;
           }
           setPreview(null);
+          // Under a pin and a stream, a hazard area or a power line is the last thing a tap opens.
+          const claimed = streamClaimedRef.current;
+          streamClaimedRef.current = false;
+          setContextPopup(claimed ? null : contextHit(map!, e.point, [e.lngLat.lng, e.lngLat.lat]));
         });
         setReady(true);
       });
@@ -703,10 +717,57 @@ export default function MapView({
       satellite: basemap === "satellite",
       claimsClick: (e) => pinHit(map, byIdRef.current, e.point) !== null,
       home: () => homeRef.current,
-      onStream: (click) => onStreamRef.current(click),
+      onStream: (click) => {
+        // The stream layer's click runs before the map's own, so it marks a stream tap for the context layers.
+        if (click) streamClaimedRef.current = true;
+        onStreamRef.current(click);
+      },
       onHover: (hover) => onStreamHoverRef.current(hover),
     });
   }, [ready, showStreams, dark, basemap]);
+
+  // Each context layer loads its tiles the first time it is turned on, and goes when it is turned off.
+  useEffect(() => {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!ready || !map || !lib || !area) return;
+    let remove = () => {};
+    let live = true;
+    void addPolygonLayer(map, lib, area, dark).then((off) => (live ? (remove = off) : off()));
+    return () => {
+      live = false;
+      remove();
+      setContextPopup((p) => (p?.layer === area ? null : p));
+    };
+  }, [ready, area, dark]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!ready || !map || !lib || !showTransmission) return;
+    let remove = () => {};
+    let live = true;
+    void addTransmissionLayer(map, lib, dark, basemap === "satellite").then((off) => (live ? (remove = off) : off()));
+    return () => {
+      live = false;
+      remove();
+      setContextPopup((p) => (p?.layer === "transmission" ? null : p));
+    };
+  }, [ready, showTransmission, dark, basemap]);
+
+  const contextAt = contextPopup?.lngLat;
+  useEffect(() => {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!ready || !map || !lib || !contextAt) return;
+    const popup = new lib.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 8, maxWidth: "240px", className: "dc-preview" }).setDOMContent(contextNode);
+    openPopup(map, popup, contextAt, coveredRef.current);
+    const frame = requestAnimationFrame(() => clampPopup(popup));
+    return () => {
+      cancelAnimationFrame(frame);
+      popup.remove();
+    };
+  }, [ready, contextAt, contextNode]);
 
   // The same coordinate array stays on the click while a lookup fills in, so the popup is not rebuilt when the card grows.
   const streamAt = streamPopup?.click.lngLat;
@@ -773,6 +834,28 @@ export default function MapView({
         createPortal(
           <PopupFrame onClose={() => setPreview(null)}>{renderPreview(shownPreview.sites)}</PopupFrame>,
           previewNode,
+        )}
+      {(area || showTransmission) && (
+        // Its own line above the corner credit, so the base credit never grows. It stops short of the zoom buttons
+        // (2.75rem wide, 0.625rem in) and wraps onto a second line at phone width instead of running under them.
+        <Link
+          href="/methodology#context-layers"
+          data-map-overlay
+          data-testid="layer-credit"
+          className={`pointer-events-auto fixed left-2 z-10 max-w-[calc(100%-5.5rem)] rounded bg-white/85 px-1.5 py-0.5 text-[11px] leading-snug text-neutral-800 underline decoration-neutral-400 underline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 dark:bg-neutral-900/85 dark:text-neutral-100 dark:decoration-neutral-500 ${basemap === "satellite" ? "bottom-[3.75rem]" : "bottom-12"}`}
+        >
+          {[area && CONTEXT_CREDITS[area], showTransmission && CONTEXT_CREDITS.transmission].filter(Boolean).join(" · ")}
+        </Link>
+      )}
+      {contextPopup &&
+        createPortal(
+          <PopupFrame onClose={() => setContextPopup(null)}>
+            <div data-testid="context-popup" className={`${popupCard} pr-10`}>
+              <p className={popupTitle}>{contextPopup.label}</p>
+              <p className={popupMeta}>{contextPopup.place}</p>
+            </div>
+          </PopupFrame>,
+          contextNode,
         )}
       {streamPopup &&
         createPortal(

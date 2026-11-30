@@ -32,6 +32,20 @@ Merged into the site database:
 - © OpenStreetMap contributors, https://www.openstreetmap.org/copyright,
   ODbL 1.0 (telecom=data_center and building=data_center features).
 
+Optional map layers (public/data/layers/*.pmtiles, built by scripts/build-layers.ts):
+
+- FEMA National Risk Index v1.20 (December 2025), composite Risk Index rating
+  by county, https://hazards.fema.gov/nri/data-resources. U.S. government
+  work, public domain.
+- World Resources Institute, Aqueduct 4.0 baseline water stress,
+  https://www.wri.org/data/aqueduct-global-maps-40-data. Kuzma, S. et al. 2023,
+  "Aqueduct 4.0: Updated decision-relevant global water risk indicators,"
+  World Resources Institute, https://doi.org/10.46830/writn.23.00061.
+  Licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- Homeland Infrastructure Foundation-Level Data (HIFLD), Electric Power
+  Transmission Lines, February 2025 snapshot archived on ICPSR DataLumos.
+  U.S. government work, public domain.
+
 Other sources, kept as published:
 
 - U.S. Environmental Protection Agency: Air Quality System annual summaries,

@@ -57,6 +57,7 @@ The MIT license covers the code. It does not cover the datasets. The published s
 - **Data Centers Near Me** bulk download, ODbL 1.0. It contains DataCentersExposed (ODbL), OpenStreetMap (ODbL) and AI GridWatch (CC BY 4.0) data. It adds sites and sharper pins. Its withheld (Cleanview) coordinates are never used.
 - **Epoch AI**, AI data centers, CC BY 4.0. Addresses geocoded by the Census geocoder, for pins and capacity on sites already listed.
 - **© OpenStreetMap contributors**, ODbL. Named `telecom=data_center` and `building=data_center` features from Overpass, for building outlines on sites already listed.
+- **Optional map layers**, off by default, built by `npm run data:layers` (needs `brew install gdal tippecanoe`): **FEMA National Risk Index** v1.20 county rating (public domain), **WRI Aqueduct 4.0** baseline water stress (CC BY 4.0, cite WRI), and **HIFLD** transmission lines of 345 kV and up (public domain, February 2025 snapshot via ICPSR DataLumos; download it by hand into `~/.cache/howclose-layers/`, the build checks its SHA-256). Versions, dates and sizes are in `data/layers-manifest.json`.
 - Not used, because their terms forbid copying or redistribution: datacentermap.com, dcmap.us, aidatacentermap.org, Civitar, Cleanview.
 
 `scripts/lib/merge.ts` merges them in that order onto the Sue base. Every site lists its sources. Likely matches the rules don't accept are written to `data/merge-review.json` and left unmerged. `data/withheld-guard.json` holds hashes of the withheld coordinates, so a unit test fails if one is published.
