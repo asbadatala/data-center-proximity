@@ -1,6 +1,5 @@
 import { previewFacts, showsApproxDistance, type SitePin } from "@/lib/domain";
 import { milesAway } from "@/lib/format";
-import AirPermitLine from "./AirPermitLine";
 import { ApproxMark } from "./DistanceLabel";
 import { popupCard, popupDetails, popupMeta, popupTitle } from "./MapPopup";
 import { useSiteDetail } from "./use-site-detail";
@@ -44,7 +43,6 @@ export default function PinPreview({ sites, milesFrom, onOpen }: Props) {
             )}
             <p className={`${miles !== null ? "mt-0.5" : ""} ${popupTitle}`}>{site.name}</p>
             <FactLine site={site} />
-            <AirPermitLine dc={site} className="mt-1 block text-sm text-neutral-600 dark:text-neutral-300" />
             <button type="button" onClick={() => onOpen(site.id)} className={popupDetails}>
               Details<span className="sr-only"> about {site.name}</span>
             </button>

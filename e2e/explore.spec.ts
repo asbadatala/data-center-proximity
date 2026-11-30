@@ -65,7 +65,7 @@ test("hovering a pin previews the site, and Details opens every detail", async (
   await expect(dialog.getByText(capacityText(CLOSEST.site.capacityMw))).toBeVisible();
   await expect(dialog.getByText("Deep data")).toHaveCount(0);
   await expect(dialog.getByText("Map point", { exact: true })).toHaveCount(0);
-  await expect(dialog.getByRole("region", { name: "Environmental context" })).toBeVisible();
+  await expect(dialog.getByRole("region", { name: /Air quality near this data center/ })).toBeVisible();
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
@@ -101,7 +101,7 @@ test("a click shows the preview with no distance, and Details opens the sheet", 
   await expect(preview.getByTestId("preview-distance")).toHaveCount(0);
   await expect(preview.getByTestId("preview-facts")).toHaveText(previewFacts(site));
   await expect(preview.getByTestId("precision-note")).toHaveCount(0);
-  await expect(preview.getByTestId("air-permit-line")).toHaveText("Possible Virginia air permit match, 74155-4");
+  await expect(preview.getByTestId("air-permit-line")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await preview.getByRole("button", { name: `Details about ${site.name}` }).click();
@@ -255,5 +255,7 @@ test("every pin is one circle layer, and the open site's status is plain text in
   expect(layers.find((l) => l.id === "data-center-rings")!.filter).toEqual(["==", ["get", "id"], ""]);
   const dialog = await openSite(page, site);
   await expect(dialog.getByText(statusSentence(site))).toBeVisible();
+  // No status icon. The air trend charts are the only images, and they are charts, not icons.
   await expect(dialog.locator("img")).toHaveCount(0);
+  await expect(dialog.getByRole("img").and(dialog.locator(":not([data-testid=trend-chart] svg)"))).toHaveCount(0);
 });

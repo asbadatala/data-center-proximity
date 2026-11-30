@@ -5,6 +5,8 @@ import type { Waterbody } from "./attains";
 export type StreamClick = {
   props: StreamProperties;
   miles: number | null;
+  /** The searched point is inside this assessed area, so `miles` is 0 but no water need be in sight. */
+  inside?: boolean;
   lngLat: [number, number];
 };
 

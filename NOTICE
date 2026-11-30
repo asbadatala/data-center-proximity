@@ -12,11 +12,8 @@ joins, corrections, and additional records. The same citation is on /methodology
 
 Other sources, kept as published:
 
-- Virginia Department of Environmental Quality air permits for data centers
-  (Virginia public records). The build reads Internet Archive copies because
-  DEQ blocks automated downloads. The app links to DEQ's own PDFs.
-- U.S. Environmental Protection Agency: ECHO, Air Quality System annual
-  summaries, AirNow, and ATTAINS. U.S. government works are in the public domain.
+- U.S. Environmental Protection Agency: Air Quality System annual summaries,
+  AirNow, and ATTAINS. U.S. government works are in the public domain.
 - Photon (https://photon.komoot.io), © OpenStreetMap contributors.
 - U.S. Census Bureau Geocoder (https://geocoding.geo.census.gov/geocoder/).
 - OpenFreeMap tiles (https://openfreemap.org), © OpenMapTiles

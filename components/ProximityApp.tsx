@@ -22,7 +22,7 @@ import DataCenterDetail from "./DataCenterDetail";
 import LayersMenu from "./LayersMenu";
 import type { MapFocus } from "./MapView";
 import PinPreview from "./PinPreview";
-import ResultCard from "./ResultCard";
+import ResultCard, { SearchingCard } from "./ResultCard";
 import SearchForm from "./SearchForm";
 
 const MapView = dynamic(() => import("./MapView"), {
@@ -41,7 +41,10 @@ export default function ProximityApp() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [geocode, setGeocode] = useState<GeocodeResult | null>(null);
   const [address, setAddress] = useState("");
-  const [searching, setSearching] = useState(false);
+  // The text being looked up, or null when no lookup is running. The box can change meanwhile; this can't.
+  const [searchingFor, setSearchingFor] = useState<string | null>(null);
+  const searching = searchingFor !== null;
+  const setSearching = (on: boolean, text = "") => setSearchingFor(on ? text : null);
   const searchSeq = useRef(0);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [covered, setCovered] = useState<Covered>(NOTHING_COVERED);
@@ -174,7 +177,7 @@ export default function ProximityApp() {
   /** Looks an address up and shows what it finds, unless a newer search or a cleared result got there first. */
   async function lookup(raw: string, { push, fallback }: { push: boolean; fallback?: Suggestion | null }) {
     const seq = ++searchSeq.current;
-    setSearching(true);
+    setSearching(true, raw);
     const result = await lookupAddress(raw);
     if (seq !== searchSeq.current) return;
     setSearching(false);
@@ -246,10 +249,12 @@ export default function ProximityApp() {
   return (
     <main className="relative h-dvh w-full overflow-hidden">
       <h1 className="sr-only">{SITE_NAME}</h1>
+      {/* On a phone the column stops above Map layers (bottom-28, 2.75rem tall) and Zoom, so a long card scrolls
+          inside itself instead of covering them. From md up it runs down the left, clear of the controls. */}
       <div
         ref={columnRef}
         data-map-overlay
-        className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-col gap-2 md:top-4 md:right-auto md:left-4 md:w-[400px]"
+        className="pointer-events-none absolute inset-x-3 top-3 z-20 flex max-h-[calc(100dvh-11.25rem)] flex-col gap-2 md:top-4 md:right-auto md:left-4 md:max-h-[calc(100dvh-2rem)] md:w-[400px]"
       >
         <SearchForm
           address={address}
@@ -269,7 +274,9 @@ export default function ProximityApp() {
         {/* While a new address is being typed, its suggestions are the only list on screen. The result comes back
             when the box is cleared or the search lands. A miss keeps its text and its notice, so the notice stays. */}
         <div role="region" aria-label="Search result" className="contents">
-          {geocode && !(address.trim() !== "" && geocode.status === "ok") && (
+          {/* Without the sites there is nothing to rank: the alert below says so, instead of a "Finding…" that never ends. */}
+          {searching && <SearchingCard address={searchingFor} />}
+          {!searching && geocode && !(address.trim() !== "" && geocode.status === "ok") && !(sitesError && geocode.status === "ok") && (
             <ResultCard
               result={geocode}
               ranked={ranked}

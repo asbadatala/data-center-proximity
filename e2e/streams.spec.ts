@@ -209,3 +209,28 @@ test("states that report lakes and bays as areas, or stations as points, show th
   await tapWaterAt(page, station.geometry.coordinates[0] as number[], "streams-points");
   await expect(popup.getByText(`Segment ${station.properties.id}`)).toBeVisible();
 });
+
+test("a searched address inside an assessed area says so, instead of 0 miles away", async ({ page, isMobile }) => {
+  // Inside Miami's Direct Runoff to Bay: a drainage area, mostly dry land.
+  await page.route("**/api/geocode**", (route) =>
+    route.fulfill({ json: { status: "ok", address: "1 TEST ST, MIAMI, FL, 33135", lat: 25.7372, lon: -80.2366, countyFips: "12086", countyName: "Miami-Dade County" } }),
+  );
+  await page.route("**/api/suggest**", (route) => route.fulfill({ json: { suggestions: [] } }));
+  await mockStreamApi(page, { waterbody: waterbody.mapService });
+  await page.goto("/");
+  await page.getByLabel("US street address").fill("1 Test St, Miami");
+  await page.getByRole("button", { name: "Search" }).click();
+  await openMapLayers(page);
+  await page.getByRole("checkbox", { name: "Impaired waters" }).check();
+  await closeMapLayers(page);
+  // On a phone the result card covers the top of the map. Fold it to the search bar; the search still holds.
+  const results = page.getByTestId("result-scroll");
+  if (isMobile) await results.evaluate((el) => ((el as HTMLElement).closest("[data-map-overlay]") as HTMLElement).style.setProperty("display", "none"));
+
+  await tapWaterAt(page, [-80.2366, 25.7372], "streams-areas-fill");
+  const popup = page.getByTestId("stream-popup");
+  await expect(popup.getByTestId("stream-distance")).toHaveText("Your address is inside this assessed area");
+  await expect(popup).not.toContainText(/0 miles/);
+  await popup.getByRole("button", { name: /^Details about / }).click();
+  await expect(page.getByTestId("stream-inside")).toContainText("doesn't mean the water is at your address");
+});

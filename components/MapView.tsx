@@ -233,6 +233,8 @@ export default function MapView({
   const [streamNode] = useState(() => document.createElement("div"));
   const onStreamRef = useRef<(click: StreamClick | null) => void>(() => {});
   const onStreamHoverRef = useRef<(hover: StreamClick | null) => void>(() => {});
+  // Called when the stream's Details close: with a mouse the popup goes back to a hover preview.
+  const onStreamDetailClosedRef = useRef<() => void>(() => {});
   // True while the mouse owns the stream popup: it closes when the mouse leaves the line and the popup, like a pin's
   // preview, and opening it doesn't pan. A tap, or Details, keeps it until it's closed.
   const streamHoverRef = useRef(false);
@@ -319,6 +321,18 @@ export default function MapView({
     // The whole popup, padding included, counts as still pointing at the stream.
     const inPopup = (t: EventTarget | null) =>
       t instanceof Element && streamNode.isConnected && (t.closest(".maplibregl-popup")?.contains(streamNode) ?? false);
+    // Details kept the popup open so focus could come back to it. Once they close, a mouse reader gets the preview
+    // back: it stays while the pointer is on it or the line, and goes when the pointer is elsewhere, as before Details.
+    onStreamDetailClosedRef.current = () => {
+      if (!streamPopupRef.current || !canHover()) return;
+      streamHoverRef.current = true;
+      requestAnimationFrame(() => {
+        if (!streamHoverRef.current) return;
+        const pointed = root.querySelectorAll(":hover");
+        const over = pointed.length ? pointed[pointed.length - 1] : null;
+        if (!inPopup(over)) hideSoon();
+      });
+    };
     const onOver = (e: PointerEvent) => {
       if (inPopup(e.target)) cancelHide();
     };
@@ -773,6 +787,7 @@ export default function MapView({
                 setStreamDetail({
                   props: streamPopup.click.props,
                   miles: streamPopup.click.miles,
+                  inside: streamPopup.click.inside,
                   assessment: found.assessment,
                   org: found.org,
                   asOf: found.asOf,
@@ -791,7 +806,11 @@ export default function MapView({
           asOf={streamDetail.asOf}
           assessment={streamDetail.assessment}
           milesFromHome={streamDetail.miles}
-          onClose={() => setStreamDetail(null)}
+          inside={streamDetail.inside}
+          onClose={() => {
+            setStreamDetail(null);
+            onStreamDetailClosedRef.current();
+          }}
         />
       )}
     </>

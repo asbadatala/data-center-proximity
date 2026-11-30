@@ -205,6 +205,12 @@ describe("GET /api/aqi when AirNow's API fails", () => {
     expect(await (await call(PHOENIX)).json()).toEqual(PHOENIX_READING);
   });
 
+  it("falls back when the API answers with nothing usable", async () => {
+    vi.stubEnv("AIRNOW_API_KEY", "KEY123");
+    vi.stubGlobal("fetch", stubUpstreams(Response.json([{ nowcastAQI: "42" }])));
+    expect(await (await call(PHOENIX)).json()).toEqual(PHOENIX_READING);
+  });
+
   it("does not touch the hourly file when the API answers", async () => {
     vi.stubEnv("AIRNOW_API_KEY", "KEY123");
     const spy = stubUpstreams(Response.json(ok), new Error("must not be called"));

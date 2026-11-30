@@ -208,10 +208,17 @@ describe("parseAirNowResponse", () => {
     ["an hour that isn't HH:00", [{ ...ok[0], hourObserved: "10" }]],
     ["an hour out of range", [{ ...ok[0], hourObserved: "24:00" }]],
     ["a fractional AQI", [{ ...ok[0], nowcastAQI: 4.5 }]],
-    ["a missing reporting area", [{ ...ok[0], reportingAreaName: "  " }]],
     ["a missing site name", [{ ...ok[0], siteName: undefined }]],
   ])("is a bad response for %s", (_name, json) => {
     expect(parseAirNowResponse(json, NOW)).toEqual({ status: "unavailable", reason: "bad_response" });
+  });
+});
+
+describe("a station with no reporting area", () => {
+  it("still gives its reading, named by the site", () => {
+    // AirNow lists Springfield, MA and Calvert, MD with a blank reporting area.
+    const r = parseAirNowResponse([{ ...ok[0], reportingAreaName: "  " }], NOW);
+    expect(r).toMatchObject({ status: "ok", siteName: "Ashburn", reportingArea: "" });
   });
 });
 

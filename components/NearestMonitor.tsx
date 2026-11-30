@@ -3,9 +3,20 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { aqiRequestUrl, formatObserved, pollutantLabel, readAqiResponse, type AqiReading } from "@/lib/airnow";
-import { ENVIRONMENT_NOTE, MONITOR_NEARBY_MILES, nearestMonitors, POLLUTANTS, readMonitorsDataset, type AirMonitorsDataset } from "@/lib/environment";
+import {
+  MONITOR_NEARBY_MILES,
+  MONITOR_REGIONAL_MILES,
+  nearestMonitors,
+  POLLUTANTS,
+  readMonitorsDataset,
+  trendSummary,
+  type AirMonitorsDataset,
+  type MonitorReading,
+  type Pollutant,
+} from "@/lib/environment";
 import { formatMiles, formatMonitorName } from "@/lib/format";
 import { ApproxMark } from "./DistanceLabel";
+import TrendChart from "./TrendChart";
 
 const MONITORS_URL = "/data/air-monitors.json";
 
@@ -36,8 +47,11 @@ function useMonitors(): AirMonitorsDataset | null {
   return dataset;
 }
 
-/** The current AirNow reading for a point, or null while loading and whenever it isn't available. */
-function useLiveAqi(lat: number, lon: number, enabled: boolean): AqiReading | null {
+/**
+ * The current AirNow reading for a point: undefined while it loads (and when live lookups are off), null once the
+ * lookup is done without a reading, so the card can say there isn't one rather than leave a silent gap.
+ */
+function useLiveAqi(lat: number, lon: number, enabled: boolean): AqiReading | null | undefined {
   const url = enabled ? aqiRequestUrl(lat, lon) : null;
   const [loaded, setLoaded] = useState<{ url: string; reading: AqiReading | null } | null>(null);
   useEffect(() => {
@@ -46,87 +60,154 @@ function useLiveAqi(lat: number, lon: number, enabled: boolean): AqiReading | nu
     fetch(url, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => setLoaded({ url, reading: readAqiResponse(json) }))
-      .catch(() => {});
+      .catch(() => {
+        if (!controller.signal.aborted) setLoaded({ url, reading: null });
+      });
     return () => controller.abort();
   }, [url]);
-  return loaded?.url === url ? loaded.reading : null;
+  return loaded?.url === url ? loaded.reading : undefined;
+}
+
+const row = "flex items-baseline justify-between gap-3";
+const sub = "mt-0.5 text-xs text-neutral-500 dark:text-neutral-400";
+const muted = "text-neutral-500 dark:text-neutral-400";
+
+/** One pollutant: the year's average against its annual limit, then the worst days or hours against the short-term limit, the trend, and where it was measured. */
+function Reading({
+  p,
+  r,
+  year,
+  trendFrom,
+  monitorName,
+  miles,
+  approximate,
+}: {
+  p: Pollutant;
+  r: MonitorReading;
+  year: number | undefined;
+  trendFrom: number | undefined;
+  monitorName: string;
+  miles: number;
+  approximate: boolean;
+}) {
+  const { label, unit, standard, peakStandard, peakLabel } = POLLUTANTS[p];
+  const trend = r.trend && trendFrom !== undefined ? trendSummary(r.trend, trendFrom) : null;
+  return (
+    <li data-testid={`reading-${p}`}>
+      <h4 className="font-semibold">{label}</h4>
+      <div className={`${row} mt-1`} data-testid={`mean-${p}`}>
+        <span className={muted}>{year} average</span>
+        <span className="tabular-nums">
+          <span className="font-semibold">{r.mean.toFixed(1)}</span> {unit}
+          <span className={muted}> · Healthy limit {standard}</span>
+        </span>
+      </div>
+      {r.peak !== undefined && (
+        <div className={`${row} mt-0.5`} data-testid={`peak-${p}`}>
+          <span className={muted}>{peakLabel === "worst days" ? "Worst days" : "Worst hours"}</span>
+          <span className="tabular-nums">
+            <span className={r.peak > peakStandard ? "font-semibold text-amber-800 dark:text-amber-300" : ""}>{r.peak.toFixed(1)}</span> {unit}
+            <span className={muted}> · Healthy limit {peakStandard}</span>
+          </span>
+        </div>
+      )}
+      {trend && r.trend && trendFrom !== undefined && (
+        <div className="mt-2" data-testid={`trend-${p}`}>
+          {/* The chart's accessible name carries the summary a screen reader would otherwise miss. */}
+          <TrendChart values={r.trend} from={trendFrom} limit={standard} unit={unit} label={`${label} yearly average`} summary={trend} />
+        </div>
+      )}
+      <p className={sub}>
+        {formatMonitorName(monitorName)} · {approximate && <ApproxMark className="mr-0.5" />}
+        {formatMiles(miles, approximate)}
+        {miles > MONITOR_REGIONAL_MILES && " · Regional reading, not local"}
+      </p>
+    </li>
+  );
 }
 
 /**
- * "Nearest air monitor: Lee District Park, 1.8 mi · 2025 PM2.5 avg 6.2 µg/m³ (federal limit 9)" and the source.
- * When AirNow has a current reading, that leads. `live` is off for a device location, which the app promises never
- * leaves the browser; the live lookup goes through our server.
+ * Air quality near a point, one row per pollutant: the year's average and its limit, the worst days or hours and
+ * their short-term limit, a five-year trend, and where it was measured. When AirNow has a current reading, that leads.
+ * A pollutant with no monitor in range says so rather than disappearing. `live` is off for a device location, which
+ * the app promises never leaves the browser; the live lookup goes through our server. Sources and caveats are in
+ * the info note beside the section's heading, not here.
  */
 export default function NearestMonitor({
   lat,
   lon,
   live: allowLive = true,
   approximate = false,
-  heading = true,
 }: {
   lat: number;
   lon: number;
   live?: boolean;
-  /** The searched point is a ZIP centroid or another approximate origin, so the monitor distance is too. */
+  /** The point is a ZIP centroid, an approximate site pin or another rough origin, so the monitor distance is too. */
   approximate?: boolean;
-  /** Off when a disclosure around it already says "Air quality nearby". */
-  heading?: boolean;
 }) {
   const live = useLiveAqi(lat, lon, allowLive);
   const airMonitors = useMonitors();
   const lines = useMemo(() => (airMonitors ? nearestMonitors(lat, lon, airMonitors.monitors) : []), [airMonitors, lat, lon]);
-  const first = lines[0];
-  if (!live && !first) {
-    if (!airMonitors) return null;
-    return (
-      <div
-        className={`${heading ? "border-t border-neutral-100 pt-3 dark:border-neutral-800" : ""} text-xs leading-snug text-neutral-500 dark:text-neutral-400`}
-        data-testid="nearest-monitor"
-      >
-        {heading && <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-200">Air quality nearby</h3>}
-        <p className="mt-1">No monitor within {MONITOR_NEARBY_MILES} miles</p>
-      </div>
-    );
-  }
+  if (!airMonitors && !live) return null;
   const year = airMonitors?.year;
-  const sources = [live && "EPA AirNow (current AQI)", first && `EPA Air Quality System, ${year} annual means`]
-    .filter(Boolean)
-    .join(" and ");
+  // One row per pollutant, each naming the monitor that measured it.
+  const readings = lines.flatMap(({ monitor, miles, pollutants }) => pollutants.map((p) => ({ p, monitor, miles })));
+  const missing = airMonitors ? (Object.keys(POLLUTANTS) as Pollutant[]).filter((p) => !readings.some((r) => r.p === p)) : [];
   return (
-    <div
-      className={`${heading ? "border-t border-neutral-100 pt-3 dark:border-neutral-800" : ""} text-xs leading-snug text-neutral-500 dark:text-neutral-400`}
-      data-testid="nearest-monitor"
-    >
-      {heading && <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-200">Air quality nearby</h3>}
-      <div className="mt-1 space-y-1">
-        {live && (
-          <p data-testid="live-aqi">
-            Current air quality: AQI {live.aqi} ({live.category}), mainly {pollutantLabel(live.pollutant)}, from the{" "}
-            {formatMonitorName(live.siteName)} monitor ({live.reportingArea} reporting area), which can be miles from this address. Observed{" "}
-            {formatObserved(live.observedAt)}. AirNow data is preliminary and may change after quality checks.
+    <ul data-testid="nearest-monitor" className="space-y-3 text-sm text-neutral-800 dark:text-neutral-100">
+      {live && (
+        <li data-testid="live-aqi">
+          <div className={row}>
+            <span className="font-medium">Current AQI</span>
+            <span className="tabular-nums">
+              <span className="font-semibold">{live.aqi}</span> · {live.category}
+            </span>
+          </div>
+          <p className={sub}>
+            Mainly {pollutantLabel(live.pollutant)} · {formatMonitorName(live.siteName)} monitor
+            {live.reportingArea && ` (${live.reportingArea})`} · Observed{" "}
+            {formatObserved(live.observedAt)}
           </p>
-        )}
-        {lines.map(({ monitor, miles, pollutants }, i) => (
-          <p key={monitor.id}>
-            {i === 0 ? "Nearest air monitor" : `Nearest ${POLLUTANTS[pollutants[0]].label} monitor`}: {formatMonitorName(monitor.name)},{" "}
-            {approximate && <ApproxMark className="mr-0.5" />}
-            {formatMiles(miles, approximate)} · {year}{" "}
-            {pollutants
-              .map((p) => {
-                const { label, unit, standard } = POLLUTANTS[p];
-                const r = monitor.readings[p]!;
-                return `${label} avg ${r.mean.toFixed(1)} ${unit} (${r.complete ? "" : "incomplete year; "}federal limit ${standard})`;
-              })
-              .join(", ")}
-          </p>
-        ))}
-        <p>
-          Source: {sources}. {ENVIRONMENT_NOTE}{" "}
-          <Link href="/methodology#air-monitors" className="text-blue-700 underline dark:text-blue-300">
-            About these readings
-          </Link>
-        </p>
-      </div>
-    </div>
+        </li>
+      )}
+      {live === null && (
+        <li data-testid="no-live-aqi" className={row}>
+          <span className="font-medium">Current AQI</span>
+          <span className={muted}>No current reading nearby</span>
+        </li>
+      )}
+      {readings.map(({ p, monitor, miles }) => (
+        <Reading
+          key={p}
+          p={p}
+          r={monitor.readings[p]!}
+          year={year}
+          trendFrom={airMonitors?.trendFrom}
+          monitorName={monitor.name}
+          miles={miles}
+          approximate={approximate}
+        />
+      ))}
+      {missing.map((p) => (
+        <li key={p} data-testid={`no-monitor-${p}`}>
+          <h4 className="font-semibold">{POLLUTANTS[p].label}</h4>
+          <p className={`mt-1 ${muted}`}>No monitor within {MONITOR_NEARBY_MILES} mi</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Where the readings come from and what they can't say, for the info note beside each "Air quality near …" heading. */
+export function AirQualityNote() {
+  return (
+    <>
+      Yearly readings from EPA monitors. Current AQI is from EPA AirNow: preliminary, and maybe miles away.
+      &ldquo;Worst&rdquo; rows catch short bursts, like backup generators, that an average hides. Being near a data
+      center doesn&apos;t mean it caused these readings.{" "}
+      <Link href="/methodology#air-monitors" className="underline">
+        About these readings
+      </Link>
+    </>
   );
 }

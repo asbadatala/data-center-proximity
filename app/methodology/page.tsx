@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import airMonitorsJson from "@/public/data/air-monitors.json";
-import airPermitsJson from "@/data/air-permits.json";
 import manifest from "@/data/manifest.json";
 import {
   ENVIRONMENT_NOTE,
+  MONITOR_NEARBY_MILES,
+  MONITOR_REGIONAL_MILES,
   POLLUTANTS,
   type AirMonitorsDataset,
-  type AirPermitsDataset,
 } from "@/lib/environment";
 import { ATTAINS_LINES_URL } from "@/lib/attains";
 import { formatDate } from "@/lib/format";
@@ -26,14 +26,7 @@ const notExact = {
   address: manifest.dataCenters.byPrecision.address,
   representative_multi_site: manifest.dataCenters.byPrecision.representative_multi_site,
 };
-const airPermits = airPermitsJson as AirPermitsDataset;
 const airMonitors = airMonitorsJson as AirMonitorsDataset;
-const airSites = Object.values(airPermits.sites);
-const airMatched = (c: "exact" | "likely") =>
-  airSites.filter(
-    (rs) =>
-      rs.some((r) => r.confidence === c && r.permit) && (c === "exact" || !rs.some((r) => r.confidence === "exact" && r.permit)),
-  ).length;
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="space-y-3">
@@ -102,11 +95,7 @@ export default function MethodologyPage() {
           Every site is its own dot at every zoom, smaller when the whole country is on screen. A hollow dot is a site
           whose coordinates are only approximate. A solid dot is a street address or a point checked on the building.
         </p>
-        <p>
-          Air permits from the Virginia Department of Environmental Quality, and the EPA compliance records matched to
-          them, are Virginia only. Those permits appear on the site&apos;s detail view. Air quality and impaired waters
-          cover the whole country.
-        </p>
+        <p>Air quality and impaired waters cover the whole country.</p>
       </Section>
 
       <Section id="data-centers" title="Data centers">
@@ -173,112 +162,48 @@ export default function MethodologyPage() {
 
       <Section id="environmental-context" title="Environmental context">
         <p>
-          A site&apos;s detail view lists public records about the Virginia air permits that may cover it. {ENVIRONMENT_NOTE}{" "}
-          These records describe what a facility is permitted to run and how regulators have inspected it, not what it
-          actually releases, and we don&apos;t score or rank sites.
-        </p>
-        <h3 className="font-semibold">Air permits: Virginia DEQ</h3>
-        <p>
-          The Virginia Department of Environmental Quality publishes a list of{" "}
-          <a href={airPermits.deq.url} className={linkClass}>
-            issued air permits for data centers
-          </a>
-          . We keep the {airPermits.deq.permits} permit registrations in the five covered jurisdictions, using the most
-          recent permit for each registration number. DEQ&apos;s website refuses automated downloads, so the list and
-          the permit PDFs come from the{" "}
-          <a href="https://web.archive.org/" className={linkClass}>
-            Internet Archive
-          </a>
-          &apos;s copies of those exact pages ({airPermits.deq.via}). The detail view links to DEQ&apos;s own copy of each
-          permit. Permits are Virginia public records.
-        </p>
-        <p>
-          Generator counts are read from each permit&apos;s equipment table. Permits list generators in many layouts,
-          so we only report a count when the table&apos;s numbers agree with each other; otherwise the detail view says
-          the count couldn&apos;t be read. That happened for {airPermits.deq.permits - airPermits.deq.pdfsRead} of{" "}
-          {airPermits.deq.permits} permits. Tables are read whole: equipment permitted earlier counts too, and
-          equipment a permit replaces does not. Permits that are scans are read by optical character recognition
-          (OCR) when the scan&apos;s own text layer is unusable, and only when every row starts with its count and
-          each engine&apos;s kilowatts agree with its horsepower. &ldquo;Emergency&rdquo; and &ldquo;non-emergency&rdquo; follow the
-          permit&apos;s own wording, and megawatts are the generators&apos; rated output added together. Being permitted
-          to run a generator is not the same as running it.
-        </p>
-        <h3 className="font-semibold">Air compliance: EPA ECHO</h3>
-        <p>
-          Status, permit class, compliance, inspections, formal enforcement actions and penalties come from the EPA&apos;s{" "}
-          <a href={airPermits.echo.url} className={linkClass}>
-            Enforcement and Compliance History Online (ECHO)
-          </a>{" "}
-          air facility search, retrieved {formatDate(airPermits.echo.retrieved)}. ECHO counts inspections, actions and
-          penalties over the last five years, and quarters in violation over the last twelve quarters. ECHO data is a
-          U.S. government work in the public domain. Each detail view links to ECHO&apos;s full facility report.
-        </p>
-        <h3 className="font-semibold">How records are matched to sites</h3>
-        <p>
-          The registry, DEQ and ECHO don&apos;t share an identifier, and the registry has no street addresses, so we
-          match by operator, building code, name and distance. DEQ permits join to ECHO through the registration
-          number at the end of ECHO&apos;s Virginia source ID, an identical name, or the one ECHO facility at an
-          address the permit names. Each permit&apos;s cover page says where its equipment is, with building labels
-          such as &ldquo;VA5&rdquo;; we use those labels as building codes and place the addresses on the map with
-          the U.S. Census geocoder, since ECHO&apos;s own coordinates are often a shared placeholder.
-        </p>
-        <ul className="list-disc space-y-2 pl-5">
-          <li>
-            <strong>Exact</strong>: the same operator and the same building code, such as &ldquo;Aligned IAD-03&rdquo;
-            and &ldquo;Aligned Data Centers IAD03&rdquo;.
-          </li>
-          <li>
-            <strong>Possible match</strong>: the same operator plus a shared distinctive name, or locations within a
-            quarter mile when both are precise, or the operator&apos;s only site and only permit in a county. These are
-            labeled &ldquo;possible match, not confirmed&rdquo; with the reason.
-          </li>
-          <li>
-            A permit for one building is not matched to a different building code of the same operator, however
-            close. Anything more than 3 miles from every point we have is not matched.
-          </li>
-          <li>
-            Plausible matches that fall short of these rules, such as the same operator a third of a mile away, or a
-            building code more than 3 miles away, are <strong>not shown</strong>. They are flagged for manual review
-            in the report below, because a wrong match is worse than none.
-          </li>
-          <li>
-            A site with no match says why it is not expected to have one when it is proposed, cancelled, approved or
-            under construction. An operating site says only that no permit was matched; it may be filed under another
-            name.
-          </li>
-        </ul>
-        <p>
-          Of the {airSites.length} registry sites in the covered jurisdictions, {airMatched("exact")} have an exact
-          permit match, {airMatched("likely")} more have only possible matches, and{" "}
-          {airSites.filter((rs) => rs.length === 0).length} have no match. A permit can cover a campus of several
-          registry sites. Many registry sites have only approximate locations, so distance can rule a match out but
-          never confirm one for them. Every match and non-match, with its reason, is listed in a review report kept
-          with this site&apos;s data (<code>data/review/air-permit-matches.md</code>).
+          Each data center&apos;s detail view, and each search result, shows the air quality around that point. {ENVIRONMENT_NOTE}{" "}
+          A monitor measures the air where it stands, from every source nearby, and we don&apos;t score or rank sites.
         </p>
         <h3 id="air-monitors" className="font-semibold">
           Air monitors: EPA Air Quality System
         </h3>
         <p>
-          After a search, the result shows the nearest regulatory air monitor and its {airMonitors.year} annual average,
-          from EPA&apos;s{" "}
+          A search result and every data center&apos;s detail view show the nearest regulatory air monitor for PM2.5 (fine
+          particles) and for NO2 (nitrogen dioxide, mostly from burning fuel), from EPA&apos;s{" "}
           <a href={airMonitors.url} className={linkClass}>
             annual summary file
           </a>{" "}
-          (downloaded {formatDate(airMonitors.asOf)}). EPA&apos;s query API needs a key, so we use this public download
-          instead. If the nearest monitor doesn&apos;t measure PM2.5, the nearest one that does is shown too. Distances
-          are straight lines from the searched address. The file covers {airMonitors.monitors.length} monitors across the
-          United States. EPA data is in the public domain.
+          for {airMonitors.year} (downloaded {formatDate(airMonitors.asOf)}). EPA&apos;s query API needs a key, so we use this
+          public download instead. Each pollutant comes from the nearest monitor that measures it, and the row names that
+          monitor and its straight-line distance. A monitor more than {MONITOR_NEARBY_MILES} miles away isn&apos;t used: the row
+          says no monitor is in range instead. One more than {MONITOR_REGIONAL_MILES} miles away is labeled a regional reading,
+          since it describes the wider area more than the spot. On a detail view the distance runs from the site&apos;s pin,
+          so it is approximate whenever the pin is. The file covers {airMonitors.monitors.length} monitors across the United
+          States. EPA data is in the public domain.
         </p>
         <p>
-          Values are the annual mean as measured, including days EPA flags for wildfire smoke and other exceptional
-          events. Where a site runs more than one monitor for a pollutant, we use the one EPA marks complete with the
-          most samples. &ldquo;Incomplete year&rdquo; means EPA&apos;s completeness check found too few samples in at
-          least one quarter. The federal limits are the national annual standards: {POLLUTANTS.pm25.standard}{" "}
-          {POLLUTANTS.pm25.unit} for PM2.5 (set in 2024) and {POLLUTANTS.no2.standard} {POLLUTANTS.no2.unit} for NO2.
-          EPA judges PM2.5 against its standard with a three-year average, so a single year above or below the limit
-          isn&apos;t a finding either way, and recent years may not yet be certified. A monitor measures the air where
-          it stands, which can differ from the air at a home miles away. We don&apos;t show ozone, whose standard also
-          rests on a three-year value.
+          Each pollutant has two readings, because EPA sets two kinds of limit. The <strong>average</strong> is the
+          year&apos;s mean, against the annual standard: {POLLUTANTS.pm25.standard} {POLLUTANTS.pm25.unit} for PM2.5 (set in
+          2024) and {POLLUTANTS.no2.standard} {POLLUTANTS.no2.unit} for NO2. The <strong>worst days</strong> (PM2.5) or{" "}
+          <strong>worst hours</strong> (NO2) are the year&apos;s 98th percentile, the value EPA compares to the short-term
+          standard: {POLLUTANTS.pm25.peakStandard} {POLLUTANTS.pm25.unit} over 24 hours for PM2.5, and{" "}
+          {POLLUTANTS.no2.peakStandard} {POLLUTANTS.no2.unit} over one hour for NO2. Short bursts, such as diesel backup
+          generators run for testing or an outage, barely move a yearly average, but they show up here. A worst-days or
+          worst-hours value over its limit is highlighted.
+        </p>
+        <p>
+          The <strong>trend</strong> is the annual average for each year from {airMonitors.trendFrom ?? airMonitors.year} to{" "}
+          {airMonitors.year}, drawn as a small line with the annual limit dashed when it fits, and summarized as up, down
+          or about the same. &ldquo;About the same&rdquo; means the first and last years are within 10% of each other. A
+          year the monitor didn&apos;t report is skipped. The trend shows how the area&apos;s air changed, not why.
+        </p>
+        <p>
+          Values are as measured, including days EPA flags for wildfire smoke and other exceptional events. Where a site
+          runs more than one monitor for a pollutant, we use the one EPA marks complete with the most samples. Some
+          monitors miss samples in part of a year; their values are shown as EPA published them. EPA judges compliance on three-year values, so a single year above or below a limit isn&apos;t a finding either
+          way, and recent years may not yet be certified. We don&apos;t show ozone, which forms over a whole region and
+          doesn&apos;t point to any one facility.
         </p>
         <p>
           When the site has an AirNow key, the same row also shows the current Air Quality Index from{" "}
@@ -291,8 +216,9 @@ export default function MethodologyPage() {
           If AirNow&apos;s service is rate limited or down, the same reading is taken from AirNow&apos;s public hourly
           observation file, which lists the same monitors. AirNow data is preliminary and can change after quality
           checks. A reading older than four hours isn&apos;t shown, and times are in your time zone. When AirNow has no
-          current reading, the row shows the {airMonitors.year} annual monitor average alone, labeled as one. Live air quality is looked up only for a searched address, which is already sent to a server;
-          it is skipped for &ldquo;Use my location&rdquo;, so that precise position isn&apos;t sent for air quality.
+          current reading, only the annual monitor readings are shown. Live air quality is looked up for a searched
+          address, which is already sent to a server, and for a data center&apos;s own location. It is skipped for
+          &ldquo;Use my location&rdquo;, so that precise position isn&apos;t sent for air quality.
         </p>
         <h3 id="impaired-waters" className="font-semibold">
           {/* The old anchor, so links to #impaired-streams still land here. */}

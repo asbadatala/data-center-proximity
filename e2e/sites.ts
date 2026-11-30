@@ -82,10 +82,10 @@ export async function expectResultReady(page: Page) {
   await expect(page.getByRole("list", { name: "Nearest data centers" })).toBeVisible();
 }
 
-/** Opens Air quality nearby on the search answer and returns that section, where the monitor readings are. */
+/** Opens "Air quality near …" on the search answer and returns that section, where the monitor readings are. */
 export async function openResultDetails(page: Page) {
   const air = page.getByTestId("air-quality");
-  if (!(await air.evaluate((el) => (el as HTMLDetailsElement).open))) await air.getByText("Air quality nearby").click();
+  if (!(await air.evaluate((el) => (el as HTMLDetailsElement).open))) await air.getByText(/^Air quality near /).click();
   await expect(air.getByTestId("nearest-monitor")).toBeVisible();
   return air;
 }

@@ -30,6 +30,8 @@ type Props = {
   asOf: string;
   assessment: StreamAssessment;
   milesFromHome: number | null;
+  /** The searched point is inside this assessed area. */
+  inside?: boolean;
   onClose: () => void;
 };
 
@@ -86,7 +88,7 @@ function wrapTab(e: KeyboardEvent<HTMLDialogElement>) {
 }
 
 /** Everything EPA published on one impaired water: the newest cycle beside the newest EPA-approved one. A modal from md up, a bottom sheet below that. */
-export default function StreamDetail({ id, name, org, asOf, assessment, milesFromHome, onClose }: Props) {
+export default function StreamDetail({ id, name, org, asOf, assessment, milesFromHome, inside = false, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const hiding = useRef(false);
   const { latest } = assessment;
@@ -138,7 +140,14 @@ export default function StreamDetail({ id, name, org, asOf, assessment, milesFro
       </header>
 
       <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-7 md:pb-7">
-        {milesFromHome !== null && (
+        {milesFromHome !== null && inside && (
+          <p className="text-sm text-neutral-600 dark:text-neutral-300" data-testid="stream-inside">
+            <span className="block text-lg font-semibold text-neutral-900 dark:text-neutral-50">Your address is inside this assessed area.</span>
+            States sometimes assess a whole drainage area, including dry land, so this doesn&apos;t mean the water is at your
+            address.
+          </p>
+        )}
+        {milesFromHome !== null && !inside && (
           <p className="text-sm text-neutral-600 dark:text-neutral-300">
             <span className="block text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
               {formatMiles(milesFromHome)}

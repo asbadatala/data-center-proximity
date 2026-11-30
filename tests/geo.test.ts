@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import dataCenters from "../data/data-centers.json";
 import { withinSummary } from "../lib/format";
-import { distanceBand, dropCancelledUnlessOnly, EARTH_RADIUS_MILES, excludedCancelledMiles, haversineMiles, inCoverage, milesToLines, milesToWater, nearest, nearestMiles } from "../lib/geo";
+import { distanceBand, dropCancelledUnlessOnly, EARTH_RADIUS_MILES, excludedCancelledMiles, haversineMiles, inCoverage, insideWater, milesToLines, milesToWater, nearest, nearestMiles } from "../lib/geo";
 
 const WASHINGTON_DC = [38.9072, -77.0369] as const;
 const NEW_YORK_CITY = [40.7128, -74.006] as const;
@@ -191,8 +191,16 @@ describe("milesToWater", () => {
     ],
   };
 
-  it("is zero from inside a lake", () => {
+  it("is zero from inside a lake, and says so", () => {
     expect(milesToWater(39.02, -77.48, lake)).toBe(0);
+    expect(insideWater(39.02, -77.48, lake)).toBe(true);
+  });
+
+  it("is not inside from outside, from an island, or for a stream or a point", () => {
+    expect(insideWater(39.05, -77.3, lake)).toBe(false);
+    expect(insideWater(39.05, -77.45, lake)).toBe(false);
+    expect(insideWater(39.05, -77.5, { type: "MultiLineString", coordinates: [[[-77.5, 39.0], [-77.5, 39.1]]] })).toBe(false);
+    expect(insideWater(39.0, -77.5, { type: "MultiPoint", coordinates: [[-77.5, 39.0]] })).toBe(false);
   });
 
   it("measures to the nearest shore from outside, including from an island", () => {

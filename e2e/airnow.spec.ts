@@ -43,24 +43,21 @@ test("a live AirNow reading leads the details, labelled preliminary, with the AQ
   const { monitor } = await search(page, LIVE, requests);
 
   const live = monitor.getByTestId("live-aqi");
-  await expect(live).toContainText("AQI 21 (Good)");
-  await expect(live).toContainText("mainly PM2.5");
-  await expect(live).toContainText("Ashburn monitor (Northern Virginia reporting area)");
+  await expect(live).toContainText("Current AQI21 · Good");
+  await expect(live).toContainText("Mainly PM2.5");
+  await expect(live).toContainText("Ashburn monitor (Northern Virginia)");
   await expect(live).toContainText(/Observed \d{1,2} [AP]M [A-Z]{2,5}/);
-  await expect(live).toContainText("preliminary and may change after quality checks");
   expect(requests).toHaveLength(1);
   expect(new URL(requests[0]).search).toBe("?lat=39.05&lon=-77.50");
   expect(requests[0]).not.toMatch(/key/i);
-  await expect(
-    monitor.getByText(
-      /^Current air quality: AQI 21 \(Good\), mainly PM2\.5, from the Ashburn monitor \(Northern Virginia reporting area\), which can be miles from this address\./,
-    ),
-  ).toBeVisible();
-  await expect(monitor.getByText(/^Nearest air monitor/)).toHaveText(
-    "Nearest air monitor: Broad Run High School, Ashburn, 1.3 mi · 2025 PM2.5 avg 6.8 µg/m³ (incomplete year; federal limit 9), NO2 avg 5.1 ppb (federal limit 53)",
-  );
-  await expect(monitor.getByText(/^Source: EPA AirNow \(current AQI\) and EPA Air Quality System, 2025 annual means\./)).toBeVisible();
-  await expect(monitor.getByText(/Being near a data center doesn't mean it caused any of these readings\./)).toBeVisible();
+  await expect(monitor.getByTestId("reading-pm25")).toContainText("6.8 µg/m³ · Healthy limit 9");
+  await expect(monitor.getByTestId("reading-no2")).toContainText("5.1 ppb · Healthy limit 53");
+  // The live reading's caveats are in the info note: preliminary, and possibly miles away.
+  await page.getByTestId("air-quality").getByRole("button", { name: "About air quality readings" }).click();
+  const note = page.getByTestId("air-quality").getByRole("tooltip");
+  await expect(note).toContainText("AirNow");
+  await expect(note).toContainText("preliminary");
+  await expect(note).toContainText("miles away");
   await expect(monitor).not.toContainText(/impact|risk|score/i);
 });
 
@@ -75,9 +72,9 @@ for (const [name, body] of Object.entries({
   test(`falls back to the AQS monitor when the route says: ${name}`, async ({ page }) => {
     const { monitor } = await search(page, body);
     await expect(monitor.getByTestId("live-aqi")).toHaveCount(0);
-    await expect(monitor.getByText(/^Nearest air monitor: Broad Run High School/)).toBeVisible();
-    await expect(monitor.getByText(/^Source: EPA Air Quality System, 2025 annual means\./)).toBeVisible();
-    await expect(monitor).not.toContainText("AirNow");
+    await expect(monitor.getByTestId("reading-pm25")).toContainText("Broad Run High School");
+    // The missing reading is said, not left as a gap.
+    await expect(monitor.getByTestId("no-live-aqi")).toHaveText(/Current AQI\s*No current reading nearby/);
   });
 }
 
@@ -92,16 +89,17 @@ test("falls back to the AQS monitor when the route fails outright", async ({ pag
   await page.getByRole("button", { name: "Search" }).click();
   await expectResultReady(page);
   const dialog = await openResultDetails(page);
-  await expect(dialog.getByTestId("nearest-monitor").getByText(/^Nearest air monitor: Broad Run High School/)).toBeVisible();
+  await expect(dialog.getByTestId("nearest-monitor").getByTestId("reading-pm25")).toContainText("Broad Run High School");
+  await expect(dialog.getByTestId("no-live-aqi")).toBeVisible();
 });
 
 test("on a phone the live reading opens on the answer card without clipping it", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Phone layout");
   const { monitor, dialog } = await search(page, LIVE);
   const live = monitor.getByTestId("live-aqi");
-  await expect(live).toContainText("AQI 21 (Good)");
+  await expect(live).toContainText("21 · Good");
   await expect(live).toContainText(/Observed \d{1,2} [AP]M [A-Z]{2,5}/);
-  await expect(monitor.getByText(/^Nearest air monitor: Broad Run High School/)).toBeVisible();
+  await expect(monitor.getByTestId("reading-pm25")).toContainText("Broad Run High School");
   // It opens in place on the answer card, without widening the page.
   expect(await dialog.evaluate((n) => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
@@ -135,9 +133,11 @@ test("a Phoenix address loads the national monitor file only after the search, a
   expect(monitorFiles).toHaveLength(0);
 
   const { monitor } = await searchAt(page, PHOENIX);
-  await expect(monitor.getByText(/^Nearest air monitor: .*, [\d.]+ mi · 2025 /)).toBeVisible();
-  await expect(monitor.getByText(/^Source: EPA Air Quality System, 2025 annual means\./)).toBeVisible();
-  await expect(monitor).not.toContainText("AirNow");
+  await expect(monitor.getByTestId("reading-pm25")).toContainText(/2025 average.*Healthy limit 9/);
+  await expect(monitor.getByTestId("reading-pm25")).toContainText(/ · [\d.]+ mi/);
+  // No live reading: the card says so in one line instead of leaving a gap.
+  await expect(monitor.getByTestId("live-aqi")).toHaveCount(0);
+  await expect(monitor.getByTestId("no-live-aqi")).toHaveText(/No current reading nearby/);
   expect(monitorFiles).toHaveLength(1);
 });
 
@@ -153,12 +153,11 @@ test("a Phoenix address shows the live reading from the hourly-file fallback, in
     return searchAt(page, PHOENIX);
   })();
   const live = monitor.getByTestId("live-aqi");
-  await expect(live).toContainText("AQI 73 (Moderate)");
+  await expect(live).toContainText("73 · Moderate");
   await expect(live).toContainText("South Phoenix monitor");
   await expect(live).toContainText(/Observed \d{1,2} [AP]M [A-Z]{2,5}/);
-  await expect(live).toContainText("preliminary");
   expect(requests.map((u) => new URL(u).search)).toEqual(["?lat=33.45&lon=-112.05"]);
-  await expect(monitor.getByText(/^Source: EPA AirNow \(current AQI\) and EPA Air Quality System, 2025 annual means\./)).toBeVisible();
+  await expect(monitor.getByTestId("reading-pm25")).toBeVisible();
 });
 
 test("the live reading still shows when the monitor file can't be loaded", async ({ page }) => {
@@ -167,9 +166,8 @@ test("the live reading still shows when the monitor file can't be loaded", async
     route.fulfill({ json: { status: "ok", aqi: 21, category: "Good", pollutant: "PM2.5", siteName: "Ashburn", reportingArea: "Northern Virginia", observedAt: new Date().toISOString() } }),
   );
   const { monitor } = await searchAt(page, PHOENIX);
-  await expect(monitor.getByTestId("live-aqi")).toContainText("AQI 21 (Good)");
-  await expect(monitor.getByText(/^Source: EPA AirNow \(current AQI\)\./)).toBeVisible();
-  await expect(monitor.getByText(/^Nearest air monitor/)).toHaveCount(0);
+  await expect(monitor.getByTestId("live-aqi")).toContainText("21 · Good");
+  await expect(monitor.getByTestId("reading-pm25")).toHaveCount(0);
 });
 
 test("the real route without a key answers unavailable, rejects points outside the United States, and redirects to the rounded URL", async ({ request }) => {
@@ -196,9 +194,11 @@ test.describe("device location", () => {
     await expectResultReady(page);
     const dialog = await openResultDetails(page);
     const monitor = dialog.getByTestId("nearest-monitor");
-    await expect(monitor.getByText(/^Nearest air monitor/)).toBeVisible();
+    await expect(monitor.getByTestId("reading-pm25")).toBeVisible();
     await page.waitForTimeout(500);
     expect(aqiRequests).toEqual([]);
     await expect(monitor.getByTestId("live-aqi")).toHaveCount(0);
+    // A device location never asks for live AQI, so there's nothing to report missing.
+    await expect(monitor.getByTestId("no-live-aqi")).toHaveCount(0);
   });
 });

@@ -1,7 +1,7 @@
 import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent, PointLike } from "maplibre-gl";
 import { StreamMerge, type WaterFeature, type WaterShapeFeature } from "@/lib/attains";
 import type { StreamProperties } from "@/lib/environment";
-import { milesToWater } from "@/lib/geo";
+import { insideWater, milesToWater } from "@/lib/geo";
 import type { StreamAssessment } from "@/lib/stream-assessments";
 import type { StreamClick } from "@/lib/stream-popup-state";
 import { MIN_STREAMS_ZOOM, tilesIn } from "@/lib/stream-tiles";
@@ -29,7 +29,15 @@ const isLine = (f: WaterFeature): f is Stream => f.geometry.type === "MultiLineS
 type LatLon = { lat: number; lon: number };
 
 /** What the Details dialog shows. */
-export type StreamOpen = { props: StreamProperties; miles: number | null; assessment: StreamAssessment; org: string; asOf: string };
+export type StreamOpen = {
+  props: StreamProperties;
+  miles: number | null;
+  /** The searched point is inside this assessed area. */
+  inside?: boolean;
+  assessment: StreamAssessment;
+  org: string;
+  asOf: string;
+};
 
 type Options = {
   dark: boolean;
@@ -229,7 +237,8 @@ export function registerStreamsLayer(map: MapLibreMap, opts: Options): () => voi
     const h = opts.home();
     const water = merged.get(props.id) ?? shapes.get(props.id)?.feature;
     const miles = h && water ? milesToWater(h.lat, h.lon, water.geometry) : null;
-    return { props, miles, lngLat: [e.lngLat.lng, e.lngLat.lat] };
+    const inside = Boolean(h && water && insideWater(h.lat, h.lon, water.geometry));
+    return { props, miles, inside, lngLat: [e.lngLat.lng, e.lngLat.lat] };
   }
 
   let hovered: string | null = null;

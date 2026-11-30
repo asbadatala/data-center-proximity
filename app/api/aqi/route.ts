@@ -21,8 +21,9 @@ export async function GET(request: Request) {
   }
 
   const live = await fetchAqi(input.lat, input.lon, process.env.AIRNOW_API_KEY);
-  // The keyed API rate limited (429), down (5xx), unreachable or rejecting the key: AirNow's keyless hourly file has the same sites.
-  if (live.status === "unavailable" && (live.reason === "upstream_error" || live.reason === "timeout")) {
+  // The keyed API rate limited (429), down (5xx), unreachable, rejecting the key, or answering with nothing usable:
+  // AirNow's keyless hourly file has the same sites.
+  if (live.status === "unavailable" && (live.reason === "upstream_error" || live.reason === "timeout" || live.reason === "bad_response")) {
     const fallback = await fetchHourlyAqi(input.lat, input.lon);
     if (fallback.status === "ok") return reply(fallback);
   }

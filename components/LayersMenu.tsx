@@ -44,6 +44,8 @@ export default function LayersMenu({ layers, onChange, filters, streamsTooFar = 
   const statusesId = useId();
   // The status list is folded away until opened from the Data centers row.
   const [statusesOpen, setStatusesOpen] = useState(false);
+  // The panel is a native popover; its toggle event keeps aria-expanded on the button in step for screen readers.
+  const [panelOpen, setPanelOpen] = useState(false);
   const streamCount = useStreamCount();
   return (
     <>
@@ -53,6 +55,8 @@ export default function LayersMenu({ layers, onChange, filters, streamsTooFar = 
             type="button"
             popoverTarget={panelId}
             aria-label="Map layers"
+            aria-expanded={panelOpen}
+            aria-controls={panelId}
             data-map-overlay
             className={trigger}
           >
@@ -70,6 +74,7 @@ export default function LayersMenu({ layers, onChange, filters, streamsTooFar = 
         popover="auto"
         aria-label="Map layers"
         className={panel}
+        onToggle={(e) => setPanelOpen((e as unknown as { newState: string }).newState === "open")}
         onClick={(e) => {
           if ((e.target as Element).closest("a[href]")) (e.currentTarget as HTMLElement).hidePopover();
         }}

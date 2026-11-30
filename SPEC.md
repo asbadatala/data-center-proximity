@@ -10,11 +10,11 @@ The audience is a person checking a US address. That includes a resident, a pers
 
 ## Scope
 
-The map covers the SueDataCenters.org US Data Center Registry. The committed copy has 2,535 sites in 55 states and territories. Every status is on by default, including 168 cancelled or withdrawn sites and 2 denied under appeal. A search ranks the sites that pass the current filters and shows the closest, then the next four. A cancelled site is left out of that ranking, and out of the within-1-mile and within-3-mile counts, when another status is in the list. A denied appeal stays in both.
+The map covers the SueDataCenters.org US Data Center Registry. The committed copy has 2,535 sites in 55 states and territories. Every status is on by default, including 168 cancelled or withdrawn sites and 2 denied under appeal. A search ranks the sites that pass the current filters and lists the five closest. A cancelled site is left out of that ranking when another status is in the list. A denied appeal stays in it.
 
 Distance is a straight line (haversine, Earth radius 3,958.8 miles) from the searched point to each site's map point. A picked suggestion uses that suggestion's coordinates. A typed search or a shared link uses the US Census geocoder. "Use my location" measures from the device and never sends that point to the Census geocoder, never stores it, and never puts it in a URL. A shared address is `/?q=...`.
 
-Air quality and impaired waters cover the country. Virginia DEQ air permits and the EPA ECHO records matched to them cover five Northern Virginia jurisdictions: Loudoun, Fairfax, Prince William, Manassas, and Manassas Park.
+Air quality and impaired waters cover the country. Air quality appears on every site's detail view and after every search.
 
 ## Non-goals
 
@@ -23,7 +23,7 @@ Air quality and impaired waters cover the country. Virginia DEQ air permits and 
 - Addresses outside the United States.
 - A buyer and renter parcels layer. That layer was retired.
 - Hiding cancelled sites, clustering pins, or a heatmap.
-- Air permits outside those five jurisdictions.
+- Air permits or facility emissions. Virginia permits were removed in November 2026: they covered 67 sites, with 13 confirmed matches.
 - Lakes and reservoirs on the streams layer, or ozone on the air row.
 - A free-text question box. A single "What does this mean for me?" button is aspirational. It is specified on unmerged PR #31 and is not in this tree.
 
@@ -31,47 +31,50 @@ Air quality and impaired waters cover the country. Virginia DEQ air permits and 
 
 ### Map
 
-`/` is a full-viewport MapLibre map. The default basemap is OpenFreeMap. Satellite is Esri World Imagery. Every site is its own dot at every zoom. From about zoom 5 up, a hollow dot is a city, county, or multi-site point, and a solid dot is a street address or a point checked on the building. Farther out, every dot is filled, because a hollow ring would be smaller than the mark. Cancelled or withdrawn sites keep those shapes and draw gray (`#78716c`), lighter than a site still in play. The open site is drawn larger. Sites that share a coordinate open together.
+`/` is a full-viewport MapLibre map. The default basemap is OpenFreeMap. Satellite is Esri World Imagery. Every site is its own dot at every zoom. From about zoom 5 up, a hollow dot is a point the registry marks approximate, or one point for several sites, and a solid dot is a street address or a point checked on the building. Farther out, every dot is filled, because a hollow ring would be smaller than the mark. Cancelled or withdrawn sites keep those shapes and draw gray (`#78716c`), lighter than a site still in play. The open site is drawn larger. Sites that share a coordinate open together.
 
-Before a search, the map is the whole page. Settings, Filters, and the map credit sit over it. Layers sits at the lower right.
+Before a search, the map is the whole page. The search bar sits over it at the top, Layers and the zoom control at the lower right, and the map credit at the lower left. The credit links to Sources and credits on the methodology page. The camera can't leave the registry's area: from Guam and the Northern Marianas east across the antimeridian to St. Croix, and from 8°N to 74°N.
 
 ### Search
 
-The search bar is a pill at the top. On a phone it spans the width. On a wider screen it is a 400px column at the left. Inside it, in order, are Settings, the address field, clear, Search, Use my location, and Filters.
+The search bar is a pill at the top. On a phone it spans the width. On a wider screen it is a 400px column at the left. Inside it, in order, are the address field ("Search address here"), clear, Search, and Use my location.
 
-Suggestions come from Photon as you type, biased to the map center, or to a coarse device position when location was already granted. The highlighted row is the keyboard selection. Choosing a row searches that point. Enter resolves the typed text. A suggestion is only the fallback when that resolution misses.
+Suggestions come from Photon as you type, biased to the map center, or to a coarse device position when location was already granted. The highlighted row is the keyboard selection. Choosing a row searches that point. Enter resolves the typed text. A suggestion is only the fallback when that resolution misses. Once a search finds a place, the box clears back to its placeholder; a miss keeps the text so it can be fixed. While a new address is being typed, the last result is hidden so the suggestions are the only list. Escape closes the suggestions, and a second Escape drops the text and brings the result back.
 
 On a bare visit, when location is not already allowed, a dialog offers two choices. Find data centers near me asks for the device location. Let me explore first closes the dialog and does not ask. The choice is saved on the device. A visit that already allowed location locates quietly and skips the dialog. A shared link skips it too.
 
 ### Result card
 
-After a located search, a card under the bar states Distance for the nearest site that passes the filters, that site's name and status, and how many sites sit within 1 mile and within 3 miles. One arrow opens the distance dialog. The X clears the result.
+After a located search, a card under the bar names the place and lists the five nearest sites that pass the filters, closest first. Each row is the site's name, its distance, and a chevron; the row opens that site's dialog. "Air quality nearby" folds under the list, with an info icon for its sources. The X clears the result.
 
-A city or county pin, a multi-site pin, or a ZIP-code search shows ≈ before the distance. A street-address pin and an exact pin show the number alone. A ZIP search rounds to a tenth of a mile under 10 miles and to a whole mile after that. A street point shows hundredths under 1 mile, tenths under 10, and whole miles after that.
+A pin the registry marks approximate, a multi-site pin, or a ZIP-code search shows ≈ before the distance. A street-address pin and an exact pin show the number alone. A ZIP search rounds to a tenth of a mile under 10 miles and to a whole mile after that. A street point shows hundredths under 1 mile, tenths under 10, and whole miles after that.
 
 ### Pin popup
 
-Hover, focus, or a tap on a dot opens a MapLibre popup. It lists each site at that point, the distance from the current search when there is one, operator, status, reception, capacity, a precision note, the Virginia air-permit line when that site is in the covered counties, and a Details button. Details opens the site dialog.
+Hover, focus, or a tap on a dot opens a MapLibre popup. It lists each site at that point: "N miles away" from the current search when there is one, the name, operator, status, reception and capacity on one line, and Details. Details opens the site dialog. The hollow dot and the ≈ say a point is approximate, so the popup has no note for it.
 
 ### Stream popup
 
-Impaired waters are off until Layers turns them on. They draw at neighborhood zoom from EPA ATTAINS: streams and rivers as lines, lakes, bays and estuaries as shaded areas, and monitoring stations as dots, because some states (Florida, New Jersey, South Carolina) report no lines. A tap shows the name, the segment id, and, when the newer assessment loads, a one-line status, an "Awaiting EPA approval" chip when that applies, the distance from the search, and Read more. Read more opens the stream dialog. If the newer assessment is missing, the popup shows the map service's cause groups, category, cycle, and a link to the EPA waterbody report.
+Impaired waters are off until Layers turns them on. They draw at neighborhood zoom from EPA ATTAINS: streams and rivers as lines, lakes, bays and estuaries as shaded areas, and monitoring stations as dots, because some states (Florida, New Jersey, South Carolina) report no lines. Hover or a tap opens a popup like a pin's: "N miles away" when there is a search, the name, the segment id, and, once the newer assessment loads, one line per impaired use with a red ✕, an "Awaiting EPA approval" chip when that applies, and Details. With a mouse, a hover or click preview closes when the pointer leaves the line and the popup; after Details closes it is a preview again. Details opens the stream dialog. If the newer assessment is missing, the popup shows the map service's cause groups, category, cycle, and a link to the EPA waterbody report.
 
 ### Detail modals
 
-Three dialogs share one frame. On a phone each is a bottom sheet. From the `md` breakpoint up, each is a centered modal. A backdrop click and the Close button dismiss it. The site sheet can also be dragged down. The distance dialog and the stream dialog keep Tab inside their controls.
+Two dialogs share one frame. On a phone each is a bottom sheet. From the `md` breakpoint up, each is a centered modal. A backdrop click and the Close button dismiss it. The site sheet can also be dragged down. The stream dialog keeps Tab inside its controls.
 
-- The distance dialog restates the precision note, the nearest site, the next four, the air-permit line, and the nearest air monitor.
-- The site dialog loads that state's detail file and shows the record, the registry link, and the Virginia environmental context.
-- The stream dialog sets the newest assessment beside the newest EPA-approved one, including uses, causes, sources, and any cleanup plan ATTAINS names.
+- The site dialog loads that state's detail file and shows the distance from the search as a number, then operator, capacity, Location with a note on what the map point is, the registry link, and air quality around the site's pin.
+- The stream dialog sets the newest assessment beside the newest EPA-approved one in a uses table, then What is causing it, Likely sources, Cleanup plan (TMDL, with its definition behind an info icon), and EPA reports.
 
 ### Layers and filters
 
-Filters is a popover. It is a bottom sheet on a phone and a panel under the bar on a wider screen. It toggles the five statuses and "Only contested, opposed or in litigation". A count on the button is how many of those controls differ from the default. "Show all data centers" restores the default. The default is every status, with the reception filter off.
+Layers is a bottom sheet on a phone and a panel above its button on a wider screen. It holds every map control:
 
-Layers chooses Default or Satellite, and toggles Data centers and Impaired waters. The choice is saved on the device. Impaired waters off is the default.
+- Default or Satellite.
+- Data centers, with the number of sites the filters keep. A chevron opens the statuses, collapsed by default, each with its count and the dot it draws, and a line saying a hollow dot is an approximate location. The default is every status.
+- Impaired waters, with EPA's nationwide count of impaired segments and an info icon for what the layer is. Zoomed out too far, it says "Zoom in closer to see them".
+- System, Light, or Dark.
+- About this map, which opens the methodology page.
 
-Settings, in the search bar and from the map credit, holds the theme control, a short explanation, the pin key, sources, and the link to methodology.
+The layer and basemap choices are saved on the device. Impaired waters off is the default. There is no Settings or Filters button.
 
 ### Methodology
 
@@ -89,17 +92,17 @@ The kit is Tailwind tokens plus a few shared class strings in the components.
 
 Three frames cover every overlay.
 
-- A MapLibre popup (`.maplibregl-popup`, and `.dc-preview` for a pin) holds the pin card and the stream card. The pin popup turns the stock close control off and draws its own. The stream popup keeps MapLibre's close control.
-- A native `<dialog class="detail-dialog">` holds the three detail modals. It slides up on a phone and fades in from `md` up. Reduced motion turns the animation off.
-- `floatingPanel` in `components/FiltersMenu.tsx` is the popover for Filters and Settings. On a phone it is a bottom sheet. From `md` up it is a 400px panel under the search bar. Layers uses the same sheet on a phone and a smaller panel on a desktop.
+- A MapLibre popup (`.maplibregl-popup.dc-preview`) holds the pin card and the stream card. Both turn the stock close control off and use `PopupFrame` in `components/MapPopup.tsx`.
+- A native `<dialog class="detail-dialog">` holds the two detail modals. It slides up on a phone and fades in from `md` up. Reduced motion turns the animation off.
+- The Layers popover (`components/LayersMenu.tsx`) is a bottom sheet on a phone and a panel above its button from `md` up. The search result is a card under the search bar, not a popover.
 
 ### Close button
 
-Dialogs use a 44px round button, an X icon, and `aria-label="Close"`. The phone Filters sheet uses "Done". Layers uses "Close layers". The result card uses "Clear result". The address field uses "Clear address". Hit targets on icon buttons stay 44px (`iconButton` in `components/SearchForm.tsx`).
+Dialogs and popups use a 44px round button, an X icon, and `aria-label="Close"`. The phone Layers sheet uses "Close layers". The result card uses "Clear result". The address field uses "Clear address". Hit targets on icon buttons stay 44px (`iconButton` in `components/SearchForm.tsx`). No X button has a tooltip; the label is for screen readers.
 
 ### Tooltip
 
-Tooltips are native. Settings and Use my location set `title`. The distance label is the word Distance.
+`components/Tooltip.tsx` labels the icon-only buttons that aren't an X: Search, Use my location, and Map layers. It opens on hover and keyboard focus, not on a tap. `components/InfoTip.tsx` is the info icon for an explanation (impaired waters, air quality, TMDL): it opens on hover, focus or a tap, can hold a link, and Escape closes it before the dialog.
 
 ### Active state
 
@@ -110,7 +113,8 @@ The address list marks the keyboard or hover row with `aria-selected` and `bg-ne
 | Term | Meaning in the UI |
 | --- | --- |
 | Distance | Straight-line miles from the searched point to the site's map point. A label, not a rating. |
-| ≈ | The distance can be off by miles. Used for a city or county pin, a multi-site pin, or a ZIP-code search. |
+| ≈ | The distance is to an approximate point. Used for a pin the registry marks approximate, a multi-site pin, or a ZIP-code search. |
+| N miles away | The popup headline for a distance; lists and dialogs use "N mi". |
 | Operating | The registry status `operational`. |
 | Under construction | The registry status `under_construction`. |
 | Permitted | The registry status `permitted`. |
@@ -118,12 +122,14 @@ The address list marks the keyboard or hover row with `aria-selected` and `bg-ne
 | Denied (under appeal) | A local denial that is still in court. It counts in the nearest ranking. Two sites are corrected from the registry's `cancelled` in `data/status-overrides.json`. |
 | Cancelled or withdrawn | The registry status `cancelled`. One status, not two. It stays out of the default nearest ranking. |
 | Supported, Mixed reception, Contested, Opposed, In litigation | The registry's community reception, shown after the status. |
-| Exact site location | The pin was checked on the building. |
-| Placed from a street address | The pin comes from a published street address. Usually within a few hundred feet. Shown as a number, without ≈. |
-| Listed at city or county level | The registry has no finer point. Distances can be off by miles. |
-| This point stands for several data centers | One coordinate represents more than one site. |
+| Map point is the exact site | The pin was checked on the building. |
+| Map point is from a street address | The pin comes from a published street address. Usually within a few hundred feet. Shown as a number, without ≈. |
+| Map point is approximate | The registry's `coordinate_precision` is `approximate`. It doesn't say how approximate, so the UI doesn't either. |
+| Map point is shared by several sites | One coordinate represents more than one site. |
+| Healthy limit | EPA's national standard for that measure. A reading under it meets the standard. |
 | Your location | The label when the search used the device. |
-| Possible match, not confirmed | A Virginia permit or ECHO facility matched by rule, but not by operator plus building code. |
+| Worst days, worst hours | The year's 98th-percentile day (PM2.5) or daily peak hour (NO2), against EPA's 24-hour or 1-hour standard. |
+| Regional reading, not local | The monitor is more than 30 miles from the point. |
 | Awaiting EPA approval | A stream assessment newer than the one EPA has approved. |
 | Impaired waters | Streams, rivers, lakes, bays, estuaries and monitoring points in EPA Integrated Report categories 4 and 5. |
 
@@ -135,17 +141,15 @@ The address list marks the keyboard or hover row with `aria-selected` and `bg-ne
 | Exa, then the Census geocoder (`data/address-overrides.json`) | Street-address pins | Exa returns an address and a page URL, not coordinates. The point is kept only in the same state and county and within 25 km of the registry pin. Checked against sites whose location was already known, 97% of these points fell within 500 m. |
 | Permit text and the Census geocoder (`data/location-overrides.json`) | Some exact pins | A plant location stated in a permit can replace an approximate pin and is labeled exact. |
 | Checked buildings (`data/precision-overrides.json`) | Exact label | Applied when a pin was checked on the building and has not moved. An exact pin is left alone by a later address placement. |
-| Virginia DEQ issued air permits, via Internet Archive copies | Permit line and generator counts on Northern Virginia sites | DEQ blocks automated downloads. The detail view links to DEQ's own PDF. A generator count is shown only when the equipment table's numbers agree. Scanned permits are read by OCR only when each row's count and kilowatts agree. |
-| EPA ECHO | Compliance, inspections, actions, and penalties for a matched facility | Counts cover five years, and quarters in violation cover twelve quarters. Matched by operator, building code, name, and distance. Exact means the same operator and the same building code. A likely match is labeled. A wrong match is left out. The review list is `data/review/air-permit-matches.md`. |
-| EPA Air Quality System annual summaries | Nearest monitor means after a search | Public download, not the keyed API. The row is the nearest monitor within 50 miles. If that monitor lacks PM2.5, the nearest one that has it is shown too. A single year is not a compliance finding. The air is the air at the monitor. |
-| EPA AirNow | Current AQI, only for a searched address, and only when `AIRNOW_API_KEY` is set | Closest monitor within 50 miles. A reading older than four hours is dropped. If the API is down, the public hourly file is the fallback. Device location does not call AirNow. |
+| EPA Air Quality System annual summaries, five years | PM2.5 and NO2 for a search and for every site's detail view | Public download, not the keyed API. Each pollutant comes from its nearest monitor within 50 miles; with none, the row says so. Each shows the annual mean against the annual standard, the 98th-percentile day or hour against the short-term standard, and the annual means over five years. Over 30 miles is labeled regional. A single year is not a compliance finding. The air is the air at the monitor. |
+| EPA AirNow | Current AQI for a searched address or a site's pin, only when `AIRNOW_API_KEY` is set | Closest monitor within 50 miles. A reading older than four hours is dropped. If the API is down, the public hourly file is the fallback. Device location does not call AirNow. |
 | EPA ATTAINS map service and web services | Impaired-stream tiles, the popup, and the stream dialog | Tiles are simplified to about 20 meters and cached for a day. The newest unapproved assessment is labeled. If the web services fail, the dialog keeps the approved assessment from the map service. |
 | Photon (OpenStreetMap) | Address suggestions | Live. Not stored as the dataset. |
 | US Census Bureau geocoder | Typed addresses, shared links, and address-level pins | Public domain coordinates. |
-| OpenFreeMap, OpenMapTiles, OpenStreetMap | Default basemap | Tile credits stay on the map and in Settings. |
+| OpenFreeMap, OpenMapTiles, OpenStreetMap | Default basemap | Tile credits stay on the map and on the methodology page. |
 | Esri World Imagery | Satellite basemap | Attribution is on the map while satellite is selected. |
 
-`npm run data:refresh` rebuilds the committed files from Sue, DEQ, ECHO, and the AQS annual file. Impaired waters stay live and are not part of that refresh. The monthly GitHub Action opens a pull request. It does not merge.
+`npm run data:refresh` rebuilds the committed files from Sue and five years of AQS annual files. Impaired waters stay live and are not part of that refresh. The monthly GitHub Action opens a pull request. It does not merge.
 
 ## Loading, empty, and error states
 
@@ -155,7 +159,7 @@ The address list marks the keyboard or hover row with `aria-selected` and `bg-ne
 | Registry pins fail to load | An alert: "Couldn't load the data centers. Check your connection and reload the page." |
 | Search in flight | The Search button reads "Searching…" and the icon pulses. |
 | Address found, pins not ready | The card says "Finding the nearest data centers…" and is `aria-busy`. |
-| Filters hide every site | "No data centers match your filters. Turn on more statuses to see distances." |
+| The status filters hide every site | "No data centers match your filters. Turn on more statuses to see distances." |
 | Address not found | "We couldn't find that address. Pick a suggestion from the list, or check the street number and spelling and add the city or ZIP code." |
 | Query outside the US, or an unknown ZIP | "HowClose searches the United States. Try a US city, street address, or ZIP code." or "We couldn't find that ZIP code. Check the five digits and try again." |
 | Geocoder down or unexpected | "Couldn't reach the search service. Check your connection and try again." or a message that the response was unexpected. |

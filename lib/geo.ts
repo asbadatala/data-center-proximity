@@ -120,6 +120,14 @@ type WaterGeometry =
  * Shortest distance in miles from a point to an impaired water: a stream line, the shore of a lake or bay (zero
  * from inside it), or the nearest monitoring station.
  */
+/**
+ * True when the point is inside a lake, bay or assessed area. Some states draw a whole drainage area, dry land
+ * included, so being inside one doesn't mean standing in water: say so rather than "0 miles away".
+ */
+export function insideWater(lat: number, lon: number, geometry: WaterGeometry): boolean {
+  return geometry.type === "MultiPolygon" && geometry.coordinates.some((rings) => insidePolygon(lon, lat, rings));
+}
+
 export function milesToWater(lat: number, lon: number, geometry: WaterGeometry): number {
   if (geometry.type === "MultiLineString") return milesToLines(lat, lon, geometry.coordinates);
   if (geometry.type === "MultiPoint") return nearestMiles(lat, lon, geometry.coordinates.map(([x, y]) => ({ lat: y, lon: x })));

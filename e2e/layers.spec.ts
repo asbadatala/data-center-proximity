@@ -137,3 +137,13 @@ test("390x844 layers screenshots", async ({ page, isMobile }) => {
   await expect.poll(async () => (await map(page))?.streams).toBe(false);
   await page.screenshot({ path: "/opt/cursor/artifacts/layers-streams-off.png" });
 });
+
+test("Map layers tells a screen reader whether its panel is open", async ({ page }) => {
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Map layers" });
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await openMapLayers(page);
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await closeMapLayers(page);
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+});

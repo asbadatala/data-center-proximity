@@ -170,12 +170,13 @@ export function parseAirNowResponse(json: unknown, now: Date = new Date()): AqiR
       continue;
     }
     const at = observedAt(o);
-    const area = str(o.reportingAreaName, 80);
     const site = str(o.siteName, 60);
+    // Some stations (Springfield, MA and Calvert, MD among them) report no reporting area. The site still names the reading.
+    const area = str(o.reportingAreaName, 80);
     const pollutant = str(o.parameterName, 20);
     const aqi = o.nowcastAQI;
     if (typeof aqi !== "number" || !Number.isInteger(aqi) || aqi < 0 || aqi > 1000) continue;
-    if (!at || !area || !site || !pollutant) continue;
+    if (!at || !site || !pollutant) continue;
     if (!best || aqi > best.aqi) {
       best = {
         aqi,

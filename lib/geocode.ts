@@ -18,7 +18,7 @@ export const NO_MATCH_MESSAGE =
   "We couldn't find that address. Pick a suggestion from the list, or check the street number and spelling and add the city or ZIP code.";
 
 /** A query that names a place outside the United States. */
-export const NON_US_MESSAGE = "HowClose searches the United States. Try a US city, street address, or ZIP code.";
+export const NON_US_MESSAGE = "How Close searches the United States. Try a US city, street address, or ZIP code.";
 
 /** A 5-digit code that is not a US ZIP code area. */
 export const UNKNOWN_ZIP_MESSAGE = "We couldn't find that ZIP code. Check the five digits and try again.";
@@ -55,7 +55,7 @@ export function classifyQuery(raw: string): ClassifiedQuery {
 
 export function normalizeAddress(raw: string): { ok: true; address: string } | { ok: false; message: string } {
   const address = raw.replace(/\s+/g, " ").trim();
-  if (address.length < 5) return { ok: false, message: "Enter a street address with a city and state, for example 1 Main St, Leesburg, VA." };
+  if (address.length < 5) return { ok: false, message: "Enter a street address with a city, state and ZIP code, for example 1 Harrison St SE, Leesburg, VA 20175." };
   if (address.length > 200) return { ok: false, message: "That address is too long." };
   if (/[\u0000-\u001f<>]/.test(address)) return { ok: false, message: "That address has characters we can't use." };
   if (!/[a-z]/i.test(address)) return { ok: false, message: "Enter a street address with a street name." };

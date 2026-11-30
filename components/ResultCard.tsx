@@ -6,8 +6,8 @@ import { formatAddress, formatMiles, isApproximateOrigin } from "@/lib/format";
 import { NO_MATCH_MESSAGE, type GeocodeResult } from "@/lib/geocode";
 import { LOCATION_LABEL } from "@/lib/locate";
 import { ApproxMark } from "./DistanceLabel";
-import NearestMonitor from "./NearestMonitor";
-import Tooltip from "./Tooltip";
+import InfoTip from "./InfoTip";
+import NearestMonitor, { AirQualityNote } from "./NearestMonitor";
 
 type Props = {
   result: GeocodeResult;
@@ -19,31 +19,29 @@ type Props = {
 
 type Found = Extract<GeocodeResult, { status: "ok" }>;
 
+/** Shrinks to the room left in the search column and scrolls inside, so an opened air section never runs off screen. */
 const card =
-  "pointer-events-auto relative rounded-3xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.1),0_10px_30px_-8px_rgba(0,0,0,0.25)] ring-1 ring-black/5 dark:bg-neutral-900 dark:ring-white/10";
+  "pointer-events-auto relative flex min-h-0 shrink flex-col overflow-hidden rounded-3xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.1),0_10px_30px_-8px_rgba(0,0,0,0.25)] ring-1 ring-black/5 dark:bg-neutral-900 dark:ring-white/10";
 
 function Dismiss({ onDismiss }: { onDismiss: () => void }) {
   return (
-    <Tooltip label="Clear result" className="absolute top-1 right-1 z-10">
-      <button
+    <button
         type="button"
         onClick={onDismiss}
         aria-label="Clear result"
-        className="inline-flex size-11 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+        className="absolute top-1 right-1 z-10 inline-flex size-11 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
       >
         <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
-    </Tooltip>
   );
 }
 
-function Notice({ tone, onDismiss, children }: { tone: "warn" | "error"; onDismiss: () => void; children: React.ReactNode }) {
-  const accent = tone === "warn" ? "bg-amber-500" : "bg-red-500";
+/** A message in place of the answer. `tone` stays for callers; the text carries it, with no colored dot. */
+function Notice({ onDismiss, children }: { tone: "warn" | "error"; onDismiss: () => void; children: React.ReactNode }) {
   return (
-    <div role="status" className={`${card} flex gap-3 py-3.5 pr-12 pl-4 text-sm`}>
-      <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${accent}`} />
+    <div role="status" className={`${card} py-3.5 pr-12 pl-4 text-sm`}>
       <div>{children}</div>
       <Dismiss onDismiss={onDismiss} />
     </div>
@@ -90,21 +88,60 @@ function AirQuality({ result, approximate }: { result: Found; approximate: boole
   return (
     <details
       data-testid="air-quality"
-      className="group mx-1.5 mt-1 border-t border-neutral-100 dark:border-neutral-800"
+      className="group relative mt-1 pt-px before:absolute before:inset-x-1.5 before:top-0 before:border-t before:border-neutral-100 before:content-[''] dark:before:border-neutral-800"
       onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
     >
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-1.5 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800 [&::-webkit-details-marker]:hidden">
-        <svg aria-hidden viewBox="0 0 16 16" className="size-3.5 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 4l4 4-4 4" />
+      {/* Same insets and chevron column as the site rows above, so the chevrons line up. It points down, not right:
+          this row opens in place rather than opening a page, and it flips when open. */}
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl py-1.5 pr-1.5 pl-3 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800 [&::-webkit-details-marker]:hidden">
+        <span className="inline-flex min-w-0 flex-1 items-center gap-2">
+          {/* Named for the point it measures from, so it can't be mistaken for a site's own air quality. */}
+          <span>Air quality near {result.address === LOCATION_LABEL ? "your location" : "this address"}</span>
+          <InfoTip label="About air quality readings">
+            <AirQualityNote />
+          </InfoTip>
+        </span>
+        <svg
+          aria-hidden
+          data-testid="air-quality-chevron"
+          viewBox="0 0 24 24"
+          className="size-4 shrink-0 text-neutral-400 transition-transform group-open:rotate-180 motion-reduce:transition-none dark:text-neutral-500"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M6 9l6 6 6-6" />
         </svg>
-        Air quality nearby
       </summary>
       {open && (
-        <div className="px-1.5 pb-2">
-          <NearestMonitor lat={result.lat} lon={result.lon} live={result.address !== LOCATION_LABEL} approximate={approximate} heading={false} />
+        <div className="px-3 pt-1 pb-2">
+          <NearestMonitor lat={result.lat} lon={result.lon} live={result.address !== LOCATION_LABEL} approximate={approximate} />
         </div>
       )}
     </details>
+  );
+}
+
+/** The answer's place while a search is running: what was searched, and placeholder rows where the list will be. */
+export function SearchingCard({ address }: { address: string }) {
+  return (
+    <section aria-label="Searching" aria-busy data-testid="searching-card" className={`${card} p-1.5`}>
+      <p className="flex min-h-11 items-center px-3 text-sm">
+        <span className="min-w-0 flex-1 truncate">
+          Searching{address.trim() ? <> for <span className="font-semibold">{address.trim()}</span></> : ""}…
+        </span>
+      </p>
+      <div aria-hidden className="space-y-3 px-3 pt-1 pb-3">
+        {[80, 65, 72].map((w) => (
+          <div key={w} className="flex items-center gap-3">
+            <div className="h-3 animate-pulse rounded-full bg-neutral-200 motion-reduce:animate-none dark:bg-neutral-700" style={{ width: `${w}%` }} />
+            <div className="ml-auto h-3 w-10 animate-pulse rounded-full bg-neutral-200 motion-reduce:animate-none dark:bg-neutral-700" />
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -126,7 +163,7 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
   }
   if (!ranked) {
     return (
-      <section aria-label="Search result" aria-busy className={`${card} px-4 py-3.5 pr-12 text-sm`}>
+      <section aria-busy className={`${card} px-4 py-3.5 pr-12 text-sm`}>
         <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">{formatAddress(result.address)}</p>
         <p className="mt-1">Finding the nearest data centers…</p>
         <Dismiss onDismiss={onDismiss} />
@@ -144,18 +181,21 @@ export default function ResultCard({ result, ranked, onOpen, onDismiss }: Props)
   const nearest = ranked.slice(0, NEAREST_COUNT);
   return (
     <div className={card}>
-      <section aria-labelledby="result-heading" className="p-1.5">
-        <h2 id="result-heading" className="flex min-h-11 items-center px-3 pr-12 text-sm font-semibold">
+      {/* The address and the close button stay put; the sites and air quality scroll beneath them. */}
+      <section aria-labelledby="result-heading" className="flex min-h-0 flex-col">
+        <h2 id="result-heading" className="m-1.5 mb-0 flex min-h-11 shrink-0 items-center px-3 pr-12 text-sm font-semibold">
           <span className="min-w-0 flex-1 truncate">{formatAddress(result.address)}</span>
         </h2>
-        <ol aria-label="Nearest data centers">
-          {nearest.map(({ site, miles }) => (
-            <li key={site.id}>
-              <SiteRow site={site} miles={miles} onOpen={onOpen} originApproximate={originApproximate} />
-            </li>
-          ))}
-        </ol>
-        <AirQuality result={result} approximate={originApproximate} />
+        <div data-testid="result-scroll" className="min-h-0 overflow-y-auto overscroll-contain px-1.5 pb-1.5">
+          <ol aria-label="Nearest data centers">
+            {nearest.map(({ site, miles }) => (
+              <li key={site.id}>
+                <SiteRow site={site} miles={miles} onOpen={onOpen} originApproximate={originApproximate} />
+              </li>
+            ))}
+          </ol>
+          <AirQuality result={result} approximate={originApproximate} />
+        </div>
       </section>
       <Dismiss onDismiss={onDismiss} />
     </div>

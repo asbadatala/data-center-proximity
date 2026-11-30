@@ -41,13 +41,10 @@ jobs:
           node-version: 22
           cache: npm
 
-      # Scanned permit PDFs not yet in data/ocr are read by OCR. Without these tools the build skips them and the permit-PDF bound fails.
-      - name: Install OCR tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr
-
       - run: npm ci
 
-      # Permit PDFs, OCR text and geocodes never change for a given URL, so a run only downloads new permits.
+      # Keeps downloads between runs. The refresh still refetches every live source, so this only saves a
+      # second download within one run.
       - name: Restore download cache
         uses: actions/cache/restore@v6
         with:

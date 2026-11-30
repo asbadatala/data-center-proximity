@@ -239,9 +239,10 @@ test("hovering a stream previews it like a pin, and moving away closes the previ
   await details.click();
   await expect(page.getByTestId("stream-detail")).toBeVisible();
   await page.keyboard.press("Escape");
-  // Details came from this popup, so it stays until it's closed.
+  // Closing Details hands the popup back to the mouse: it's there to take focus back, then goes when the pointer
+  // is elsewhere, the way it did before Details.
   await expect(popup).toBeVisible();
-  await page.locator(".dc-preview [data-popup-close]").click();
+  await page.mouse.move(5, 300, { steps: 10 });
   await expect(popup).toHaveCount(0);
 
   await page.mouse.move(x, y, { steps: 5 });

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import ResultCard from "../components/ResultCard";
 import type { SitePin } from "../lib/domain";
 import type { GeocodeResult } from "../lib/geocode";
+import { LOCATION_LABEL } from "../lib/locate";
 
 const result: GeocodeResult = {
   status: "ok",
@@ -53,7 +54,9 @@ describe("ResultCard", () => {
     const card = section(html);
     expect(html).toContain('aria-label="Nearest data centers"');
     expect(card.indexOf("Near Campus")).toBeLessThan(card.indexOf("Far Campus"));
-    expect(card.match(/<button/g)).toHaveLength(2);
+    // Two site rows, plus the air quality info icon.
+    expect(card.match(/<button/g)).toHaveLength(3);
+    expect(card).toContain('aria-label="About air quality readings"');
     expect(card).toContain("1.2 mi");
     expect(card).toContain("4.0 mi");
     expect(card).toContain("≈");
@@ -75,8 +78,20 @@ describe("ResultCard", () => {
   it("keeps air quality folded away, not loaded until opened", () => {
     const card = section(markup("exact"));
     expect(card).toMatch(/<details[^>]*data-testid="air-quality"/);
-    expect(card).toContain("Air quality nearby");
+    expect(card).toContain("Air quality near this address");
     expect(card).not.toContain("nearest-monitor");
+  });
+
+  it("names the device location as the point air quality is measured from", () => {
+    const html = renderToStaticMarkup(
+      createElement(ResultCard, {
+        result: { ...result, address: LOCATION_LABEL },
+        ranked: [{ site: pin("exact", "Near Campus"), miles: 1.2 }],
+        onOpen: () => {},
+        onDismiss: () => {},
+      }),
+    );
+    expect(html).toContain("Air quality near your location");
   });
 
   it("shows at most five sites", () => {

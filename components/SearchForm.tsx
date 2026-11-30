@@ -87,6 +87,10 @@ export default function SearchForm({
   const [announce, setAnnounce] = useState(false);
   const locatingRef = useRef(false);
   const [note, setNote] = useState<string | null>(null);
+  // Enter was pressed and the suggestion list it needs is still on its way: the search has started from the reader's
+  // side even though the lookup hasn't, so it shows as searching.
+  const [resolving, setResolving] = useState(false);
+  const busy = loading || resolving;
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [suggestionsFor, setSuggestionsFor] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -95,6 +99,9 @@ export default function SearchForm({
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   // The address we just picked, so filling it in doesn't immediately open the list again.
   const held = useRef<string | null>(null);
+  const locateButton = useRef<HTMLButtonElement>(null);
+  /** Set when a reader's own tap on Use my location fails, so focus can go back to the button once it is enabled again. */
+  const refocusLocate = useRef(false);
   // Suggestions belong to an edit in progress. A shared link and a finished search fill the box without opening the list over the result.
   const editing = useRef(false);
 
@@ -152,7 +159,7 @@ export default function SearchForm({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (loading) return;
+    if (busy) return;
     const query = normalizeSuggestQuery(address);
     let list = suggestions;
     let listFor = suggestionsFor;
@@ -160,7 +167,13 @@ export default function SearchForm({
     const waiting = editing.current && query.length >= SUGGEST_MIN_CHARS && listFor !== query;
     if (waiting) {
       editing.current = false;
-      list = await suggestionsNow(query);
+      setOpen(false);
+      setResolving(true);
+      try {
+        list = await suggestionsNow(query);
+      } finally {
+        setResolving(false);
+      }
       listFor = query;
       if (normalizeSuggestQuery(address) !== query) return;
     }
@@ -211,6 +224,13 @@ export default function SearchForm({
     setActive((i) => (e.key === "ArrowDown" ? (i + 1) % suggestions.length : i <= 0 ? suggestions.length - 1 : i - 1));
   }
 
+  useEffect(() => {
+    if (locating || !refocusLocate.current) return;
+    refocusLocate.current = false;
+    // Only when nothing else took focus meanwhile.
+    if (document.activeElement === document.body || document.activeElement === null) locateButton.current?.focus();
+  }, [locating]);
+
   async function locate(quiet = false) {
     if (locatingRef.current) return;
     const token = searchGeneration();
@@ -231,7 +251,11 @@ export default function SearchForm({
       onLocate(pos.coords.latitude, pos.coords.longitude);
     } catch (err) {
       // An automatic try that is denied, times out, or fails keeps the default map and stays silent.
-      if (!quiet) setNote(locationErrorMessage((err as GeolocationPositionError).code, isMac(navigator)));
+      if (!quiet) {
+        setNote(locationErrorMessage((err as GeolocationPositionError).code, isMac(navigator)));
+        // The button was disabled while locating, which drops focus to the page. A keyboard reader picks up here.
+        refocusLocate.current = true;
+      }
     } finally {
       locatingRef.current = false;
       setLocating(false);
@@ -314,33 +338,32 @@ export default function SearchForm({
           className="search-input h-11 min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
         />
         {address && (
-          <Tooltip label="Clear address">
-            <button type="button" onClick={clearQuery} aria-label="Clear address" className={iconButton}>
-              <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </button>
-          </Tooltip>
-        )}
-        <Tooltip label={loading ? "Searching…" : "Search"}>
-          <button type="submit" disabled={loading} aria-label={loading ? "Searching…" : "Search"} className={iconButton}>
-            <svg
-              aria-hidden
-              viewBox="0 0 24 24"
-              className={`size-5 ${loading ? "animate-pulse motion-reduce:animate-none" : ""}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="M16 16l4.5 4.5" />
+          <button type="button" onClick={clearQuery} aria-label="Clear address" className={iconButton}>
+            <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
             </svg>
+          </button>
+        )}
+        <Tooltip label={busy ? "Searching…" : "Search"}>
+          <button type="submit" disabled={busy} aria-label={busy ? "Searching…" : "Search"} className={iconButton}>
+            {busy ? (
+              // A turning ring, not a fading icon: a grey magnifier reads as disabled, not busy.
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5 animate-spin motion-reduce:animate-none" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                <circle cx="12" cy="12" r="8" className="opacity-25" />
+                <path d="M20 12a8 8 0 0 0-8-8" />
+              </svg>
+            ) : (
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="M16 16l4.5 4.5" />
+              </svg>
+            )}
           </button>
         </Tooltip>
         <span aria-hidden className="mx-0.5 h-6 w-px shrink-0 bg-neutral-200 dark:bg-neutral-700" />
         <Tooltip label={locating ? "Finding your location" : "Use my location"}>
           <button
+            ref={locateButton}
             type="button"
             onClick={() => void locate()}
             disabled={locating}
@@ -401,12 +424,13 @@ export default function SearchForm({
           }}
         />
       )}
-      {((locating && announce) || note) && (
+      {/* A running search shows in the button and in the card under the bar, so the pill is for location and notes. */}
+      {((locating && announce) || resolving || note) && (
         <p
           role="status"
           className="mt-2 w-fit max-w-full rounded-full bg-white px-3 py-1.5 text-xs text-neutral-600 shadow-md ring-1 ring-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-white/10"
         >
-          {locating && announce ? "Finding your location…" : note}
+          {locating && announce ? "Finding your location…" : resolving ? "Searching…" : note}
         </p>
       )}
     </div>

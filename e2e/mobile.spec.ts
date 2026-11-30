@@ -54,7 +54,7 @@ test("Read more opens a full-height sheet that swipes down to close", async ({ p
     })
     .toBe(viewport.height);
   expect((await dialog.boundingBox())!.height).toBeGreaterThan(viewport.height * 0.9);
-  await expect(dialog.getByRole("region", { name: "Environmental context" })).toBeAttached();
+  await expect(dialog.getByRole("region", { name: /Air quality near this data center/ })).toBeAttached();
 
   const heading = (await dialog.getByRole("heading", { name: SITE.name }).boundingBox())!;
   await swipe(page, { x: heading.x + 20, y: heading.y + 4 }, 300);

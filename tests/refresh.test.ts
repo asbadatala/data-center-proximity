@@ -21,9 +21,7 @@ const load = (): Snapshot => ({
     readdirSync(REFRESH_FILES.siteDetails).map((f) => [f.replace(/\.json$/, ""), JSON.parse(read(`${REFRESH_FILES.siteDetails}/${f}`))]),
   ),
   manifest: JSON.parse(read(REFRESH_FILES.manifest)),
-  airPermits: JSON.parse(read(REFRESH_FILES.airPermits)),
   airMonitors: JSON.parse(read(REFRESH_FILES.airMonitors)),
-  review: read(REFRESH_FILES.review),
 });
 
 /** Every test gets its own copy of the committed data to damage. */
@@ -46,15 +44,6 @@ describe("schema checks", () => {
     s.dataCenters = [];
     s.manifest.dataCenters.kept = 0;
     expect(schemaProblems(s).join("\n")).toMatch(/data-centers\.json: empty/);
-  });
-
-  it("fail on an empty ECHO or DEQ source", () => {
-    const s = fresh();
-    s.airPermits.echo.facilities = 0;
-    s.airPermits.deq.permits = 0;
-    const problems = schemaProblems(s).join("\n");
-    expect(problems).toMatch(/ECHO returned no air facilities/);
-    expect(problems).toMatch(/DEQ permit table had no permits/);
   });
 
   it("fail on an empty monitor file", () => {
@@ -103,20 +92,19 @@ describe("schema checks", () => {
     expect(schemaProblems(s).join("\n")).toMatch(/manifest\.json: says \d+ sites kept/);
   });
 
-  it("fail on a malformed air record or a site the registry doesn't have", () => {
+  it("fail on a bad peak, or a trend that doesn't end on this year's average", () => {
     const s = fresh();
-    const [id] = Object.keys(s.airPermits.sites);
-    s.airPermits.sites[id] = [{ confidence: "review" as never, reason: "", permit: null, echo: null }];
-    s.airPermits.sites["no-such-site"] = [];
+    const [a, b] = s.airMonitors.monitors.filter((m) => m.readings.pm25?.trend);
+    a.readings.pm25!.peak = -1;
+    b.readings.pm25!.trend = [1, 2, 3];
     const problems = schemaProblems(s).join("\n");
-    expect(problems).toMatch(/is not shown in the app/);
-    expect(problems).toMatch(/neither a permit nor an ECHO facility/);
-    expect(problems).toMatch(/no-such-site: is not a site/);
+    expect(problems).toMatch(new RegExp(`${a.id}: bad pm25 peak`));
+    expect(problems).toMatch(new RegExp(`${b.id}: bad pm25 trend`));
   });
 
   it("fail on a future or malformed date", () => {
     const s = fresh();
-    s.airPermits.echo.retrieved = "2999-01-01";
+    s.manifest.dataCenters.fetchedAt = "2999-01-01";
     s.airMonitors.asOf = "yesterday";
     const problems = schemaProblems(s, TODAY).join("\n");
     expect(problems).toMatch(/is in the future/);
@@ -147,29 +135,24 @@ describe("sanity bounds", () => {
     expect(sanityProblems(prev, next).filter((p) => p.startsWith("Sites in the registry"))).toEqual([]);
   });
 
-  it("fail when matched permits drop sharply, as when the matching or the permit table breaks", () => {
+  it("fail when monitors shrink a lot", () => {
     const prev = load();
     const next = fresh();
-    for (const id of Object.keys(next.airPermits.sites)) next.airPermits.sites[id] = [];
-    const problems = sanityProblems(prev, next).join("\n");
-    expect(problems).toMatch(/Sites matched to a DEQ permit fell/);
-  });
-
-  it("fail when far fewer permit PDFs are read, as when the OCR tools are missing", () => {
-    const prev = load();
-    const next = fresh();
-    next.airPermits.deq.pdfsRead = Math.floor(prev.airPermits.deq.pdfsRead * 0.7);
-    expect(sanityProblems(prev, next).join("\n")).toMatch(/DEQ permit PDFs read fell/);
-  });
-
-  it("fail when ECHO or monitors shrink a lot", () => {
-    const prev = load();
-    const next = fresh();
-    next.airPermits.echo.facilities = Math.floor(prev.airPermits.echo.facilities * 0.5);
     next.airMonitors.monitors = drop(next.airMonitors.monitors, 0.5);
+    expect(sanityProblems(prev, next).join("\n")).toMatch(/Air monitors fell/);
+  });
+
+  it("fail when peaks or trends vanish, as when EPA renames a column or an older year's file is missing", () => {
+    const prev = load();
+    const next = fresh();
+    for (const m of next.airMonitors.monitors)
+      for (const r of Object.values(m.readings)) {
+        delete r!.peak;
+        delete r!.trend;
+      }
     const problems = sanityProblems(prev, next).join("\n");
-    expect(problems).toMatch(/ECHO air facilities fell/);
-    expect(problems).toMatch(/Air monitors fell/);
+    expect(problems).toMatch(/Air monitors with a short-term peak fell/);
+    expect(problems).toMatch(/Air monitors with a trend fell/);
   });
 
   it("fail when most sites change status at once", () => {
@@ -194,11 +177,11 @@ describe("sanity bounds", () => {
     expect(sanityProblems(prev, next)).toEqual([]);
   });
 
-  it("warn, without failing, when the DEQ table is old", () => {
+  it("warn, without failing, when the monitor year falls behind", () => {
     const next = fresh();
-    next.airPermits.deq.retrieved = "2026-01-01";
-    expect(warnings(next, TODAY).join("\n")).toMatch(/DEQ permit table is \d+ days old/);
-    next.airPermits.deq.retrieved = "2026-11-20";
+    next.airMonitors.year = 2023;
+    expect(warnings(next, TODAY).join("\n")).toMatch(/air monitor file is for 2023, 3 years back/);
+    next.airMonitors.year = 2025;
     expect(warnings(next, TODAY)).toEqual([]);
   });
 });
@@ -208,12 +191,7 @@ describe("idempotence", () => {
     const prev = load();
     const next = fresh();
     next.manifest.dataCenters.fetchedAt = "2026-12-01";
-    next.airPermits.asOf = "2026-12-01";
-    next.airPermits.deq.retrieved = "2026-12-01";
-    next.airPermits.deq.via = "Internet Archive copy of 2026-12-01";
-    next.airPermits.echo.retrieved = "2026-12-01";
     next.airMonitors.asOf = "2026-12-01";
-    next.review = next.review.replace(/^Generated by .*$/m, "Generated by something else on 2026-12-01.");
     expect(sameExceptFetchDates(prev, next)).toBe(true);
   });
 
@@ -224,16 +202,8 @@ describe("idempotence", () => {
   it.each([
     ["a new site", (s: Snapshot) => s.dataCenters.push({ ...s.dataCenters[0], id: "new-site" })],
     ["a status change", (s: Snapshot) => void (s.dataCenters[0].status = s.dataCenters[0].status === "proposed" ? "cancelled" : "proposed")],
-    ["a new permit issue date", (s: Snapshot) => {
-      const r = Object.values(s.airPermits.sites).flat().find((r) => r.permit)!;
-      r.permit!.issued = "2030-01-01";
-    }],
-    ["a compliance change", (s: Snapshot) => {
-      const r = Object.values(s.airPermits.sites).flat().find((r) => r.echo)!;
-      r.echo!.formalActions += 1;
-    }],
     ["a changed monitor reading", (s: Snapshot) => void (s.airMonitors.monitors[0].readings.pm25 = { mean: 99, complete: true })],
-    ["a changed review report", (s: Snapshot) => void (s.review += "\n| new row |\n")],
+    ["a changed peak", (s: Snapshot) => void (s.airMonitors.monitors.find((m) => m.readings.no2?.peak)!.readings.no2!.peak! += 1)],
   ])("sees %s as a real change", (_, change) => {
     const next = fresh();
     change(next);
@@ -260,52 +230,10 @@ describe("the change summary", () => {
     expect(report).toMatch(/Status changes: 1\*\*/);
   });
 
-  it("reports permits gained, lost and revised, and generator changes", () => {
-    const prev = load();
-    const next = fresh();
-    const ids = Object.entries(next.airPermits.sites)
-      .filter(([, rs]) => rs.some((r) => r.permit?.generators))
-      .map(([id]) => id);
-    const [lostId, revisedId, gainedId, genId] = ids;
-    const lost = next.airPermits.sites[lostId].find((r) => r.permit)!.permit!.registration;
-    next.airPermits.sites[lostId] = next.airPermits.sites[lostId].filter((r) => !r.permit);
-    const revised = next.airPermits.sites[revisedId].find((r) => r.permit)!.permit!;
-    const old = revised.registration;
-    revised.registration = old.replace(/-\d+$/, "-99");
-    const gained = structuredClone(prev.airPermits.sites[genId].find((r) => r.permit)!);
-    gained.permit!.registration = "99999-1";
-    next.airPermits.sites[gainedId].push(gained);
-    next.airPermits.sites[genId].find((r) => r.permit?.generators)!.permit!.generators!.emergency.count += 7;
-
-    const diff = diffSnapshots(prev, next);
-    expect(diff.permits.find((c) => c.site.id === lostId)?.removed).toEqual([lost]);
-    expect(diff.permits.find((c) => c.site.id === revisedId)?.revised).toEqual([`${old} → ${revised.registration}`]);
-    expect(diff.permits.find((c) => c.site.id === gainedId)?.added).toEqual(["99999-1"]);
-    expect(diff.generators.map((g) => g.site.id)).toContain(genId);
-    const report = renderReport(prev, next, diff);
-    expect(report).toMatch(/gained 99999-1/);
-    expect(report).toMatch(/lost /);
-    expect(report).toMatch(/revised /);
-  });
-
-  it("reports ECHO compliance changes with the before and after", () => {
-    const prev = load();
-    const next = fresh();
-    const echo = Object.values(next.airPermits.sites).flat().find((r) => r.echo)!.echo!;
-    const was = echo.complianceStatus;
-    echo.complianceStatus = "Significant Violation";
-    echo.penaltiesUsd += 12500;
-    const diff = diffSnapshots(prev, next);
-    expect(diff.compliance.length).toBeGreaterThan(0);
-    const report = renderReport(prev, next, diff);
-    expect(report).toContain(`compliance: ${was} → Significant Violation`);
-    expect(report).toMatch(/penalties: \$[\d,]+ → \$[\d,]+/);
-  });
-
   it("lists the as-of date of every source", () => {
     const next = fresh();
     const report = renderReport(load(), next, diffSnapshots(load(), next));
-    for (const date of [next.manifest.dataCenters.fetchedAt, next.airPermits.deq.retrieved, next.airPermits.echo.retrieved, next.airMonitors.asOf])
+    for (const date of [next.manifest.dataCenters.fetchedAt, next.airMonitors.asOf])
       expect(report).toContain(date);
   });
 

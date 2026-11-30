@@ -22,9 +22,10 @@ export default function StreamPopup({ model, onDetails, onRetry }: Props) {
     <div data-testid="stream-popup" aria-busy={model.phase === "loading"} className={`${popupCard} pr-11 text-sm leading-snug`}>
       {/* Laid out like a data center's popup: the distance, then the name, then what's wrong. */}
       {miles !== null && model.phase !== "error" && (
-        <p data-testid="stream-distance" className="text-2xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
-          {milesAway(miles)}
-          <span className="sr-only"> from your search</span>
+        <p data-testid="stream-distance" className={model.click.inside ? "text-base font-semibold text-neutral-900 dark:text-neutral-50" : "text-2xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50"}>
+          {/* An assessed area can be a whole drainage basin, dry land included: "0 miles away" would read as standing in water. */}
+          {model.click.inside ? "Your address is inside this assessed area" : milesAway(miles)}
+          {!model.click.inside && <span className="sr-only"> from your search</span>}
         </p>
       )}
       <p className={`${miles !== null && model.phase !== "error" ? "mt-0.5" : ""} ${popupTitle}`}>{props.name}</p>

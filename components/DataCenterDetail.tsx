@@ -12,9 +12,9 @@ import {
   type SitePin,
 } from "@/lib/domain";
 import { formatDate, formatMiles, formatSourceAddress, placeName } from "@/lib/format";
-import AirPermitLine from "./AirPermitLine";
 import { ApproxMark, DistanceLabel } from "./DistanceLabel";
-import EnvironmentalContext from "./EnvironmentalContext";
+import InfoTip from "./InfoTip";
+import NearestMonitor, { AirQualityNote } from "./NearestMonitor";
 import { useSiteDetail } from "./use-site-detail";
 import { DialogClose } from "./CloseButton";
 
@@ -122,7 +122,6 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
               {dc.name}
             </h2>
             <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-200">{statusSentence(dc)}</p>
-            <AirPermitLine dc={dc} className="mt-0.5 block text-sm text-neutral-600 dark:text-neutral-300" />
           </div>
           <DialogClose onClose={onClose} className="-mr-2" />
         </div>
@@ -191,7 +190,17 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
             </>
           )}
         </dl>
-        <EnvironmentalContext dc={dc} />
+        <section aria-labelledby="air-heading" className="space-y-3 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+          <h3 id="air-heading" className="flex items-center gap-1 text-sm font-semibold">
+            Air quality near this data center
+            <InfoTip label="About air quality readings">
+              <AirQualityNote />
+            </InfoTip>
+          </h3>
+          {/* Readings around the site's own pin, so a pin that isn't on the building makes every monitor distance
+              approximate too. The live AQI lookup is safe here: it sends the site's location, never the reader's. */}
+          <NearestMonitor lat={dc.lat} lon={dc.lon} approximate={showsApproxDistance(dc.precision)} />
+        </section>
       </div>
     </dialog>
   );

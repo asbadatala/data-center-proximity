@@ -166,6 +166,16 @@ test.describe("precise fix unavailable", () => {
     await expect(page.getByRole("status")).toHaveText("Finding your location timed out. Try again.");
     expect(await geoCalls(page)).toHaveLength(2);
   });
+
+  test("puts keyboard focus back on Use my location after it fails", async ({ page }) => {
+    await scriptGeolocation(page, [2, 2]);
+    await page.goto("/");
+    const button = page.getByRole("button", { name: "Use my location" });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("status")).toHaveText(/unavailable|couldn't find/);
+    await expect(button).toBeFocused();
+  });
 });
 
 test.describe("outside Northern Virginia", () => {
