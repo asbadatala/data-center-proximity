@@ -4,7 +4,7 @@ How far is a U.S. address from the nearest data center?
 
 Live: <https://howclose.vercel.app>
 
-Search an address, or use your device location, and the map shows the straight-line distance to the nearest sites in the [SueDataCenters.org registry](https://suedatacenters.org/data-centers/data). The committed dataset has 2,535 sites in 55 states and territories. Most pins are not the building: 1,565 have a location the registry marks approximate, so those distances are marked ≈. 456 are placed from a published street address and are usually within a few hundred feet. 506 are labeled exact. Air quality (nearby EPA monitors and current AQI, on every site and every search) and impaired waters (streams, lakes, bays and monitoring points) cover the country.
+Search an address, or use your device location, and the map shows the straight-line distance to the nearest sites in the [SueDataCenters.org registry](https://suedatacenters.org/data-centers/data), merged with Data Centers Near Me, Epoch AI and OpenStreetMap. The committed dataset has 3,415 sites in 55 states and territories. 1,316 have an approximate location, so those distances are marked ≈. 1,192 are placed from a street address and are usually within a few hundred feet. 900 are exact: a parcel, a surveyed point, or a building outline. Air quality (nearby EPA monitors and current AQI, on every site and every search) and impaired waters (streams, lakes, bays and monitoring points) cover the country.
 
 A searched address can be shared as `/?q=...`. Opening that URL shows the same result. A device location is never put in a URL.
 
@@ -20,7 +20,7 @@ Next.js 16, MapLibre, [OpenFreeMap](https://openfreemap.org), Vitest, Playwright
 
 The registry is static JSON on the CDN. There is no database.
 
-There are 2,535 rows, and they change on the order of a month, not a request. A database would mostly be a process that can fail. The files in git are the dataset: a pull request diff is the version history, and production is whatever was merged.
+There are about 3,400 rows, and they change on the order of a month, not a request. A database would mostly be a process that can fail. The files in git are the dataset: a pull request diff is the version history, and production is whatever was merged.
 
 ```mermaid
 flowchart LR
@@ -51,9 +51,15 @@ These stay live, because they depend on the address or the current map view:
 
 ## Data
 
-The MIT license covers the code. It does not cover the datasets. Credits are also in `NOTICE` and on `/methodology`. Do not drop them.
+The MIT license covers the code. It does not cover the datasets. The published site database is [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Credits are also in `NOTICE` and on `/methodology`. Do not drop them.
 
-- **SueDataCenters.org, US Data Center Registry**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The committed citation, including the Compute Atlas base data (also CC BY 4.0), is on `/methodology`.
+- **SueDataCenters.org, US Data Center Registry**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), the base. The committed citation, including the Compute Atlas base data (also CC BY 4.0), is on `/methodology`.
+- **Data Centers Near Me** bulk download, ODbL 1.0. It contains DataCentersExposed (ODbL), OpenStreetMap (ODbL) and AI GridWatch (CC BY 4.0) data. It adds sites and sharper pins. Its withheld (Cleanview) coordinates are never used.
+- **Epoch AI**, AI data centers, CC BY 4.0. Addresses geocoded by the Census geocoder, for pins and capacity on sites already listed.
+- **© OpenStreetMap contributors**, ODbL. Named `telecom=data_center` and `building=data_center` features from Overpass, for building outlines on sites already listed.
+- Not used, because their terms forbid copying or redistribution: datacentermap.com, dcmap.us, aidatacentermap.org, Civitar, Cleanview.
+
+`scripts/lib/merge.ts` merges them in that order onto the Sue base. Every site lists its sources. Likely matches the rules don't accept are written to `data/merge-review.json` and left unmerged. `data/withheld-guard.json` holds hashes of the withheld coordinates, so a unit test fails if one is published.
 - **EPA AQS** annual summaries, **EPA AirNow**, and **EPA ATTAINS**. U.S. government work, public domain.
 - **Photon** (OpenStreetMap) for address suggestions. **U.S. Census Bureau** geocoder when a suggestion is not picked.
 - **OpenFreeMap** tiles, © OpenMapTiles, data © OpenStreetMap contributors.
@@ -71,7 +77,7 @@ The workflow has no repository secrets. In Settings → Actions → General, "Al
 
 ## Known limitations
 
-- Of 2,535 sites, 1,565 are `approximate`, 456 are placed from a street address, and 8 are one point standing for several sites. 506 are `exact`. The registry doesn't say how approximate a point is: some are a guess at the site, some a city center. A distance to an approximate point, or to a point that stands for several sites, is marked ≈. A street-address distance is shown as a number. It is a straight line to that point, not to the property line, and not a driving distance.
+- Of 3,415 sites, 1,316 are `approximate`, 1,192 are placed from a street address, and 7 are one point standing for several sites. 900 are `exact`, which includes a parcel or an OpenStreetMap building outline. Some approximate points are a guess at the site, some a city or county center. A distance to an approximate point, or to a point that stands for several sites, is marked ≈. A street-address distance is shown as a number. It is a straight line to that point, not to the property line, and not a driving distance.
 - A monitor reading is the air at the monitor, from every source nearby. One more than 30 miles away is labeled regional, and a pollutant with no monitor within 50 miles says so. NO2 monitors are sparse: many sites have none in range.
 - Nothing describes a data center's own emissions. Virginia air permits were shown for 67 Northern Virginia sites until November 2026, and were removed because the matches were too sparse and too uncertain. A stream line is a simplified EPA segment, and it can sit slightly off the mapped stream.
 

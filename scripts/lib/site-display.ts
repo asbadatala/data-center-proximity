@@ -170,10 +170,20 @@ export function applyDisplayNames<T extends Named>(sites: readonly T[]): T[] {
   const named = sites.map((site) => ({ ...site, name: displayName(site.name) }));
   const counts = new Map<string, number>();
   for (const site of named) counts.set(site.name, (counts.get(site.name) ?? 0) + 1);
-  return named.map((site) => {
+  const qualified = named.map((site) => {
     if ((counts.get(site.name) ?? 0) < 2) return site;
     const group = named.filter((other) => other.name === site.name);
     return { ...site, name: `${site.name} (${qualifier(site, group)})` };
+  });
+  // Two records with the same name, city, operator and state are told apart by a number, in id order.
+  const seen = new Map<string, number>();
+  const again = new Map<string, number>();
+  for (const site of qualified) again.set(site.name, (again.get(site.name) ?? 0) + 1);
+  return qualified.map((site) => {
+    if ((again.get(site.name) ?? 0) < 2) return site;
+    const n = (seen.get(site.name) ?? 0) + 1;
+    seen.set(site.name, n);
+    return n === 1 ? site : { ...site, name: `${site.name} ${n}` };
   });
 }
 

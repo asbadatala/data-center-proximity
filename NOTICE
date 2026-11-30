@@ -1,6 +1,16 @@
 The MIT license in LICENSE covers the source code in this repository.
 It does not cover the datasets.
 
+The published site database (data/data-centers.json, public/data/sites.geojson,
+public/data/sites/*.json) is made available under the Open Database License
+(ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+Download it at https://howclose.vercel.app/data/sites.geojson (every site's pin
+and summary), with each state's full records, sources included, at
+https://howclose.vercel.app/data/sites/XX.json (for example /data/sites/VA.json).
+Any rights in individual contents of the database are licensed under the
+licenses of the sources below. Keep these credits when you reuse it, and share
+a derived database under the ODbL.
+
 SueDataCenters.org, "US Data Center Registry," version 1.35.1, November 5, 2026,
 https://suedatacenters.org/data-centers/data
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
@@ -9,6 +19,18 @@ https://creativecommons.org/licenses/by/4.0/
 Base data: Compute Atlas v1.35.1, https://doi.org/10.5281/zenodo.22284476
 Also CC BY 4.0. Compute Atlas compiled the base survey; SueDataCenters.org added
 joins, corrections, and additional records. The same citation is on /methodology.
+
+Merged into the site database:
+
+- Data Centers Near Me, retrieved from https://datacentersnearme.org/data,
+  ODbL 1.0. Compiled from US public records, OpenStreetMap and named public
+  directories. It contains data © DataCentersExposed contributors
+  (datacentersexposed.com, ODbL 1.0), © OpenStreetMap contributors (ODbL 1.0),
+  and AI GridWatch (aigridwatch.com, CC BY 4.0). Coordinates it withholds
+  (from Cleanview) are not used.
+- Epoch AI, "AI data centers", https://epoch.ai/data/ai-data-centers, CC BY 4.0.
+- © OpenStreetMap contributors, https://www.openstreetmap.org/copyright,
+  ODbL 1.0 (telecom=data_center and building=data_center features).
 
 Other sources, kept as published:
 

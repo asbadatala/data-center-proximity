@@ -13,6 +13,10 @@
  * An exact pin wins, so precision overrides are applied before address placements.
  * data/location-overrides.json places a site at a plant location stated in a permit. It runs after
  * address placement, so the permit point wins, and it labels that point exact.
+ * Then Data Centers Near Me, Epoch AI and OpenStreetMap are merged in, in that order (scripts/lib/merge.ts).
+ * A site placed by an override file is locked: a merged source never moves it. Likely matches that don't pass the
+ * rules go to data/merge-review.json. data/withheld-guard.json holds hashes of the coordinates Data Centers Near Me
+ * withholds, so a test can prove none is published.
  * data/status-overrides.json replaces a registry status that a later public decision changed.
  * It applies only while the registry still has the status the correction replaced.
  * Display names are normalized after the pins are placed: whitespace is collapsed, status-only
@@ -38,6 +42,9 @@ import { applyPrecisionOverrides, formatPrecisionOverrideWarning, loadPrecisionO
 import { applyStatusOverrides, formatStatusOverrideWarning, loadStatusOverrides } from "./lib/status-overrides";
 import { applyDisplayNames, formatStateBboxMismatch, stateBboxMismatches } from "./lib/site-display";
 import { SUE_CSV_URL, parseSueCsv } from "./lib/sue";
+import { parse } from "csv-parse/sync";
+import { mergeSources, SOURCE_NAMES, type SourceRecord } from "./lib/merge";
+import { DCNM_PAGE, EPOCH_PAGE, fetchDcnm, fetchEpoch, fetchOsm, withheldPointHashes } from "./lib/sources";
 
 async function main() {
   const log: string[] = [];
@@ -73,7 +80,39 @@ async function main() {
     `Location overrides: ${locationChanged} applied, ${Object.keys(locationOverrides).length - locationChanged - locationWarnings.length} already in place, ${locationWarnings.length} skipped`,
   );
   for (const warning of locationWarnings) log.push(formatLocationOverrideWarning(warning));
-  const named = applyDisplayNames(located);
+  const root = process.cwd();
+  // Every site an override file placed or labeled keeps that pin.
+  const locked = new Set([
+    ...Object.keys(precisionOverrides),
+    ...Object.keys(addressOverrides),
+    ...Object.keys(locationOverrides),
+  ]);
+  const dcnm = await fetchDcnm();
+  const epoch = await fetchEpoch((text) => parse(text, { columns: true, bom: true, skip_empty_lines: true }));
+  const osm = await fetchOsm();
+  const records: SourceRecord[] = [...dcnm.records, ...epoch.records, ...osm.records];
+  // A pin placed or checked by hand says so in its precision line, instead of naming the registry it came from.
+  const checked = located.map((site) => {
+    if (locationOverrides[site.id] && site.precision === "exact") return { ...site, checkedBy: "Permit" };
+    if (precisionOverrides[site.id] && site.precision === "exact") return { ...site, checkedBy: "Checked by hand" };
+    return site;
+  });
+  const merged = mergeSources(checked, records, locked);
+  log.push(`Epoch AI: ${epoch.geocoded} of ${epoch.rows} US addresses geocoded`);
+  if (osm.stale) log.push(`OpenStreetMap: Overpass failed; using the copy cached on ${osm.fetchedAt}`);
+  for (const [key, st] of Object.entries(merged.stats)) {
+    log.push(
+      `${SOURCE_NAMES[key as keyof typeof SOURCE_NAMES]}: ${st.records} records, ${st.matched} matched, ${st.added} added, ` +
+        `${st.upgraded} pins upgraded (${st.upgradedFromApproximate} from approximate), ${st.capacityFilled} capacities filled, ` +
+        `${st.review} to review, ${st.withoutPointMatched + st.withoutPointSkipped} without a point (${st.withoutPointMatched} credited)`,
+    );
+  }
+  await writeFile(path.join(root, "data", "merge-review.json"), JSON.stringify(merged.review, null, 1) + "\n");
+  await writeFile(
+    path.join(root, "data", "withheld-guard.json"),
+    JSON.stringify({ note: "sha256 of each withheld coordinate, rounded to 5 decimals, first 16 hex", hashes: withheldPointHashes(dcnm.raw) }, null, 1) + "\n",
+  );
+  const named = applyDisplayNames(merged.sites);
   const statusOverrides = await loadStatusOverrides(path.join(process.cwd(), "data", "status-overrides.json"));
   const { sites, warnings: statusWarnings } = applyStatusOverrides(named, statusOverrides);
   const statusChanged = sites.filter((site, i) => site !== named[i]).length;
@@ -94,7 +133,6 @@ async function main() {
   );
   for (const r of rejected) log.push(`  rejected line ${r.line} (${r.id || "no id"}): ${r.reason}`);
 
-  const root = process.cwd();
   const manifest = {
     dataCenters: {
       source: "SueDataCenters.org, US Data Center Registry",
@@ -109,6 +147,13 @@ async function main() {
       states,
       byStatus,
       byPrecision,
+      datasetLicense: "ODbL 1.0",
+    },
+    sources: {
+      dataCentersNearMe: { page: DCNM_PAGE, license: "ODbL 1.0", fetchedAt: dcnm.fetchedAt, ...merged.stats.dcnm },
+      epochAi: { page: EPOCH_PAGE, license: "CC BY 4.0", fetchedAt: epoch.fetchedAt, geocoded: epoch.geocoded, ...merged.stats.epoch },
+      openStreetMap: { license: "ODbL 1.0", fetchedAt: osm.fetchedAt, ...merged.stats.osm },
+      review: merged.review.length,
     },
   };
 

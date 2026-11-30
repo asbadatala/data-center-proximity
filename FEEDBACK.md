@@ -15,6 +15,7 @@ None.
 
 ## Shipped
 
+- 2026-11-30. Coverage grows from 2,535 to 3,415 sites by merging Data Centers Near Me, Epoch AI and OpenStreetMap; approximate pins fall from 1,565 to 1,316. Each site's dialog names its point's precision and source, and lists its sources. The dataset is ODbL 1.0.
 - 2026-11-29. The search answer is a list of the five nearest sites, each with a chevron; no distance dialog, no within-1-mile line. The box clears after a search, and typing hides the last result.
 - 2026-11-29. Status filters, theme and an About link moved into Layers; the Settings and Filters buttons are gone. Data centers shows the count on the map, impaired waters EPA's nationwide count.
 - 2026-11-29. Popups lead with "N miles away". The stream popup lists one problem per line, opens on hover, and goes back to a hover preview after Details closes.

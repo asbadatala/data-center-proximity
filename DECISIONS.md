@@ -2,6 +2,20 @@
 
 Choices already visible in git history. The date is the day of the commit or pull request that made the choice.
 
+## 2026-11-30. Merge open sources; the dataset is ODbL
+
+Sue stays the base. Data Centers Near Me (ODbL 1.0), Epoch AI (CC BY 4.0) and OpenStreetMap (ODbL) are merged in that order by `scripts/lib/merge.ts`. The build is deterministic: the same downloads give byte-identical files.
+
+- **Why ODbL.** Data Centers Near Me and OpenStreetMap are ODbL, which is share-alike on the database. Publishing a database built from them means publishing it under ODbL too. The code stays MIT. CC BY sources (Sue, Compute Atlas, Epoch AI, AI GridWatch) are compatible with that, provided their credits are kept (`NOTICE`, `/methodology`).
+- **Same site.** Same state and county, and within 500 m, or within 3 km with a fuzzy name or operator match. Names are compared on their distinctive words, after dropping place, operator, street, state and generic words. An approximate pin isn't on its site, so it needs a name even within 500 m. It also matches the one same-named site in its county at any distance, because many approximate pins sit at a county center. Two different named operators within 500 m are neighbors.
+- **Not merged automatically.** Anything else within 3 km, a name match past 3 km to a precise pin, several far name matches, or the same operator as an approximate pin in the county. These are written to `data/merge-review.json` for a person to decide.
+- **Location.** The most precise point wins: parcel or exact, then a building outline, then a street address, then a county center. The app keeps its four `precision` values, so pins, hollow dots and ≈ don't change; the finer basis is on the detail record (`pointFrom`). Hand-checked pins (the three override files) never move, and status overrides still run last.
+- **Withheld coordinates.** Data Centers Near Me withholds Cleanview's coordinates but still ships them under `location.point`. Neither is read. The filter fails closed: any withheld flag on the record or its location, or Cleanview named as the coordinate source or basis, means no point. The guard that writes `data/withheld-guard.json` is written separately and looks wider: any coordinate block that mentions Cleanview or a withheld flag, under any key name, is hashed, and the build stops if records cite Cleanview but none is caught. A unit test fails if a merged pin lands on a hashed point, and tests rename and move the flag to prove both still catch it.
+- **Duplicates within one source.** New records are compared with each other too, but strictly, because one source lists campuses building by building: only the same distinctive name on precise points within 500 m folds. Other new neighbors within 500 m go to review.
+- **OpenStreetMap never drops out quietly.** When Overpass fails the build uses the last cached answer (the monthly job keeps `.cache`) and logs its date; with nothing cached it fails.
+- **Not used.** datacentermap.com, dcmap.us, aidatacentermap.org, Civitar and Cleanview: their terms forbid copying or redistribution.
+- **Epoch and OSM add no sites.** Epoch's timeline doesn't give a registry status, and OSM features don't have one. Both only sharpen pins, add capacity, and add a source line.
+
 ## 2026-11-21. Static JSON registry
 
 `0199f45` fetches the Sue CSV, validates it, and commits the JSON the site serves. The rows change about once a month, so the files in git are the dataset and a pull request is the history (`7593e23`).

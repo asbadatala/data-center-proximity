@@ -4,25 +4,80 @@
     "url": "https://suedatacenters.org/data-centers.csv",
     "page": "https://suedatacenters.org/data-centers/data",
     "license": "CC BY 4.0",
-    "fetchedAt": "2026-11-25",
+    "fetchedAt": "2026-11-30",
     "sourceRows": 2535,
     "rejectedRows": 0,
     "rejected": [],
-    "kept": 2535,
+    "kept": 3415,
     "states": 55,
     "byStatus": {
-      "operational": 1257,
-      "under_construction": 275,
-      "permitted": 174,
-      "proposed": 659,
+      "operational": 1640,
+      "under_construction": 302,
+      "permitted": 379,
+      "proposed": 868,
       "denied_under_appeal": 2,
-      "cancelled": 168
+      "cancelled": 224
     },
     "byPrecision": {
-      "exact": 506,
-      "address": 456,
-      "approximate": 1565,
-      "representative_multi_site": 8
-    }
+      "exact": 900,
+      "address": 1192,
+      "approximate": 1316,
+      "representative_multi_site": 7
+    },
+    "datasetLicense": "ODbL 1.0"
+  },
+  "sources": {
+    "dataCentersNearMe": {
+      "page": "https://datacentersnearme.org/data",
+      "license": "ODbL 1.0",
+      "fetchedAt": "2026-11-30",
+      "records": 3425,
+      "matched": 1204,
+      "upgraded": 346,
+      "upgradedFromApproximate": 345,
+      "capacityFilled": 74,
+      "added": 880,
+      "review": 999,
+      "withoutPointMatched": 93,
+      "withoutPointSkipped": 276,
+      "unmatchedNotAdded": 0,
+      "outsideState": 0,
+      "mergedWithinSource": 1
+    },
+    "epochAi": {
+      "page": "https://epoch.ai/data/ai-data-centers",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-11-30",
+      "geocoded": 25,
+      "records": 51,
+      "matched": 13,
+      "upgraded": 0,
+      "upgradedFromApproximate": 0,
+      "capacityFilled": 2,
+      "added": 0,
+      "review": 10,
+      "withoutPointMatched": 0,
+      "withoutPointSkipped": 26,
+      "unmatchedNotAdded": 2,
+      "outsideState": 0,
+      "mergedWithinSource": 0
+    },
+    "openStreetMap": {
+      "license": "ODbL 1.0",
+      "fetchedAt": "2026-11-30",
+      "records": 1444,
+      "matched": 1067,
+      "upgraded": 11,
+      "upgradedFromApproximate": 4,
+      "capacityFilled": 0,
+      "added": 0,
+      "review": 309,
+      "withoutPointMatched": 0,
+      "withoutPointSkipped": 0,
+      "unmatchedNotAdded": 68,
+      "outsideState": 0,
+      "mergedWithinSource": 0
+    },
+    "review": 1318
   }
 }

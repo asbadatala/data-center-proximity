@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import dataCenters from "@/data/data-centers.json";
 import type { DataCenter } from "@/lib/domain";
-import { capacityText, pointNote, previewFacts, statusSentence } from "@/lib/domain";
+import { capacityText, pointNote, precisionLine, previewFacts, statusSentence } from "@/lib/domain";
 import { formatMiles, milesAway } from "@/lib/format";
 import { nearest } from "@/lib/geo";
 import { mockGeocode, openSite, pinFor, search, showSite } from "./sites";
@@ -61,6 +61,10 @@ test("hovering a pin previews the site, and Details opens every detail", async (
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText(statusSentence(CLOSEST.site))).toBeVisible();
   await expect(dialog.getByTestId("precision-note")).toHaveText(pointNote(CLOSEST.site.precision));
+  await expect(dialog.getByTestId("precision-line")).toHaveText(precisionLine(CLOSEST.site));
+  const sources = dialog.getByTestId("site-sources").getByRole("link");
+  await expect(sources).toHaveText([...new Set(CLOSEST.site.sources!.map((s) => s.name))]);
+  await expect(sources.first()).toHaveAttribute("href", CLOSEST.site.sources![0].url);
   await expect(dialog.getByText("Site capacity", { exact: true })).toBeVisible();
   await expect(dialog.getByText(capacityText(CLOSEST.site.capacityMw))).toBeVisible();
   await expect(dialog.getByText("Deep data")).toHaveCount(0);
@@ -108,6 +112,10 @@ test("a click shows the preview with no distance, and Details opens the sheet", 
   const dialog = page.getByRole("dialog", { name: site.name });
   await expect(dialog.getByText(statusSentence(site), { exact: true })).toBeVisible();
   await expect(dialog.getByTestId("precision-note")).toHaveText("Map point is the exact site");
+  // Many merged records for one campus fold into one row per source.
+  const rows = dialog.getByTestId("site-sources").getByRole("listitem");
+  await expect(rows).toHaveCount(new Set(site.sources!.map((s) => s.name)).size);
+  await expect(rows.filter({ hasText: "OpenStreetMap" })).toContainText(/· \d+ records/);
   await expect(dialog.getByText("144 MW")).toBeVisible();
   await page.keyboard.press("Escape");
 });

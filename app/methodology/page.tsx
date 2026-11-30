@@ -27,6 +27,8 @@ const notExact = {
   representative_multi_site: manifest.dataCenters.byPrecision.representative_multi_site,
 };
 const airMonitors = airMonitorsJson as AirMonitorsDataset;
+const sources = manifest.sources;
+const merged = { dcnm: sources.dataCentersNearMe, epoch: sources.epochAi, osm: sources.openStreetMap };
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="space-y-3">
@@ -100,7 +102,7 @@ export default function MethodologyPage() {
 
       <Section id="data-centers" title="Data centers">
         <p>
-          Every data center on this site comes from the{" "}
+          The base is the{" "}
           <a href={dc.page} className={linkClass}>
             US Data Center Registry
           </a>{" "}
@@ -108,8 +110,12 @@ export default function MethodologyPage() {
           <a href={dc.url} className={linkClass}>
             {dc.url}
           </a>
-          . Of its {dc.sourceRows.toLocaleString()} rows, {dc.rejectedRows} failed validation and{" "}
-          {dc.kept.toLocaleString()} are shown, across {dc.states} states and territories. We show every status, and nothing is hidden by default:{" "}
+          . Of its {dc.sourceRows.toLocaleString()} rows, {dc.rejectedRows} failed validation. Merged with{" "}
+          {merged.dcnm.added.toLocaleString()} sites that only{" "}
+          <a href={sources.dataCentersNearMe.page} className={linkClass}>
+            Data Centers Near Me
+          </a>{" "}
+          lists, {dc.kept.toLocaleString()} are shown, across {dc.states} states and territories. We show every status, and nothing is hidden by default:{" "}
           {Object.entries(dc.byStatus)
             .map(([s, n]) => `${STATUS_LABELS[s as DataCenterStatus].toLowerCase()} ${n}`)
             .join(", ")}
@@ -126,14 +132,25 @@ export default function MethodologyPage() {
           those stay cancelled, stay on the map, and stay out of the default nearest ranking.
         </p>
         <p>
-          The registry&apos;s community reception fields (contested, opposed, in litigation) are shown as published. We
-          don&apos;t add or remove sites. Where the registry marks a site&apos;s location approximate, Exa
+          The registry&apos;s community reception fields (contested, opposed, in litigation) are shown as published.
+          Where the registry marks a site&apos;s location approximate, Exa
           looks for one numbered street address on a page from the operator, a permit, a zoning decision, or county GIS.
           Exa returns the address and a link to that page, not coordinates. The U.S. Census Bureau geocoder places the
           address. The point is kept only when it falls in the same state and county as the registry record and within
           25 km of the original pin. Checked against sites whose location was already known, 97% of these points fell
           within 500 m. The rest of the registry stays as published. If a record looks wrong, the detail view links the
           address to its source, and the registry page explains how to send a correction.
+        </p>
+        <p>
+          Data Centers Near Me, Epoch AI and OpenStreetMap are merged in, in that order. Two records are the same site
+          when they are in the same county and within 500 m, or within 3 km with a matching name or operator. A
+          registry pin that is only approximate also matches the one site of that name in its county. The most precise
+          point wins: a parcel or surveyed point, then a building outline, then a street address, then a county center.
+          That moved {(merged.dcnm.upgraded + merged.epoch.upgraded + merged.osm.upgraded).toLocaleString()} pins. A
+          point we checked by hand is never moved, and a merge never changes a status. Likely matches that fail those
+          rules, {sources.review.toLocaleString()} of them, are left for review rather than merged. Data Centers Near
+          Me withholds the coordinates it has from Cleanview; we don&apos;t use them. Each site&apos;s page lists every
+          source that has it.
         </p>
         <div className="space-y-2 rounded-xl bg-neutral-100 p-4 text-sm dark:bg-neutral-900">
           <p className="font-semibold">Citation and license</p>
@@ -154,8 +171,41 @@ export default function MethodologyPage() {
               Creative Commons Attribution 4.0 International (CC BY 4.0)
             </a>
             . Compute Atlas compiled the base survey; SueDataCenters.org added joins, corrections and additional
-            records. This site stores that registry as smaller files, and for the street-address placements above
-            replaces the map point with the Census geocoder&apos;s coordinates. Those coordinates are public domain.
+            records. For the street-address placements above, the map point is the Census geocoder&apos;s, which is
+            public domain.
+          </p>
+          <p>
+            Data Centers Near Me, retrieved from{" "}
+            <a href={sources.dataCentersNearMe.page} className={linkClass}>
+              {sources.dataCentersNearMe.page}
+            </a>{" "}
+            on {sources.dataCentersNearMe.fetchedAt}, ODbL 1.0. It contains data © DataCentersExposed contributors
+            (ODbL 1.0), © OpenStreetMap contributors (ODbL 1.0), and AI GridWatch (CC BY 4.0). Epoch AI, &ldquo;AI data
+            centers,&rdquo;{" "}
+            <a href={sources.epochAi.page} className={linkClass}>
+              {sources.epochAi.page}
+            </a>
+            , CC BY 4.0. Data ©{" "}
+            <a href="https://www.openstreetmap.org/copyright" className={linkClass}>
+              OpenStreetMap contributors
+            </a>
+            , ODbL 1.0.
+          </p>
+          <p>
+            The merged site database this site publishes is available under the{" "}
+            <a href="https://opendatacommons.org/licenses/odbl/1-0/" className={linkClass}>
+              Open Database License (ODbL) 1.0
+            </a>
+            , with the credits above. Download it as{" "}
+            <a href="/data/sites.geojson" className={linkClass}>
+              sites.geojson
+            </a>{" "}
+            (every site&apos;s pin, name, operator, status and precision), with each state&apos;s full records, sources included, at{" "}
+            <code>/data/sites/XX.json</code> (for example{" "}
+            <a href="/data/sites/VA.json" className={linkClass}>
+              VA.json
+            </a>
+            ). The code is MIT.
           </p>
         </div>
       </Section>
@@ -266,7 +316,15 @@ export default function MethodologyPage() {
             <a href="https://suedatacenters.org/data-centers/data" className={linkClass}>
               SueDataCenters.org
             </a>
-            , US Data Center Registry (CC BY 4.0).
+            , US Data Center Registry, on Compute Atlas (CC BY 4.0);{" "}
+            <a href="https://datacentersnearme.org/data" className={linkClass}>
+              Data Centers Near Me
+            </a>{" "}
+            with DataCentersExposed (ODbL) and AI GridWatch (CC BY 4.0);{" "}
+            <a href="https://epoch.ai/data/ai-data-centers" className={linkClass}>
+              Epoch AI
+            </a>{" "}
+            (CC BY 4.0); and © OpenStreetMap contributors (ODbL). The merged dataset is ODbL 1.0.
           </li>
           <li>Air quality: EPA AirNow and the EPA Air Quality System.</li>
           <li>

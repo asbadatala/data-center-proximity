@@ -122,6 +122,27 @@ export async function cachedGet(
   });
 }
 
+/**
+ * Like cachedGet, but when the live fetch fails, falls back to the copy cached by an earlier run and says so. With
+ * no cached copy the error stands, so a source can't silently drop out of a build.
+ */
+export async function cachedGetOrStale(
+  url: string,
+  validate: (body: string) => void = () => {},
+): Promise<Cached & { stale: boolean }> {
+  try {
+    return { ...(await cachedGet(url, validate)), stale: false };
+  } catch (err) {
+    try {
+      const entry = JSON.parse(await readFile(cachePath(url, ".json"), "utf8")) as Cached;
+      validate(entry.body);
+      return { ...entry, stale: true };
+    } catch {
+      throw err;
+    }
+  }
+}
+
 /** Like cachedGet, for binary bodies such as PDFs and zip files. */
 export async function cachedBytes(
   url: string,

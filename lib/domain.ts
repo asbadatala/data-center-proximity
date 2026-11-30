@@ -93,6 +93,34 @@ export type LocationSource = {
   geocoder: "census";
 };
 
+/** One dataset that lists a site: its name, its id there, and the page for that record. */
+export type SiteSource = { name: string; id: string; url: string };
+
+/** How a merged source placed its point: on the parcel, a surveyed point, an OSM building outline, a street address, or a county center. */
+export const POINT_BASES = ["parcel", "exact", "rooftop", "street", "county"] as const;
+export type PointBasis = (typeof POINT_BASES)[number];
+
+const BASIS_LABELS: Record<PointBasis, string> = {
+  parcel: "Parcel",
+  exact: "Exact point",
+  rooftop: "Building outline",
+  street: "Street address",
+  county: "County center",
+};
+
+const PRECISION_LABELS: Record<CoordinatePrecision, string> = {
+  exact: "Exact point",
+  address: "Street address",
+  approximate: "Approximate",
+  representative_multi_site: "Shared point",
+};
+
+/** "Parcel · Data Centers Near Me": how precise the map point is, and which source placed it. */
+export function precisionLine(dc: Pick<DataCenter, "precision" | "pointFrom" | "locationSource" | "checkedBy">): string {
+  if (dc.pointFrom) return `${BASIS_LABELS[dc.pointFrom.basis]} · ${dc.pointFrom.source}`;
+  return `${PRECISION_LABELS[dc.precision]} · ${dc.locationSource ? "Census geocoder" : dc.checkedBy ?? "SueDataCenters.org"}`;
+}
+
 export type DataCenter = {
   id: string;
   name: string;
@@ -115,6 +143,12 @@ export type DataCenter = {
   profileUrl: string;
   /** Set when a status override replaced the registry status. The date is the day that source was current. */
   statusSource?: { url: string; date: string };
+  /** Every dataset that lists this site. The build writes at least one. Omitted from the map pins file. */
+  sources?: SiteSource[];
+  /** Set when an override file placed or checked this pin by hand: "Permit" or "Checked by hand". */
+  checkedBy?: string;
+  /** Set when a merged source moved the pin, or placed a site that only it lists. */
+  pointFrom?: { basis: PointBasis; source: string; id: string };
 };
 
 /** What the map, the search, and the pin popup need for every site. The rest of a DataCenter loads per state when a site is opened. */

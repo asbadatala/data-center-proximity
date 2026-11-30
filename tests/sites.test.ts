@@ -15,9 +15,10 @@ describe("the committed national registry", () => {
     expect(new Set(dcs.map((d) => d.state)).size).toBeGreaterThanOrEqual(50);
   });
 
-  it("ships pins small enough to load on a phone, about 100 KB compressed", () => {
+  // About 3,400 sites after the Data Centers Near Me merge, up from 2,535.
+  it("ships pins small enough to load on a phone, about 160 KB compressed", () => {
     const raw = readFileSync("public/data/sites.geojson");
-    expect(gzipSync(raw, { level: 9 }).length).toBeLessThan(130_000);
+    expect(gzipSync(raw, { level: 9 }).length).toBeLessThan(180_000);
   });
 
   it("pins every site, and each opens to the record it came from", () => {

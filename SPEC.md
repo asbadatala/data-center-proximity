@@ -10,7 +10,7 @@ The audience is a person checking a US address. That includes a resident, a pers
 
 ## Scope
 
-The map covers the SueDataCenters.org US Data Center Registry. The committed copy has 2,535 sites in 55 states and territories. Every status is on by default, including 168 cancelled or withdrawn sites and 2 denied under appeal. A search ranks the sites that pass the current filters and lists the five closest. A cancelled site is left out of that ranking when another status is in the list. A denied appeal stays in it.
+The map covers the SueDataCenters.org US Data Center Registry, merged with Data Centers Near Me, Epoch AI and OpenStreetMap. The committed copy has 3,415 sites in 55 states and territories. Every status is on by default, including 224 cancelled or withdrawn sites and 2 denied under appeal. A search ranks the sites that pass the current filters and lists the five closest. A cancelled site is left out of that ranking when another status is in the list. A denied appeal stays in it.
 
 Distance is a straight line (haversine, Earth radius 3,958.8 miles) from the searched point to each site's map point. A picked suggestion uses that suggestion's coordinates. A typed search or a shared link uses the US Census geocoder. "Use my location" measures from the device and never sends that point to the Census geocoder, never stores it, and never puts it in a URL. A shared address is `/?q=...`.
 
@@ -61,7 +61,7 @@ Impaired waters are off until Layers turns them on. They draw at neighborhood zo
 
 Two dialogs share one frame. On a phone each is a bottom sheet. From the `md` breakpoint up, each is a centered modal. A backdrop click and the Close button dismiss it. The site sheet can also be dragged down. The stream dialog keeps Tab inside its controls.
 
-- The site dialog loads that state's detail file and shows the distance from the search as a number, then operator, capacity, Location with a note on what the map point is, the registry link, and air quality around the site's pin.
+- The site dialog loads that state's detail file and shows the distance from the search as a number, then operator, capacity, Location with a note on what the map point is and a line naming its precision and source, the list of sources with links, and air quality around the site's pin.
 - The stream dialog sets the newest assessment beside the newest EPA-approved one in a uses table, then What is causing it, Likely sources, Cleanup plan (TMDL, with its definition behind an info icon), and EPA reports.
 
 ### Layers and filters
@@ -126,6 +126,8 @@ The address list marks the keyboard or hover row with `aria-selected` and `bg-ne
 | Map point is from a street address | The pin comes from a published street address. Usually within a few hundred feet. Shown as a number, without ≈. |
 | Map point is approximate | The registry's `coordinate_precision` is `approximate`. It doesn't say how approximate, so the UI doesn't either. |
 | Map point is shared by several sites | One coordinate represents more than one site. |
+| Parcel, Exact point, Building outline, Street address, County center, Approximate, Shared point | The line under the map-point note: how precise the point is, then which source placed it (for example "Parcel · Data Centers Near Me"). |
+| Sources | Every dataset that lists the site, each linked to its record. |
 | Healthy limit | EPA's national standard for that measure. A reading under it meets the standard. |
 | Your location | The label when the search used the device. |
 | Worst days, worst hours | The year's 98th-percentile day (PM2.5) or daily peak hour (NO2), against EPA's 24-hour or 1-hour standard. |
@@ -137,7 +139,10 @@ The address list marks the keyboard or hover row with `aria-selected` and `bg-ne
 
 | Source | What it feeds | Accuracy and checks |
 | --- | --- | --- |
-| SueDataCenters.org US Data Center Registry, CC BY 4.0, base data Compute Atlas, also CC BY 4.0 | Every pin and detail record | The committed file kept all 2,535 source rows (`rejectedRows` is 0). Refresh schema checks require an id, a known status, a known precision, a real coordinate, and a two-letter state. Pins, per-state files, and `data/data-centers.json` must list the same sites. A refresh fails if sites drop more than 10%, status churn exceeds 25%, or the registry falls under 2,000 sites or 50 states. |
+| SueDataCenters.org US Data Center Registry, CC BY 4.0, base data Compute Atlas, also CC BY 4.0 | The base: 2,535 sites | The committed file kept all 2,535 source rows (`rejectedRows` is 0). Refresh schema checks require an id, a known status, a known precision, a real coordinate, and a two-letter state. Pins, per-state files, and `data/data-centers.json` must list the same sites. A refresh fails if sites drop more than 10%, status churn exceeds 25%, or the registry falls under 2,000 sites or 50 states. |
+| Data Centers Near Me bulk download, ODbL 1.0 (with DataCentersExposed, OpenStreetMap, AI GridWatch) | 880 added sites, 346 sharper pins, capacity | Merged by `scripts/lib/merge.ts`. Same site: same state and county, and within 500 m, or within 3 km with a name or operator match. An approximate Sue pin also matches the one same-named site in its county at any distance. Two named operators within 500 m are neighbors, not one site. The most precise point wins (parcel or exact, then building outline, then street, then county center); a tie keeps the existing point. Pins placed by an override file never move. A merge never changes a status. Status words: operating → operational; permitted and proposed stay; withdrawn and rejected → cancelled. 362 records with `coordinateWithheld` (Cleanview) are never placed; 93 only add themselves to a matching site's source list. Two new records from the same source fold into one only when every distinctive word of one name is in the other, on precise points within 500 m ("Amazon IAD-500" into "IAD-500/501"); other new neighbors within 500 m go to review. Likely matches that fail the rules go to `data/merge-review.json`, unmerged. |
+| Epoch AI, AI data centers, CC BY 4.0 | Capacity, and street pins on listed sites | Addresses through the Census geocoder (cached). Never adds a site. |
+| OpenStreetMap via Overpass, ODbL | Building outlines on listed sites | Named `telecom=data_center` or `building=data_center`. Never adds a site. When Overpass is down the build uses the last cached answer and logs its date; with nothing cached it fails, so the OSM pin upgrades never drop out quietly. |
 | Exa, then the Census geocoder (`data/address-overrides.json`) | Street-address pins | Exa returns an address and a page URL, not coordinates. The point is kept only in the same state and county and within 25 km of the registry pin. Checked against sites whose location was already known, 97% of these points fell within 500 m. |
 | Permit text and the Census geocoder (`data/location-overrides.json`) | Some exact pins | A plant location stated in a permit can replace an approximate pin and is labeled exact. |
 | Checked buildings (`data/precision-overrides.json`) | Exact label | Applied when a pin was checked on the building and has not moved. An exact pin is left alone by a later address placement. |

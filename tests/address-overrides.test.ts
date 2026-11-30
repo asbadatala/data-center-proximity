@@ -230,11 +230,12 @@ describe("committed address overrides", () => {
     const manifest = JSON.parse(readFileSync("data/manifest.json", "utf8")) as {
       dataCenters: { byPrecision: Record<string, number> };
     };
-    expect(manifest.dataCenters.byPrecision).toEqual({
-      exact: 506,
-      address: 456,
-      approximate: 1565,
-      representative_multi_site: 8,
-    });
+    const sites = JSON.parse(readFileSync("data/data-centers.json", "utf8")) as { precision: string }[];
+    const counted = Object.fromEntries(
+      ["exact", "address", "approximate", "representative_multi_site"].map((p) => [p, sites.filter((d) => d.precision === p).length]),
+    );
+    expect(manifest.dataCenters.byPrecision).toEqual(counted);
+    // Every override placement is still in the file, alongside the merged street-address pins.
+    expect(counted.address).toBeGreaterThanOrEqual(455);
   });
 });

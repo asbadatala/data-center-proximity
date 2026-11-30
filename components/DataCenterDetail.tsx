@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import {
   capacityText,
   pointNote,
+  precisionLine,
   showsApproxDistance,
   STATUS_LABELS,
   statusSentence,
   type DataCenter,
   type LocationSource,
   type SitePin,
+  type SiteSource,
 } from "@/lib/domain";
 import { formatDate, formatMiles, formatSourceAddress, placeName } from "@/lib/format";
 import { ApproxMark, DistanceLabel } from "./DistanceLabel";
@@ -55,10 +57,24 @@ function RecordFields({ dc }: { dc: DataCenter }) {
         <span data-testid="precision-note" className={`block text-xs ${term}`}>
           {pointNote(dc.precision)}
         </span>
+        <span data-testid="precision-line" className={`block text-xs ${term}`}>
+          {precisionLine(dc)}
+        </span>
       </dd>
       {dc.locationSource && <LocationSourceLine source={dc.locationSource} />}
     </>
   );
+}
+
+/** One row per dataset, in the order they were merged, linking that dataset's first record. */
+function sourceGroups(dc: DataCenter): { first: SiteSource; count: number }[] {
+  const groups = new Map<string, { first: SiteSource; count: number }>();
+  for (const source of dc.sources ?? []) {
+    const group = groups.get(source.name);
+    if (group) group.count++;
+    else groups.set(source.name, { first: source, count: 1 });
+  }
+  return [...groups.values()];
 }
 
 // How far the phone sheet must be dragged down before letting go closes it.
@@ -149,17 +165,28 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
               </dd>
             </>
           )}
-          <dt className={term}>Source</dt>
+          <dt className={term}>{record && sourceGroups(record).length > 1 ? "Sources" : "Source"}</dt>
           <dd className="space-y-1">
-            {record?.profileUrl ? (
-              <a
-                href={record.profileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center text-blue-700 underline dark:text-blue-300"
-              >
-                SueDataCenters.org registry record
-              </a>
+            {record?.sources?.length ? (
+              <ul data-testid="site-sources">
+                {sourceGroups(record).map(({ first, count }) => (
+                  <li key={first.name}>
+                    {/^https?:\/\//.test(first.url) ? (
+                      <a
+                        href={first.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center text-blue-700 underline dark:text-blue-300"
+                      >
+                        {first.name}
+                      </a>
+                    ) : (
+                      first.name
+                    )}
+                    {count > 1 && <span className={term}>{` · ${count} records`}</span>}
+                  </li>
+                ))}
+              </ul>
             ) : (
               <span>SueDataCenters.org registry</span>
             )}

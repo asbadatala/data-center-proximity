@@ -25,7 +25,7 @@ describe("ogHeadline", () => {
     expect(h.site.name).toBe("STACK NVA Loudoun 144MW Hyperscale Campus");
     expect(h.milesText).toBe("0.50 mi");
     expect(h.band).toBe(1);
-    expect(h.within).toBe("1 data center within 1 mile, 31 within 3 miles");
+    expect(h.within).toBe("1 data center within 1 mile, 32 within 3 miles");
   });
 
   it("answers an address anywhere in the country", () => {
