@@ -32,7 +32,7 @@ async function mapState(page: Page): Promise<MapState | null> {
 
 const toggle = (page: Page, name: string) => page.getByRole("checkbox", { name: new RegExp(`^${name.replace(/[()+]/g, "\\$&")}`) });
 
-test("each context layer turns on and off from Layers, loads only when first shown, and the two area layers exclude each other", async ({ page }) => {
+test("each context layer turns on and off from Layers, loads only when first shown, and the two area layers exclude each other", async ({ page, isMobile }) => {
   await page.goto("/");
   await expect.poll(() => mapState(page)).toMatchObject({ hazard: false, water: false, lines: false, requested: [] });
 
@@ -44,14 +44,31 @@ test("each context layer turns on and off from Layers, loads only when first sho
 
   await hazard.check();
   await expect.poll(() => mapState(page)).toMatchObject({ hazard: true, water: false });
-  await expect(page.getByRole("list", { name: "Hazard risk classes" })).toContainText("Very High");
+  // The key is on the map, not in Layers, and says which end is worse. On a phone it starts folded to its title.
+  // On a phone the Layers sheet covers the map, so the key is read with the sheet closed.
+  const legend = page.getByTestId("map-legend");
+  await page.keyboard.press("Escape");
+  if (isMobile) await legend.getByRole("button", { name: /Show legend/ }).click();
+  await expect(legend.getByRole("button", { name: /Legend/ })).toBeVisible();
+  await expect(legend).toContainText("Natural hazard risk");
+  await expect(legend).toContainText("Lower risk");
+  await expect(legend).toContainText("Higher risk");
+  // Which way is worse is behind the layer's info icon, not in the key.
+  const worse = legend.getByText(/^Darker is worse/);
+  await expect(worse).toBeHidden();
+  await legend.getByRole("button", { name: "What natural hazard risk means" }).click();
+  await expect(worse).toBeVisible();
+  await legend.getByRole("button", { name: "What natural hazard risk means" }).press("Escape");
+  await openMapLayers(page);
+  await expect(page.locator("[popover][aria-label='Map layers']").getByTestId("map-legend")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /FEMA NRI v1\.20/ })).toBeVisible();
 
   await water.check();
   await expect(hazard).not.toBeChecked();
   await expect.poll(() => mapState(page)).toMatchObject({ hazard: false, water: true });
-  await expect(page.getByRole("list", { name: "Hazard risk classes" })).toHaveCount(0);
-  await expect(page.getByRole("list", { name: "Water stress classes" })).toContainText("Extremely High (>80%)");
+  await expect(legend).not.toContainText("Natural hazard risk");
+  await expect(legend).toContainText("Water stress");
+  await expect(legend).toContainText("Little to spare");
 
   await hazard.check();
   await expect(water).not.toBeChecked();
@@ -60,7 +77,7 @@ test("each context layer turns on and off from Layers, loads only when first sho
   // The lines sit over either area layer.
   await lines.check();
   await expect.poll(() => mapState(page)).toMatchObject({ hazard: true, lines: true });
-  await expect(page.getByRole("list", { name: "Transmission line classes" })).toContainText("345 kV");
+  await expect(legend).toContainText("345 kV");
 
   await hazard.uncheck();
   await lines.uncheck();
@@ -135,6 +152,8 @@ test("a tap on the hazard layer away from any pin shows only the class and the c
   const popup = page.getByTestId("context-popup");
   await expect(popup).toBeVisible();
   await expect(popup).toContainText(/, KS$/);
+  // The class, then what it means for someone living there.
+  await expect(popup).toContainText(/natural hazard risk in the US/);
   await expect(popup).not.toContainText(/\d/);
 });
 
@@ -161,7 +180,16 @@ test("a layer left on comes back after a reload, with its legend and its credit,
     expect(overlaps, name).toBe(false);
   }
 
+  // The legend comes back on the map with the layer; it sits above the credit and stays clear of the controls.
+  const legend = page.getByTestId("map-legend");
+  await expect(legend).toBeVisible();
+  const key = (await legend.boundingBox())!;
+  expect(key.y + key.height).toBeLessThanOrEqual(box.y + 1);
+  for (const name of ["Zoom in", "Zoom out", "Map layers"]) {
+    const control = (await page.getByRole("button", { name }).first().boundingBox())!;
+    const overlaps = key.x < control.x + control.width && control.x < key.x + key.width && key.y < control.y + control.height && control.y < key.y + key.height;
+    expect(overlaps, name).toBe(false);
+  }
   await openMapLayers(page);
   await expect(toggle(page, "Water stress (WRI)")).toBeChecked();
-  await expect(page.getByRole("list", { name: "Water stress classes" })).toContainText("Extremely High (>80%)");
 });

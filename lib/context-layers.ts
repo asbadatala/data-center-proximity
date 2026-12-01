@@ -94,3 +94,44 @@ export function lineColor(dark: boolean, satellite: boolean): string {
   if (satellite) return "#f5f5f4";
   return dark ? "#d6d3d1" : "#57534e";
 }
+
+/**
+ * Plain-language help for each context layer: what it shows, which end of the scale is worse, and what that has to do
+ * with a data center. Shared by the on-map legend, the Layers info icon and the map popup, so the three agree.
+ */
+export const CONTEXT_HELP: Record<
+  ContextLayerId,
+  { title: string; what: string; scale: { low: string; high: string } | null; why: string; source: string }
+> = {
+  hazard: {
+    title: "Natural hazard risk",
+    what: "How likely a county is to suffer losses from natural hazards such as floods, hurricanes, wildfire and heat, compared with other US counties.",
+    scale: { low: "Lower risk", high: "Higher risk" },
+    why: "Darker is worse: more expected loss from floods, storms, wildfire and heat.",
+    source: "FEMA National Risk Index v1.20, by county. Public domain.",
+  },
+  water: {
+    title: "Water stress",
+    what: "How much of an area's available water is already being used each year. The percentage is the share used.",
+    scale: { low: "Plenty of water", high: "Little to spare" },
+    why: "Darker is worse: more of the water is already used. Data centers that cool with water add to that.",
+    source: "WRI Aqueduct 4.0 baseline water stress, by river basin. CC BY 4.0.",
+  },
+  transmission: {
+    title: "High-voltage power lines",
+    what: "Long-distance power lines carrying 345,000 volts (345 kV) or more. Thicker lines carry more power.",
+    scale: null,
+    why: "Not good or bad. Large data centers tend to locate near these lines, and can bring new ones.",
+    source: "HIFLD electric power transmission lines, February 2025 snapshot. Public domain.",
+  },
+};
+
+/** One line for the map popup: what this class means for someone living there, or null when there is nothing to add. */
+export function classMeaning(layer: ContextLayerId, label: string): string | null {
+  if (layer === "transmission") return "High-voltage line";
+  const ranked = layer === "hazard" ? NRI_CLASSES.slice(0, 5) : WRI_CLASSES.slice(0, 5).map((c) => c.label);
+  const i = ranked.indexOf(label as never);
+  if (i < 0) return null;
+  const word = layer === "hazard" ? "natural hazard risk" : "water stress";
+  return ["Among the highest", "Higher than most", "Middle of the range", "Lower than most", "Among the lowest"][i] + ` ${word} in the US`;
+}

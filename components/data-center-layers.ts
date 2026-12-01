@@ -41,7 +41,8 @@ export function ringFilter(selectedId: string | null): FilterSpecification {
  */
 export function pinRadiusPaint(selectedId: string | null): ExpressionSpecification {
   const bump = (radius: number) => ["case", ["==", ["get", "id"], selectedId ?? ""], radius + 2, radius];
-  return ["interpolate", ["linear"], ["zoom"], 3, bump(2.25), 4, bump(2.5), 8, bump(4), 12, bump(6.5)] as unknown as ExpressionSpecification;
+  // About a third larger than they were, so a dot is easy to find and to tap at every zoom.
+  return ["interpolate", ["linear"], ["zoom"], 3, bump(3), 4, bump(3.4), 8, bump(5.25), 12, bump(8.5)] as unknown as ExpressionSpecification;
 }
 
 // Below this zoom a 1.5px ring is smaller than the dot, so approximate sites are a solid mark instead.
@@ -107,7 +108,7 @@ export function addDataCenterLayers(map: MapLibreMap, satellite: boolean) {
     source: SOURCE,
     filter: ringFilter(null),
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 6, 8, 10, 12, 14],
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 7.5, 8, 12, 12, 17],
       "circle-color": PIN_COLOR,
       "circle-opacity": 0.28,
       "circle-blur": 0.2,

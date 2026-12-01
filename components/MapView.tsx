@@ -20,7 +20,8 @@ import { addDataCenterLayers, LAYERS, pinHit, pinRadiusPaint, renderedPins, ring
 import { PopupFrame, popupCard, popupMeta, popupTitle } from "./MapPopup";
 import StreamDetail from "./StreamDetail";
 import StreamPopup from "./StreamPopup";
-import { CONTEXT_CREDITS } from "@/lib/context-layers";
+import { CONTEXT_CREDITS, classMeaning } from "@/lib/context-layers";
+import MapLegend from "./MapLegend";
 import { addPolygonLayer, addTransmissionLayer, contextHit, type ContextHit } from "./map/context-layers";
 import { registerStreamsLayer, type StreamOpen } from "./map/streams-layer";
 import { bindTooltip, type TooltipSide } from "./Tooltip";
@@ -130,6 +131,50 @@ type Props = {
 function pinLabel(sites: SitePin[]): string {
   if (sites.length > 1) return `${sites.length} data centers: ${sites.map((s) => s.name).join(", ")}`;
   return `${sites[0].name}, ${STATUS_LABELS[sites[0].status]}`;
+}
+
+const HOME_PIN = "home-pin";
+const HOME_PIN_RATIO = 2;
+
+/**
+ * A teardrop map pin with a white ring and a white center, drawn at twice its size for sharp edges. 24 by 32 points:
+ * the bottom middle is the tip, which the layer anchors on the searched point.
+ */
+function homePinImage(fill: string): ImageData {
+  const w = 24 * HOME_PIN_RATIO;
+  const h = 32 * HOME_PIN_RATIO;
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  ctx.canvas.width = w;
+  ctx.canvas.height = h;
+  ctx.scale(HOME_PIN_RATIO, HOME_PIN_RATIO);
+  const pin = () => {
+    ctx.beginPath();
+    ctx.moveTo(12, 31);
+    ctx.bezierCurveTo(12, 31, 2, 19.5, 2, 12);
+    ctx.arc(12, 12, 10, Math.PI, 0);
+    ctx.bezierCurveTo(22, 19.5, 12, 31, 12, 31);
+    ctx.closePath();
+  };
+  ctx.shadowColor = "rgba(0,0,0,0.3)";
+  ctx.shadowBlur = 2;
+  ctx.shadowOffsetY = 0.5;
+  pin();
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.save();
+  ctx.translate(12, 12);
+  ctx.scale(0.84, 0.84);
+  ctx.translate(-12, -12.6);
+  pin();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(12, 11.5, 3.6, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  return ctx.getImageData(0, 0, w, h);
 }
 
 function homeFeatures(home: LatLon | null, site: LatLon | null): GeoJSON.FeatureCollection {
@@ -529,16 +574,18 @@ export default function MapView({
           },
           LAYERS.rings,
         );
+        // The searched place is a map pin, not a dot, so it can't be mistaken for a data center. Its tip is the point.
+        if (!map.hasImage(HOME_PIN)) map.addImage(HOME_PIN, homePinImage(dark ? "#3e9a7c" : "#144a3c"), { pixelRatio: HOME_PIN_RATIO });
         map.addLayer({
           id: "home",
-          type: "circle",
+          type: "symbol",
           source: "home",
           filter: ["==", ["geometry-type"], "Point"],
-          paint: {
-            "circle-color": dark ? "#3e9a7c" : "#144a3c",
-            "circle-radius": 8,
-            "circle-stroke-color": "#ffffff",
-            "circle-stroke-width": 3,
+          layout: {
+            "icon-image": HOME_PIN,
+            "icon-anchor": "bottom",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true,
           },
         });
         map.on("click", (e) => {
@@ -836,23 +883,31 @@ export default function MapView({
           previewNode,
         )}
       {(area || showTransmission) && (
-        // Its own line above the corner credit, so the base credit never grows. It stops short of the zoom buttons
-        // (2.75rem wide, 0.625rem in) and wraps onto a second line at phone width instead of running under them.
-        <Link
-          href="/methodology#context-layers"
-          data-map-overlay
-          data-testid="layer-credit"
-          className={`pointer-events-auto fixed left-2 z-10 max-w-[calc(100%-5.5rem)] rounded bg-white/85 px-1.5 py-0.5 text-[11px] leading-snug text-neutral-800 underline decoration-neutral-400 underline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 dark:bg-neutral-900/85 dark:text-neutral-100 dark:decoration-neutral-500 ${basemap === "satellite" ? "bottom-[3.75rem]" : "bottom-12"}`}
+        // The legend, then the layer credit on its own line, both above the corner credit so it never grows. One column,
+        // so the two never overlap. It stops short of the zoom buttons (2.75rem wide, 0.625rem in).
+        <div
+          className={`pointer-events-none fixed left-2 z-10 flex max-w-[calc(100%-5.5rem)] flex-col items-start gap-1.5 ${basemap === "satellite" ? "bottom-[3.75rem]" : "bottom-12"}`}
         >
-          {[area && CONTEXT_CREDITS[area], showTransmission && CONTEXT_CREDITS.transmission].filter(Boolean).join(" · ")}
-        </Link>
+          <MapLegend area={area} transmission={showTransmission} />
+          <Link
+            href="/methodology#context-layers"
+            data-map-overlay
+            data-testid="layer-credit"
+            className="pointer-events-auto rounded bg-white/85 px-1.5 py-0.5 text-[11px] leading-snug text-neutral-800 underline decoration-neutral-400 underline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 dark:bg-neutral-900/85 dark:text-neutral-100 dark:decoration-neutral-500"
+          >
+            {[area && CONTEXT_CREDITS[area], showTransmission && CONTEXT_CREDITS.transmission].filter(Boolean).join(" · ")}
+          </Link>
+        </div>
       )}
       {contextPopup &&
         createPortal(
           <PopupFrame onClose={() => setContextPopup(null)}>
             <div data-testid="context-popup" className={`${popupCard} pr-10`}>
               <p className={popupTitle}>{contextPopup.label}</p>
-              <p className={popupMeta}>{contextPopup.place}</p>
+              {classMeaning(contextPopup.layer, contextPopup.label) && (
+                <p className="mt-0.5 text-sm text-neutral-800 dark:text-neutral-100">{classMeaning(contextPopup.layer, contextPopup.label)}</p>
+              )}
+              <p className={`mt-0.5 ${popupMeta}`}>{contextPopup.place}</p>
             </div>
           </PopupFrame>,
           contextNode,

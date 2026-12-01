@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONTEXT_CREDITS, polygonClasses } from "../lib/context-layers";
+import { CONTEXT_CREDITS, CONTEXT_HELP, classMeaning, polygonClasses } from "../lib/context-layers";
 import { CONTEXT_STATE_KEY, DEFAULT_CONTEXT_STATE, parseContextState } from "../lib/context-state";
 import { DEFAULT_MAP_LAYERS, MAP_LAYERS_KEY } from "../lib/map-layers";
 import {
@@ -173,5 +173,21 @@ describe("saved context layers", () => {
   it("is saved apart from the other map layers, so the first page load never reads it", () => {
     expect(CONTEXT_STATE_KEY).not.toBe(MAP_LAYERS_KEY);
     expect(Object.keys(DEFAULT_MAP_LAYERS).sort()).toEqual(["basemap", "sites", "streams"]);
+  });
+});
+
+describe("context layer help", () => {
+  it("says which end of each scale is worse, in plain words", () => {
+    expect(CONTEXT_HELP.hazard.scale).toEqual({ low: "Lower risk", high: "Higher risk" });
+    expect(CONTEXT_HELP.water.scale).toEqual({ low: "Plenty of water", high: "Little to spare" });
+    expect(CONTEXT_HELP.hazard.why).toMatch(/^Darker is worse/);
+    expect(CONTEXT_HELP.water.why).toMatch(/^Darker is worse/);
+    expect(CONTEXT_HELP.transmission.why).toMatch(/^Not good or bad/);
+  });
+
+  it("explains a tapped class against the rest of the country", () => {
+    expect(classMeaning("hazard", "Very High")).toBe("Among the highest natural hazard risk in the US");
+    expect(classMeaning("water", "Low (<10%)")).toBe("Among the lowest water stress in the US");
+    expect(classMeaning("hazard", "Insufficient Data")).toBeNull();
   });
 });

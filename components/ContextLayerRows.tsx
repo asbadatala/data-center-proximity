@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { DEFAULT_CONTEXT_STATE, readContextState, subscribeContextState, writeContextState } from "@/lib/context-state";
-import ContextLegend from "./ContextLegend";
+import { CONTEXT_HELP } from "@/lib/context-layers";
 import InfoTip from "./InfoTip";
 
 const row =
   "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800";
 
-/** Hazard risk, water stress and transmission lines, each with its info icon, and its legend while on. */
+/** Hazard risk, water stress and transmission lines, each with an info icon. Their legend is on the map, not here. */
 export default function ContextLayerRows() {
   const layers = useSyncExternalStore(subscribeContextState, readContextState, () => DEFAULT_CONTEXT_STATE);
   const onChange = writeContextState;
@@ -21,48 +21,41 @@ export default function ContextLayerRows() {
         checked={layers.area === "hazard"}
         onChange={(on) => onChange({ area: on ? "hazard" : null })}
         swatch={<AreaSwatch />}
-        info="FEMA National Risk Index v1.20 composite rating, by county. FEMA's labels. Public domain."
-      >
-        {layers.area === "hazard" && <ContextLegend layer="hazard" />}
-      </ContextToggle>
+        help="hazard"
+      />
       <ContextToggle
         label="Water stress (WRI)"
         checked={layers.area === "water"}
         onChange={(on) => onChange({ area: on ? "water" : null })}
         swatch={<AreaSwatch />}
-        info="WRI Aqueduct 4.0 baseline water stress, by basin. WRI's labels. CC BY 4.0."
-      >
-        {layers.area === "water" && <ContextLegend layer="water" />}
-      </ContextToggle>
+        help="water"
+      />
       <ContextToggle
         label="Transmission lines (345 kV+)"
         checked={layers.transmission}
         onChange={(on) => onChange({ transmission: on })}
         swatch={<span aria-hidden className="h-[2px] w-4 shrink-0 rounded-full bg-stone-600 dark:bg-stone-300" />}
-        info="HIFLD electric power transmission lines, 345 kV and up, February 2025 snapshot. Public domain."
-      >
-        {layers.transmission && <ContextLegend layer="transmission" />}
-      </ContextToggle>
+        help="transmission"
+      />
     </>
   );
 }
 
-/** A context layer's row: its checkbox and name, an info icon for its source, and its legend while on. */
+/** A context layer's row: its checkbox and name, and an info icon that says what it shows and which end is worse. */
 function ContextToggle({
   label,
   checked,
   onChange,
   swatch,
-  info,
-  children,
+  help,
 }: {
   label: string;
   checked: boolean;
   onChange: (on: boolean) => void;
   swatch: ReactNode;
-  info: string;
-  children?: ReactNode;
+  help: keyof typeof CONTEXT_HELP;
 }) {
+  const h = CONTEXT_HELP[help];
   return (
     <>
       <label className={`${row} relative`}>
@@ -71,14 +64,15 @@ function ContextToggle({
         <span className="inline-flex min-w-0 flex-1 items-center gap-1">
           {label}
           <InfoTip label={`About ${label}`} align="row">
-            {info}{" "}
+            <span className="block">{h.what}</span>
+            <span className="mt-1 block">{h.why}</span>
+            <span className="mt-1 block opacity-80">{h.source}</span>{" "}
             <Link href="/methodology#context-layers" className="underline">
               About this layer
             </Link>
           </InfoTip>
         </span>
       </label>
-      {children}
     </>
   );
 }
