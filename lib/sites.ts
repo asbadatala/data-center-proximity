@@ -118,9 +118,12 @@ export function parseSiteDetail(json: unknown, pin: SitePin): DataCenter {
 }
 
 async function getJson(url: string): Promise<unknown> {
-  // Version query busts cache after a data refresh; URLs are same-origin static files, not live API responses.
-  const res = await fetch(url, { cache: "force-cache" });
+  // Default cache (not force-cache): a rejected preview deployment-protection redirect returns HTML and must not be
+  // reused as JSON. The ?v= query busts cache after a data refresh. Only OK responses with a JSON content-type parse.
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const type = res.headers.get("content-type") ?? "";
+  if (!type.includes("json")) throw new Error(`unexpected content-type: ${type || "(none)"}`);
   return res.json();
 }
 

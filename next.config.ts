@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+// External hosts loaded in production (browser): tiles.openfreemap.org (style, tiles, sprites, glyphs, fonts),
+// server.arcgisonline.com (satellite), va.vercel-scripts.com (Vercel Analytics). PMTiles and /api/* are same-origin.
 const CSP = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -23,7 +25,8 @@ const securityHeaders = [
   },
 ];
 
-const staticDataHeaders = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+/** Revalidate every load; ETags give cheap 304s. Avoids pinning unversioned paths like /data/layers/*.pmtiles for a year. */
+const staticDataHeaders = [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }];
 
 const nextConfig: NextConfig = {
   /* config options here */

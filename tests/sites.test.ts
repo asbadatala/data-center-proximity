@@ -148,7 +148,12 @@ describe("loadSiteDetail", () => {
       vi.fn(async () => {
         calls += 1;
         if (calls === 1) return { ok: false, status: 302 };
-        return { ok: true, status: 200, json: async () => ({ [mustang.id]: mustang }) };
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: (k: string) => (k.toLowerCase() === "content-type" ? "application/json" : null) },
+          json: async () => ({ [mustang.id]: mustang }),
+        };
       }),
     );
     const { loadSiteDetail } = await import("../lib/sites");

@@ -40,7 +40,7 @@ The browser loads these from the CDN:
 - `public/data/sites/XX.json` — that state's full records, fetched when a site there is opened.
 - `public/data/air-monitors.json` — EPA monitor readings (annual mean, worst days or hours, five-year trend), fetched when air quality is opened.
 
-Static data URLs carry a `?v=` query from `data/manifest.json` / the monitor file's `asOf` date so browsers cache them until the next data refresh.
+Static registry and monitor URLs carry a `?v=` query from `data/manifest.json` / the monitor file's `asOf` date. `/data/*` responses use `Cache-Control: public, max-age=0, must-revalidate` (ETag 304s on repeat loads). Unversioned files such as PMTiles layers are not pinned for a year in the browser.
 
 `data/data-centers.json` is the pipeline's copy of the registry. The browser does not fetch it.
 
