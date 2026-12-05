@@ -15,10 +15,11 @@ import {
   type Pollutant,
 } from "@/lib/environment";
 import { formatMiles, formatMonitorName } from "@/lib/format";
+import { AIR_MONITORS_DATA_VERSION } from "@/lib/dataset-version";
 import { ApproxMark } from "./DistanceLabel";
 import TrendChart from "./TrendChart";
 
-const MONITORS_URL = "/data/air-monitors.json";
+const MONITORS_URL = `/data/air-monitors.json?v=${encodeURIComponent(AIR_MONITORS_DATA_VERSION)}`;
 
 let monitorsRequest: Promise<AirMonitorsDataset | null> | null = null;
 

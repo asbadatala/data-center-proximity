@@ -18,6 +18,10 @@ export type CacheOptions = {
   immutable?: boolean;
   /** Cache under this URL instead of the fetched one, e.g. a permit's own URL when it is fetched from an archive copy. */
   cacheKey?: string;
+  /** POST body. When set, the request is POST with Content-Type application/x-www-form-urlencoded. */
+  postBody?: string;
+  /** Per-request fetch timeout. Overpass queries declare their own server timeout and need a longer client wait. */
+  timeoutMs?: number;
 };
 
 const cachePath = (url: string, ext: string) =>
@@ -36,8 +40,12 @@ export function minIntervalMs(host: string): number {
   if (host.endsWith("archive.org")) return 1500;
   if (host.endsWith("epa.gov")) return 1500;
   if (host.endsWith("census.gov")) return 500;
+  if (host.endsWith("overpass-api.de")) return 1000;
   return 250;
 }
+
+/** Default client timeout for GET fetches during data builds. */
+export const DEFAULT_FETCH_TIMEOUT_MS = 120_000;
 
 /** How long to wait before retrying: the server's Retry-After (seconds or a date) when it sent one, else backoff. */
 export function retryDelayMs(attempt: number, retryAfter: string | null, now = Date.now()): number {
@@ -71,15 +79,23 @@ class HttpError extends Error {
 
 const MAX_ATTEMPTS = 4;
 
-async function fetchWithRetry<T>(url: string, read: (res: Response) => Promise<T>): Promise<T> {
+type FetchRequest = {
+  url: string;
+  init: RequestInit;
+  timeoutMs: number;
+};
+
+async function fetchWithRetry<T>(request: FetchRequest, read: (res: Response) => Promise<T>): Promise<T> {
+  const { url, init, timeoutMs } = request;
   let lastError: unknown;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     let retryAfter: string | null = null;
     try {
       await pace(url);
       const res = await fetch(url, {
-        headers: { "User-Agent": "data-center-proximity data build" },
-        signal: AbortSignal.timeout(120_000),
+        ...init,
+        headers: { "User-Agent": "data-center-proximity data build", ...init.headers },
+        signal: AbortSignal.timeout(timeoutMs),
       });
       retryAfter = res.headers.get("retry-after");
       if (!res.ok) throw new HttpError(res.status, retryAfter);
@@ -91,7 +107,23 @@ async function fetchWithRetry<T>(url: string, read: (res: Response) => Promise<T
       if (attempt < MAX_ATTEMPTS) await new Promise((r) => setTimeout(r, retryDelayMs(attempt, retryAfter)));
     }
   }
-  throw new Error(`Failed to fetch ${url}: ${String(lastError)}`);
+  const label = init.method === "POST" ? `POST ${url}` : url;
+  throw new Error(`Failed to fetch ${label}: ${String(lastError)}`);
+}
+
+function requestFor(url: string, options: CacheOptions): FetchRequest {
+  if (options.postBody !== undefined) {
+    return {
+      url,
+      timeoutMs: options.timeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS,
+      init: {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: options.postBody,
+      },
+    };
+  }
+  return { url, timeoutMs: options.timeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS, init: {} };
 }
 
 /**
@@ -111,10 +143,10 @@ export async function cachedGet(
       // not cached yet
     }
   }
-  return fetchWithRetry(url, async (res) => {
+  return fetchWithRetry(requestFor(url, options), async (res) => {
     const body = await res.text();
     validate(body);
-    const entry: Cached = { url, fetchedAt: new Date().toISOString(), body };
+    const entry: Cached = { url: options.cacheKey ?? url, fetchedAt: new Date().toISOString(), body };
     await mkdir(CACHE_DIR, { recursive: true });
     await writeFile(file, JSON.stringify(entry));
     fetchedThisRun.add(file);
@@ -129,12 +161,14 @@ export async function cachedGet(
 export async function cachedGetOrStale(
   url: string,
   validate: (body: string) => void = () => {},
+  options: CacheOptions = {},
 ): Promise<Cached & { stale: boolean }> {
+  const cacheUrl = options.cacheKey ?? url;
   try {
-    return { ...(await cachedGet(url, validate)), stale: false };
+    return { ...(await cachedGet(url, validate, options)), stale: false };
   } catch (err) {
     try {
-      const entry = JSON.parse(await readFile(cachePath(url, ".json"), "utf8")) as Cached;
+      const entry = JSON.parse(await readFile(cachePath(cacheUrl, ".json"), "utf8")) as Cached;
       validate(entry.body);
       return { ...entry, stale: true };
     } catch {
@@ -157,7 +191,7 @@ export async function cachedBytes(
       // not cached yet
     }
   }
-  return fetchWithRetry(url, async (res) => {
+  return fetchWithRetry(requestFor(url, options), async (res) => {
     const bytes = new Uint8Array(await res.arrayBuffer());
     const fetchedAt = new Date().toISOString();
     await mkdir(CACHE_DIR, { recursive: true });

@@ -5,9 +5,12 @@ import {
   type DataCenter,
   type SitePin,
 } from "./domain";
+import { REGISTRY_DATA_VERSION } from "./dataset-version";
 
-export const PINS_URL = "/data/sites.geojson";
-export const stateDetailUrl = (state: string) => `/data/sites/${state}.json`;
+const versionedDataPath = (path: string) => `${path}?v=${encodeURIComponent(REGISTRY_DATA_VERSION)}`;
+
+export const PINS_URL = versionedDataPath("/data/sites.geojson");
+export const stateDetailUrl = (state: string) => versionedDataPath(`/data/sites/${state}.json`);
 
 /** Two capital letters: a state, DC or a territory. Also the detail file's name, so nothing else gets in a URL. */
 export const STATE_CODE = /^[A-Z]{2}$/;
@@ -115,8 +118,8 @@ export function parseSiteDetail(json: unknown, pin: SitePin): DataCenter {
 }
 
 async function getJson(url: string): Promise<unknown> {
-  // no-store: a rejected preview response (the deployment-protection redirect) must not be reused.
-  const res = await fetch(url, { cache: "no-store" });
+  // Version query busts cache after a data refresh; URLs are same-origin static files, not live API responses.
+  const res = await fetch(url, { cache: "force-cache" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }

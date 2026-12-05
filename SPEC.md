@@ -2,7 +2,7 @@
 
 How Close answers two questions for a US home. How far is it from a data center, and what do the public records around that distance say.
 
-The live site is [howclose.vercel.app](https://howclose.vercel.app). Counts below are the committed registry in `data/manifest.json`, fetched 2026-11-25. A later data refresh replaces those counts.
+The live site is [howclose.vercel.app](https://howclose.vercel.app). Counts below are the committed registry in `data/manifest.json`, fetched 2026-11-30. A later data refresh replaces those counts.
 
 ## Audience
 

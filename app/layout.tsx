@@ -14,7 +14,7 @@ const geistSans = Geist({
 const TITLE = `${SITE_NAME}: how far is a US home from a data center?`;
 const DESCRIPTION =
   "Search any US address for its straight-line distance to the nearest data centers, on a map of every site in the US Data Center Registry.";
-const PREVIEW_ALT = "Straight-line distance to the nearest of 2,535 data center sites across the United States.";
+const PREVIEW_ALT = "Straight-line distance to the nearest of 3,415 data center sites across the United States.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
