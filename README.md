@@ -1,8 +1,10 @@
 # How Close
 
-How far is a U.S. address from the nearest data center?
+Portfolio project: an interactive map that answers how far a U.S. address is from the nearest data center sites in public registries.
 
 Live: <https://howclose.vercel.app>
+
+<!-- TODO(screenshot): Ankit will add a hero image of the map with search results here. -->
 
 Search an address, or use your device location, and the map shows the straight-line distance to the nearest sites in the [SueDataCenters.org registry](https://suedatacenters.org/data-centers/data), merged with Data Centers Near Me, Epoch AI and OpenStreetMap. The committed dataset has 3,415 sites in 55 states and territories. 1,316 have an approximate location, so those distances are marked ≈. 1,192 are placed from a street address and are usually within a few hundred feet. 900 are exact: a parcel, a surveyed point, or a building outline. Air quality (nearby EPA monitors and current AQI, on every site and every search) and impaired waters (streams, lakes, bays and monitoring points) cover the country.
 
@@ -14,7 +16,7 @@ A searched address can be shared as `/?q=...`. Opening that URL shows the same r
 
 ## Stack
 
-Next.js 16, MapLibre, [OpenFreeMap](https://openfreemap.org), Vitest, Playwright.
+Next.js 16, MapLibre, [OpenFreeMap](https://openfreemap.org), Vitest, Playwright. Deployed on Vercel.
 
 ## Architecture
 
@@ -38,6 +40,8 @@ The browser loads these from the CDN:
 - `public/data/sites/XX.json` — that state's full records, fetched when a site there is opened.
 - `public/data/air-monitors.json` — EPA monitor readings (annual mean, worst days or hours, five-year trend), fetched when air quality is opened.
 
+Static registry and monitor URLs carry a `?v=` query from `data/manifest.json` / the monitor file's `asOf` date. `/data/*` responses use `Cache-Control: public, max-age=0, must-revalidate` (ETag 304s on repeat loads). Unversioned files such as PMTiles layers are not pinned for a year in the browser.
+
 `data/data-centers.json` is the pipeline's copy of the registry. The browser does not fetch it.
 
 `data/precision-overrides.json` labels a pin exact when that pin was checked on the building and has not moved. `data/address-overrides.json` places other sites from a published street address: Exa supplies the address and a link to the page, and the U.S. Census geocoder places the point. `data/location-overrides.json` places a site at a plant location stated in a permit and labels that point exact. `npm run data` applies precision first, then address placements, then permit locations. An exact pin is left alone by an address placement, including one that a precision override just labeled exact. A permit location is applied after that, so it can replace an approximate pin. `npm run data:locations` applies the same placements to the committed registry without refetching. `data/status-overrides.json` relabels a registry status when a later public source shows a local denial that is still in court. It applies only while the registry still has the status the correction replaced. Cancelled pins stay on the map; they are left out of the default nearest ranking unless cancelled is the only status showing.
@@ -57,7 +61,7 @@ The MIT license covers the code. It does not cover the datasets. The published s
 - **Data Centers Near Me** bulk download, ODbL 1.0. It contains DataCentersExposed (ODbL), OpenStreetMap (ODbL) and AI GridWatch (CC BY 4.0) data. It adds sites and sharper pins. Its withheld (Cleanview) coordinates are never used.
 - **Epoch AI**, AI data centers, CC BY 4.0. Addresses geocoded by the Census geocoder, for pins and capacity on sites already listed.
 - **© OpenStreetMap contributors**, ODbL. Named `telecom=data_center` and `building=data_center` features from Overpass, for building outlines on sites already listed.
-- **Optional map layers**, off by default, built by `npm run data:layers` (needs `brew install gdal tippecanoe`): **FEMA National Risk Index** v1.20 county rating (public domain), **WRI Aqueduct 4.0** baseline water stress (CC BY 4.0, cite WRI), and **HIFLD** transmission lines of 345 kV and up (public domain, February 2025 snapshot via ICPSR DataLumos; download it by hand into `~/.cache/howclose-layers/`, the build checks its SHA-256). Versions, dates and sizes are in `data/layers-manifest.json`.
+- **Optional map layers**, off by default, built by `npm run data:layers`: **FEMA National Risk Index** v1.20 county rating (public domain), **WRI Aqueduct 4.0** baseline water stress (CC BY 4.0, cite WRI), and **HIFLD** transmission lines of 345 kV and up (public domain, February 2025 snapshot via ICPSR DataLumos; download it by hand into `~/.cache/howclose-layers/`, the build checks its SHA-256). Versions, dates and sizes are in `data/layers-manifest.json`.
 - Not used, because their terms forbid copying or redistribution: datacentermap.com, dcmap.us, aidatacentermap.org, Civitar, Cleanview.
 
 `scripts/lib/merge.ts` merges them in that order onto the Sue base. Every site lists its sources. Likely matches the rules don't accept are written to `data/merge-review.json` and left unmerged. `data/withheld-guard.json` holds hashes of the withheld coordinates, so a unit test fails if one is published.
@@ -74,6 +78,8 @@ The MIT license covers the code. It does not cover the datasets. The published s
 
 The job opens no pull request when a regenerated file fails the schema checks, a source comes back empty, or a count drops past the bounds in `scripts/lib/refresh.ts`: sites −10%, monitors −25%, monitors with a short-term peak or a trend −25%, more than a quarter of existing sites changing status, or the registry falling under 2,000 sites or 50 states and territories. The `skip_sanity_gates` input skips those bounds, not the schema checks. If the only difference is the day the sources were fetched, the committed files are restored and no pull request is opened.
 
+OpenStreetMap building outlines come from Overpass via POST with a client timeout longer than the query's server timeout; if Overpass is down the build falls back to the cached answer and logs loudly, and fails when there is no cache.
+
 The workflow has no repository secrets. In Settings → Actions → General, "Allow GitHub Actions to create and approve pull requests" has to be on.
 
 ## Known limitations
@@ -84,17 +90,23 @@ The workflow has no repository secrets. In Settings → Actions → General, "Al
 
 ## Run, test, refresh
 
+**Prerequisites**
+
+- **Node.js 26.x** (matches Vercel and `.nvmrc`; use `nvm use` if you use nvm).
+- **npm** (ships with Node).
+- **Data pipeline only** (not needed for `npm run dev`): [GDAL](https://gdal.org) and [Tippecanoe](https://github.com/felt/tippecanoe) on your PATH for `npm run data:layers`. On macOS: `brew install gdal tippecanoe`. On Linux use your distro packages or build from source.
+
 ```bash
-npm install
+npm ci
 npm run dev            # http://localhost:3000
 npm test               # Vitest
 npm run typecheck
 npm run lint
-npm run test:e2e       # Playwright. Builds the app and serves it on port 3100.
+npm run test:e2e       # Playwright; builds and serves on port 3100
 npm run build && npm start
 ```
 
-Playwright needs Chromium: `npx playwright install chromium`.
+Playwright needs Chromium once: `npx playwright install chromium`.
 
 No API keys are required. Two are optional and stay on the server (`.env.local` for `npm run dev`):
 
@@ -105,8 +117,10 @@ Rebuild the committed files locally:
 
 ```bash
 npm run data               # Sue CSV → registry, pins, per-state files, manifest
-npm run data:environment   # AQS monitors: five years of annual files.
-npm run data:refresh       # both, then the sanity checks. Report: .cache/refresh/report.md
+npm run data:environment   # AQS monitors: five years of annual files
+npm run data:refresh       # both, then sanity checks; report: .cache/refresh/report.md
+npm run data:locations     # apply location overrides without refetching sources
+npm run data:layers        # optional PMTiles context layers (needs gdal + tippecanoe)
 ```
 
-Downloads are cached in `.cache/` (gitignored). Pass `--refresh` to `npm run data` to refetch.
+Downloads are cached in `.cache/` (gitignored). Pass `--refresh` to `npm run data` to refetch all sources, or `--refresh-sources` to refetch live sources only (what the monthly job uses).

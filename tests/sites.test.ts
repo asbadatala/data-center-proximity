@@ -3,11 +3,19 @@ import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import dataCenters from "../data/data-centers.json";
 import type { DataCenter, SitePin } from "../lib/domain";
-import { detailsByState, parsePins, parseSiteDetail, pinsGeoJson, stateDetailUrl } from "../lib/sites";
+import { REGISTRY_DATA_VERSION } from "../lib/dataset-version";
+import { detailsByState, parsePins, parseSiteDetail, pinsGeoJson, PINS_URL, stateDetailUrl } from "../lib/sites";
 
 const dcs = dataCenters as DataCenter[];
 const committedPins = () => JSON.parse(readFileSync("public/data/sites.geojson", "utf8"));
-const detailFile = (state: string) => JSON.parse(readFileSync(`public${stateDetailUrl(state)}`, "utf8"));
+const detailFile = (state: string) => JSON.parse(readFileSync(`public/data/sites/${state}.json`, "utf8"));
+
+describe("static data URLs", () => {
+  it("version pins and state files so a refresh busts browser cache", () => {
+    expect(PINS_URL).toBe(`/data/sites.geojson?v=${encodeURIComponent(REGISTRY_DATA_VERSION)}`);
+    expect(stateDetailUrl("VA")).toBe(`/data/sites/VA.json?v=${encodeURIComponent(REGISTRY_DATA_VERSION)}`);
+  });
+});
 
 describe("the committed national registry", () => {
   it("covers the country, not one region", () => {
@@ -140,7 +148,12 @@ describe("loadSiteDetail", () => {
       vi.fn(async () => {
         calls += 1;
         if (calls === 1) return { ok: false, status: 302 };
-        return { ok: true, status: 200, json: async () => ({ [mustang.id]: mustang }) };
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: (k: string) => (k.toLowerCase() === "content-type" ? "application/json" : null) },
+          json: async () => ({ [mustang.id]: mustang }),
+        };
       }),
     );
     const { loadSiteDetail } = await import("../lib/sites");

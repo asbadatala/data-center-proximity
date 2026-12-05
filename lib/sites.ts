@@ -5,9 +5,12 @@ import {
   type DataCenter,
   type SitePin,
 } from "./domain";
+import { REGISTRY_DATA_VERSION } from "./dataset-version";
 
-export const PINS_URL = "/data/sites.geojson";
-export const stateDetailUrl = (state: string) => `/data/sites/${state}.json`;
+const versionedDataPath = (path: string) => `${path}?v=${encodeURIComponent(REGISTRY_DATA_VERSION)}`;
+
+export const PINS_URL = versionedDataPath("/data/sites.geojson");
+export const stateDetailUrl = (state: string) => versionedDataPath(`/data/sites/${state}.json`);
 
 /** Two capital letters: a state, DC or a territory. Also the detail file's name, so nothing else gets in a URL. */
 export const STATE_CODE = /^[A-Z]{2}$/;
@@ -115,9 +118,12 @@ export function parseSiteDetail(json: unknown, pin: SitePin): DataCenter {
 }
 
 async function getJson(url: string): Promise<unknown> {
-  // no-store: a rejected preview response (the deployment-protection redirect) must not be reused.
-  const res = await fetch(url, { cache: "no-store" });
+  // Default cache (not force-cache): a rejected preview deployment-protection redirect returns HTML and must not be
+  // reused as JSON. The ?v= query busts cache after a data refresh. Only OK responses with a JSON content-type parse.
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const type = res.headers.get("content-type") ?? "";
+  if (!type.includes("json")) throw new Error(`unexpected content-type: ${type || "(none)"}`);
   return res.json();
 }
 

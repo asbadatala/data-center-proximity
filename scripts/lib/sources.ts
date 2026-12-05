@@ -21,6 +21,10 @@ export const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
 export const OSM_QUERY =
   '[out:json][timeout:180];area["ISO3166-1"="US"]->.us;(nwr["telecom"="data_center"](area.us);nwr["building"="data_center"](area.us););out center tags;';
 
+/** Client wait must exceed the Overpass `[timeout:…]` above (was 120s client vs 180s server, which timed out CI). */
+const OVERPASS_CLIENT_TIMEOUT_MS = 210_000;
+const overpassCacheKey = `overpass:${createHash("sha1").update(OSM_QUERY).digest("hex")}`;
+
 type Json = Record<string, unknown>;
 const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -196,11 +200,20 @@ export async function fetchEpoch(parseCsv: (text: string) => Record<string, stri
  * the build log says how old it is. With nothing cached the build fails: the pin upgrades OSM gives must not
  * disappear quietly.
  */
+function validateOverpassBody(body: string) {
+  const parsed = JSON.parse(body) as { elements?: unknown[] };
+  if (!Array.isArray(parsed.elements) || parsed.elements.length === 0) throw new Error("Overpass returned no elements");
+}
+
 export async function fetchOsm(): Promise<{ records: SourceRecord[]; fetchedAt: string; stale: boolean }> {
-  const raw = await cachedGetOrStale(`${OVERPASS_URL}?data=${encodeURIComponent(OSM_QUERY)}`, (body) => {
-    const parsed = JSON.parse(body) as { elements?: unknown[] };
-    if (!Array.isArray(parsed.elements) || parsed.elements.length === 0) throw new Error("Overpass returned no elements");
+  const raw = await cachedGetOrStale(OVERPASS_URL, validateOverpassBody, {
+    cacheKey: overpassCacheKey,
+    postBody: `data=${encodeURIComponent(OSM_QUERY)}`,
+    timeoutMs: OVERPASS_CLIENT_TIMEOUT_MS,
   });
+  if (raw.stale) {
+    console.error(`OpenStreetMap: live Overpass fetch failed; using cached data from ${raw.fetchedAt.slice(0, 10)}`);
+  }
   return { records: parseOverpass(JSON.parse(raw.body)), fetchedAt: raw.fetchedAt.slice(0, 10), stale: raw.stale };
 }
 

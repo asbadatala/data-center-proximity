@@ -254,6 +254,7 @@ describe("rate limits", () => {
   it("waits longer between requests to the Internet Archive and EPA than to other hosts", () => {
     expect(minIntervalMs("web.archive.org")).toBeGreaterThan(minIntervalMs("example.com"));
     expect(minIntervalMs("echodata.epa.gov")).toBeGreaterThanOrEqual(1500);
+    expect(minIntervalMs("overpass-api.de")).toBeGreaterThan(minIntervalMs("example.com"));
   });
 
   it("backs off exponentially without a Retry-After", () => {
