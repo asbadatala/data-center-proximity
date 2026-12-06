@@ -14,6 +14,7 @@
  * data/location-overrides.json places a site at a plant location stated in a permit. It runs after
  * address placement, so the permit point wins, and it labels that point exact.
  * Then Data Centers Near Me, Epoch AI and OpenStreetMap are merged in, in that order (scripts/lib/merge.ts).
+ * data/merge-overrides.json folds hand-approved review pairs into one site.
  * A site placed by an override file is locked: a merged source never moves it. Likely matches that don't pass the
  * rules go to data/merge-review.json. data/withheld-guard.json holds hashes of the coordinates Data Centers Near Me
  * withholds, so a test can prove none is published.
@@ -40,6 +41,7 @@ import {
 import { applyLocationOverrides, formatLocationOverrideWarning, loadLocationOverrides } from "./lib/location-overrides";
 import { applyPrecisionOverrides, formatPrecisionOverrideWarning, loadPrecisionOverrides } from "./lib/precision-overrides";
 import { applyStatusOverrides, formatStatusOverrideWarning, loadStatusOverrides } from "./lib/status-overrides";
+import { loadMergeOverrides, mergeOverrideIndex } from "./lib/merge-overrides";
 import { applyDisplayNames, formatStateBboxMismatch, stateBboxMismatches } from "./lib/site-display";
 import { SUE_CSV_URL, parseSueCsv } from "./lib/sue";
 import { parse } from "csv-parse/sync";
@@ -97,7 +99,9 @@ async function main() {
     if (precisionOverrides[site.id] && site.precision === "exact") return { ...site, checkedBy: "Checked by hand" };
     return site;
   });
-  const merged = mergeSources(checked, records, locked);
+  const mergeOverrides = await loadMergeOverrides(path.join(root, "data", "merge-overrides.json"));
+  const merged = mergeSources(checked, records, locked, mergeOverrideIndex(mergeOverrides));
+  log.push(`Merge overrides: ${mergeOverrides.length} hand-approved folds`);
   log.push(`Epoch AI: ${epoch.geocoded} of ${epoch.rows} US addresses geocoded`);
   if (osm.stale) log.push(`OpenStreetMap: Overpass failed; using the copy cached on ${osm.fetchedAt}`);
   for (const [key, st] of Object.entries(merged.stats)) {

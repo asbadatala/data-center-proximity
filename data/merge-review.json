@@ -10,24 +10,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "ak-anchorage-alasconnect-data-center-5",
-  "name": "AlasConnect Data Center 5",
-  "candidateId": "alasconnect-anchorage-ak",
-  "candidateName": "AlasConnect Anchorage Data Center",
-  "meters": 60,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ak-fairbanks-north-star-alasconnect-data-center-1",
-  "name": "AlasConnect Data Center 1",
-  "candidateId": "alasconnect-fairbanks-ak",
-  "candidateName": "AlasConnect Fairbanks Data Center",
-  "meters": 48,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
   "sourceId": "ak-north-slope-stak-energy-data-center",
   "name": "Stak Energy Data Center",
   "candidateId": "stak-energy-north-slope-ak",
@@ -52,15 +34,6 @@
   "candidateName": "Google Jackson County Campus",
   "meters": 7840,
   "reason": "operator_with_approximate_pin"
- },
- {
-  "source": "dcnm",
-  "sourceId": "al-jefferson-blue-cross-and-blue-shield-of-alabama-data-center",
-  "name": "Blue Cross and Blue Shield of Alabama Data Center",
-  "candidateId": "bcbs-alabama-pope-technology-center-birmingham-al",
-  "candidateName": "G. Phillip Pope Technology Center (Blue Cross and Blue Shield of Alabama Data Center)",
-  "meters": 486,
-  "reason": "near_without_name"
  },
  {
   "source": "dcnm",
@@ -361,15 +334,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "az-maricopa-qts-phx3-glendale",
-  "name": "QTS PHX3 (Glendale)",
-  "candidateId": "centersquare-phx3-az",
-  "candidateName": "Centersquare PHX3",
-  "meters": 33017,
-  "reason": "name_beyond_3km"
- },
- {
-  "source": "dcnm",
   "sourceId": "az-maricopa-stream-phoenix",
   "name": "Stream Phoenix",
   "candidateId": "vantage-phoenix-campus-goodyear-az-az",
@@ -439,15 +403,6 @@
   "candidateName": "T5@Silicon Valley",
   "meters": 2094,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ca-alameda-evocative-llc",
-  "name": "Evocative, LLC",
-  "candidateId": "dcnm-ca-alameda-evocative-emeryville-oakland-oak1",
-  "candidateName": "Evocative Emeryville (EM1)",
-  "meters": 129,
-  "reason": "near_new_site"
  },
  {
   "source": "dcnm",
@@ -586,15 +541,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "ca-orange-lumen-anaheim-1",
-  "name": "Aecero - Orange County (SNA1)",
-  "candidateId": "databank-sna1-irvine-ca",
-  "candidateName": "DataBank SNA1",
-  "meters": 21283,
-  "reason": "name_beyond_3km"
- },
- {
-  "source": "dcnm",
   "sourceId": "ca-orange-tpx-colocation-datacenter",
   "name": "TPx Colocation Datacenter",
   "candidateId": "databank-sna1-irvine-ca",
@@ -619,15 +565,6 @@
   "candidateName": "ScaleMatrix San Diego",
   "meters": 991,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ca-san-diego-lightedge-san1",
-  "name": "LightEdge SAN1",
-  "candidateId": "databank-san1-san-diego-ca",
-  "candidateName": "DataBank San Diego SAN1",
-  "meters": 18588,
-  "reason": "name_beyond_3km"
  },
  {
   "source": "dcnm",
@@ -847,15 +784,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "ca-santa-clara-amazon-data-services-inc-sfo4",
-  "name": "Amazon Data Services, Inc - SFO4",
-  "candidateId": "csquare-sfo4-ca",
-  "candidateName": "Csquare SFO4",
-  "meters": 18687,
-  "reason": "name_beyond_3km"
- },
- {
-  "source": "dcnm",
   "sourceId": "ca-santa-clara-amazon-data-services-inc-sfo5",
   "name": "Amazon Data Services, Inc - SFO5",
   "candidateId": "equinix-sv1-ca",
@@ -934,15 +862,6 @@
   "candidateName": "Csquare SFO2",
   "meters": 4,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ca-santa-clara-databank-santa-clara-sfo1",
-  "name": "DataBank Santa Clara SFO1",
-  "candidateId": "csquare-sfo1-ca",
-  "candidateName": "Csquare SFO1",
-  "meters": 3999,
-  "reason": "name_beyond_3km"
  },
  {
   "source": "dcnm",
@@ -1342,15 +1261,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "co-boulder-american-honda-motors-co-data-center",
-  "name": "American Honda Motors Co. - Data Center",
-  "candidateId": "honda-longmont-co",
-  "candidateName": "Honda Data Center (1601 Dry Creek Drive)",
-  "meters": 534,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
   "sourceId": "co-boulder-northrop-grumman-electronics-systems",
   "name": "Northrop Grumman Electronics Systems",
   "candidateId": "kyndryl-boulder-co",
@@ -1540,30 +1450,12 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "fl-pinellas-american-tower",
-  "name": "American Tower",
-  "candidateId": "american-tower-pinellas-park-fl",
-  "candidateName": "American Tower Pinellas Park Data Processing Facility",
-  "meters": 81,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
   "sourceId": "fl-st-lucie-sentinel-grove-technology-park-project-jarvis",
   "name": "Sentinel Grove Technology Park/ Project Jarvis",
   "candidateId": "sentinel-grove-technology-park-fort-pierce-fl",
   "candidateName": "Sentinel Grove Technology Park (Project Jarvis)",
   "meters": 131,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ga-bulloch-burkhalter-road-data-center-4am-development",
-  "name": "Burkhalter Road data center (4AM Development)",
-  "candidateId": "4am-development-burkhalter-road-statesboro-ga",
-  "candidateName": "Burkhalter Road Data Center (4AM Development)",
-  "meters": 6108,
-  "reason": "name_beyond_3km"
  },
  {
   "source": "dcnm",
@@ -1636,15 +1528,6 @@
   "candidateName": "Liberty Road Data Center Campus (EdgeConneX)",
   "meters": 4347,
   "reason": "operator_with_approximate_pin"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ga-douglas-stream-atlanta-west-data-center",
-  "name": "Stream Atlanta West Data Center",
-  "candidateId": "dc-blox-atlanta-west-ga",
-  "candidateName": "DC BLOX Atlanta West (ATL1)",
-  "meters": 14522,
-  "reason": "several_far_names"
  },
  {
   "source": "dcnm",
@@ -1726,15 +1609,6 @@
   "candidateName": "CoreSite AT1 - Atlanta, GA",
   "meters": 791,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ga-fulton-edged-energy-atlanta-data-center",
-  "name": "Edged ATL01-1",
-  "candidateId": "edged-atlanta-tilford-yard-ga",
-  "candidateName": "Edged Atlanta (ATL01)",
-  "meters": 9034,
-  "reason": "several_far_names"
  },
  {
   "source": "dcnm",
@@ -1852,15 +1726,6 @@
   "candidateName": "QTS Atlanta 1 (Atlanta-Metro DC1)",
   "meters": 1062,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ga-gwinnett-qts-suwanee-data-center-1",
-  "name": "QTS Suwanee Data Center 1",
-  "candidateId": "dcnm-ga-gwinnett-qts-suwanee",
-  "candidateName": "QTS Suwanee",
-  "meters": 241,
-  "reason": "near_new_site"
  },
  {
   "source": "dcnm",
@@ -1990,15 +1855,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "hi-honolulu-drfortress-honolulu",
-  "name": "DRFortress HNL",
-  "candidateId": "drfortress-koapaka-honolulu-hi",
-  "candidateName": "DRFortress Data Center",
-  "meters": 157,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
   "sourceId": "hi-honolulu-systemmetrics-endeavor",
   "name": "Endeavor Data Center",
   "candidateId": "servpac-puahale-honolulu-hi",
@@ -2041,15 +1897,6 @@
   "candidateName": "Microsoft Project Mountain Data Center",
   "meters": 3199,
   "reason": "operator_with_approximate_pin"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ia-dubuque-simple-mining",
-  "name": "Simple Mining",
-  "candidateId": "simple-mining-cascade-ia",
-  "candidateName": "Simple Mining Cascade (Dubuque County)",
-  "meters": 903,
-  "reason": "near_without_name"
  },
  {
   "source": "dcnm",
@@ -2215,15 +2062,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "id-ada-syringa-networks-boise",
-  "name": "Syringa Networks Boise",
-  "candidateId": "syringa-networks-boise-id",
-  "candidateName": "Syringa Networks Boise",
-  "meters": 1,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
   "sourceId": "id-kootenai-cralidxx-coeur-d-alene-central-office",
   "name": "CRALIDXX - Coeur d'Alene Central Office",
   "candidateId": "orbitcom-coeurdalene-id",
@@ -2382,15 +2220,6 @@
   "candidateId": "edged-aurora-il",
   "candidateName": "Edged Chicago Campus, Aurora (ORD01)",
   "meters": 1250,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "il-dupage-karis-critical-data-center",
-  "name": "Karis Critical Data Center",
-  "candidateId": "karis-critical-naperville-il",
-  "candidateName": "Karis Critical Naperville Data Center",
-  "meters": 274,
   "reason": "near_without_name"
  },
  {
@@ -2701,30 +2530,12 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "ks-johnson-kansas-city-data-center-c",
-  "name": "Kansas City Data Center C",
-  "candidateId": "tierpoint-kansas-city-lenexa-ks",
-  "candidateName": "TierPoint Kansas City - Lenexa",
-  "meters": 9655,
-  "reason": "name_beyond_3km"
- },
- {
-  "source": "dcnm",
   "sourceId": "ks-johnson-netrality-data-centers-kc2-air",
   "name": "Netrality Data Centers - KC2 (air)",
   "candidateId": "databank-overland-park-ks",
   "candidateName": "DataBank MCI2 Pine Ridge Data Center",
   "meters": 1295,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ks-johnson-netrality-kansas-city-7801-nieman",
-  "name": "Netrality Kansas City Metro, KC2 | 7801 Nieman",
-  "candidateId": "tierpoint-kansas-city-lenexa-ks",
-  "candidateName": "TierPoint Kansas City - Lenexa",
-  "meters": 6302,
-  "reason": "name_beyond_3km"
  },
  {
   "source": "dcnm",
@@ -2832,15 +2643,6 @@
   "candidateId": "expedient-boston-medford-ma",
   "candidateName": "Expedient Boston",
   "meters": 2617,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ma-middlesex-expedient",
-  "name": "Expedient",
-  "candidateId": "expedient-boston-medford-ma",
-  "candidateName": "Expedient Boston",
-  "meters": 979,
   "reason": "near_without_name"
  },
  {
@@ -3007,15 +2809,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "mi-kalamazoo-aunalytics-kalamazoo-datacenter",
-  "name": "Aunalytics Kalamazoo Datacenter",
-  "candidateId": "aunalytics-kalamazoo-mi",
-  "candidateName": "Aunalytics Kalamazoo Datacenter",
-  "meters": 696,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
   "sourceId": "mi-kent-mi-grr-llc",
   "name": "Mi Grr, LLC",
   "candidateId": "us-signal-mi01-kentwood-mi",
@@ -3075,15 +2868,6 @@
   "candidateId": "connect-data-centers-eagan-mn",
   "candidateName": "Connect Data Centers, Eagan (powered by Oppidan)",
   "meters": 134,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "mn-dakota-facebook-rosemount-mn-proposed",
-  "name": "Meta Rosemount - Building 1",
-  "candidateId": "meta-rosemount-mn",
-  "candidateName": "Meta Rosemount Data Center",
-  "meters": 588,
   "reason": "near_without_name"
  },
  {
@@ -3151,15 +2935,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "mn-scott-np-belle-plaine-msp1",
-  "name": "NP Belle Plaine (MSP1)",
-  "candidateId": "centersquare-shakopee-mn",
-  "candidateName": "Centersquare Shakopee (MSP1 Campus)",
-  "meters": 30312,
-  "reason": "name_beyond_3km"
- },
- {
-  "source": "dcnm",
   "sourceId": "mn-st-louis-ark-duluth-data-center",
   "name": "Ark Duluth Data Center",
   "candidateId": "ark-data-centers-duluth-technology-drive-mn",
@@ -3196,20 +2971,11 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "mo-clay-nocix-2-1530-swift",
-  "name": "1530 Swift - Nocix",
-  "candidateId": "dcnm-mo-clay-nocix",
-  "candidateName": "NOCIX Clay Facility",
-  "meters": 110,
-  "reason": "near_new_site"
- },
- {
-  "source": "dcnm",
   "sourceId": "mo-clay-unreal-servers",
   "name": "UnReal Servers",
-  "candidateId": "dcnm-mo-clay-nocix-2-1530-swift",
-  "candidateName": "1530 Swift - Nocix",
-  "meters": 446,
+  "candidateId": "dcnm-mo-clay-nocix",
+  "candidateName": "NOCIX Clay Facility",
+  "meters": 464,
   "reason": "near_new_site"
  },
  {
@@ -3292,15 +3058,6 @@
   "candidateName": "Festus Data Center Campus",
   "meters": 3415,
   "reason": "operator_with_approximate_pin"
- },
- {
-  "source": "dcnm",
-  "sourceId": "mo-mcdonald-walmart-ndc-parking-lot-rehab",
-  "name": "Walmart Ndc Parking Lot Rehab",
-  "candidateId": "walmart-jane-data-center-mcdonald-county-mo",
-  "candidateName": "Walmart Data Center (Jane, \"Area 71\")",
-  "meters": 176,
-  "reason": "near_without_name"
  },
  {
   "source": "dcnm",
@@ -3507,15 +3264,6 @@
   "candidateId": "montana-opticom-four-corners-bozeman-mt",
   "candidateName": "Montana Opticom Data Center (Four Corners)",
   "meters": 0,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "mt-missoula-krambu",
-  "name": "Krambu",
-  "candidateId": "krambu-bonner-mill-data-center-bonner-mt",
-  "candidateName": "Krambu Bonner Data Center (former UFP Edge building, Bonner Mill Industrial Park)",
-  "meters": 412,
   "reason": "near_without_name"
  },
  {
@@ -3907,15 +3655,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "nh-rockingham-liberty-mutual-data-center",
-  "name": "Liberty Mutual Data Center",
-  "candidateId": "liberty-mutual-portsmouth-nh",
-  "candidateName": "Liberty Mutual Portsmouth Data Center",
-  "meters": 159,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
   "sourceId": "nh-rockingham-robert-hooke-holdings-llc",
   "name": "Robert Hooke Holdings, LLC",
   "candidateId": "dynamic-internet-salem-nh",
@@ -3930,15 +3669,6 @@
   "candidateId": "russo-600-commerce-boulevard-carlstadt-nj",
   "candidateName": "Russo Data Center (600 Commerce Boulevard)",
   "meters": 419,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "nj-bergen-qts-colocation",
-  "name": "NYSE Data Center",
-  "candidateId": "nyse-mahwah-data-center-nj",
-  "candidateName": "NYSE Data Center (Mahwah)",
-  "meters": 214,
   "reason": "near_without_name"
  },
  {
@@ -4039,24 +3769,6 @@
   "candidateName": "100 Jersey Avenue Data Center",
   "meters": 1429,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "nj-monmouth-manasquan-cable-landing-station-apollo",
-  "name": "Manasquan Cable Landing Station (Apollo)",
-  "candidateId": "njfx-wall-township-nj",
-  "candidateName": "NJFX Cable Landing Station Campus",
-  "meters": 4146,
-  "reason": "name_beyond_3km"
- },
- {
-  "source": "dcnm",
-  "sourceId": "nj-monmouth-manasquan-cable-landing-station-tat-14",
-  "name": "Manasquan Cable Landing Station (TAT-14)",
-  "candidateId": "njfx-wall-township-nj",
-  "candidateName": "NJFX Cable Landing Station Campus",
-  "meters": 3667,
-  "reason": "name_beyond_3km"
  },
  {
   "source": "dcnm",
@@ -4213,15 +3925,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "nv-clark-apple-las-vegas",
-  "name": "Apple Las Vegas",
-  "candidateId": "switch-las-vegas-7-nv",
-  "candidateName": "Switch Las Vegas 7",
-  "meters": 23246,
-  "reason": "several_far_names"
- },
- {
-  "source": "dcnm",
   "sourceId": "nv-clark-centurylink",
   "name": "CenturyLink",
   "candidateId": "switch-las-vegas-4-nv",
@@ -4273,15 +3976,6 @@
   "candidateName": "Townsite Solar 2 Boulder City Data Center",
   "meters": 8306,
   "reason": "operator_with_approximate_pin"
- },
- {
-  "source": "dcnm",
-  "sourceId": "nv-clark-verizon-north-las-vegas",
-  "name": "Verizon North Las Vegas",
-  "candidateId": "switch-las-vegas-7-nv",
-  "candidateName": "Switch Las Vegas 7",
-  "meters": 18882,
-  "reason": "several_far_names"
  },
  {
   "source": "dcnm",
@@ -4345,33 +4039,6 @@
   "candidateName": "IBM Building",
   "meters": 84,
   "reason": "near_new_site"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ny-broome-global-ai",
-  "name": "Global AI",
-  "candidateId": "global-ai-endicott-ny",
-  "candidateName": "Global AI Endicott Data Center",
-  "meters": 744,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ny-clinton-westelcom-networks-plattsburgh",
-  "name": "Westelcom Networks Plattsburgh",
-  "candidateId": "westelcom-plattsburgh-ny",
-  "candidateName": "Westelcom Networks Plattsburgh Data Center (24 Margaret Street)",
-  "meters": 341,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ny-jefferson-westelcom-networks-watertown",
-  "name": "Westelcom Networks Watertown",
-  "candidateId": "westelcom-watertown-ny",
-  "candidateName": "Westelcom Networks Watertown Data Center (130 Park Place)",
-  "meters": 220,
-  "reason": "near_without_name"
  },
  {
   "source": "dcnm",
@@ -4771,15 +4438,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "oh-licking-edgeconnex-new-albany-data-center",
-  "name": "EdgeConneX New Albany Data Center",
-  "candidateId": "cyrusone-new-albany-col1-licking-county-oh",
-  "candidateName": "CyrusOne New Albany COL-1",
-  "meters": 3458,
-  "reason": "name_beyond_3km"
- },
- {
-  "source": "dcnm",
   "sourceId": "oh-licking-google-nby-1",
   "name": "Google NBY-1",
   "candidateId": "qts-new-albany-1-franklin-county-oh",
@@ -4813,24 +4471,6 @@
   "candidateName": "QTS New Albany 2",
   "meters": 613,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "oh-licking-google-new-albany",
-  "name": "Google New Albany",
-  "candidateId": "cyrusone-new-albany-col1-licking-county-oh",
-  "candidateName": "CyrusOne New Albany COL-1",
-  "meters": 8937,
-  "reason": "name_beyond_3km"
- },
- {
-  "source": "dcnm",
-  "sourceId": "oh-licking-meta-new-albany",
-  "name": "Meta New Albany",
-  "candidateId": "cyrusone-new-albany-col1-licking-county-oh",
-  "candidateName": "CyrusOne New Albany COL-1",
-  "meters": 6553,
-  "reason": "name_beyond_3km"
  },
  {
   "source": "dcnm",
@@ -4983,15 +4623,6 @@
   "candidateId": "rack59-oklahoma-city-ok",
   "candidateName": "RACK59 Data Center",
   "meters": 313,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "ok-tulsa-jackson-technical-datacenter",
-  "name": "Jackson Technical Datacenter",
-  "candidateId": "jackson-technical-enguard-tulsa-ok",
-  "candidateName": "ENGUARD Data Center (Jackson Technical)",
-  "meters": 162,
   "reason": "near_without_name"
  },
  {
@@ -5290,15 +4921,6 @@
   "candidateName": "Iron City Wells A.I. Data Center",
   "meters": 565,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "pa-indiana-unnamed-data-center-2",
-  "name": "Unnamed Data Center",
-  "candidateId": "dcnm-pa-indiana-unnamed-data-center",
-  "candidateName": "Unnamed Data Center",
-  "meters": 85,
-  "reason": "near_new_site"
  },
  {
   "source": "dcnm",
@@ -5680,15 +5302,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "tn-davidson-dc-blox-data-center",
-  "name": "DC Blox Data Center",
-  "candidateId": "dcblox-nashville-grassmere-tn",
-  "candidateName": "DC BLOX Nashville (Grassmere Park)",
-  "meters": 470,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
   "sourceId": "tn-davidson-fisk-university-data-center",
   "name": "Fisk University Data Center",
   "candidateId": "h5-nashville-147-fourth-avenue-tn",
@@ -5775,15 +5388,6 @@
   "candidateId": "xai-colossus-memphis-tn",
   "candidateName": "Colossus",
   "meters": 12899,
-  "reason": "several_far_names"
- },
- {
-  "source": "dcnm",
-  "sourceId": "tx-angelina-lufkin-paper-mill",
-  "name": "Lufkin Paper Mill",
-  "candidateId": "amp-z-lufkin-southland-mill-angelina-county-tx",
-  "candidateName": "Amp Z East Texas Data Center Campus (former Southland Paper Mill)",
-  "meters": 5400,
   "reason": "several_far_names"
  },
  {
@@ -5968,15 +5572,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "tx-collin-databank-dfw3",
-  "name": "Databank DFW3",
-  "candidateId": "cyrusone-dfw3-dfw5-allen-tx",
-  "candidateName": "CyrusOne DFW3-DFW5 (Allen)",
-  "meters": 15386,
-  "reason": "name_beyond_3km"
- },
- {
-  "source": "dcnm",
   "sourceId": "tx-collin-flexential-dallas-richardson",
   "name": "Flexential Dallas - Richardson",
   "candidateId": "flexential-dallas-plano-tx",
@@ -5992,15 +5587,6 @@
   "candidateName": "Aligned DFW-01",
   "meters": 690,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "tx-dallas-365-data-centers-richardson-tx1",
-  "name": "365 Data Centers Richardson (TX1)",
-  "candidateId": "ntt-global-data-centers-dallas-tx1-tx",
-  "candidateName": "NTT Global Data Centers Dallas TX1",
-  "meters": 4783,
-  "reason": "name_beyond_3km"
  },
  {
   "source": "dcnm",
@@ -6256,15 +5842,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "tx-navarro-riot-platforms",
-  "name": "Riot Platforms",
-  "candidateId": "riot-platforms-corsicana-tx",
-  "candidateName": "Riot Platforms Corsicana Facility",
-  "meters": 934,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
   "sourceId": "tx-potter-aig-data-center",
   "name": "Aig Data Center",
   "candidateId": "hut8-vega-amarillo-tx",
@@ -6481,15 +6058,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "ut-salt-lake-xmission-51-e-400-s",
-  "name": "XMission - Salt Lake City - Utah",
-  "candidateId": "xmission-salt-lake-city-ut",
-  "candidateName": "XMission Data Center",
-  "meters": 181,
-  "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
   "sourceId": "ut-salt-lake-xo-salt-lake-city-ip-pop",
   "name": "XO Salt Lake City IP PoP",
   "candidateId": "flexential-salt-lake-city-downtown-ut",
@@ -6604,15 +6172,6 @@
   "candidateName": "EdgeCore Culpeper Data Center Campus",
   "meters": 2031,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "va-fairfax-365-data-centers-herndon-va1",
-  "name": "365 Data Centers Herndon (VA1)",
-  "candidateId": "coresite-va1-reston-va-va",
-  "candidateName": "CoreSite VA1 - Reston, VA",
-  "meters": 5831,
-  "reason": "name_beyond_3km"
  },
  {
   "source": "dcnm",
@@ -7324,15 +6883,6 @@
   "candidateName": "Google Arcola Data Center (Loudoun County)",
   "meters": 1830,
   "reason": "near_without_name"
- },
- {
-  "source": "dcnm",
-  "sourceId": "va-loudoun-iskander-lc-1a-jamshid-lc-1b-kaveh-lc2-lohrasp-ventures-lc3",
-  "name": "Iskander (LC-1A) Jamshid (LC-1B) Kaveh (LC2) Lohrasp Ventures (LC3)",
-  "candidateId": "cloudhq-lc3-va",
-  "candidateName": "CloudHQ LC3",
-  "meters": 3744,
-  "reason": "name_beyond_3km"
  },
  {
   "source": "dcnm",
@@ -8569,15 +8119,6 @@
  },
  {
   "source": "dcnm",
-  "sourceId": "va-stafford-potomac-creek-data-center-historic-cemetery-site",
-  "name": "Potomac Creek data center (historic cemetery site)",
-  "candidateId": "potomac-creek-campus-stafford-va",
-  "candidateName": "Potomac Creek Campus Data Center",
-  "meters": 3875,
-  "reason": "several_far_names"
- },
- {
-  "source": "dcnm",
   "sourceId": "va-stafford-stafford-technology-campus",
   "name": "Stafford Technology Campus",
   "candidateId": "potomac-creek-campus-stafford-va",
@@ -9037,29 +8578,11 @@
  },
  {
   "source": "epoch",
-  "sourceId": "Microsoft SAT14",
-  "name": "Microsoft SAT14",
-  "candidateId": "dcnm-tx-bexar-microsoft-sat14",
-  "candidateName": "Microsoft SAT14",
-  "meters": 5125,
-  "reason": "name_beyond_3km"
- },
- {
-  "source": "epoch",
   "sourceId": "OpenAI Stargate Lordstown",
   "name": "OpenAI Stargate Lordstown",
   "candidateId": "stargate-lordstown-oh",
   "candidateName": "Stargate Lordstown Campus",
   "meters": 3127,
-  "reason": "name_beyond_3km"
- },
- {
-  "source": "epoch",
-  "sourceId": "QTS Cedar Rapids",
-  "name": "QTS Cedar Rapids",
-  "candidateId": "ark-data-centers-marion-ia",
-  "candidateName": "Ark Data Centers Marion (Cedar Rapids)",
-  "meters": 23081,
   "reason": "name_beyond_3km"
  },
  {
@@ -9514,6 +9037,15 @@
  },
  {
   "source": "osm",
+  "sourceId": "way/1207052719",
+  "name": "QTS Suwanee",
+  "candidateId": "dcnm-ga-gwinnett-qts-suwanee",
+  "candidateName": "QTS Suwanee",
+  "meters": 119,
+  "reason": "near_without_name"
+ },
+ {
+  "source": "osm",
   "sourceId": "way/122665255",
   "name": "Digital Realty New York HVN10",
   "candidateId": "cognovum-trumbull-ct",
@@ -9560,7 +9092,7 @@
  {
   "source": "osm",
   "sourceId": "way/1252196800",
-  "name": "AWS",
+  "name": "Amazon IAD-600",
   "candidateId": "dcnm-va-fairfax-ati-solutions",
   "candidateName": "ATI Solutions",
   "meters": 1561,
@@ -9659,7 +9191,7 @@
  {
   "source": "osm",
   "sourceId": "way/1287260553",
-  "name": "Google Mango Farm",
+  "name": "Google Mango Farm Building 2",
   "candidateId": "digital-realty-va4-va",
   "candidateName": "Digital Realty VA4",
   "meters": 900,
@@ -9861,15 +9393,6 @@
   "candidateId": "ncar-wyoming-supercomputing-center-cheyenne-wy",
   "candidateName": "NCAR-Wyoming Supercomputing Center",
   "meters": 1039,
-  "reason": "near_without_name"
- },
- {
-  "source": "osm",
-  "sourceId": "way/1387391200",
-  "name": "True North Data Centers",
-  "candidateId": "compass-datacenters-loudoun-county-i-true-north-va",
-  "candidateName": "Compass Datacenters Loudoun County I (\"True North\")",
-  "meters": 0,
   "reason": "near_without_name"
  },
  {
@@ -10450,6 +9973,24 @@
  },
  {
   "source": "osm",
+  "sourceId": "way/1568581817",
+  "name": "Amazon IAD-157",
+  "candidateId": "dcnm-va-loudoun-firefox",
+  "candidateName": "Firefox",
+  "meters": 939,
+  "reason": "near_without_name"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/1568581818",
+  "name": "Amazon IAD-158",
+  "candidateId": "dcnm-va-loudoun-firefox",
+  "candidateName": "Firefox",
+  "meters": 944,
+  "reason": "near_without_name"
+ },
+ {
+  "source": "osm",
   "sourceId": "way/1570250230",
   "name": "DFW2-DC1 Project",
   "candidateId": "dcnm-tx-dallas-project-oranger-whl-dallas-45-llc",
@@ -10500,6 +10041,33 @@
   "candidateId": "digital-realty-iad44-va",
   "candidateName": "Digital Realty IAD44",
   "meters": 1290,
+  "reason": "near_without_name"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/1589027842",
+  "name": "Amazon IAD-327",
+  "candidateId": "dcnm-va-loudoun-firefox",
+  "candidateName": "Firefox",
+  "meters": 756,
+  "reason": "near_without_name"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/1589027843",
+  "name": "Amazon IAD-159",
+  "candidateId": "dcnm-va-loudoun-firefox",
+  "candidateName": "Firefox",
+  "meters": 958,
+  "reason": "near_without_name"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/1590201451",
+  "name": "Cogent Communications",
+  "candidateId": "dcnm-wa-spokane-iron-mountain",
+  "candidateName": "Iron Mountain",
+  "meters": 2245,
   "reason": "near_without_name"
  },
  {
@@ -10671,15 +10239,6 @@
   "candidateId": "lumen-mclean-1-va",
   "candidateName": "Lumen McLean 1",
   "meters": 177,
-  "reason": "near_without_name"
- },
- {
-  "source": "osm",
-  "sourceId": "way/244490839",
-  "name": "PhoenixNAP",
-  "candidateId": "phoenixnap-phx02-phoenix-az",
-  "candidateName": "phoenixNAP PHX02",
-  "meters": 212,
   "reason": "near_without_name"
  },
  {
@@ -10972,6 +10531,24 @@
  },
  {
   "source": "osm",
+  "sourceId": "way/387378765",
+  "name": "QTS Suwanee Data Center 1",
+  "candidateId": "dcnm-ga-gwinnett-qts-suwanee",
+  "candidateName": "QTS Suwanee",
+  "meters": 242,
+  "reason": "near_without_name"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/387379196",
+  "name": "QTS Suwanee Data Center 2",
+  "candidateId": "dcnm-ga-gwinnett-qts-suwanee",
+  "candidateName": "QTS Suwanee",
+  "meters": 179,
+  "reason": "near_without_name"
+ },
+ {
+  "source": "osm",
   "sourceId": "way/39083541",
   "name": "Strategic Datasphere",
   "candidateId": "flexential-atlanta-alpharetta-data-center-ga",
@@ -11084,7 +10661,7 @@
   "name": "Amazon IAD-61",
   "candidateId": "dcnm-va-fairfax-ati-solutions",
   "candidateName": "ATI Solutions",
-  "meters": 1682,
+  "meters": 1683,
   "reason": "near_without_name"
  },
  {
@@ -11148,15 +10725,6 @@
   "candidateId": "flexential-dallas-downtown-dallas-tx",
   "candidateName": "Flexential Dallas - Downtown Dallas",
   "meters": 2963,
-  "reason": "near_without_name"
- },
- {
-  "source": "osm",
-  "sourceId": "way/472761713",
-  "name": "NYSE Data Center",
-  "candidateId": "nyse-mahwah-data-center-nj",
-  "candidateName": "NYSE Data Center (Mahwah)",
-  "meters": 213,
   "reason": "near_without_name"
  },
  {
@@ -11282,7 +10850,7 @@
   "name": "Amazon IAD-63",
   "candidateId": "dcnm-va-loudoun-firefox",
   "candidateName": "Firefox",
-  "meters": 1810,
+  "meters": 1809,
   "reason": "near_without_name"
  },
  {
@@ -11301,6 +10869,33 @@
   "candidateId": "tierpoint-sioux-falls-west-sd",
   "candidateName": "TierPoint Sioux Falls - West",
   "meters": 1403,
+  "reason": "near_without_name"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/547156407",
+  "name": "Encova Data Center",
+  "candidateId": "compugen-new-albany-data-center-oh",
+  "candidateName": "Compugen New Albany Data Center",
+  "meters": 182,
+  "reason": "near_without_name"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/547277699",
+  "name": "Compass New Albany",
+  "candidateId": "tjx-new-albany-data-center-oh",
+  "candidateName": "TJX New Albany Data Center",
+  "meters": 141,
+  "reason": "near_without_name"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/548060948",
+  "name": "STACK New Albany",
+  "candidateId": "compugen-new-albany-data-center-oh",
+  "candidateName": "Compugen New Albany Data Center",
+  "meters": 426,
   "reason": "near_without_name"
  },
  {
@@ -11548,15 +11143,6 @@
  },
  {
   "source": "osm",
-  "sourceId": "way/818167571",
-  "name": "1623 Farnam",
-  "candidateId": "1623-farnam-omaha-ne",
-  "candidateName": "1623 Farnam",
-  "meters": 39,
-  "reason": "near_without_name"
- },
- {
-  "source": "osm",
   "sourceId": "way/830931210",
   "name": "Facebook Altoona Data Center 5",
   "candidateId": "cologix-dsm3-altoona-ia",
@@ -11570,7 +11156,7 @@
   "name": "Sungard Systems International",
   "candidateId": "bcbs-alabama-pope-technology-center-birmingham-al",
   "candidateName": "G. Phillip Pope Technology Center (Blue Cross and Blue Shield of Alabama Data Center)",
-  "meters": 454,
+  "meters": 932,
   "reason": "near_without_name"
  },
  {
@@ -11746,15 +11332,6 @@
  },
  {
   "source": "osm",
-  "sourceId": "way/965755845",
-  "name": "CenturyLink",
-  "candidateId": "dcnm-or-marion-centurylink",
-  "candidateName": "CenturyLink",
-  "meters": 6,
-  "reason": "near_without_name"
- },
- {
-  "source": "osm",
   "sourceId": "way/978632013",
   "name": "Northwest Data Center and Communications Hub",
   "candidateId": "equinix-sv8-ca",
@@ -11777,7 +11354,7 @@
   "name": "Amazon IAD-152",
   "candidateId": "dcnm-va-loudoun-firefox",
   "candidateName": "Firefox",
-  "meters": 744,
+  "meters": 743,
   "reason": "near_without_name"
  },
  {
@@ -11786,7 +11363,7 @@
   "name": "Amazon IAD-151",
   "candidateId": "dcnm-va-loudoun-firefox",
   "candidateName": "Firefox",
-  "meters": 707,
+  "meters": 706,
   "reason": "near_without_name"
  },
  {

@@ -48,8 +48,8 @@ const record = (over: Partial<SourceRecord> = {}): SourceRecord => ({
   ...over,
 });
 
-const merge = (base: DataCenter[], records: SourceRecord[], locked: string[] = []) =>
-  mergeSources(base, records, new Set(locked));
+const merge = (base: DataCenter[], records: SourceRecord[], locked: string[] = [], overrides: [string, string][] = []) =>
+  mergeSources(base, records, new Set(locked), new Map(overrides));
 
 describe("same-site matching", () => {
   it("matches a record within 500 m of a precise pin in the same county, without a name", () => {
@@ -330,6 +330,22 @@ describe("duplicates within one source", () => {
     expect(added[0]).toMatchObject({ lat: far(0).lat, pointFrom: { basis: "exact" } });
     expect(added[0].sources?.map((s) => s.id).sort()).toEqual(["va-loudoun-amazon-iad-500", "va-loudoun-amazon-iad-500-501"]);
     expect(stats.dcnm).toMatchObject({ added: 1, mergedWithinSource: 1 });
+  });
+
+  it("folds a near neighbor when merge-overrides says so", () => {
+    const far = (m: number) => ({ lat: north(40_000 + m), lon: LON });
+    const { sites, review } = merge(
+      [site()],
+      [
+        record({ id: "a", name: "Evocative Emeryville (EM1)", point: far(0) }),
+        record({ id: "b", name: "Evocative, LLC", point: far(120) }),
+      ],
+      [],
+      [["dcnm\0b", "dcnm-a"]],
+    );
+    expect(sites.filter((s) => s.id.startsWith("dcnm-"))).toHaveLength(1);
+    expect(sites[0].sources?.map((s) => s.id).sort()).toEqual(["a", "b"]);
+    expect(review).toEqual([]);
   });
 
   it("keeps neighbors with different names or numbers apart, and sends them to review", () => {

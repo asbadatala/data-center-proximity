@@ -254,6 +254,11 @@
     "name": "SueDataCenters.org",
     "id": "1623-farnam-omaha-ne",
     "url": "https://suedatacenters.org/data-centers/1623-farnam-omaha-ne"
+   },
+   {
+    "name": "OpenStreetMap",
+    "id": "way/818167571",
+    "url": "https://www.openstreetmap.org/way/818167571"
    }
   ]
  },
@@ -814,6 +819,11 @@
     "name": "SueDataCenters.org",
     "id": "4am-development-burkhalter-road-statesboro-ga",
     "url": "https://suedatacenters.org/data-centers/4am-development-burkhalter-road-statesboro-ga"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ga-bulloch-burkhalter-road-data-center-4am-development",
+    "url": "https://datacentersnearme.org/data-centers/ga-bulloch-burkhalter-road-data-center-4am-development"
    }
   ]
  },
@@ -1962,9 +1972,9 @@
   "city": "Anchorage",
   "county": "Anchorage Municipality",
   "state": "AK",
-  "lat": 61.189365,
-  "lon": -149.912829,
-  "precision": "approximate",
+  "lat": 61.18888,
+  "lon": -149.91232,
+  "precision": "address",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -1975,8 +1985,18 @@
     "name": "SueDataCenters.org",
     "id": "alasconnect-anchorage-ak",
     "url": "https://suedatacenters.org/data-centers/alasconnect-anchorage-ak"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ak-anchorage-alasconnect-data-center-5",
+    "url": "https://datacentersnearme.org/data-centers/ak-anchorage-alasconnect-data-center-5"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "ak-anchorage-alasconnect-data-center-5"
+  }
  },
  {
   "id": "alasconnect-fairbanks-ak",
@@ -1988,9 +2008,9 @@
   "city": "Fairbanks",
   "county": "Fairbanks North Star Borough",
   "state": "AK",
-  "lat": 64.851425,
-  "lon": -147.718958,
-  "precision": "approximate",
+  "lat": 64.85166,
+  "lon": -147.71981,
+  "precision": "address",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -2001,8 +2021,18 @@
     "name": "SueDataCenters.org",
     "id": "alasconnect-fairbanks-ak",
     "url": "https://suedatacenters.org/data-centers/alasconnect-fairbanks-ak"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ak-fairbanks-north-star-alasconnect-data-center-1",
+    "url": "https://datacentersnearme.org/data-centers/ak-fairbanks-north-star-alasconnect-data-center-1"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "ak-fairbanks-north-star-alasconnect-data-center-1"
+  }
  },
  {
   "id": "alaska-communications-anchorage-ak",
@@ -4140,9 +4170,9 @@
   "city": "Pinellas Park",
   "county": "Pinellas",
   "state": "FL",
-  "lat": 27.869841,
-  "lon": -82.743196,
-  "precision": "approximate",
+  "lat": 27.8692,
+  "lon": -82.7428,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 4,
@@ -4153,8 +4183,18 @@
     "name": "SueDataCenters.org",
     "id": "american-tower-pinellas-park-fl",
     "url": "https://suedatacenters.org/data-centers/american-tower-pinellas-park-fl"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "fl-pinellas-american-tower",
+    "url": "https://datacentersnearme.org/data-centers/fl-pinellas-american-tower"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "exact",
+   "source": "Data Centers Near Me",
+   "id": "fl-pinellas-american-tower"
+  }
  },
  {
   "id": "american-tower-reedy-creek-charlotte-nc",
@@ -4198,9 +4238,9 @@
   "city": "",
   "county": "Angelina",
   "state": "TX",
-  "lat": 31.3386242,
-  "lon": -94.7288558,
-  "precision": "approximate",
+  "lat": 31.36287,
+  "lon": -94.679583,
+  "precision": "address",
   "capacityMw": 2100,
   "sourceConfidence": "reported",
   "sourceCount": 4,
@@ -4211,8 +4251,18 @@
     "name": "SueDataCenters.org",
     "id": "amp-z-lufkin-southland-mill-angelina-county-tx",
     "url": "https://suedatacenters.org/data-centers/amp-z-lufkin-southland-mill-angelina-county-tx"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "tx-angelina-lufkin-paper-mill",
+    "url": "https://datacentersnearme.org/data-centers/tx-angelina-lufkin-paper-mill"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "tx-angelina-lufkin-paper-mill"
+  }
  },
  {
   "id": "anchorstone-58-east-data-campus-ringgold-va",
@@ -5435,6 +5485,11 @@
     "name": "Data Centers Near Me",
     "id": "ia-linn-google-data-center-cedar-rapids-iowa",
     "url": "https://datacentersnearme.org/data-centers/ia-linn-google-data-center-cedar-rapids-iowa"
+   },
+   {
+    "name": "Epoch AI",
+    "id": "QTS Cedar Rapids",
+    "url": "https://epoch.ai/data/ai-data-centers"
    }
   ],
   "pointFrom": {
@@ -6090,6 +6145,11 @@
     "name": "SueDataCenters.org",
     "id": "aunalytics-kalamazoo-mi",
     "url": "https://suedatacenters.org/data-centers/aunalytics-kalamazoo-mi"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "mi-kalamazoo-aunalytics-kalamazoo-datacenter",
+    "url": "https://datacentersnearme.org/data-centers/mi-kalamazoo-aunalytics-kalamazoo-datacenter"
    }
   ]
  },
@@ -8795,9 +8855,9 @@
   "city": "Birmingham",
   "county": "Jefferson",
   "state": "AL",
-  "lat": 33.4084384,
-  "lon": -86.9094153,
-  "precision": "approximate",
+  "lat": 33.41174,
+  "lon": -86.90598,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -8808,8 +8868,18 @@
     "name": "SueDataCenters.org",
     "id": "bcbs-alabama-pope-technology-center-birmingham-al",
     "url": "https://suedatacenters.org/data-centers/bcbs-alabama-pope-technology-center-birmingham-al"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "al-jefferson-blue-cross-and-blue-shield-of-alabama-data-center",
+    "url": "https://datacentersnearme.org/data-centers/al-jefferson-blue-cross-and-blue-shield-of-alabama-data-center"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "exact",
+   "source": "Data Centers Near Me",
+   "id": "al-jefferson-blue-cross-and-blue-shield-of-alabama-data-center"
+  }
  },
  {
   "id": "bcbsm-eagan-mn",
@@ -12515,7 +12585,7 @@
   "lat": 33.4212542,
   "lon": -111.8590191,
   "precision": "exact",
-  "capacityMw": null,
+  "capacityMw": 750,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-10-28",
@@ -12530,6 +12600,11 @@
     "name": "Data Centers Near Me",
     "id": "az-maricopa-centersquare-phoenix-phx1-mesa",
     "url": "https://datacentersnearme.org/data-centers/az-maricopa-centersquare-phoenix-phx1-mesa"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "az-maricopa-qts-phx3-glendale",
+    "url": "https://datacentersnearme.org/data-centers/az-maricopa-qts-phx3-glendale"
    },
    {
     "name": "OpenStreetMap",
@@ -12572,6 +12647,11 @@
     "name": "Data Centers Near Me",
     "id": "mn-scott-centersquare-minneapolis-mp2",
     "url": "https://datacentersnearme.org/data-centers/mn-scott-centersquare-minneapolis-mp2"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "mn-scott-np-belle-plaine-msp1",
+    "url": "https://datacentersnearme.org/data-centers/mn-scott-np-belle-plaine-msp1"
    }
   ]
  },
@@ -14738,6 +14818,11 @@
     "name": "Data Centers Near Me",
     "id": "va-loudoun-cloudhq-lc3",
     "url": "https://datacentersnearme.org/data-centers/va-loudoun-cloudhq-lc3"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "va-loudoun-iskander-lc-1a-jamshid-lc-1b-kaveh-lc2-lohrasp-ventures-lc3",
+    "url": "https://datacentersnearme.org/data-centers/va-loudoun-iskander-lc-1a-jamshid-lc-1b-kaveh-lc2-lohrasp-ventures-lc3"
    },
    {
     "name": "OpenStreetMap",
@@ -17014,6 +17099,11 @@
    },
    {
     "name": "OpenStreetMap",
+    "id": "way/1387391200",
+    "url": "https://www.openstreetmap.org/way/1387391200"
+   },
+   {
+    "name": "OpenStreetMap",
     "id": "way/1387391201",
     "url": "https://www.openstreetmap.org/way/1387391201"
    }
@@ -17273,11 +17363,6 @@
     "name": "OpenStreetMap",
     "id": "way/547156405",
     "url": "https://www.openstreetmap.org/way/547156405"
-   },
-   {
-    "name": "OpenStreetMap",
-    "id": "way/723117951",
-    "url": "https://www.openstreetmap.org/way/723117951"
    }
   ]
  },
@@ -19005,6 +19090,11 @@
    },
    {
     "name": "Data Centers Near Me",
+    "id": "va-fairfax-365-data-centers-herndon-va1",
+    "url": "https://datacentersnearme.org/data-centers/va-fairfax-365-data-centers-herndon-va1"
+   },
+   {
+    "name": "Data Centers Near Me",
     "id": "va-fairfax-carlyle-realty-partners-v-l-p",
     "url": "https://datacentersnearme.org/data-centers/va-fairfax-carlyle-realty-partners-v-l-p"
    },
@@ -20108,6 +20198,11 @@
     "url": "https://suedatacenters.org/data-centers/csquare-sfo1-ca"
    },
    {
+    "name": "Data Centers Near Me",
+    "id": "ca-santa-clara-databank-santa-clara-sfo1",
+    "url": "https://datacentersnearme.org/data-centers/ca-santa-clara-databank-santa-clara-sfo1"
+   },
+   {
     "name": "OpenStreetMap",
     "id": "way/38305568",
     "url": "https://www.openstreetmap.org/way/38305568"
@@ -20214,6 +20309,11 @@
     "name": "SueDataCenters.org",
     "id": "csquare-sfo4-ca",
     "url": "https://suedatacenters.org/data-centers/csquare-sfo4-ca"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ca-santa-clara-amazon-data-services-inc-sfo4",
+    "url": "https://datacentersnearme.org/data-centers/ca-santa-clara-amazon-data-services-inc-sfo4"
    },
    {
     "name": "OpenStreetMap",
@@ -20650,6 +20750,11 @@
     "url": "https://datacentersnearme.org/data-centers/tx-collin-cyrusone-allen-dfw4"
    },
    {
+    "name": "Data Centers Near Me",
+    "id": "tx-collin-databank-dfw3",
+    "url": "https://datacentersnearme.org/data-centers/tx-collin-databank-dfw3"
+   },
+   {
     "name": "OpenStreetMap",
     "id": "way/373913881",
     "url": "https://www.openstreetmap.org/way/373913881"
@@ -20867,7 +20972,7 @@
   "lat": 40.09294,
   "lon": -82.718059,
   "precision": "exact",
-  "capacityMw": null,
+  "capacityMw": 120,
   "sourceConfidence": "confirmed",
   "sourceCount": 4,
   "recordUpdated": "2026-11-04",
@@ -20885,8 +20990,23 @@
    },
    {
     "name": "Data Centers Near Me",
+    "id": "oh-licking-edgeconnex-new-albany-data-center",
+    "url": "https://datacentersnearme.org/data-centers/oh-licking-edgeconnex-new-albany-data-center"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "oh-licking-google-new-albany",
+    "url": "https://datacentersnearme.org/data-centers/oh-licking-google-new-albany"
+   },
+   {
+    "name": "Data Centers Near Me",
     "id": "oh-licking-karis-critical-new-albany-data-center",
     "url": "https://datacentersnearme.org/data-centers/oh-licking-karis-critical-new-albany-data-center"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "oh-licking-meta-new-albany",
+    "url": "https://datacentersnearme.org/data-centers/oh-licking-meta-new-albany"
    }
   ]
  },
@@ -23383,6 +23503,11 @@
     "name": "Data Centers Near Me",
     "id": "ca-san-diego-databank-san-diego-san1-2",
     "url": "https://datacentersnearme.org/data-centers/ca-san-diego-databank-san-diego-san1-2"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ca-san-diego-lightedge-san1",
+    "url": "https://datacentersnearme.org/data-centers/ca-san-diego-lightedge-san1"
    }
   ]
  },
@@ -23446,6 +23571,11 @@
     "name": "Data Centers Near Me",
     "id": "ca-orange-databank-sna1-17222-von-karman",
     "url": "https://datacentersnearme.org/data-centers/ca-orange-databank-sna1-17222-von-karman"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ca-orange-lumen-anaheim-1",
+    "url": "https://datacentersnearme.org/data-centers/ca-orange-lumen-anaheim-1"
    }
   ]
  },
@@ -23654,9 +23784,9 @@
   "city": "Lithia Springs",
   "county": "Douglas",
   "state": "GA",
-  "lat": 33.7882,
-  "lon": -84.6608,
-  "precision": "approximate",
+  "lat": 33.73994,
+  "lon": -84.80678,
+  "precision": "address",
   "capacityMw": 120,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
@@ -23667,8 +23797,18 @@
     "name": "SueDataCenters.org",
     "id": "dc-blox-atlanta-west-ga",
     "url": "https://suedatacenters.org/data-centers/dc-blox-atlanta-west-ga"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ga-douglas-stream-atlanta-west-data-center",
+    "url": "https://datacentersnearme.org/data-centers/ga-douglas-stream-atlanta-west-data-center"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "ga-douglas-stream-atlanta-west-data-center"
+  }
  },
  {
   "id": "dc-blox-birmingham-al",
@@ -24164,9 +24304,9 @@
   "city": "Nashville",
   "county": "Davidson",
   "state": "TN",
-  "lat": 36.0865,
-  "lon": -86.74893,
-  "precision": "approximate",
+  "lat": 36.09049,
+  "lon": -86.74721,
+  "precision": "address",
   "capacityMw": 50,
   "sourceConfidence": "confirmed",
   "sourceCount": 7,
@@ -24177,8 +24317,18 @@
     "name": "SueDataCenters.org",
     "id": "dcblox-nashville-grassmere-tn",
     "url": "https://suedatacenters.org/data-centers/dcblox-nashville-grassmere-tn"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "tn-davidson-dc-blox-data-center",
+    "url": "https://datacentersnearme.org/data-centers/tn-davidson-dc-blox-data-center"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "tn-davidson-dc-blox-data-center"
+  }
  },
  {
   "id": "dcip-arcadia-roan-street-fl",
@@ -25529,33 +25679,7 @@
     "name": "Data Centers Near Me",
     "id": "ca-alameda-evocative-emeryville-oakland-oak1",
     "url": "https://datacentersnearme.org/data-centers/ca-alameda-evocative-emeryville-oakland-oak1"
-   }
-  ],
-  "pointFrom": {
-   "basis": "street",
-   "source": "Data Centers Near Me",
-   "id": "ca-alameda-evocative-emeryville-oakland-oak1"
-  }
- },
- {
-  "id": "dcnm-ca-alameda-evocative-llc",
-  "name": "Evocative, LLC",
-  "operator": "",
-  "status": "permitted",
-  "reception": null,
-  "facilityType": "data_center",
-  "city": "Emeryville",
-  "county": "Alameda County",
-  "state": "CA",
-  "lat": 37.846826,
-  "lon": -122.291588,
-  "precision": "address",
-  "capacityMw": null,
-  "sourceConfidence": "",
-  "sourceCount": null,
-  "recordUpdated": "2026-09-15",
-  "profileUrl": "https://datacentersnearme.org/data-centers/ca-alameda-evocative-llc",
-  "sources": [
+   },
    {
     "name": "Data Centers Near Me",
     "id": "ca-alameda-evocative-llc",
@@ -25565,7 +25689,7 @@
   "pointFrom": {
    "basis": "street",
    "source": "Data Centers Near Me",
-   "id": "ca-alameda-evocative-llc"
+   "id": "ca-alameda-evocative-emeryville-oakland-oak1"
   }
  },
  {
@@ -30149,58 +30273,17 @@
     "name": "Data Centers Near Me",
     "id": "ga-gwinnett-qts-suwanee",
     "url": "https://datacentersnearme.org/data-centers/ga-gwinnett-qts-suwanee"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ga-gwinnett-qts-suwanee-data-center-1",
+    "url": "https://datacentersnearme.org/data-centers/ga-gwinnett-qts-suwanee-data-center-1"
    }
   ],
   "pointFrom": {
    "basis": "exact",
    "source": "Data Centers Near Me",
    "id": "ga-gwinnett-qts-suwanee"
-  }
- },
- {
-  "id": "dcnm-ga-gwinnett-qts-suwanee-data-center-1",
-  "name": "QTS Suwanee Data Center 1",
-  "operator": "QTS",
-  "status": "operational",
-  "reception": null,
-  "facilityType": "data_center",
-  "city": "",
-  "county": "Gwinnett County",
-  "state": "GA",
-  "lat": 34.03539,
-  "lon": -84.061075,
-  "precision": "exact",
-  "capacityMw": null,
-  "sourceConfidence": "",
-  "sourceCount": null,
-  "recordUpdated": "2026-09-15",
-  "profileUrl": "https://datacentersnearme.org/data-centers/ga-gwinnett-qts-suwanee-data-center-1",
-  "sources": [
-   {
-    "name": "Data Centers Near Me",
-    "id": "ga-gwinnett-qts-suwanee-data-center-1",
-    "url": "https://datacentersnearme.org/data-centers/ga-gwinnett-qts-suwanee-data-center-1"
-   },
-   {
-    "name": "OpenStreetMap",
-    "id": "way/1207052719",
-    "url": "https://www.openstreetmap.org/way/1207052719"
-   },
-   {
-    "name": "OpenStreetMap",
-    "id": "way/387378765",
-    "url": "https://www.openstreetmap.org/way/387378765"
-   },
-   {
-    "name": "OpenStreetMap",
-    "id": "way/387379196",
-    "url": "https://www.openstreetmap.org/way/387379196"
-   }
-  ],
-  "pointFrom": {
-   "basis": "rooftop",
-   "source": "Data Centers Near Me",
-   "id": "ga-gwinnett-qts-suwanee-data-center-1"
   }
  },
  {
@@ -35745,33 +35828,7 @@
     "name": "Data Centers Near Me",
     "id": "mo-clay-nocix",
     "url": "https://datacentersnearme.org/data-centers/mo-clay-nocix"
-   }
-  ],
-  "pointFrom": {
-   "basis": "street",
-   "source": "Data Centers Near Me",
-   "id": "mo-clay-nocix"
-  }
- },
- {
-  "id": "dcnm-mo-clay-nocix-2-1530-swift",
-  "name": "1530 Swift - Nocix",
-  "operator": "",
-  "status": "operational",
-  "reception": null,
-  "facilityType": "data_center",
-  "city": "North Kansas City",
-  "county": "Clay County",
-  "state": "MO",
-  "lat": 39.13688,
-  "lon": -94.57756,
-  "precision": "address",
-  "capacityMw": null,
-  "sourceConfidence": "",
-  "sourceCount": null,
-  "recordUpdated": "2026-09-15",
-  "profileUrl": "https://datacentersnearme.org/data-centers/mo-clay-nocix-2-1530-swift",
-  "sources": [
+   },
    {
     "name": "Data Centers Near Me",
     "id": "mo-clay-nocix-2-1530-swift",
@@ -35781,7 +35838,7 @@
   "pointFrom": {
    "basis": "street",
    "source": "Data Centers Near Me",
-   "id": "mo-clay-nocix-2-1530-swift"
+   "id": "mo-clay-nocix"
   }
  },
  {
@@ -42569,6 +42626,11 @@
     "name": "Data Centers Near Me",
     "id": "or-marion-centurylink",
     "url": "https://datacentersnearme.org/data-centers/or-marion-centurylink"
+   },
+   {
+    "name": "OpenStreetMap",
+    "id": "way/965755845",
+    "url": "https://www.openstreetmap.org/way/965755845"
    }
   ],
   "pointFrom": {
@@ -42863,7 +42925,7 @@
  },
  {
   "id": "dcnm-pa-beaver-unnamed-data-center",
-  "name": "Unnamed Data Center (Midland Borough (Beaver County), PA)",
+  "name": "Unnamed Data Center (Midland Borough (Beaver County))",
   "operator": "",
   "status": "proposed",
   "reception": null,
@@ -43111,7 +43173,7 @@
  },
  {
   "id": "dcnm-pa-carbon-unnamed-data-center",
-  "name": "Unnamed Data Center (Penn Forest Township (Carbon County), PA)",
+  "name": "Unnamed Data Center (Penn Forest Township (Carbon County))",
   "operator": "",
   "status": "proposed",
   "reception": null,
@@ -43390,7 +43452,7 @@
  },
  {
   "id": "dcnm-pa-indiana-unnamed-data-center",
-  "name": "Unnamed Data Center (Center Township (Indiana County), PA)",
+  "name": "Unnamed Data Center (Center Township (Indiana County))",
   "operator": "",
   "status": "proposed",
   "reception": null,
@@ -43411,33 +43473,7 @@
     "name": "Data Centers Near Me",
     "id": "pa-indiana-unnamed-data-center",
     "url": "https://datacentersnearme.org/data-centers/pa-indiana-unnamed-data-center"
-   }
-  ],
-  "pointFrom": {
-   "basis": "street",
-   "source": "Data Centers Near Me",
-   "id": "pa-indiana-unnamed-data-center"
-  }
- },
- {
-  "id": "dcnm-pa-indiana-unnamed-data-center-2",
-  "name": "Unnamed Data Center (Center Township (Indiana County), Amazon (AWS), PA)",
-  "operator": "Amazon (AWS)",
-  "status": "proposed",
-  "reception": null,
-  "facilityType": "data_center",
-  "city": "Center Township (Indiana County)",
-  "county": "Indiana County",
-  "state": "PA",
-  "lat": 40.511609,
-  "lon": -79.198647,
-  "precision": "address",
-  "capacityMw": null,
-  "sourceConfidence": "",
-  "sourceCount": null,
-  "recordUpdated": "2026-09-15",
-  "profileUrl": "https://datacentersnearme.org/data-centers/pa-indiana-unnamed-data-center-2",
-  "sources": [
+   },
    {
     "name": "Data Centers Near Me",
     "id": "pa-indiana-unnamed-data-center-2",
@@ -43447,7 +43483,7 @@
   "pointFrom": {
    "basis": "street",
    "source": "Data Centers Near Me",
-   "id": "pa-indiana-unnamed-data-center-2"
+   "id": "pa-indiana-unnamed-data-center"
   }
  },
  {
@@ -43607,7 +43643,7 @@
  },
  {
   "id": "dcnm-pa-luzerne-unnamed-data-center",
-  "name": "Unnamed Data Center (Sugarloaf Township (Luzerne County), PA)",
+  "name": "Unnamed Data Center (Sugarloaf Township (Luzerne County))",
   "operator": "",
   "status": "proposed",
   "reception": null,
@@ -43638,7 +43674,7 @@
  },
  {
   "id": "dcnm-pa-luzerne-unnamed-data-center-2",
-  "name": "Unnamed Data Center (Dorrance Township (Luzerne County), PA)",
+  "name": "Unnamed Data Center (Dorrance Township (Luzerne County))",
   "operator": "",
   "status": "proposed",
   "reception": null,
@@ -43669,7 +43705,7 @@
  },
  {
   "id": "dcnm-pa-luzerne-unnamed-data-center-3",
-  "name": "Unnamed Data Center (Plains Township (Luzerne County), PA)",
+  "name": "Unnamed Data Center (Plains Township (Luzerne County))",
   "operator": "",
   "status": "proposed",
   "reception": null,
@@ -43700,7 +43736,7 @@
  },
  {
   "id": "dcnm-pa-luzerne-unnamed-data-center-4",
-  "name": "Unnamed Data Center (City of Wilkes-Barre (Luzerne County), PA)",
+  "name": "Unnamed Data Center (City of Wilkes-Barre (Luzerne County))",
   "operator": "",
   "status": "proposed",
   "reception": null,
@@ -43793,7 +43829,7 @@
  },
  {
   "id": "dcnm-pa-monroe-unnamed-data-center",
-  "name": "Unnamed Data Center (Tobyhanna Township (Monroe County), PA)",
+  "name": "Unnamed Data Center (Tobyhanna Township (Monroe County))",
   "operator": "",
   "status": "proposed",
   "reception": null,
@@ -45203,6 +45239,11 @@
     "name": "Data Centers Near Me",
     "id": "tx-bexar-microsoft-sat14",
     "url": "https://datacentersnearme.org/data-centers/tx-bexar-microsoft-sat14"
+   },
+   {
+    "name": "Epoch AI",
+    "id": "Microsoft SAT14",
+    "url": "https://epoch.ai/data/ai-data-centers"
    }
   ],
   "pointFrom": {
@@ -50721,7 +50762,7 @@
  },
  {
   "id": "dcnm-va-pittsylvania-unnamed-data-center",
-  "name": "Unnamed Data Center (Gretna, Boles, Brenda Et Als East, Sharon Et Als Boles, Douglas Et Als Kelley, Otey Harris III Et Als Kelley, Charles Et Als, VA)",
+  "name": "Unnamed Data Center (Gretna)",
   "operator": "Boles, Brenda Et Als East, Sharon Et Als Boles, Douglas Et Als Kelley, Otey Harris III Et Als Kelley, Charles Et Als",
   "status": "proposed",
   "reception": null,
@@ -55905,6 +55946,11 @@
     "name": "SueDataCenters.org",
     "id": "discover-new-albany-data-center-oh",
     "url": ""
+   },
+   {
+    "name": "OpenStreetMap",
+    "id": "way/564958172",
+    "url": "https://www.openstreetmap.org/way/564958172"
    }
   ]
  },
@@ -56142,9 +56188,9 @@
   "city": "Honolulu",
   "county": "",
   "state": "HI",
-  "lat": 21.3344171,
-  "lon": -157.9171752,
-  "precision": "approximate",
+  "lat": 21.33568,
+  "lon": -157.91786,
+  "precision": "address",
   "capacityMw": null,
   "sourceConfidence": "confirmed",
   "sourceCount": 5,
@@ -56155,8 +56201,18 @@
     "name": "SueDataCenters.org",
     "id": "drfortress-koapaka-honolulu-hi",
     "url": "https://suedatacenters.org/data-centers/drfortress-koapaka-honolulu-hi"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "hi-honolulu-drfortress-honolulu",
+    "url": "https://datacentersnearme.org/data-centers/hi-honolulu-drfortress-honolulu"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "hi-honolulu-drfortress-honolulu"
+  }
  },
  {
   "id": "drox-group-rural-hall-forsyth-county-nc",
@@ -57964,9 +58020,9 @@
   "city": "Atlanta",
   "county": "Fulton",
   "state": "GA",
-  "lat": 33.749,
-  "lon": -84.388,
-  "precision": "approximate",
+  "lat": 33.8084,
+  "lon": -84.45469,
+  "precision": "address",
   "capacityMw": 168,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -57977,8 +58033,18 @@
     "name": "SueDataCenters.org",
     "id": "edged-atlanta-tilford-yard-ga",
     "url": ""
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ga-fulton-edged-energy-atlanta-data-center",
+    "url": "https://datacentersnearme.org/data-centers/ga-fulton-edged-energy-atlanta-data-center"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "ga-fulton-edged-energy-atlanta-data-center"
+  }
  },
  {
   "id": "edged-aurora-il",
@@ -58076,6 +58142,11 @@
     "name": "SueDataCenters.org",
     "id": "edged-columbus-new-albany-oh",
     "url": "https://suedatacenters.org/data-centers/edged-columbus-new-albany-oh"
+   },
+   {
+    "name": "OpenStreetMap",
+    "id": "way/1587816652",
+    "url": "https://www.openstreetmap.org/way/1587816652"
    }
   ]
  },
@@ -60923,6 +60994,11 @@
     "name": "SueDataCenters.org",
     "id": "expedient-boston-medford-ma",
     "url": "https://suedatacenters.org/data-centers/expedient-boston-medford-ma"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ma-middlesex-expedient",
+    "url": "https://datacentersnearme.org/data-centers/ma-middlesex-expedient"
    },
    {
     "name": "Data Centers Near Me",
@@ -64854,9 +64930,9 @@
   "city": "Endicott",
   "county": "Broome",
   "state": "NY",
-  "lat": 42.0987,
-  "lon": -76.0494,
-  "precision": "approximate",
+  "lat": 42.10429,
+  "lon": -76.04444,
+  "precision": "address",
   "capacityMw": 100,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -64867,8 +64943,18 @@
     "name": "SueDataCenters.org",
     "id": "global-ai-endicott-ny",
     "url": "https://suedatacenters.org/data-centers/global-ai-endicott-ny"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ny-broome-global-ai",
+    "url": "https://datacentersnearme.org/data-centers/ny-broome-global-ai"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "ny-broome-global-ai"
+  }
  },
  {
   "id": "global-ai-windsor-co",
@@ -69831,9 +69917,9 @@
   "city": "Longmont",
   "county": "Boulder",
   "state": "CO",
-  "lat": 40.139512,
-  "lon": -105.1361216,
-  "precision": "approximate",
+  "lat": 40.14416,
+  "lon": -105.13768,
+  "precision": "exact",
   "capacityMw": 1.6,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -69844,8 +69930,18 @@
     "name": "SueDataCenters.org",
     "id": "honda-longmont-co",
     "url": ""
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "co-boulder-american-honda-motors-co-data-center",
+    "url": "https://datacentersnearme.org/data-centers/co-boulder-american-honda-motors-co-data-center"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "exact",
+   "source": "Data Centers Near Me",
+   "id": "co-boulder-american-honda-motors-co-data-center"
+  }
  },
  {
   "id": "hopkinsville-electric-energynet-datacenter-christian-ky",
@@ -72100,9 +72196,9 @@
   "city": "Tulsa",
   "county": "Tulsa",
   "state": "OK",
-  "lat": 36.1509,
-  "lon": -95.9856,
-  "precision": "approximate",
+  "lat": 36.15194,
+  "lon": -95.98434,
+  "precision": "address",
   "capacityMw": 0.4,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -72113,8 +72209,18 @@
     "name": "SueDataCenters.org",
     "id": "jackson-technical-enguard-tulsa-ok",
     "url": "https://suedatacenters.org/data-centers/jackson-technical-enguard-tulsa-ok"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ok-tulsa-jackson-technical-datacenter",
+    "url": "https://datacentersnearme.org/data-centers/ok-tulsa-jackson-technical-datacenter"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "ok-tulsa-jackson-technical-datacenter"
+  }
  },
  {
   "id": "jailhouse-studios-chattanooga-tn",
@@ -72669,9 +72775,9 @@
   "city": "Naperville",
   "county": "DuPage",
   "state": "IL",
-  "lat": 41.809029,
-  "lon": -88.117382,
-  "precision": "approximate",
+  "lat": 41.81113,
+  "lon": -88.1191,
+  "precision": "address",
   "capacityMw": 36,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -72682,8 +72788,18 @@
     "name": "SueDataCenters.org",
     "id": "karis-critical-naperville-il",
     "url": "https://suedatacenters.org/data-centers/karis-critical-naperville-il"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "il-dupage-karis-critical-data-center",
+    "url": "https://datacentersnearme.org/data-centers/il-dupage-karis-critical-data-center"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "il-dupage-karis-critical-data-center"
+  }
  },
  {
   "id": "karis-critical-smart-farms-new-albany-oh",
@@ -72939,9 +73055,9 @@
   "city": "Bonner",
   "county": "Missoula",
   "state": "MT",
-  "lat": 46.8709014,
-  "lon": -113.872499,
-  "precision": "approximate",
+  "lat": 46.87265,
+  "lon": -113.86772,
+  "precision": "address",
   "capacityMw": 29,
   "sourceConfidence": "confirmed",
   "sourceCount": 3,
@@ -72952,8 +73068,18 @@
     "name": "SueDataCenters.org",
     "id": "krambu-bonner-mill-data-center-bonner-mt",
     "url": "https://suedatacenters.org/data-centers/krambu-bonner-mill-data-center-bonner-mt"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "mt-missoula-krambu",
+    "url": "https://datacentersnearme.org/data-centers/mt-missoula-krambu"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "mt-missoula-krambu"
+  }
  },
  {
   "id": "krambu-newport-wa",
@@ -73571,9 +73697,9 @@
   "city": "Portsmouth",
   "county": "Rockingham",
   "state": "NH",
-  "lat": 43.0617779,
-  "lon": -70.7931847,
-  "precision": "approximate",
+  "lat": 43.06278,
+  "lon": -70.79179,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -73584,8 +73710,18 @@
     "name": "SueDataCenters.org",
     "id": "liberty-mutual-portsmouth-nh",
     "url": "https://suedatacenters.org/data-centers/liberty-mutual-portsmouth-nh"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "nh-rockingham-liberty-mutual-data-center",
+    "url": "https://datacentersnearme.org/data-centers/nh-rockingham-liberty-mutual-data-center"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "exact",
+   "source": "Data Centers Near Me",
+   "id": "nh-rockingham-liberty-mutual-data-center"
+  }
  },
  {
   "id": "lightboard-vermont-south-burlington-vt",
@@ -78514,6 +78650,11 @@
    },
    {
     "name": "Data Centers Near Me",
+    "id": "mn-dakota-facebook-rosemount-mn-proposed",
+    "url": "https://datacentersnearme.org/data-centers/mn-dakota-facebook-rosemount-mn-proposed"
+   },
+   {
+    "name": "Data Centers Near Me",
     "id": "mn-dakota-jimnist-llc",
     "url": "https://datacentersnearme.org/data-centers/mn-dakota-jimnist-llc"
    },
@@ -82333,7 +82474,7 @@
   "name": "Nebius Vineland Data Center",
   "operator": "Nebius Group",
   "status": "operational",
-  "reception": "contested",
+  "reception": "litigation",
   "facilityType": "data_center",
   "city": "Vineland",
   "county": "Cumberland",
@@ -82343,7 +82484,7 @@
   "precision": "approximate",
   "capacityMw": 300,
   "sourceConfidence": "confirmed",
-  "sourceCount": 17,
+  "sourceCount": 18,
   "recordUpdated": "2026-10-22",
   "profileUrl": "https://suedatacenters.org/data-centers/nebius-vineland-nj",
   "sources": [
@@ -83254,6 +83395,16 @@
     "name": "SueDataCenters.org",
     "id": "njfx-wall-township-nj",
     "url": "https://suedatacenters.org/data-centers/njfx-wall-township-nj"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "nj-monmouth-manasquan-cable-landing-station-apollo",
+    "url": "https://datacentersnearme.org/data-centers/nj-monmouth-manasquan-cable-landing-station-apollo"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "nj-monmouth-manasquan-cable-landing-station-tat-14",
+    "url": "https://datacentersnearme.org/data-centers/nj-monmouth-manasquan-cable-landing-station-tat-14"
    },
    {
     "name": "Data Centers Near Me",
@@ -84437,7 +84588,7 @@
   "lat": 32.9810371,
   "lon": -96.6563775,
   "precision": "exact",
-  "capacityMw": null,
+  "capacityMw": 6.2,
   "sourceConfidence": "reported",
   "sourceCount": 2,
   "recordUpdated": "2026-07-22",
@@ -84447,6 +84598,11 @@
     "name": "SueDataCenters.org",
     "id": "ntt-global-data-centers-dallas-tx1-tx",
     "url": "https://suedatacenters.org/data-centers/ntt-global-data-centers-dallas-tx1-tx"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "tx-dallas-365-data-centers-richardson-tx1",
+    "url": "https://datacentersnearme.org/data-centers/tx-dallas-365-data-centers-richardson-tx1"
    },
    {
     "name": "Data Centers Near Me",
@@ -85127,6 +85283,16 @@
     "name": "SueDataCenters.org",
     "id": "nyse-mahwah-data-center-nj",
     "url": "https://suedatacenters.org/data-centers/nyse-mahwah-data-center-nj"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "nj-bergen-qts-colocation",
+    "url": "https://datacentersnearme.org/data-centers/nj-bergen-qts-colocation"
+   },
+   {
+    "name": "OpenStreetMap",
+    "id": "way/472761713",
+    "url": "https://www.openstreetmap.org/way/472761713"
    }
   ]
  },
@@ -87355,9 +87521,9 @@
   "city": "Phoenix",
   "county": "Maricopa",
   "state": "AZ",
-  "lat": 33.4165398,
-  "lon": -112.0116833,
-  "precision": "approximate",
+  "lat": 33.416077,
+  "lon": -112.0094718,
+  "precision": "exact",
   "capacityMw": 50,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -87368,8 +87534,18 @@
     "name": "SueDataCenters.org",
     "id": "phoenixnap-phx02-phoenix-az",
     "url": "https://suedatacenters.org/data-centers/phoenixnap-phx02-phoenix-az"
+   },
+   {
+    "name": "OpenStreetMap",
+    "id": "way/244490839",
+    "url": "https://www.openstreetmap.org/way/244490839"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "rooftop",
+   "source": "OpenStreetMap",
+   "id": "way/244490839"
+  }
  },
  {
   "id": "pittock-block-portland-or",
@@ -87812,9 +87988,9 @@
   "city": "",
   "county": "Stafford County",
   "state": "VA",
-  "lat": 38.3800153,
-  "lon": -77.4044535,
-  "precision": "approximate",
+  "lat": 38.38,
+  "lon": -77.36,
+  "precision": "address",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -87825,8 +88001,18 @@
     "name": "SueDataCenters.org",
     "id": "potomac-creek-campus-stafford-va",
     "url": "https://suedatacenters.org/data-centers/potomac-creek-campus-stafford-va"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "va-stafford-potomac-creek-data-center-historic-cemetery-site",
+    "url": "https://datacentersnearme.org/data-centers/va-stafford-potomac-creek-data-center-historic-cemetery-site"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "va-stafford-potomac-creek-data-center-historic-cemetery-site"
+  }
  },
  {
   "id": "power-shift-stowe-vt",
@@ -93570,6 +93756,11 @@
     "name": "Data Centers Near Me",
     "id": "tx-navarro-riot",
     "url": "https://datacentersnearme.org/data-centers/tx-navarro-riot"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "tx-navarro-riot-platforms",
+    "url": "https://datacentersnearme.org/data-centers/tx-navarro-riot-platforms"
    }
   ]
  },
@@ -96763,9 +96954,9 @@
   "city": "Cascade",
   "county": "Dubuque",
   "state": "IA",
-  "lat": 42.2997,
-  "lon": -91.0143,
-  "precision": "approximate",
+  "lat": 42.2922,
+  "lon": -91.0185,
+  "precision": "address",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 3,
@@ -96776,8 +96967,18 @@
     "name": "SueDataCenters.org",
     "id": "simple-mining-cascade-ia",
     "url": "https://suedatacenters.org/data-centers/simple-mining-cascade-ia"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ia-dubuque-simple-mining",
+    "url": "https://datacentersnearme.org/data-centers/ia-dubuque-simple-mining"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "ia-dubuque-simple-mining"
+  }
  },
  {
   "id": "simple-mining-cedar-falls-ia",
@@ -100559,7 +100760,7 @@
   "lat": 36.0599191,
   "lon": -115.210197,
   "precision": "exact",
-  "capacityMw": null,
+  "capacityMw": 220,
   "sourceConfidence": "reported",
   "sourceCount": 5,
   "recordUpdated": "2026-10-14",
@@ -100572,8 +100773,18 @@
    },
    {
     "name": "Data Centers Near Me",
+    "id": "nv-clark-apple-las-vegas",
+    "url": "https://datacentersnearme.org/data-centers/nv-clark-apple-las-vegas"
+   },
+   {
+    "name": "Data Centers Near Me",
     "id": "nv-clark-switch-ltd-2",
     "url": "https://datacentersnearme.org/data-centers/nv-clark-switch-ltd-2"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "nv-clark-verizon-north-las-vegas",
+    "url": "https://datacentersnearme.org/data-centers/nv-clark-verizon-north-las-vegas"
    },
    {
     "name": "OpenStreetMap",
@@ -100917,9 +101128,9 @@
   "city": "Boise",
   "county": "Ada",
   "state": "ID",
-  "lat": 43.567545,
-  "lon": -116.207057,
-  "precision": "approximate",
+  "lat": 43.56755,
+  "lon": -116.20706,
+  "precision": "address",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -100930,8 +101141,18 @@
     "name": "SueDataCenters.org",
     "id": "syringa-networks-boise-id",
     "url": "https://suedatacenters.org/data-centers/syringa-networks-boise-id"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "id-ada-syringa-networks-boise",
+    "url": "https://datacentersnearme.org/data-centers/id-ada-syringa-networks-boise"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "id-ada-syringa-networks-boise"
+  }
  },
  {
   "id": "syringa-networks-west-valley-city-ut",
@@ -101197,7 +101418,7 @@
   "precision": "approximate",
   "capacityMw": 1550,
   "sourceConfidence": "confirmed",
-  "sourceCount": 14,
+  "sourceCount": 17,
   "recordUpdated": "2026-10-28",
   "profileUrl": "https://suedatacenters.org/data-centers/t5-chicago-iv-grayslake-il",
   "sources": [
@@ -103126,6 +103347,16 @@
    },
    {
     "name": "Data Centers Near Me",
+    "id": "ks-johnson-kansas-city-data-center-c",
+    "url": "https://datacentersnearme.org/data-centers/ks-johnson-kansas-city-data-center-c"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ks-johnson-netrality-kansas-city-7801-nieman",
+    "url": "https://datacentersnearme.org/data-centers/ks-johnson-netrality-kansas-city-7801-nieman"
+   },
+   {
+    "name": "Data Centers Near Me",
     "id": "ks-johnson-tierpoint-data-center",
     "url": "https://datacentersnearme.org/data-centers/ks-johnson-tierpoint-data-center"
    }
@@ -103966,11 +104197,6 @@
     "name": "OpenStreetMap",
     "id": "way/547156394",
     "url": "https://www.openstreetmap.org/way/547156394"
-   },
-   {
-    "name": "OpenStreetMap",
-    "id": "way/547277699",
-    "url": "https://www.openstreetmap.org/way/547277699"
    }
   ]
  },
@@ -108052,9 +108278,9 @@
   "city": "Jane",
   "county": "McDonald",
   "state": "MO",
-  "lat": 36.500767,
-  "lon": -94.264648,
-  "precision": "approximate",
+  "lat": 36.49936,
+  "lon": -94.26555,
+  "precision": "exact",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 2,
@@ -108065,8 +108291,18 @@
     "name": "SueDataCenters.org",
     "id": "walmart-jane-data-center-mcdonald-county-mo",
     "url": "https://suedatacenters.org/data-centers/walmart-jane-data-center-mcdonald-county-mo"
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "mo-mcdonald-walmart-ndc-parking-lot-rehab",
+    "url": "https://datacentersnearme.org/data-centers/mo-mcdonald-walmart-ndc-parking-lot-rehab"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "exact",
+   "source": "Data Centers Near Me",
+   "id": "mo-mcdonald-walmart-ndc-parking-lot-rehab"
+  }
  },
  {
   "id": "warrenton-group-halifax-road-petersburg-va",
@@ -108404,9 +108640,9 @@
   "city": "Plattsburgh",
   "county": "Clinton",
   "state": "NY",
-  "lat": 44.6995,
-  "lon": -73.4529,
-  "precision": "approximate",
+  "lat": 44.69643,
+  "lon": -73.45294,
+  "precision": "address",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -108417,8 +108653,18 @@
     "name": "SueDataCenters.org",
     "id": "westelcom-plattsburgh-ny",
     "url": ""
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ny-clinton-westelcom-networks-plattsburgh",
+    "url": "https://datacentersnearme.org/data-centers/ny-clinton-westelcom-networks-plattsburgh"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "ny-clinton-westelcom-networks-plattsburgh"
+  }
  },
  {
   "id": "westelcom-syracuse-ny",
@@ -108456,9 +108702,9 @@
   "city": "Watertown",
   "county": "Jefferson",
   "state": "NY",
-  "lat": 43.9748,
-  "lon": -75.9108,
-  "precision": "approximate",
+  "lat": 43.97474,
+  "lon": -75.91355,
+  "precision": "address",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -108469,8 +108715,18 @@
     "name": "SueDataCenters.org",
     "id": "westelcom-watertown-ny",
     "url": ""
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ny-jefferson-westelcom-networks-watertown",
+    "url": "https://datacentersnearme.org/data-centers/ny-jefferson-westelcom-networks-watertown"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "ny-jefferson-westelcom-networks-watertown"
+  }
  },
  {
   "id": "western-hospitality-childersburg-al",
@@ -109336,9 +109592,9 @@
   "city": "Salt Lake City",
   "county": "Salt Lake",
   "state": "UT",
-  "lat": 40.7608,
-  "lon": -111.891,
-  "precision": "approximate",
+  "lat": 40.7609,
+  "lon": -111.88886,
+  "precision": "address",
   "capacityMw": null,
   "sourceConfidence": "reported",
   "sourceCount": 1,
@@ -109349,8 +109605,18 @@
     "name": "SueDataCenters.org",
     "id": "xmission-salt-lake-city-ut",
     "url": ""
+   },
+   {
+    "name": "Data Centers Near Me",
+    "id": "ut-salt-lake-xmission-51-e-400-s",
+    "url": "https://datacentersnearme.org/data-centers/ut-salt-lake-xmission-51-e-400-s"
    }
-  ]
+  ],
+  "pointFrom": {
+   "basis": "street",
+   "source": "Data Centers Near Me",
+   "id": "ut-salt-lake-xmission-51-e-400-s"
+  }
  },
  {
   "id": "yeehaw-junction-us-development-osceola-fl",
