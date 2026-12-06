@@ -1,0 +1,292 @@
+[
+ {
+  "source": "dcnm",
+  "sourceId": "ak-anchorage-alasconnect-data-center-5",
+  "into": "alasconnect-anchorage-ak"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ak-fairbanks-north-star-alasconnect-data-center-1",
+  "into": "alasconnect-fairbanks-ak"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "al-jefferson-blue-cross-and-blue-shield-of-alabama-data-center",
+  "into": "bcbs-alabama-pope-technology-center-birmingham-al"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "az-maricopa-qts-phx3-glendale",
+  "into": "centersquare-phx3-az"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ca-orange-lumen-anaheim-1",
+  "into": "databank-sna1-irvine-ca"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ca-san-diego-lightedge-san1",
+  "into": "databank-san1-san-diego-ca"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ca-santa-clara-amazon-data-services-inc-sfo4",
+  "into": "csquare-sfo4-ca"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ca-santa-clara-databank-santa-clara-sfo1",
+  "into": "csquare-sfo1-ca"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "co-boulder-american-honda-motors-co-data-center",
+  "into": "honda-longmont-co"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "fl-pinellas-american-tower",
+  "into": "american-tower-pinellas-park-fl"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ga-bulloch-burkhalter-road-data-center-4am-development",
+  "into": "4am-development-burkhalter-road-statesboro-ga"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ga-douglas-stream-atlanta-west-data-center",
+  "into": "dc-blox-atlanta-west-ga"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ga-fulton-edged-energy-atlanta-data-center",
+  "into": "edged-atlanta-tilford-yard-ga"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "hi-honolulu-drfortress-honolulu",
+  "into": "drfortress-koapaka-honolulu-hi"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ia-dubuque-simple-mining",
+  "into": "simple-mining-cascade-ia"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "id-ada-syringa-networks-boise",
+  "into": "syringa-networks-boise-id"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "il-dupage-karis-critical-data-center",
+  "into": "karis-critical-naperville-il"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ks-johnson-kansas-city-data-center-c",
+  "into": "tierpoint-kansas-city-lenexa-ks"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ks-johnson-netrality-kansas-city-7801-nieman",
+  "into": "tierpoint-kansas-city-lenexa-ks"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ma-middlesex-expedient",
+  "into": "expedient-boston-medford-ma"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "mi-kalamazoo-aunalytics-kalamazoo-datacenter",
+  "into": "aunalytics-kalamazoo-mi"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "mn-dakota-facebook-rosemount-mn-proposed",
+  "into": "meta-rosemount-mn"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "mn-scott-np-belle-plaine-msp1",
+  "into": "centersquare-shakopee-mn"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "mo-mcdonald-walmart-ndc-parking-lot-rehab",
+  "into": "walmart-jane-data-center-mcdonald-county-mo"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "mt-missoula-krambu",
+  "into": "krambu-bonner-mill-data-center-bonner-mt"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "nh-rockingham-liberty-mutual-data-center",
+  "into": "liberty-mutual-portsmouth-nh"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "nj-bergen-qts-colocation",
+  "into": "nyse-mahwah-data-center-nj"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "nj-monmouth-manasquan-cable-landing-station-apollo",
+  "into": "njfx-wall-township-nj"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "nj-monmouth-manasquan-cable-landing-station-tat-14",
+  "into": "njfx-wall-township-nj"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "nv-clark-apple-las-vegas",
+  "into": "switch-las-vegas-7-nv"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "nv-clark-verizon-north-las-vegas",
+  "into": "switch-las-vegas-7-nv"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ny-broome-global-ai",
+  "into": "global-ai-endicott-ny"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ny-clinton-westelcom-networks-plattsburgh",
+  "into": "westelcom-plattsburgh-ny"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ny-jefferson-westelcom-networks-watertown",
+  "into": "westelcom-watertown-ny"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "oh-licking-edgeconnex-new-albany-data-center",
+  "into": "cyrusone-new-albany-col1-licking-county-oh"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "oh-licking-google-new-albany",
+  "into": "cyrusone-new-albany-col1-licking-county-oh"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "oh-licking-meta-new-albany",
+  "into": "cyrusone-new-albany-col1-licking-county-oh"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ok-tulsa-jackson-technical-datacenter",
+  "into": "jackson-technical-enguard-tulsa-ok"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "tn-davidson-dc-blox-data-center",
+  "into": "dcblox-nashville-grassmere-tn"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "tx-angelina-lufkin-paper-mill",
+  "into": "amp-z-lufkin-southland-mill-angelina-county-tx"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "tx-collin-databank-dfw3",
+  "into": "cyrusone-dfw3-dfw5-allen-tx"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "tx-dallas-365-data-centers-richardson-tx1",
+  "into": "ntt-global-data-centers-dallas-tx1-tx"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "tx-navarro-riot-platforms",
+  "into": "riot-platforms-corsicana-tx"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ut-salt-lake-xmission-51-e-400-s",
+  "into": "xmission-salt-lake-city-ut"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "va-fairfax-365-data-centers-herndon-va1",
+  "into": "coresite-va1-reston-va-va"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "va-loudoun-iskander-lc-1a-jamshid-lc-1b-kaveh-lc2-lohrasp-ventures-lc3",
+  "into": "cloudhq-lc3-va"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "va-stafford-potomac-creek-data-center-historic-cemetery-site",
+  "into": "potomac-creek-campus-stafford-va"
+ },
+ {
+  "source": "epoch",
+  "sourceId": "Microsoft SAT14",
+  "into": "dcnm-tx-bexar-microsoft-sat14"
+ },
+ {
+  "source": "epoch",
+  "sourceId": "QTS Cedar Rapids",
+  "into": "ark-data-centers-marion-ia"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/1387391200",
+  "into": "compass-datacenters-loudoun-county-i-true-north-va"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/244490839",
+  "into": "phoenixnap-phx02-phoenix-az"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/472761713",
+  "into": "nyse-mahwah-data-center-nj"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/818167571",
+  "into": "1623-farnam-omaha-ne"
+ },
+ {
+  "source": "osm",
+  "sourceId": "way/965755845",
+  "into": "dcnm-or-marion-centurylink"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ca-alameda-evocative-llc",
+  "into": "dcnm-ca-alameda-evocative-emeryville-oakland-oak1"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "ga-gwinnett-qts-suwanee-data-center-1",
+  "into": "dcnm-ga-gwinnett-qts-suwanee"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "mo-clay-nocix-2-1530-swift",
+  "into": "dcnm-mo-clay-nocix"
+ },
+ {
+  "source": "dcnm",
+  "sourceId": "pa-indiana-unnamed-data-center-2",
+  "into": "dcnm-pa-indiana-unnamed-data-center"
+ }
+]

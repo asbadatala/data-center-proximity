@@ -241,7 +241,11 @@ type Decision =
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const byCandidate = (a: Candidate, b: Candidate) => a.m - b.m || cmp(a.site.id, b.site.id);
 
-function decide(record: SourceRecord, candidates: Candidate[]): Decision {
+function decide(record: SourceRecord, candidates: Candidate[], forcedInto: string | undefined): Decision {
+  if (forcedInto) {
+    const hit = candidates.find((c) => c.site.id === forcedInto);
+    if (hit) return { kind: "match", site: hit.site, m: hit.m };
+  }
   if (!record.point) {
     const named = candidates.filter((c) => c.named);
     return named.length === 1 ? { kind: "match", site: named[0].site, m: NaN } : { kind: "none" };
@@ -339,11 +343,34 @@ export function newSiteId(record: Pick<SourceRecord, "source" | "id">): string {
  * taken in id order and each is checked against the ones kept before it, so the result doesn't depend on record
  * order. The kept site takes the more precise point and lists every record.
  */
-function dedupeAdded(added: DataCenter[], pass: readonly SourceRecord[], s: SourceStats, review: ReviewEntry[]): DataCenter[] {
+function dedupeAdded(
+  added: DataCenter[],
+  pass: readonly SourceRecord[],
+  s: SourceStats,
+  review: ReviewEntry[],
+  overrideInto: ReadonlyMap<string, string>,
+): DataCenter[] {
   const byId = new Map(pass.map((r) => [r.id, r]));
   const kept: DataCenter[] = [];
   for (const site of [...added].sort((a, b) => cmp(a.id, b.id))) {
     const record = byId.get(site.pointFrom!.id)!;
+    const forced = overrideInto.get(`${record.source}\0${record.id}`);
+    if (forced) {
+      const into = kept.find((k) => k.id === forced);
+      if (into) {
+        const better = BASIS_RANK[record.basis] > siteRank(into);
+        const i = kept.indexOf(into);
+        kept[i] = {
+          ...into,
+          ...(better ? { lat: site.lat, lon: site.lon, precision: site.precision, pointFrom: site.pointFrom } : {}),
+          capacityMw: into.capacityMw ?? site.capacityMw,
+          sources: [...(into.sources ?? []), ...(site.sources ?? [])],
+        };
+        s.added--;
+        s.mergedWithinSource++;
+        continue;
+      }
+    }
     const candidates: Candidate[] = [];
     for (const other of kept) {
       if (countyRelation(record, other) === "different") continue;
@@ -390,7 +417,12 @@ export type MergeResult = {
   stats: Partial<Record<SourceKey, SourceStats>>;
 };
 
-export function mergeSources(base: readonly DataCenter[], records: readonly SourceRecord[], locked: ReadonlySet<string>): MergeResult {
+export function mergeSources(
+  base: readonly DataCenter[],
+  records: readonly SourceRecord[],
+  locked: ReadonlySet<string>,
+  overrideInto: ReadonlyMap<string, string> = new Map(),
+): MergeResult {
   let sites = base.map(withSueSource);
   const review: ReviewEntry[] = [];
   const stats: MergeResult["stats"] = {};
@@ -413,7 +445,7 @@ export function mergeSources(base: readonly DataCenter[], records: readonly Sour
     const matches = new Map<string, { record: SourceRecord; m: number }[]>();
     const added: DataCenter[] = [];
     for (const record of pass) {
-      const decision = decide(record, candidatesFor(record, grid, byState));
+      const decision = decide(record, candidatesFor(record, grid, byState), overrideInto.get(`${key}\0${record.id}`));
       if (decision.kind === "match") {
         matches.set(decision.site.id, [...(matches.get(decision.site.id) ?? []), { record, m: decision.m }]);
         if (record.point) s.matched++;
@@ -485,7 +517,7 @@ export function mergeSources(base: readonly DataCenter[], records: readonly Sour
       }
       return next;
     });
-    sites = [...sites, ...dedupeAdded(added, pass, s, review)];
+    sites = [...sites, ...dedupeAdded(added, pass, s, review, overrideInto)];
   }
 
   sites.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

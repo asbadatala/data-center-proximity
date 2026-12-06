@@ -149,7 +149,7 @@ export default function DataCenterDetail({ site: dc, milesFromHome, onClose }: P
             <DistanceLabel className="block text-xs font-semibold tracking-wide text-neutral-500 dark:text-neutral-400" />
             <span className="mt-1 flex items-baseline text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
               {showsApproxDistance(dc.precision) && <ApproxMark className="mr-1 font-normal text-neutral-500 dark:text-neutral-400" />}
-              <span>{formatMiles(milesFromHome)}</span>
+              <span>{formatMiles(milesFromHome, showsApproxDistance(dc.precision))}</span>
             </span>
           </p>
         )}
