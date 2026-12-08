@@ -6,24 +6,18 @@ const OUTSIDE_US_MESSAGE = "How Close covers the US only.";
 
 export type GeolocationPermissionState = "granted" | "denied" | "prompt" | "unknown";
 
-export const WELCOME_DISMISSED_KEY = "howclose:welcome";
-export const WELCOME_DISMISSED_VALUE = "1";
-
-export function isWelcomeDismissed(stored: string | null): boolean {
-  return stored === WELCOME_DISMISSED_VALUE;
-}
-
 export type OpeningAction = "locate" | "welcome" | "quiet";
 
 export function openingAction(input: {
   hasSharedPlace: boolean;
   permission: GeolocationPermissionState;
-  dismissed: boolean;
+  /** True after the reader dismisses the welcome modal this page load. */
+  dismissedThisSession: boolean;
   attempted: boolean;
 }): OpeningAction {
   if (input.hasSharedPlace || input.attempted) return "quiet";
   if (input.permission === "granted") return "locate";
-  if (input.permission === "denied" || input.dismissed) return "quiet";
+  if (input.permission === "denied" || input.dismissedThisSession) return "quiet";
   return "welcome";
 }
 

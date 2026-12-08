@@ -15,6 +15,7 @@ None.
 
 ## Shipped
 
+- 2026-12-08. The welcome modal shows on every new visit; dismissal is in-memory for that load only (no localStorage). Share-preview OG dots use the map pin orange-red (`PIN_COLOR`) instead of blue distance-band colours.
 - 2026-11-30. Three optional layers in Layers, off by default: Hazard risk (FEMA), Water stress (WRI), Transmission lines (345 kV+). Each has a compact legend and an info icon; only one shaded layer shows at a time.
 - 2026-11-30. Coverage grows from 2,535 to 3,415 sites by merging Data Centers Near Me, Epoch AI and OpenStreetMap; approximate pins fall from 1,565 to 1,316. Each site's dialog names its point's precision and source, and lists its sources. The dataset is ODbL 1.0.
 - 2026-11-29. The search answer is a list of the five nearest sites, each with a chevron; no distance dialog, no within-1-mile line. The box clears after a search, and typing hides the last result.

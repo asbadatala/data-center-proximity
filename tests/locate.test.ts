@@ -8,7 +8,6 @@ import {
   LOCATION_LABEL,
   locationBlocker,
   locationErrorMessage,
-  isWelcomeDismissed,
   locationResult,
   openingAction,
   PRECISE_OPTIONS,
@@ -40,11 +39,11 @@ const LEESBURG = [39.1135, -77.564] as const;
 const shared = (search: string) => restoreShare(search).action !== "clear";
 
 describe("openingAction", () => {
-  const bare = { hasSharedPlace: false, dismissed: false, attempted: false };
+  const bare = { hasSharedPlace: false, dismissedThisSession: false, attempted: false };
 
   it("locates quietly when a bare page already allowed location", () => {
     expect(openingAction({ ...bare, permission: "granted" })).toBe("locate");
-    expect(openingAction({ ...bare, permission: "granted", dismissed: true })).toBe("locate");
+    expect(openingAction({ ...bare, permission: "granted", dismissedThisSession: true })).toBe("locate");
   });
 
   it("offers a choice when location is not already allowed", () => {
@@ -54,20 +53,17 @@ describe("openingAction", () => {
 
   it("stays quiet when location is blocked", () => {
     expect(openingAction({ ...bare, permission: "denied" })).toBe("quiet");
-    expect(openingAction({ ...bare, permission: "denied", dismissed: false })).toBe("quiet");
+    expect(openingAction({ ...bare, permission: "denied", dismissedThisSession: false })).toBe("quiet");
   });
 
-  it("stays quiet for a shared link, a remembered choice, or a second try", () => {
+  it("stays quiet for a shared link, a dismissal this page load, or a second try", () => {
     expect(openingAction({ ...bare, hasSharedPlace: shared("/?q=Your+location&lat=39.1135&lon=-77.564"), permission: "granted" })).toBe(
       "quiet",
     );
     expect(openingAction({ ...bare, hasSharedPlace: shared("?q=1+Main+St"), permission: "prompt" })).toBe("quiet");
     expect(openingAction({ ...bare, hasSharedPlace: shared("?q=Your+location"), permission: "granted" })).toBe("quiet");
-    expect(openingAction({ ...bare, permission: "prompt", dismissed: true })).toBe("quiet");
+    expect(openingAction({ ...bare, permission: "prompt", dismissedThisSession: true })).toBe("quiet");
     expect(openingAction({ ...bare, permission: "granted", attempted: true })).toBe("quiet");
-    expect(isWelcomeDismissed(null)).toBe(false);
-    expect(isWelcomeDismissed("1")).toBe(true);
-    expect(isWelcomeDismissed("yes")).toBe(false);
   });
 });
 

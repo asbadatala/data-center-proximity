@@ -2,21 +2,12 @@
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { WELCOME_DISMISSED_KEY, WELCOME_DISMISSED_VALUE } from "@/lib/locate";
 import { DialogClose } from "./CloseButton";
 
 type Props = {
   onFind: () => void;
   onExplore: () => void;
 };
-
-function rememberChoice() {
-  try {
-    localStorage.setItem(WELCOME_DISMISSED_KEY, WELCOME_DISMISSED_VALUE);
-  } catch {
-    return;
-  }
-}
 
 function wrapTab(e: KeyboardEvent<HTMLDialogElement>) {
   if (e.key !== "Tab") return;
@@ -52,12 +43,10 @@ export default function WelcomeModal({ onFind, onExplore }: Props) {
   }, []);
 
   function explore() {
-    rememberChoice();
     onExplore();
   }
 
   function find() {
-    rememberChoice();
     onFind();
   }
 
@@ -69,7 +58,6 @@ export default function WelcomeModal({ onFind, onExplore }: Props) {
       tabIndex={-1}
       onClose={() => {
         if (hiding.current || ref.current?.open) return;
-        rememberChoice();
         onExplore();
       }}
       onClick={(e) => e.target === e.currentTarget && explore()}

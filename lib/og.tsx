@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { DISTANCE_BAND_COLORS, showsApproxDistance, STATUS_LABELS } from "./domain";
+import { PIN_COLOR, showsApproxDistance, STATUS_LABELS } from "./domain";
 import { DISTANCE_LABEL } from "./format";
 import type { OgHeadline } from "./og-headline";
 import { SITE_NAME } from "./site";
@@ -10,21 +10,21 @@ const INK = "#171717";
 const MUTED = "#6b6b66";
 const PAPER = "#f4f3ee";
 
-// Ring radii, in px, from the pin out to the over-5-miles band; the map's own band colors.
+// Ring radii, in px, from the pin out to the over-5-miles band.
 const RINGS = [34, 74, 120, 168, 214, 262];
 
-/** A repeatable scatter of dots per band, the way the map shows homes. */
+/** A repeatable scatter of data-center dots per band, each in {@link PIN_COLOR}. */
 function dots() {
   let seed = 7;
   const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const out: { x: number; y: number; r: number; color: string; band: number }[] = [];
+  const out: { x: number; y: number; r: number; band: number }[] = [];
   RINGS.forEach((outer, band) => {
     const inner = band === 0 ? 14 : RINGS[band - 1] + 6;
     const count = [5, 9, 14, 20, 26, 30][band];
     for (let i = 0; i < count; i++) {
       const angle = next() * Math.PI * 2;
       const radius = inner + next() * (outer - 6 - inner);
-      out.push({ x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, r: 5.5 + next() * 2, color: DISTANCE_BAND_COLORS[band], band });
+      out.push({ x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, r: 5.5 + next() * 2, band });
     }
   });
   return out;
@@ -46,7 +46,7 @@ function Rings({ highlight }: { highlight: number | null }) {
           cx={c + d.x}
           cy={c + d.y}
           r={d.r}
-          fill={d.color}
+          fill={PIN_COLOR}
           opacity={highlight === null || highlight === d.band ? 0.95 : 0.35}
         />
       ))}

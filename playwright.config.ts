@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
-import { WELCOME_DISMISSED_KEY, WELCOME_DISMISSED_VALUE } from "./lib/locate";
 
 const PORT = 3100;
+const LEESBURG = { latitude: 39.1135, longitude: -77.564 };
 
 export default defineConfig({
   testDir: "e2e",
@@ -9,15 +9,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     timezoneId: "America/New_York",
-    storageState: {
-      cookies: [],
-      origins: [
-        {
-          origin: `http://localhost:${PORT}`,
-          localStorage: [{ name: WELCOME_DISMISSED_KEY, value: WELCOME_DISMISSED_VALUE }],
-        },
-      ],
-    },
+    geolocation: LEESBURG,
+    permissions: ["geolocation"],
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

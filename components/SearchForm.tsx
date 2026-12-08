@@ -4,13 +4,11 @@ import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } fr
 import {
   approximateNote,
   isMac,
-  isWelcomeDismissed,
   locateDevice,
   locationBlocker,
   locationErrorMessage,
   openingAction,
   readGeolocationPermission,
-  WELCOME_DISMISSED_KEY,
   type GeolocationPermissionState,
 } from "@/lib/locate";
 import Tooltip from "./Tooltip";
@@ -97,6 +95,7 @@ export default function SearchForm({
   const [active, setActive] = useState(-1);
   const [dismissed, setDismissed] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [welcomeDismissedThisSession, setWelcomeDismissedThisSession] = useState(false);
   // The address we just picked, so filling it in doesn't immediately open the list again.
   const held = useRef<string | null>(null);
   const locateButton = useRef<HTMLButtonElement>(null);
@@ -265,16 +264,10 @@ export default function SearchForm({
   // Permission is read outside the click path. setState waits for that answer, and only one try is kept.
   const onAutoPermission = useEffectEvent((permission: GeolocationPermissionState, token: number, stillCurrent: () => boolean) => {
     if (!stillCurrent() || token !== searchGeneration()) return;
-    let stored: string | null = null;
-    try {
-      stored = localStorage.getItem(WELCOME_DISMISSED_KEY);
-    } catch {
-      stored = null;
-    }
     const action = openingAction({
       hasSharedPlace: false,
       permission,
-      dismissed: isWelcomeDismissed(stored),
+      dismissedThisSession: welcomeDismissedThisSession,
       attempted: autoAttempted,
     });
     if (action === "locate") {
@@ -297,7 +290,7 @@ export default function SearchForm({
     return () => {
       cancel = true;
     };
-  }, [autoLocate]);
+  }, [autoLocate, welcomeDismissedThisSession]);
 
   const expanded = open && suggestions.length > 0;
 
@@ -415,10 +408,12 @@ export default function SearchForm({
         <WelcomeModal
           onExplore={() => {
             setWelcomeOpen(false);
+            setWelcomeDismissedThisSession(true);
             requestAnimationFrame(() => inputRef.current?.focus());
           }}
           onFind={() => {
             setWelcomeOpen(false);
+            setWelcomeDismissedThisSession(true);
             requestAnimationFrame(() => inputRef.current?.focus());
             void locate();
           }}
