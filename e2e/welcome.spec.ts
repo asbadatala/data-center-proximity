@@ -4,14 +4,28 @@ const LEESBURG = { latitude: 39.1135, longitude: -77.564 };
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
+async function promptGeolocation(page: Page) {
+  await page.addInitScript(() => {
+    const query = navigator.permissions.query.bind(navigator.permissions);
+    navigator.permissions.query = (desc) => {
+      if ((desc as { name?: string }).name === "geolocation") {
+        return Promise.resolve({
+          state: "prompt",
+          onchange: null,
+          addEventListener() {},
+          removeEventListener() {},
+          dispatchEvent() {
+            return false;
+          },
+        } as unknown as PermissionStatus);
+      }
+      return query(desc);
+    };
+  });
+}
+
 async function recordLocate(page: Page) {
   await page.addInitScript(() => {
-    // Clear once per tab. A later reload has to keep the dismissal this test just stored.
-    if (!sessionStorage.getItem("e2e-welcome-seeded")) {
-      sessionStorage.setItem("e2e-welcome-seeded", "1");
-      localStorage.removeItem("howclose:welcome");
-      localStorage.removeItem("welcome");
-    }
     (window as unknown as { geoCalls: number }).geoCalls = 0;
     Object.defineProperty(Geolocation.prototype, "getCurrentPosition", {
       configurable: true,
@@ -51,7 +65,10 @@ async function expectWelcomeDoesNotOpen(page: Page) {
 }
 
 test.describe("welcome choice", () => {
-  test("Find data centers near me asks for location, then stays dismissed", async ({ page }) => {
+  test.use({ permissions: [], geolocation: undefined });
+
+  test("Find data centers near me asks for location, then shows again on the next visit", async ({ page }) => {
+    await promptGeolocation(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await recordLocate(page);
     await page.goto("/");
@@ -81,12 +98,13 @@ test.describe("welcome choice", () => {
     expect(await calls(page)).toBeGreaterThan(0);
 
     await page.goto("/");
-    await expectWelcomeDoesNotOpen(page);
+    await expect(welcome(page)).toBeVisible();
     await expect(page.locator("#result-heading")).toHaveCount(0);
     expect(await calls(page)).toBe(0);
   });
 
-  test("Let me explore first, Close, and Escape return focus to the address", async ({ page }) => {
+  test("Let me explore first, Close, and Escape return focus; each new load shows the modal again", async ({ page }) => {
+    await promptGeolocation(page);
     await page.setViewportSize({ width: 320, height: 700 });
     await recordLocate(page);
     await page.goto("/");
@@ -106,9 +124,7 @@ test.describe("welcome choice", () => {
     await expect(address(page)).toBeFocused();
     await expect(page.locator("#result-heading")).toHaveCount(0);
     expect(await calls(page)).toBe(0);
-    expect(await page.evaluate(() => localStorage.getItem("howclose:welcome"))).toBe("1");
 
-    await page.evaluate(() => localStorage.removeItem("howclose:welcome"));
     await page.reload();
     await expect(welcome(page)).toBeVisible();
     await page.keyboard.press("Escape");
@@ -116,7 +132,6 @@ test.describe("welcome choice", () => {
     await expect(address(page)).toBeFocused();
     expect(await calls(page)).toBe(0);
 
-    await page.evaluate(() => localStorage.removeItem("howclose:welcome"));
     await page.reload();
     await welcome(page).getByRole("button", { name: "Close" }).click();
     await expect(welcome(page)).toHaveCount(0);
@@ -124,7 +139,7 @@ test.describe("welcome choice", () => {
     expect(await calls(page)).toBe(0);
 
     await page.reload();
-    await expectWelcomeDoesNotOpen(page);
+    await expect(welcome(page)).toBeVisible();
     expect(await calls(page)).toBe(0);
   });
 });
@@ -142,8 +157,6 @@ test.describe("already granted", () => {
 
 test("a blocked first visit skips the welcome modal, and Use my location explains", async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.removeItem("howclose:welcome");
-    localStorage.removeItem("welcome");
     (window as unknown as { geoCalls: number }).geoCalls = 0;
     const query = navigator.permissions.query.bind(navigator.permissions);
     navigator.permissions.query = (desc) => {
@@ -172,7 +185,6 @@ test("a blocked first visit skips the welcome modal, and Use my location explain
   await expectWelcomeDoesNotOpen(page);
   await expect(page.locator("#result-heading")).toHaveCount(0);
   expect(await calls(page)).toBe(0);
-  expect(await page.evaluate(() => localStorage.getItem("howclose:welcome"))).toBeNull();
   await expect(page.getByText("Location access is turned off for this site.")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Use my location" }).click();
@@ -182,6 +194,7 @@ test("a blocked first visit skips the welcome modal, and Use my location explain
 });
 
 test("a shared link skips the welcome modal", async ({ page }) => {
+  await promptGeolocation(page);
   await recordLocate(page);
   await page.goto("/?q=1600+Pennsylvania+Ave+NW&lat=38.8977&lon=-77.0365");
   await expect(page.locator("#result-heading")).toHaveText("1600 Pennsylvania Ave NW");
